@@ -116,7 +116,7 @@ onBeforeUnmount(() => worker?.terminate())
   padding: 10px 14px;
   border: 1px dashed #c7cdd6;
   border-radius: 8px;
-  background: #fafbfc;
+  background: var(--lv-surface-2, #fafbfc);
   text-align: left;
 }
 
@@ -131,14 +131,14 @@ onBeforeUnmount(() => worker?.terminate())
   background: none;
   font-weight: 600;
   font-size: 14px;
-  color: #374151;
+  color: var(--lv-text, #374151);
   cursor: pointer;
   padding: 0;
 }
 
 .panel-body { margin-top: 10px; }
 
-.muted { font-size: 13px; color: #6b7280; margin: 0 0 8px; }
+.muted { font-size: 13px; color: var(--lv-muted, #6b7280); margin: 0 0 8px; }
 
 .status-line {
   display: flex;
@@ -147,9 +147,9 @@ onBeforeUnmount(() => worker?.terminate())
   font-size: 14px;
   margin: 0 0 8px;
 
-  ion-icon { font-size: 20px; flex-shrink: 0; color: #9ca3af; }
-  &.ok ion-icon { color: #16a34a; }
-  &.bad ion-icon { color: #dc2626; }
+  ion-icon { font-size: 20px; flex-shrink: 0; color: var(--lv-muted, #9ca3af); }
+  &.ok ion-icon { color: var(--lv-success-text, #16a34a); }
+  &.bad ion-icon { color: var(--lv-danger-text, #dc2626); }
 }
 
 .clues {
@@ -160,7 +160,7 @@ onBeforeUnmount(() => worker?.terminate())
   > li { margin-bottom: 10px; }
 }
 
-.clue { margin: 0 0 3px; color: #111827; width: auto; max-width: 100%; }
+.clue { margin: 0 0 3px; color: var(--lv-text, #111827); width: auto; max-width: 100%; }
 
 .rules-panel, .clues, .clues li, .rules li { box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; }
 
@@ -179,7 +179,7 @@ onBeforeUnmount(() => worker?.terminate())
   font-size: 12px;
   margin-bottom: 8px;
 
-  td { border: 1px solid #e5e7eb; padding: 2px 5px; }
-  td.differs { background: #fee2e2; color: #991b1b; font-weight: 600; }
+  td { border: 1px solid var(--lv-border, #e5e7eb); padding: 2px 5px; }
+  td.differs { background: var(--lv-danger-soft, #fee2e2); color: var(--lv-danger-text, #991b1b); font-weight: 600; }
 }
 </style>

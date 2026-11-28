@@ -291,6 +291,8 @@ export interface UserStats {
 export interface RankingEntry {
   id: number;
   username: string;
+  /** Avatar key from userSettings.json; null = default */
+  avatar: string | null;
   solvedCount: number;
 }
 

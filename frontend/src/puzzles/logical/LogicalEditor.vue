@@ -823,7 +823,7 @@ textarea.input {
 
 .input.invalid {
   border-color: #dc2626;
-  background: #fef2f2;
+  background: var(--lv-danger-soft, #fef2f2);
 }
 
 .card > .muted { margin-bottom: 10px; }
@@ -854,7 +854,7 @@ textarea.input {
     width: 22px;
     text-align: right;
     font-size: 12px;
-    color: #9ca3af;
+    color: var(--lv-muted, #9ca3af);
   }
 
   .add-col { min-width: 0; width: 1%; white-space: nowrap; text-align: left; }
@@ -863,7 +863,7 @@ textarea.input {
 
   .cat-input {
     font-weight: 600;
-    background: #f6f7f9;
+    background: var(--lv-surface-2, #f6f7f9);
   }
 }
 
@@ -888,11 +888,11 @@ textarea.input {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
 
   .drag {
     cursor: grab;
-    color: #9ca3af;
+    color: var(--lv-muted, #9ca3af);
     padding-top: 7px;
     font-size: 18px;
     line-height: 1;
@@ -902,7 +902,7 @@ textarea.input {
     min-width: 22px;
     padding-top: 7px;
     font-size: 14px;
-    color: #6b7280;
+    color: var(--lv-muted, #6b7280);
     text-align: right;
   }
 
@@ -934,15 +934,15 @@ textarea.input {
   background: #f6f8fc;
   border-radius: 4px;
 
-  &.incomplete { border-left-color: #d1d5db; background: #f9fafb; }
-  &.broken { border-left-color: #dc2626; background: #fef2f2; }
+  &.incomplete { border-left-color: var(--lv-border-strong, #d1d5db); background: var(--lv-surface-2, #f9fafb); }
+  &.broken { border-left-color: #dc2626; background: var(--lv-danger-soft, #fef2f2); }
 
   .input { width: auto; height: 28px; font-size: 13px; padding: 2px 6px; }
   .rule-value { max-width: 170px; }
   .rule-rel { max-width: 200px; }
   .rule-offset { width: 64px; }
   .rule-text { font-size: 13px; color: #1d4ed8; padding: 2px 0; flex: 1; min-width: 0; }
-  .rule-abs, .rule-or { font-size: 13px; color: #4b5563; display: flex; align-items: center; gap: 3px; }
+  .rule-abs, .rule-or { font-size: 13px; color: var(--lv-muted, #4b5563); display: flex; align-items: center; gap: 3px; }
 }
 
 .add-rule {
@@ -962,7 +962,7 @@ textarea.input {
   height: 26px;
   font-size: 12px;
   padding: 1px 4px;
-  color: #4b5563;
+  color: var(--lv-muted, #4b5563);
 }
 
 // Second solution of an ambiguous puzzle
@@ -972,15 +972,15 @@ textarea.input {
   font-size: 12px;
   margin-top: 4px;
 
-  th, td { border: 1px solid #e5e7eb; padding: 2px 5px; text-align: left; }
-  th { background: #f6f7f9; font-weight: 600; }
-  td.differs { background: #fee2e2; color: #991b1b; font-weight: 600; }
+  th, td { border: 1px solid var(--lv-border, #e5e7eb); padding: 2px 5px; text-align: left; }
+  th { background: var(--lv-surface-2, #f6f7f9); font-weight: 600; }
+  td.differs { background: var(--lv-danger-soft, #fee2e2); color: var(--lv-danger-text, #991b1b); font-weight: 600; }
 }
 
 .analysis .status-line {
-  &.ok ion-icon { color: #16a34a; }
-  &.bad ion-icon { color: #dc2626; }
-  ion-icon { color: #9ca3af; }
+  &.ok ion-icon { color: var(--lv-success-text, #16a34a); }
+  &.bad ion-icon { color: var(--lv-danger-text, #dc2626); }
+  ion-icon { color: var(--lv-muted, #9ca3af); }
 }
 
 .sortable-ghost { opacity: 0.4; }
@@ -1003,13 +1003,13 @@ textarea.input {
 
 .chip-label {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--lv-muted, #6b7280);
   min-width: 90px;
 }
 
 .chip {
   border: 1px solid #d6dbe1;
-  background: #f6f7f9;
+  background: var(--lv-surface-2, #f6f7f9);
   border-radius: 999px;
   padding: 2px 10px;
   font-size: 13px;
@@ -1033,10 +1033,10 @@ textarea.input {
     gap: 7px;
     align-items: flex-start;
     font-size: 14px;
-    color: #4b5563;
+    color: var(--lv-muted, #4b5563);
   }
 
-  ion-icon { font-size: 18px; flex-shrink: 0; color: #9ca3af; }
-  .done ion-icon { color: #16a34a; }
+  ion-icon { font-size: 18px; flex-shrink: 0; color: var(--lv-muted, #9ca3af); }
+  .done ion-icon { color: var(--lv-success-text, #16a34a); }
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <div class="tab-bar">
-    <div class="ua-container tab-row">
+    <div ref="row" class="ua-container tab-row">
       <nav :aria-label="t('userArea.tabs.label')" class="tabs-nav">
         <router-link
           v-for="tab in TABS"
@@ -22,6 +22,7 @@
 <script setup>
 // Tab bar of the own user area. A tab is active for its own route and any
 // route below it (e.g. "Meine Rätsel" also for a puzzle's detail page).
+import { ref, watch, nextTick, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
@@ -29,6 +30,21 @@ defineProps({ userId: { type: String, required: true } })
 
 const { t } = useI18n()
 const route = useRoute()
+
+// On phones the bar scrolls sideways: keep the active tab visible (set
+// scrollLeft directly, so the page itself does not jump).
+const row = ref(null)
+function showActive () {
+  const box = row.value
+  const tab = box?.querySelector('.tab.active')
+  if (!box || !tab || box.scrollWidth <= box.clientWidth) return
+  const left = tab.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft
+  if (left < box.scrollLeft || left + tab.offsetWidth > box.scrollLeft + box.clientWidth) {
+    box.scrollLeft = Math.max(0, left - (box.clientWidth - tab.offsetWidth) / 2)
+  }
+}
+onMounted(showActive)
+watch(() => route.name, () => nextTick(showActive))
 
 const TABS = [
   { key: 'overview', route: 'UserProfile', names: ['UserProfile'] },
@@ -41,8 +57,8 @@ const TABS = [
 
 <style lang="scss" scoped>
 .tab-bar {
-  background: #fff;
-  border-bottom: 1px solid #e6e3f2;
+  background: var(--lv-surface, #ffffff);
+  border-bottom: 1px solid var(--lv-border, #e6e3f2);
 }
 
 .tab-row {
@@ -65,13 +81,13 @@ const TABS = [
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  color: #5b5f7a;
+  color: var(--lv-muted, #5b5f7a);
   border-bottom: 3px solid transparent;
 
-  &:hover { color: #262664; }
+  &:hover { color: var(--lv-heading, #262664); }
 
   &.active {
-    color: #262664;
+    color: var(--lv-heading, #262664);
     border-bottom-color: #7957d5;
   }
 }
@@ -82,8 +98,8 @@ const TABS = [
   white-space: nowrap;
   text-decoration: none;
   padding: 8px 14px;
-  border: 1px solid #d6d1ea;
+  border: 1px solid var(--lv-border-strong, #d6d1ea);
   border-radius: 8px;
-  color: #262664 !important;
+  color: var(--lv-heading, #262664) !important;
 }
 </style>

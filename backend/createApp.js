@@ -97,9 +97,11 @@ module.exports = function createApp () {
   // The puzzle-type plugins are an ES module loaded asynchronously; hold
   // API requests until they are available (only matters right after start).
   const puzzles = require('./puzzles');
+  // The achievement rules (shared/achievements.js) are one too.
+  const rulesReady = Promise.all([puzzles.ready, require('./utils/achievements').ready]);
   // Registered before the gate below so it answers even during startup.
   app.get('/api/health', require('./controllers/HealthController').health);
-  app.use('/api', (req, res, next) => puzzles.ready.then(() => next(), next));
+  app.use('/api', (req, res, next) => rulesReady.then(() => next(), next));
   app.use('/api', require('./routes')());
 
   if (env === 'production') {

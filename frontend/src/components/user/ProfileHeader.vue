@@ -1,5 +1,5 @@
 <template>
-  <header class="profile-header">
+  <header class="profile-header" :style="{ '--header-bg': headerBg }">
     <svg class="header-pattern" aria-hidden="true" width="520" height="220" viewBox="0 0 520 220">
       <g fill="#ffffff">
         <rect v-for="(cell, i) in PATTERN" :key="i" :x="cell[0]" :y="cell[1]" width="26" height="26" rx="4" />
@@ -9,7 +9,7 @@
     <div class="ua-container header-row">
       <div class="avatar">
         <div class="avatar-circle">
-          <img src="@/assets/bear.svg" :alt="t('user.avatar')" />
+          <img :src="avatarUrl(user.avatar)" :alt="t('user.avatar')" />
         </div>
         <span v-if="level != null" class="level-badge">{{ t('userArea.header.level', { level }) }}</span>
       </div>
@@ -17,7 +17,7 @@
       <div class="identity">
         <div class="name-row">
           <h1>{{ user.username }}</h1>
-          <span v-if="user.role" class="subtitle">{{ user.role }}</span>
+          <span v-if="subtitle" class="header-sub">{{ subtitle }}</span>
         </div>
         <div v-if="!loading" class="pills">
           <span v-if="user.city" class="pill">
@@ -28,10 +28,14 @@
           <span v-if="user.joined" class="pill">{{ t('userArea.header.memberSince', { date: memberSince }) }}</span>
         </div>
         <div v-if="xp" class="xp-row">
-          <div class="xp-track" role="progressbar" :aria-valuenow="xp.current" :aria-valuemin="0" :aria-valuemax="xp.next">
-            <div class="xp-fill" :style="{ width: `${Math.min(100, (xp.current / xp.next) * 100)}%` }"></div>
+          <div
+            class="xp-track" role="progressbar"
+            :aria-label="t('userArea.header.xpLabel')"
+            :aria-valuenow="xp.current" :aria-valuemin="xp.start || 0" :aria-valuemax="xp.next"
+          >
+            <div class="xp-fill" :style="{ width: `${xpPercent}%` }"></div>
           </div>
-          <span class="xp-text">{{ t('userArea.header.xp', { current: xp.current, next: xp.next, level: (level || 0) + 1 }) }}</span>
+          <span class="xp-text">{{ t('userArea.header.xp', { current: number(xp.current), next: number(xp.next), level: (level || 0) + 1 }) }}</span>
         </div>
       </div>
 
@@ -55,24 +59,41 @@
 
 <script setup>
 // Navy profile header of the user area (design: ProfileHeader artboard).
-// Level, XP, streak and best rank come in later phases; until then they are
-// left out (props default to null).
+// Level and XP come from the achievements (Phase 4), streak and best rank
+// from the dashboard; whatever is null is left out (visitors see only the
+// level). The subtitle is the chosen title (Gold tiers), else the role.
 
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { avatarUrl } from '@/settings/avatars'
+import { SETTING_OPTIONS, DEFAULTS } from '@/settings/account'
 
 const props = defineProps({
   user: { type: Object, required: true },
   loading: { type: Boolean, default: false },
   solvedTotal: { type: Number, default: 0 },
   level: { type: Number, default: null },
-  // { current, next } XP towards the next level
+  // { current, start, next }: total XP, XP where this level began and where
+  // the next one begins
   xp: { type: Object, default: null },
   streak: { type: Number, default: null },
   bestRank: { type: Number, default: null }
 })
 
 const { t, locale } = useI18n()
+
+const number = n => Number(n || 0).toLocaleString(locale.value)
+const xpPercent = computed(() => {
+  const { current, start = 0, next } = props.xp || {}
+  return next > start ? Math.max(0, Math.min(100, ((current - start) / (next - start)) * 100)) : 0
+})
+const subtitle = computed(() => (SETTING_OPTIONS.titles.includes(props.user.titleKey)
+  ? t(`userArea.achievements.titles.${props.user.titleKey}`)
+  : props.user.role || ''))
+
+// Chosen in Settings › Profil (shared/userSettings.json).
+const headerBg = computed(() => SETTING_OPTIONS.headerColors[props.user.headerColor] ||
+  SETTING_OPTIONS.headerColors[DEFAULTS.headerColor])
 
 // Stored values stay German; only the displayed text is translated.
 const GENDER_KEYS = { 'Männlich': 'male', 'Weiblich': 'female', 'Divers': 'diverse' }
@@ -95,7 +116,7 @@ const PATTERN = [
 
 <style lang="scss" scoped>
 .profile-header {
-  background: #262664;
+  background: var(--header-bg, #262664);
   color: #fff;
   position: relative;
   overflow: hidden;
@@ -128,7 +149,7 @@ const PATTERN = [
   width: 104px;
   height: 104px;
   border-radius: 50%;
-  background: #f4f2fb;
+  background: var(--lv-bg, #f4f2fb);
   border: 4px solid #a48ced;
   display: flex;
   align-items: center;
@@ -136,7 +157,7 @@ const PATTERN = [
   overflow: hidden;
   box-sizing: border-box;
 
-  img { width: 72px; height: 72px; }
+  img { width: 100%; height: 100%; object-fit: cover; }
 }
 
 .level-badge {
@@ -151,7 +172,7 @@ const PATTERN = [
   padding: 2px 10px;
   border-radius: 999px;
   white-space: nowrap;
-  border: 2px solid #262664;
+  border: 2px solid var(--header-bg, #262664);
 }
 
 .identity {
@@ -178,7 +199,7 @@ const PATTERN = [
     overflow-wrap: anywhere;
   }
 
-  .subtitle { font-size: 15px; font-weight: 600; color: #cfc4f7; }
+  .header-sub { font-size: 15px; font-weight: 600; color: #cfc4f7; }
 }
 
 .pills {
@@ -234,7 +255,7 @@ const PATTERN = [
 
 @media (max-width: 600px) {
   .header-row { padding-top: 20px; padding-bottom: 20px; gap: 16px; }
-  .avatar-circle { width: 80px; height: 80px; img { width: 54px; height: 54px; } }
+  .avatar-circle { width: 80px; height: 80px; }
   .name-row h1 { font-size: 26px; }
 }
 </style>

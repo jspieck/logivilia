@@ -84,10 +84,10 @@ defineProps({
     margin: 0;
     padding: 10px 14px;
     border-left: 4px solid var(--accent, #2563eb);
-    background: #eff6ff;
+    background: var(--lv-accent-soft, #eff6ff);
     border-radius: 0 8px 8px 0;
     font-weight: 600;
-    color: #1e3a8a;
+    color: var(--lv-accent-text, #1e3a8a);
   }
 }
 

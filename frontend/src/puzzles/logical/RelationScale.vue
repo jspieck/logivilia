@@ -374,8 +374,8 @@ const startDrag = (event, token) => {
   white-space: nowrap;
   pointer-events: none;
 
-  &.ok { background: #e3f5ec; color: #146c4a; }
-  &.bad { background: #fdecec; color: #a12a2a; }
+  &.ok { background: var(--lv-success-soft, #e3f5ec); color: var(--lv-success-text, #146c4a); }
+  &.bad { background: var(--lv-danger-soft, #fdecec); color: var(--lv-danger-text, #a12a2a); }
 }
 
 .slot {
@@ -397,7 +397,7 @@ const startDrag = (event, token) => {
     height: 18px;
     border-radius: 50%;
     box-sizing: border-box;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
     border: 2px solid #c9c4da;
     transition: background-color 0.15s, border-color 0.15s;
   }
@@ -405,7 +405,7 @@ const startDrag = (event, token) => {
   .slot-label {
     font-size: 13px;
     font-weight: 700;
-    color: #3d3a52;
+    color: var(--lv-text, #3d3a52);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -466,7 +466,7 @@ const startDrag = (event, token) => {
 .scale-note {
   margin: 0;
   font-size: 12px;
-  color: #8b879e;
+  color: var(--lv-muted, #8b879e);
 }
 
 .tray {
@@ -478,7 +478,7 @@ const startDrag = (event, token) => {
   padding: 10px 12px;
   border: 1.5px dashed transparent;
   border-radius: 12px;
-  background: #f6f5fa;
+  background: var(--lv-surface-2, #f6f5fa);
   transition: border-color 0.15s;
 
   &.target { border-color: #7957d5; }
@@ -492,7 +492,7 @@ const startDrag = (event, token) => {
 
   .tray-empty {
     font-size: 13px;
-    color: #8b879e;
+    color: var(--lv-muted, #8b879e);
   }
 }
 
@@ -516,11 +516,11 @@ const startDrag = (event, token) => {
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    background: #f1eff7;
-    color: #55526a;
+    background: var(--lv-surface-3, #f1eff7);
+    color: var(--lv-muted, #55526a);
   }
 
-  .ok .state-badge { background: #e3f5ec; color: #146c4a; }
-  .bad .state-badge { background: #fdecec; color: #a12a2a; }
+  .ok .state-badge { background: var(--lv-success-soft, #e3f5ec); color: var(--lv-success-text, #146c4a); }
+  .bad .state-badge { background: var(--lv-danger-soft, #fdecec); color: var(--lv-danger-text, #a12a2a); }
 }
 </style>

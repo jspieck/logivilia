@@ -1,19 +1,26 @@
-// Fields of a user that may be sent to the logged-in user themself.
-// Never include password, resetPasswordToken, resetPasswordExpires or
-// emailVerificationToken.
+// What of a user is sent to whom.
+// Never include password, resetPasswordToken, resetPasswordExpires,
+// emailVerificationToken or sessionsRevokedAt.
+
+const { settingsOf } = require('./userSettings');
+
+// Fields the logged-in user gets about themself (plus all settings).
 const PRIVATE_FIELDS = [
-  'id', 'email', 'emailVerified', 'username', 'role', 'gender', 'bio', 'birthyear',
-  'userImageId', 'city', 'joined'
+  'id', 'email', 'emailVerified', 'pendingEmail', 'passwordChangedAt', 'username', 'role',
+  'gender', 'bio', 'birthyear', 'userImageId', 'city', 'joined'
 ];
 
-// Fields of a user that anyone may see on a public profile.
-const PUBLIC_FIELDS = PRIVATE_FIELDS.filter(f => f !== 'email' && f !== 'emailVerified');
+// Fields anyone may see on a public profile, before the privacy flags.
+const PUBLIC_FIELDS = ['id', 'username', 'role', 'gender', 'bio', 'birthyear', 'userImageId', 'city', 'joined'];
+
+// Privacy flag → field it hides when off.
+const HIDDEN_BY = { city: 'city', gender: 'gender', age: 'birthyear' };
 
 function pick (user, fields) {
   const source = typeof user.toJSON === 'function' ? user.toJSON() : user;
   const result = {};
   for (const field of fields) {
-    result[field] = source[field];
+    result[field] = source[field] === undefined ? null : source[field];
   }
   if ('emailVerified' in result) {
     // MySQL returns BOOLEAN columns as 0/1.
@@ -22,7 +29,17 @@ function pick (user, fields) {
   return result;
 }
 
-module.exports = {
-  ownUser: user => pick(user, PRIVATE_FIELDS),
-  publicUser: user => pick(user, PUBLIC_FIELDS)
-};
+function ownUser (user) {
+  return { ...pick(user, PRIVATE_FIELDS), ...settingsOf(user) };
+}
+
+function publicUser (user) {
+  const { avatar, headerColor, titleKey, favoriteType, privacy } = settingsOf(user);
+  const result = { ...pick(user, PUBLIC_FIELDS), avatar, headerColor, titleKey, favoriteType };
+  for (const [flag, field] of Object.entries(HIDDEN_BY)) {
+    if (!privacy[flag]) result[field] = null;
+  }
+  return result;
+}
+
+module.exports = { ownUser, publicUser };

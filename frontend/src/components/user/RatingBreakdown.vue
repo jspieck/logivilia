@@ -45,7 +45,7 @@ const starLine = computed(() => {
 
 .rating { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
 .rating-value { font-size: 44px; font-weight: 800; line-height: 1; }
-.rating-stars { color: #7a5200; font-weight: 700; }
+.rating-stars { color: var(--lv-warning-text, #7a5200); font-weight: 700; }
 .rating-bars { flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; }
 
 .rating-row {
@@ -56,7 +56,7 @@ const starLine = computed(() => {
   font-size: 13px;
 }
 
-.track { height: 10px; background: #ece9f6; border-radius: 999px; overflow: hidden; }
+.track { height: 10px; background: var(--lv-surface-3, #ece9f6); border-radius: 999px; overflow: hidden; }
 .fill { height: 100%; background: ua.$ua-amber; }
 .count { text-align: right; }
 .small { font-size: 13px; }

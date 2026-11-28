@@ -4,6 +4,7 @@
 
 const { Op } = require('sequelize');
 const { Puzzle, PuzzleRating, PuzzleSolve, PuzzleProgress, PuzzleDraft, sequelize } = require('../models');
+const { awardSafely } = require('../utils/achievements');
 const { getPlugin, isPuzzleType } = require('../puzzles');
 const { publicPuzzle, listPuzzle, puzzleData, pickFields, EDITABLE_COMMON_FIELDS } = require('../utils/puzzleView');
 const { sendError } = require('../utils/apiError');
@@ -497,6 +498,11 @@ module.exports = {
         await solve.update({ bestSeconds: seconds });
       }
       await PuzzleProgress.destroy({ where });
+      // New tiers for the solver; a first solve also counts for the author.
+      await awardSafely([
+        [req.user.id, ['play']],
+        ...(created && puzzle.UserId && puzzle.UserId !== req.user.id ? [[puzzle.UserId, ['creator']]] : [])
+      ]);
       res.send({
         solved: true,
         firstSolve: created,
@@ -609,6 +615,11 @@ module.exports = {
       if (!created && entry.rating !== rating) {
         await entry.update({ rating });
       }
+      // Kritiker for the rater, Sternekoch for the author.
+      await awardSafely([
+        [req.user.id, ['community']],
+        ...(puzzle.UserId && puzzle.UserId !== req.user.id ? [[puzzle.UserId, ['creator']]] : [])
+      ]);
       res.send({ rating });
     } catch (err) {
       console.error(err);

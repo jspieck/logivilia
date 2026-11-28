@@ -293,7 +293,7 @@ watch(email, (newValue) => {
   display: flex;
   width: 1000px;
   max-width: 100%;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--lv-surface, rgba(255, 255, 255, 0.9));
   backdrop-filter: blur(10px);
   border-radius: 16px;
   overflow: hidden;
@@ -401,7 +401,7 @@ watch(email, (newValue) => {
 .benefits li i {
   margin-right: 10px;
   color: #4caf50;
-  background: white;
+  background: var(--lv-surface, #ffffff);
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -416,14 +416,14 @@ watch(email, (newValue) => {
   font-size: 2rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
-  color: #333;
+  color: var(--lv-text, #333333);
   background: linear-gradient(135deg, #6e8efb, #a777e3);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .register-subtitle {
-  color: #666;
+  color: var(--lv-muted, #666666);
   margin-bottom: 2rem;
 }
 
@@ -436,7 +436,7 @@ watch(email, (newValue) => {
   display: block;
   margin-bottom: 0.5rem;
   font-weight: 500;
-  color: #555;
+  color: var(--lv-muted, #555555);
 }
 
 .input-wrapper {
@@ -456,18 +456,18 @@ watch(email, (newValue) => {
   width: 100%;
   padding: 17px;
   padding-left: 45px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--lv-border, #dddddd);
   border-radius: 8px;
   font-size: 1rem;
   transition: all 0.3s;
-  background: rgba(255, 255, 255, 0.8);
+  background: var(--lv-surface-2, rgba(255, 255, 255, 0.8));
 }
 
 .input-wrapper input:focus {
   border-color: #6e8efb;
   box-shadow: 0 0 0 3px rgba(110, 142, 251, 0.2);
   outline: none;
-  background: white;
+  background: var(--lv-surface, #ffffff);
 }
 
 .input-wrapper input:focus + i {
@@ -522,7 +522,7 @@ watch(email, (newValue) => {
 
 .strength-meter {
   height: 4px;
-  background-color: #eee;
+  background-color: var(--lv-surface-3, #eeeeee);
   border-radius: 2px;
   margin-bottom: 0.5rem;
   overflow: hidden;
@@ -542,7 +542,7 @@ watch(email, (newValue) => {
 .password-requirements {
   margin-top: 0.8rem;
   font-size: 0.8rem;
-  color: #666;
+  color: var(--lv-muted, #666666);
 }
 
 .requirement {
@@ -583,8 +583,8 @@ watch(email, (newValue) => {
 }
 
 .success-message {
-  background-color: #e8f5e9;
-  color: #2e7d32;
+  background-color: var(--lv-success-soft, #e8f5e9);
+  color: var(--lv-success-text, #2e7d32);
   padding: 1rem;
   border-radius: 8px;
   margin-top: 1rem;
@@ -601,7 +601,7 @@ watch(email, (newValue) => {
 .login-link {
   text-align: center;
   margin-top: 1.5rem;
-  color: #666;
+  color: var(--lv-muted, #666666);
 }
 
 .login-link a {

@@ -35,6 +35,8 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log('Database connected successfully');
     await migrateOrRefuse();
+    // Weekly e-mail to followers about new puzzles (checks hourly).
+    require('./backend/utils/followMails').start();
 
     return new Promise((resolve, reject) => {
       const server = app.listen(PORT, () => {

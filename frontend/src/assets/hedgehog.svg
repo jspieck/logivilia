@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Avatar "Igel": two tones on a square, like bear.svg / cat.svg / chicken.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#f1e3c8"/>
+  <path fill="#6e4a26" d="M 56,330 L 64,272 L 30,250 L 82,222 L 66,170 L 122,170 L 120,112 L 172,134 L 194,78 L 236,116 L 268,64 L 296,116 L 342,80 L 352,136 L 406,118 L 396,174 L 452,176 L 426,226 L 474,254 L 432,280 L 444,330 Z"/>
+  <path fill="#6e4a26" stroke="#f1e3c8" stroke-width="10" d="M 250,236 C 340,236 386,288 386,340 C 386,400 324,448 250,448 C 176,448 114,400 114,340 C 114,288 160,236 250,236 Z"/>
+  <ellipse fill="#f1e3c8" cx="200" cy="318" rx="16" ry="17"/>
+  <ellipse fill="#f1e3c8" cx="300" cy="318" rx="16" ry="17"/>
+  <path fill="#f1e3c8" d="M 214,376 C 214,352 286,352 286,376 C 286,398 266,410 250,410 C 234,410 214,398 214,376 Z"/>
+  <ellipse fill="#6e4a26" cx="250" cy="372" rx="17" ry="12"/>
+</svg>

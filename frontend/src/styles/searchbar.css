@@ -1,5 +1,5 @@
 .autocomplete-input {
-  border: 1px solid #eee;
+  border: 1px solid var(--lv-border, #eeeeee);
   border-radius: 8px;
   width: 100%;
   padding: 12px 12px 12px 48px;
@@ -8,14 +8,14 @@
   line-height: 1.5;
   flex: 1;
   height: 40px;
-  background-color: #eee;
+  background-color: var(--lv-surface-3, #eeeeee);
   background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTEiIGN5PSIxMSIgcj0iOCIvPjxwYXRoIGQ9Ik0yMSAyMWwtNC00Ii8+PC9zdmc+");
   background-repeat: no-repeat;
   background-position: 12px;
 }
 .autocomplete-input:focus,
 .autocomplete-input[aria-expanded="true"] {
-  background-color: #fff;
+  background-color: var(--lv-surface, #ffffff);
   outline: none;
 }
 [data-position="below"] .autocomplete-input[aria-expanded="true"] {
@@ -42,12 +42,12 @@
 }
 .autocomplete-result-list {
   margin: 0;
-  border: 1px solid #eee;
+  border: 1px solid var(--lv-border, #eeeeee);
   padding: 0;
   box-sizing: border-box;
   max-height: 296px;
   overflow-y: auto;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   list-style: none;
   z-index: 10;
 }

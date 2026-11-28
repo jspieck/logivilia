@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Avatar "Eule": two tones on a square, like bear.svg / cat.svg / chicken.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#e2d8f7"/>
+  <path fill="#4f3a86" d="M 118,92 L 196,150 L 128,190 Z"/>
+  <path fill="#4f3a86" d="M 382,92 L 304,150 L 372,190 Z"/>
+  <path fill="#4f3a86" d="M 250,118 C 352,118 410,196 410,292 C 410,392 340,458 250,458 C 160,458 90,392 90,292 C 90,196 148,118 250,118 Z"/>
+  <circle fill="#e2d8f7" cx="186" cy="248" r="62"/>
+  <circle fill="#e2d8f7" cx="314" cy="248" r="62"/>
+  <circle fill="#4f3a86" cx="194" cy="252" r="26"/>
+  <circle fill="#4f3a86" cx="306" cy="252" r="26"/>
+  <path fill="#e2d8f7" d="M 230,300 L 270,300 L 250,338 Z"/>
+  <g fill="none" stroke="#e2d8f7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 204,372 L 222,388 L 240,372"/>
+    <path d="M 260,372 L 278,388 L 296,372"/>
+    <path d="M 232,404 L 250,420 L 268,404"/>
+  </g>
+</svg>

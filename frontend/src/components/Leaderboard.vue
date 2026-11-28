@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { avatarUrl } from '@/settings/avatars'
 import UserService from '@/services/UserService'
 
 const router = useRouter()
@@ -66,7 +67,7 @@ const formatNumber = (num) => {
           >
             <div class="rank-badge">{{ formatNumber(index + 1) }}</div>
             <div class="user-info">
-              <img class="avatar" src="@/assets/bear.svg" :alt="user.username">
+              <img class="avatar" :src="avatarUrl(user.avatar)" :alt="user.username">
               <span class="username">{{ user.username }}</span>
             </div>
             <div class="score">
@@ -105,7 +106,7 @@ const formatNumber = (num) => {
           >
             <div class="rank-badge">{{ formatNumber(index + 1) }}</div>
             <div class="user-info">
-              <img class="avatar" src="@/assets/bear.svg" :alt="user.username">
+              <img class="avatar" :src="avatarUrl(user.avatar)" :alt="user.username">
               <span class="username">{{ user.username }}</span>
             </div>
             <div class="score">
@@ -144,7 +145,7 @@ const formatNumber = (num) => {
           >
             <div class="rank-badge">{{ formatNumber(index + 1) }}</div>
             <div class="user-info">
-              <img class="avatar" src="@/assets/bear.svg" :alt="user.username">
+              <img class="avatar" :src="avatarUrl(user.avatar)" :alt="user.username">
               <span class="username">{{ user.username }}</span>
             </div>
             <div class="score">
@@ -172,7 +173,7 @@ const formatNumber = (num) => {
   text-align: center;
   margin-bottom: 48px;
   font-size: 36px;
-  color: #1a1a1a;
+  color: var(--lv-text, #1a1a1a);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -191,7 +192,7 @@ const formatNumber = (num) => {
 }
 
 .ranking-card {
-  background: white;
+  background: var(--lv-surface, #ffffff);
   border-radius: 24px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   overflow: hidden;
@@ -205,7 +206,7 @@ const formatNumber = (num) => {
 }
 
 .card-header {
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  background: var(--lv-surface-2, linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%));
   padding: 24px;
   display: flex;
   align-items: center;
@@ -213,7 +214,7 @@ const formatNumber = (num) => {
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
 
   .header-icon {
-    background: white;
+    background: var(--lv-surface, #ffffff);
     width: 48px;
     height: 48px;
     border-radius: 16px;
@@ -233,12 +234,12 @@ const formatNumber = (num) => {
       margin: 0;
       font-size: 20px;
       font-weight: 600;
-      color: #1a1a1a;
+      color: var(--lv-text, #1a1a1a);
     }
 
     .subtitle {
       font-size: 14px;
-      color: #666;
+      color: var(--lv-muted, #666666);
       margin-top: 4px;
     }
   }
@@ -256,10 +257,10 @@ const formatNumber = (num) => {
   margin-bottom: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-  background: #f8f9fa;
+  background: var(--lv-surface-2, #f8f9fa);
 
   &:hover {
-    background: #e9ecef;
+    background: var(--lv-surface-3, #e9ecef);
     transform: translateX(4px);
   }
 
@@ -286,8 +287,8 @@ const formatNumber = (num) => {
   justify-content: center;
   font-weight: 600;
   font-size: 16px;
-  background: #e9ecef;
-  color: #666;
+  background: var(--lv-surface-3, #e9ecef);
+  color: var(--lv-muted, #666666);
 }
 
 .user-info {
@@ -306,7 +307,7 @@ const formatNumber = (num) => {
 
   .username {
     font-weight: 500;
-    color: #1a1a1a;
+    color: var(--lv-text, #1a1a1a);
   }
 }
 
@@ -321,7 +322,7 @@ const formatNumber = (num) => {
 
   .score-label {
     font-size: 12px;
-    color: #666;
+    color: var(--lv-muted, #666666);
     margin-left: 4px;
   }
 }

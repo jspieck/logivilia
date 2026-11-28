@@ -1,11 +1,14 @@
 const passport = require('passport');
 const {User} = require('./models');
+const { checkToken } = require('./utils/sessions');
 
 const JwtStrategy = require('passport-jwt').Strategy;
 const ExtractJwt = require('passport-jwt').ExtractJwt;
 
 const config = require('./config/config');
 
+// The token carries the user id and the session id (utils/sessions.js). A
+// token whose session was signed out is rejected like an invalid one.
 passport.use(
   new JwtStrategy({
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -20,6 +23,12 @@ passport.use(
       if (!user) {
         return done(new Error(), false);
       }
+      const session = await checkToken(jwtPayload, user);
+      if (session === false) {
+        return done(null, false);
+      }
+      // Not a column: which session this request belongs to ("Dieses Gerät").
+      user.sessionId = session ? session.id : null;
       return done(null, user);
     } catch(err) {
       return done(new Error(), false);

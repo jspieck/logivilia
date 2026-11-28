@@ -14,6 +14,8 @@ const AdminController = require('./controllers/AdminController');
 const DraftController = require('./controllers/DraftController');
 const UserAreaController = require('./controllers/UserAreaController');
 const CreatorController = require('./controllers/CreatorController');
+const AccountController = require('./controllers/AccountController');
+const ProfileController = require('./controllers/ProfileController');
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const loginLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 10 });
@@ -26,6 +28,8 @@ const verifyLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 10 });
 // Each resend is an e-mail, so it gets its own small budget.
 const resendLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 3 });
 const deleteAccountLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 5 });
+// Password and e-mail changes check the current password.
+const accountLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 10 });
 // The check endpoint answers "is this grid correct?", so it is limited to
 // keep it from being used to brute-force small puzzles.
 const checkLimiter = rateLimit({ windowMs: 60 * 1000, max: 30 });
@@ -33,6 +37,9 @@ const checkLimiter = rateLimit({ windowMs: 60 * 1000, max: 30 });
 const progressLimiter = rateLimit({ windowMs: 60 * 1000, max: 120 });
 // Editors autosave drafts a few seconds after each change.
 const draftLimiter = rateLimit({ windowMs: 60 * 1000, max: 60 });
+// Following is a click; reports reach the Admins.
+const followLimiter = rateLimit({ windowMs: 60 * 1000, max: 30 });
+const reportLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 5 });
 
 module.exports = () => {
   const router = express.Router();
@@ -74,6 +81,12 @@ module.exports = () => {
   router.get('/admin/review',
     isAuthenticated,
     AdminController.reviewQueue);
+  router.get('/admin/reports',
+    isAuthenticated,
+    AdminController.reports);
+  router.post('/admin/reports/:reportId/handled',
+    isAuthenticated,
+    AdminController.handleReport);
   router.post('/admin/puzzles/:puzzleId/review',
     isAuthenticated,
     AdminController.review);
@@ -109,6 +122,36 @@ module.exports = () => {
 
   // User area (docs/USER_AREA_PLAN.md). "me/dashboard" is registered before
   // ":userId"; who may see stats and solves is decided in utils/userPrivacy.js.
+  // Own account (Settings › Konto & Sicherheit), before ":userId" too.
+  router.get('/users/me',
+    isAuthenticated,
+    AccountController.me);
+  router.get('/users/me/data',
+    isAuthenticated,
+    AccountController.dataSummary);
+  router.post('/users/me/password',
+    accountLimiter,
+    isAuthenticated,
+    AccountController.changePassword);
+  router.post('/users/me/email',
+    accountLimiter,
+    isAuthenticated,
+    AccountController.changeEmail);
+  router.delete('/users/me/email',
+    isAuthenticated,
+    AccountController.cancelEmailChange);
+  router.get('/users/me/sessions',
+    isAuthenticated,
+    AccountController.sessions);
+  router.delete('/users/me/sessions',
+    isAuthenticated,
+    AccountController.revokeAllSessions);
+  router.delete('/users/me/sessions/:sessionId',
+    isAuthenticated,
+    AccountController.revokeSession);
+  router.get('/users/me/following',
+    isAuthenticated,
+    ProfileController.following);
   router.get('/users/me/dashboard',
     isAuthenticated,
     UserAreaController.dashboard);
@@ -118,12 +161,34 @@ module.exports = () => {
   router.get('/users/:userId/solves',
     isAuthenticated,
     UserAreaController.solves);
+  router.get('/users/:userId/achievements',
+    isAuthenticated,
+    UserAreaController.achievements);
 
-  // User Pages
+  // Public profile (login optional), "Du vs. X", follow and report
+  // (controllers/ProfileController.js, user area Phase 5).
   router.get('/users/:userId',
-    UserController.show);
+    ProfileController.show);
+  router.get('/users/:userId/compare',
+    isAuthenticated,
+    ProfileController.compare);
+  router.post('/users/:userId/follow',
+    followLimiter,
+    isAuthenticated,
+    ProfileController.follow);
+  router.delete('/users/:userId/follow',
+    followLimiter,
+    isAuthenticated,
+    ProfileController.unfollow);
+  router.get('/users/:userId/followers',
+    isAuthenticated,
+    ProfileController.followers);
+  router.post('/users/:userId/report',
+    reportLimiter,
+    isAuthenticated,
+    ProfileController.report);
 
-  // Update bio, age and co
+  // Profile and settings (validated in utils/userSettings.js)
   router.patch('/users/:userId',
     isAuthenticated,
     UserController.update);

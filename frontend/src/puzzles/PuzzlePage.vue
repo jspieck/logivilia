@@ -95,6 +95,7 @@ import DifficultyIndicator from '@/components/DifficultyIndicator.vue'
 import StarRating from '@/components/StarRating.vue'
 import { getPuzzleType, editPath } from './index'
 import { readListQuery, listContext, toApiParams } from './listQuery'
+import { settingsOf } from '@/settings/account'
 import { rememberPuzzle, forgetPuzzle } from './recentPuzzle'
 import { trackProgress, flushAll, localBest, recordLocalBest, formatTime } from './engine/progress'
 import { queueSolve, isOfflineError, onSolveSynced } from './engine/pendingSolves'
@@ -121,7 +122,8 @@ const offlineResult = ref(null)
 const nextId = ref(undefined)
 // Filters and sort of the overview the player came from (in the URL), so
 // "next puzzle" continues in that list; empty: ID order.
-const listQuery = computed(() => listContext(route.query))
+const listOpts = () => ({ hideSolved: Boolean(store.isUserLoggedIn && settingsOf(store.user).preferences.hideSolved) })
+const listQuery = computed(() => listContext(route.query, listOpts()))
 
 const puzzleType = computed(() => getPuzzleType(puzzle.value.type))
 // Admins and the author may see the stored data (e.g. a logic puzzle's rules).
@@ -298,7 +300,7 @@ const loadNext = async () => {
   if (!puzzle.value || nextId.value !== undefined) return
   const id = puzzle.value.id
   try {
-    const { data } = await PuzzleService.next(id, toApiParams(readListQuery(route.query), store.isUserLoggedIn))
+    const { data } = await PuzzleService.next(id, toApiParams(readListQuery(route.query, listOpts()), store.isUserLoggedIn))
     if (puzzle.value && puzzle.value.id === id) nextId.value = data.id
   } catch (error) {
     console.error('Error loading the next puzzle:', error)
@@ -336,18 +338,18 @@ onUnmounted(() => flushAll())
   margin-bottom: 16px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: #f5f3ff;
+  background: var(--lv-accent-soft, #f5f3ff);
   border: 1px solid #ddd6fe;
 
-  &.is-pending { background: #fffbeb; border-color: #fde68a; }
-  &.is-rejected { background: #fef2f2; border-color: #fecaca; }
+  &.is-pending { background: var(--lv-warning-soft, #fffbeb); border-color: #fde68a; }
+  &.is-rejected { background: var(--lv-danger-soft, #fef2f2); border-color: var(--lv-danger-border, #fecaca); }
 
   .owner-status {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    color: #374151;
+    color: var(--lv-text, #374151);
   }
 
   .owner-actions {
@@ -369,12 +371,12 @@ onUnmounted(() => flushAll())
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
-  background: #ede9fe;
+  background: var(--lv-accent-soft, #ede9fe);
   color: #5b21b6;
 
-  &.is-pending { background: #fef3c7; color: #92400e; }
-  &.is-rejected { background: #fee2e2; color: #991b1b; }
-  &.is-published { background: #dcfce7; color: #166534; }
+  &.is-pending { background: var(--lv-warning-soft, #fef3c7); color: var(--lv-warning-text, #92400e); }
+  &.is-rejected { background: var(--lv-danger-soft, #fee2e2); color: var(--lv-danger-text, #991b1b); }
+  &.is-published { background: var(--lv-success-soft, #dcfce7); color: var(--lv-success-text, #166534); }
 }
 
 .puzzle-header {
@@ -390,7 +392,7 @@ onUnmounted(() => flushAll())
 }
 
 .puzzle-body {
-  background: white;
+  background: var(--lv-surface, #ffffff);
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   padding: 20px;
@@ -399,7 +401,7 @@ onUnmounted(() => flushAll())
 .rating-section {
   margin: 20px 0;
   padding-top: 20px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--lv-border, #eeeeee);
 
   h3 {
     font-size: 20px;
@@ -407,7 +409,7 @@ onUnmounted(() => flushAll())
   }
 
   .login-message {
-    color: #666;
+    color: var(--lv-muted, #666666);
   }
 }
 
@@ -418,11 +420,11 @@ onUnmounted(() => flushAll())
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #2e7d32;
+    color: var(--lv-success-text, #2e7d32);
   }
 
   .already-solved {
-    color: #666;
+    color: var(--lv-muted, #666666);
     font-style: italic;
   }
 
@@ -436,7 +438,7 @@ onUnmounted(() => flushAll())
     }
 
     .all-solved {
-      color: #2e7d32;
+      color: var(--lv-success-text, #2e7d32);
     }
   }
 
@@ -445,7 +447,7 @@ onUnmounted(() => flushAll())
     align-items: center;
     gap: 8px;
     margin-top: 6px;
-    color: #374151;
+    color: var(--lv-text, #374151);
     font-variant-numeric: tabular-nums;
   }
 

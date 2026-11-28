@@ -1,4 +1,5 @@
-const {CommentUpvote} = require('../models');
+const { CommentUpvote, Comment } = require('../models');
+const { awardSafely } = require('../utils/achievements');
 const { sendError } = require('../utils/apiError');
 
 module.exports = {
@@ -22,7 +23,11 @@ module.exports = {
         CommentId: parseInt(req.params.commentId, 10),
         UserId: req.user.id
       });
-      console.log(upvote);
+      // Guter Tipp for the comment's author.
+      const comment = await Comment.findByPk(upvote.CommentId, { attributes: ['UserId'] });
+      if (comment && comment.UserId !== req.user.id) {
+        await awardSafely([[comment.UserId, ['community']]]);
+      }
       res.send(upvote);
     } catch (err) {
       console.log(err);

@@ -715,7 +715,7 @@ onBeforeUnmount(() => {
   }
 
   .fix-text { flex: 1; }
-  .apply { background: #e8f0fe; color: #1e40af; font-weight: 600; }
+  .apply { background: #e8f0fe; color: var(--lv-accent-text, #1e40af); font-weight: 600; }
 }
 
 .fix-swatch {

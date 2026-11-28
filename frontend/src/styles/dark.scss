@@ -1,0 +1,178 @@
+// Dark mode for the whole site (Settings › Rätsel-Einstellungen › Darstellung,
+// the sun/moon button in the navbar; src/settings/theme.js sets
+// <html data-theme="dark">).
+//
+// How it works: component styles use theme tokens with their light colour as
+// fallback, e.g. `color: var(--lv-heading, #262664)`. The tokens are defined
+// only here, so light mode keeps exactly its old colours. This file defines
+// the dark values and darkens the parts that come from Bulma and Oruga.
+// Brand colours (navy header, purple buttons, amber) and puzzle colours stay.
+//
+// New styles: use a token instead of a plain colour for text, surfaces and
+// borders – see the list below.
+
+$bg: #121226;
+$surface: #1c1c35;
+$surface-2: #22223f;
+$surface-3: #2a2a4b;
+$border: #34345a;
+$border-strong: #4a4a74;
+$text: #dcdbee;
+$heading: #ecebff;
+$muted: #a7a6c4;
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --lv-bg: #{$bg};
+  --lv-surface: #{$surface};
+  --lv-surface-2: #{$surface-2};
+  --lv-surface-3: #{$surface-3};
+  --lv-surface-hover: #26264a;
+  --lv-border: #{$border};
+  --lv-border-soft: #2b2b4b;
+  --lv-border-strong: #{$border-strong};
+  --lv-heading: #{$heading};
+  --lv-text: #{$text};
+  --lv-text-soft: #c9c8de;
+  --lv-muted: #{$muted};
+  --lv-accent-soft: #2f2a5c;
+  --lv-bar-soft: #4a3f86;
+  --lv-accent-text: #bba9f7;
+  --lv-success-soft: #16382a;
+  --lv-success-text: #86dcae;
+  --lv-warning-soft: #3b3016;
+  --lv-warning-text: #f3ca73;
+  --lv-danger-soft: #3a1d22;
+  --lv-danger-border: #6e2c33;
+  --lv-danger-text: #ff9d92;
+
+  // Puzzle boards (puzzles/engine/board.scss) keep their own variables.
+  --line: #5a5a80;
+  --line-strong: #c9c8e6;
+  --clue-bg: #{$surface-2};
+
+  background: $bg;
+  color: $text;
+
+  body { background: $bg; color: $text; }
+
+  // Page frame (App.vue)
+  #app { color: $text; }
+  .body { background-color: $bg; background-image: none; }
+  h1, h2, h3, h4, h5, h6 { color: $heading; }
+  a { color: #a88cf0; }
+  a:hover { color: #cbbcff; }
+  strong { color: inherit; }
+  hr { background-color: $border; }
+  ::placeholder { color: #7c7b98; }
+
+  // Bulma 0.9 base
+  .title, .subtitle, .label, .content h1, .content h2, .content h3, .content h4 { color: $heading; }
+  .content, .content p, .content li { color: $text; }
+  .box, .card, .panel, .message-body, .modal-card-body, .dropdown-content, .navbar-dropdown {
+    background-color: $surface;
+    color: $text;
+  }
+  .box, .card { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.25); }
+  .card-header, .card-footer, .modal-card-head, .modal-card-foot { background-color: $surface-2; border-color: $border; }
+  .card-header-title, .modal-card-title { color: $heading; }
+
+  .navbar, .navbar-menu { background-color: $surface; }
+  .navbar-item, .navbar-link { color: $text; }
+  a.navbar-item:hover, .navbar-link:hover, a.navbar-item.is-active,
+  .navbar-item.has-dropdown:hover .navbar-link, .navbar-item.has-dropdown.is-active .navbar-link,
+  .navbar-dropdown a.navbar-item:hover {
+    background-color: $surface-3;
+    color: $heading;
+  }
+  .navbar-link:not(.is-arrowless)::after { border-color: #a88cf0; }
+  .navbar-dropdown { border-top-color: $border; }
+  .navbar-burger { color: $text; }
+
+  .input, .textarea, .select select, .file-cta, .file-name {
+    background-color: $surface-2;
+    border-color: $border-strong;
+    color: $text;
+  }
+  .input[disabled], .textarea[disabled], .select select[disabled] { background-color: $surface-3; color: $muted; }
+  .select:not(.is-multiple):not(.is-loading)::after { border-color: #a88cf0; }
+  select, input, textarea { color-scheme: dark; }
+
+  .button:not(.is-primary):not(.is-info):not(.is-success):not(.is-warning):not(.is-danger):not(.is-link):not(.is-dark):not(.is-text) {
+    background-color: $surface-2;
+    border-color: $border-strong;
+    color: $text;
+
+    &:hover { background-color: $surface-3; border-color: #5d5d8a; color: $heading; }
+  }
+  .button.is-text { color: $text; }
+  .button.is-light { background-color: $surface-3; color: $text; }
+  .button.is-primary.is-light, .tag.is-primary.is-light { background-color: #2f2a5c; color: #bba9f7; }
+  .tag:not(body) { background-color: $surface-3; color: $text; }
+  .tag.is-success:not(.is-light) { background-color: #1f7a4d; color: #fff; }
+  .tag.is-danger.is-light { background-color: #3a1d22; color: #ff9d92; }
+  .tag.is-warning.is-light { background-color: #3b3016; color: #f3ca73; }
+  .tag.is-info.is-light { background-color: #182c45; color: #9ec9ff; }
+  .tag.is-success.is-light { background-color: #16382a; color: #86dcae; }
+
+  .notification:not([class*='is-']) { background-color: $surface-2; color: $text; }
+  .notification.is-light, .message { background-color: $surface-2; }
+  .message.is-warning .message-body, .notification.is-warning.is-light { background-color: #3b3016; color: #f3ca73; }
+  .message.is-danger .message-body, .notification.is-danger.is-light { background-color: #3a1d22; color: #ff9d92; }
+
+  th { color: $heading; }
+  .table { background-color: $surface; color: $text; }
+  .table th, .table td { border-color: $border; }
+  .table th, .table thead td, .table thead th { color: $heading; }
+  .table.is-striped tbody tr:not(.is-selected):nth-child(even) { background-color: $surface-2; }
+  .table.is-hoverable tbody tr:not(.is-selected):hover { background-color: $surface-3; }
+
+  .tabs a { color: $text; border-bottom-color: $border; }
+  .tabs ul { border-bottom-color: $border; }
+  .pagination-link, .pagination-next, .pagination-previous { background-color: $surface-2; border-color: $border-strong; color: $text; }
+  .pagination-link.is-current { background-color: #7957d5; border-color: #7957d5; color: #fff; }
+  .modal-background { background-color: rgba(5, 5, 15, 0.8); }
+  .footer { background-color: $surface; }
+  .has-text-grey, .has-text-grey-dark { color: $muted !important; }
+  .has-text-dark, .has-text-black { color: $heading !important; }
+  .has-background-white, .has-background-light, .has-background-white-ter { background-color: $surface !important; }
+
+  // Oruga (theme-oruga) – tables, dropdowns, modals, notifications, inputs
+  .o-table, .o-table__wrapper, .o-table__th, .o-table__td { background-color: $surface; color: $text; border-color: $border; }
+  .o-table__th { color: $heading; }
+  .o-table__tr:hover > .o-table__td { background-color: $surface-2; }
+  .o-table__th--sortable:hover { background-color: $surface-2; }
+  .o-drop__menu, .o-dropdown__menu { background-color: $surface; border-color: $border; color: $text; }
+  .o-drop__item, .o-dropdown__item { color: $text; }
+  .o-drop__item:hover, .o-dropdown__item:hover, .o-drop__item--active, .o-dropdown__item--active { background-color: $surface-3; color: $heading; }
+  .o-modal__content { background-color: $surface; color: $text; }
+  .o-modal__overlay { background-color: rgba(5, 5, 15, 0.8); }
+  .o-input, .o-input__textarea, .o-select, .o-input-iconspace-left { background-color: $surface-2; border-color: $border-strong; color: $text; }
+  .o-field__label { color: $heading; }
+  .o-pag__link, .o-pagination__link { background-color: $surface-2; border-color: $border-strong; color: $text; }
+  .o-pag__link--current, .o-pagination__link--current { background-color: #7957d5; border-color: #7957d5; color: #fff; }
+
+  // Autocomplete search (styles/searchbar.css)
+  .autocomplete-input { background-color: $surface-2; border-color: $border-strong; color: $text; }
+  .autocomplete-result-list { background-color: $surface; border-color: $border; }
+  .autocomplete-result { color: $text; }
+  .autocomplete-result:hover, .autocomplete-result[aria-selected='true'] { background-color: $surface-3; }
+
+  // Navbar extras (App.vue)
+  .language-switch .language-options, .theme-button { background: $surface-2; border-color: $border-strong; }
+  .language-switch button { color: $muted; }
+  .language-switch button:hover { color: $heading; }
+  .language-switch button.active { color: #fff; }
+  .theme-button { color: #f2b544; }
+  .logout-button { background-color: $surface-2; }
+
+  // The logo is drawn in near-black.
+  .pageLogo img { filter: invert(0.92); }
+
+  // User area: the navy header stays, only its avatar ring softens.
+  .profile-header { box-shadow: inset 0 -1px 0 $border; }
+
+  // Images with a white background read as holes in dark mode.
+  img[src$='.png'] { filter: brightness(0.92); }
+}

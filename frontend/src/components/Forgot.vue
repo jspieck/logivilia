@@ -55,7 +55,7 @@
 }
 
 .forgot-card {
-  background: white;
+  background: var(--lv-surface, #ffffff);
   border-radius: 12px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
   width: 100%;
@@ -91,7 +91,7 @@
 }
 
 .instruction {
-  color: #666;
+  color: var(--lv-muted, #666666);
   line-height: 1.6;
   margin-bottom: 2rem;
   text-align: center;
@@ -103,7 +103,7 @@
   input {
     width: 100%;
     padding: 0.8rem;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--lv-border, #e0e0e0);
     border-radius: 8px;
     transition: border-color 0.3s ease;
 
@@ -143,7 +143,7 @@
 .register-link {
   text-align: center;
   margin-top: 2rem;
-  color: #666;
+  color: var(--lv-muted, #666666);
 
   a {
     color: #3498db;

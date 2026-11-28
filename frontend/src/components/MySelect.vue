@@ -57,7 +57,7 @@ select{
   padding-right: 30px;
   background-image: none;
   min-width: 70px;
-  background: #eeeeee;
+  background: var(--lv-surface-3, #eeeeee);
   text-align: center;
 }
 
@@ -74,7 +74,7 @@ select{
 .selectBox{
   position: relative;
   border-radius: 6px;
-  background-color: #fff;
+  background-color: var(--lv-surface, #ffffff);
   border: none;
   display: inline-block;
 

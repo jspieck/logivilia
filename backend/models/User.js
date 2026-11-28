@@ -45,7 +45,27 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: false
     },
     // SHA-256 of the token in the verification link
-    emailVerificationToken: DataTypes.STRING
+    emailVerificationToken: DataTypes.STRING,
+    // Settings (migration 20261128-01). Null / missing keys mean the defaults
+    // in shared/userSettings.json; read them through utils/userSettings.js.
+    avatar: DataTypes.STRING(20),
+    headerColor: DataTypes.STRING(20),
+    titleKey: DataTypes.STRING(40),
+    favoriteType: DataTypes.STRING(20),
+    privacy: DataTypes.JSON,
+    preferences: DataTypes.JSON,
+    notifications: DataTypes.JSON,
+    // New address waiting for its confirmation link (emailVerificationToken)
+    pendingEmail: DataTypes.STRING,
+    passwordChangedAt: DataTypes.DATE,
+    // "Überall abmelden": tokens issued before this are rejected
+    sessionsRevokedAt: DataTypes.DATE,
+    // Vitrine: up to 3 badge keys (shared/achievements.js), JSON array;
+    // migration 20261128-02. Read through utils/userSettings.js.
+    pinnedAchievements: DataTypes.JSON,
+    // Last weekly "new puzzles of people you follow" e-mail
+    // (utils/followMails.js); migration 20261128-03.
+    followDigestAt: DataTypes.DATE
   }, {
     hooks: {
       beforeSave: hashPassword,
@@ -56,6 +76,8 @@ module.exports = (sequelize, DataTypes) => {
     User.hasMany(models.Puzzle, { foreignKey: 'UserId' });
     User.hasMany(models.PuzzleSolve, { foreignKey: 'UserId' });
     User.hasMany(models.PuzzleRating, { foreignKey: 'UserId' });
+    User.hasMany(models.UserSession, { foreignKey: 'UserId' });
+    User.hasMany(models.UserAchievement, { foreignKey: 'UserId' });
   };
 
   User.prototype.comparePassword = function (password) {

@@ -12,7 +12,7 @@ function pwaServiceWorker () {
     apply: 'build',
     generateBundle (options, bundle) {
       const files = Object.keys(bundle).filter(name => name !== 'index.html').map(name => `/${name}`)
-      const precache = [...files, '/manifest.webmanifest', '/favicon.ico', '/icons/icon-192.png', '/icons/icon.svg']
+      const precache = [...files, '/manifest.webmanifest', '/favicon.ico', '/icons/icon-192.png', '/icons/icon.svg', '/theme-init.js']
       const source = readFileSync(fileURLToPath(new URL('./sw.js', import.meta.url)), 'utf8')
         .replace('__VERSION__', JSON.stringify(Date.now().toString(36)))
         .replace('__PRECACHE__', JSON.stringify(precache))

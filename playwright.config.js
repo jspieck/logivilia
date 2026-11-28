@@ -2,7 +2,8 @@
 // e2e/server.js serves the built frontend and the API on an in-memory DB.
 const { defineConfig, devices } = require('@playwright/test');
 
-const PORT = 4173;
+// E2E_PORT (also read by e2e/server.js) when 4173 is taken.
+const PORT = Number(process.env.E2E_PORT || 4173);
 
 module.exports = defineConfig({
   testDir: 'e2e',

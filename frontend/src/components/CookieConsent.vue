@@ -34,7 +34,7 @@ export default {
   left: 0;
   right: 0;
   padding: 1rem;
-  background: #f5f5f5;
+  background: var(--lv-surface-2, #f5f5f5);
   display: flex;
   justify-content: space-between;
   align-items: center;

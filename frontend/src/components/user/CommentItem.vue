@@ -40,7 +40,7 @@ const replyLink = computed(() => ({ path: `/puzzle/${props.puzzleId}`, hash: '#c
 
 .comment {
   padding: 12px 0;
-  border-top: 1px solid #efedf7;
+  border-top: 1px solid var(--lv-border, #efedf7);
   display: flex;
   gap: 12px;
 }
@@ -50,8 +50,8 @@ const replyLink = computed(() => ({ path: `/puzzle/${props.puzzleId}`, hash: '#c
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #ece9f6;
-  color: #6c4cc9;
+  background: var(--lv-surface-3, #ece9f6);
+  color: var(--lv-accent-text, #6c4cc9);
   display: inline-flex;
   align-items: center;
   justify-content: center;

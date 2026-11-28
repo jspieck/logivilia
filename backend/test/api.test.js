@@ -94,11 +94,12 @@ describe('basics', () => {
 });
 
 describe('authentication', () => {
-  test('register returns the user without secrets and a token with only the id', () => {
+  test('register returns the user without secrets and a token with only the ids', () => {
     assertNoSecrets(alice.user);
     const payload = jwt.decode(alice.token);
     assert.equal(payload.id, alice.user.id);
-    assert.deepEqual(Object.keys(payload).sort(), ['exp', 'iat', 'id']);
+    // sid = the UserSession row (utils/sessions.js)
+    assert.deepEqual(Object.keys(payload).sort(), ['exp', 'iat', 'id', 'sid']);
   });
 
   test('register ignores a role sent by the client', async () => {
@@ -165,8 +166,13 @@ describe('password reset', () => {
     assert.equal(again.status, 400);
     assert.equal(again.body.code, 'AUTH_RESET_EXPIRED');
 
+    // The reset signs out every device, so Bob's old token stops working.
+    const oldToken = await api().get('/api/users/me').set('Authorization', bob.auth);
+    assert.equal(oldToken.status, 403);
     const login = await api().post('/api/login').send({ email: 'bob@example.com', password: 'newpass123' });
     assert.equal(login.status, 200);
+    bob = { ...bob, token: login.body.token, auth: `Bearer ${login.body.token}` };
+    assert.equal((await api().get('/api/users/me').set('Authorization', bob.auth)).status, 200);
   });
 });
 
@@ -357,7 +363,7 @@ describe('solving', () => {
     const res = await api().get('/api/rankings');
     assert.equal(res.status, 200);
     for (const type of ['nonogram', 'linelog', 'logical']) {
-      assert.deepEqual(res.body[type], [{ id: alice.user.id, username: 'alice', solvedCount: 1 }], type);
+      assert.deepEqual(res.body[type], [{ id: alice.user.id, username: 'alice', avatar: null, solvedCount: 1 }], type);
     }
   });
 

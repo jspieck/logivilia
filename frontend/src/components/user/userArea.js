@@ -16,7 +16,11 @@ export const USER_AREA = Symbol('userArea')
  *   dashboard: import('vue').Ref<any>,
  *   dashboardLoading: import('vue').Ref<boolean>,
  *   dashboardError: import('vue').Ref<string>,
- *   reloadDashboard: () => Promise<void>
+ *   reloadDashboard: () => Promise<void>,
+ *   achievements: import('vue').Ref<any>,
+ *   achievementsError: import('vue').Ref<string>,
+ *   reloadAchievements: () => Promise<void>,
+ *   setPinned: (pinned: string[]) => void
  * }}
  */
 export function useUserArea () {

@@ -12,6 +12,9 @@ import '@oruga-ui/theme-oruga/dist/oruga.css'
 import Autocomplete from '@trevoreyre/autocomplete-vue'
 import '@/styles/searchbar.css'
 import '@/styles/app.css'
+// Dark mode tokens and overrides; after every other global style.
+import '@/styles/dark.scss'
+import '@/settings/theme'
 import StarRating from '@/components/StarRating.vue'
 import { registerServiceWorker } from './registerServiceWorker'
 

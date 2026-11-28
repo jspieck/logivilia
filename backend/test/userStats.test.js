@@ -165,15 +165,21 @@ describe('buckets and histograms', () => {
   });
 });
 
-test('privacy: dashboard only for the owner, stats for the owner and Admins', () => {
+test('privacy: dashboard only for the owner; stats and solves for visitors while the flag is on', () => {
   const owner = { id: 1, role: 'Mitglied' };
+  const shy = { id: 4, role: 'Mitglied', privacy: { stats: false, solves: false } };
   const other = { id: 2, role: 'Mitglied' };
   const admin = { id: 3, role: 'Admin' };
   assert.equal(canSee(owner, owner, 'dashboard'), true);
   assert.equal(canSee(admin, owner, 'dashboard'), false);
   assert.equal(canSee(admin, owner, 'stats'), true);
-  assert.equal(canSee(other, owner, 'stats'), false);
-  assert.equal(canSee(null, owner, 'solves'), false);
+  assert.equal(canSee(other, owner, 'stats'), true);
+  assert.equal(canSee(null, owner, 'solves'), true);
+  assert.equal(canSee(other, owner, 'achievements'), false);
+  assert.equal(canSee(other, shy, 'stats'), false);
+  assert.equal(canSee(null, shy, 'solves'), false);
+  assert.equal(canSee(admin, shy, 'solves'), true);
+  assert.equal(canSee(shy, shy, 'stats'), true);
   assert.equal(canSee(owner, owner, 'unknown'), false);
 });
 
@@ -300,9 +306,10 @@ describe('endpoints', () => {
     for (const r of res.body.records) assert.ok(r.everyoneAverage > 0);
   });
 
-  test('stats and solves are private for now', async () => {
-    await api().get(`/api/users/${anna.id}/stats`).set('Authorization', benAuth).expect(403);
-    await api().get(`/api/users/${anna.id}/solves`).set('Authorization', benAuth).expect(403);
+  test('stats and solves are open to logged-in visitors while the flags are on (Phase 5)', async () => {
+    await api().get(`/api/users/${anna.id}/stats`).set('Authorization', benAuth).expect(200);
+    await api().get(`/api/users/${anna.id}/solves`).set('Authorization', benAuth).expect(200);
+    await api().get(`/api/users/${anna.id}/stats`).expect(403);
     await api().get('/api/users/99999/stats').set('Authorization', benAuth).expect(404);
   });
 

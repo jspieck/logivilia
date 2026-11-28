@@ -37,7 +37,12 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       defaultValue: 'published'
     },
-    reviewNote: DataTypes.TEXT
+    reviewNote: DataTypes.TEXT,
+    // Last "new comment" e-mail to the author (at most one a day)
+    commentMailAt: DataTypes.DATE,
+    // When the puzzle became public (first time status = 'published'); the
+    // weekly follow e-mail lists puzzles by this. Migration 20261128-03.
+    publishedAt: DataTypes.DATE
   }, {
     hooks: {
       // Not run by bulkCreate (no individualHooks), so the copy-legacy
@@ -47,6 +52,9 @@ module.exports = (sequelize, DataTypes) => {
         const { listColumns, nameTranslations } = require('../utils/puzzleView');
         Object.assign(puzzle, listColumns(puzzle));
         puzzle.names = nameTranslations(puzzle);
+        if (puzzle.status === 'published' && !puzzle.publishedAt) {
+          puzzle.publishedAt = new Date();
+        }
       }
     },
     indexes: [

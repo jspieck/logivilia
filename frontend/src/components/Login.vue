@@ -1,5 +1,7 @@
 <template>
-  <div>
+  <!-- A real form, so Enter in either field logs in (novalidate: the server
+       answers empty or wrong input with a message below). -->
+  <form novalidate @submit.prevent="login">
     <h2>{{ $t('login.title') }}</h2>
     <o-field :label="$t('common.email')">
       <o-input
@@ -18,19 +20,19 @@
     </o-field>
 
     <o-button
-      @click="login"
+      type="submit"
       variant="primary"
       :disabled="isLoading">
       {{ $t('login.submit') }}
     </o-button>
 
     <div v-if="error" class="error-message">{{ error }}</div>
-  </div>
+  </form>
 </template>
 
 <script>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useMainStore } from '@/store/store'
 import AuthenticationService from '@/services/AuthenticationService'
 import { apiErrorMessage } from '@/i18n'
@@ -40,6 +42,7 @@ export default {
   setup() {
     const store = useMainStore()
     const router = useRouter()
+    const route = useRoute()
     
     const email = ref('')
     const password = ref('')
@@ -47,6 +50,7 @@ export default {
     const isLoading = ref(false)
 
     const login = async () => {
+      if (isLoading.value) return
       try {
         isLoading.value = true
         const response = await AuthenticationService.login({
@@ -58,7 +62,10 @@ export default {
         store.setUser(response.data.user)
         error.value = null
         
-        router.push('/')
+        // Back to the page that sent here (e.g. Folgen on a profile); only
+        // paths of this site.
+        const back = typeof route.query.redirect === 'string' ? route.query.redirect : ''
+        router.push(back.startsWith('/') && !back.startsWith('//') ? back : '/')
       } catch (err) {
         error.value = apiErrorMessage(err)
       } finally {

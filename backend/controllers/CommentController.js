@@ -1,6 +1,7 @@
 const {Comment, CommentUpvote, User, Puzzle} = require('../models');
 const { sendError } = require('../utils/apiError');
 const { STATUS } = require('../utils/puzzleStatus');
+const { notifyOfComment } = require('../utils/commentMails');
 
 module.exports = {
   async index (req, res) {
@@ -8,7 +9,7 @@ module.exports = {
       const comments = await Comment.findAll({
         include: [{
           model: User,
-          attributes: ['id', 'username', 'role', 'userImageId']
+          attributes: ['id', 'username', 'role', 'avatar']
         }, {
           model: CommentUpvote,
           attributes: ['id', 'UserId']
@@ -38,7 +39,7 @@ module.exports = {
     try {
       const UserId = req.user.id;
       // Only published puzzles take comments (see utils/puzzleStatus.js).
-      const puzzle = await Puzzle.findByPk(parseInt(req.params.puzzleId, 10), { attributes: ['id', 'status'] });
+      const puzzle = await Puzzle.findByPk(parseInt(req.params.puzzleId, 10), { attributes: ['id', 'status', 'name', 'UserId', 'commentMailAt'] });
       if (!puzzle || puzzle.status !== STATUS.PUBLISHED) {
         return sendError(res, 404, 'PUZZLE_NOT_FOUND');
       }
@@ -58,6 +59,8 @@ module.exports = {
       };
       const comment = await Comment.create(commentObj);
       res.send(comment);
+      // After answering: e-mails never delay or fail the request.
+      notifyOfComment(comment, puzzle, req.user);
     } catch (err) {
       console.log(err);
       sendError(res, 500, 'COMMENT_CREATE_FAILED');

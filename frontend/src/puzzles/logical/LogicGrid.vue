@@ -367,13 +367,13 @@ const tools = computed(() => [
 
 .tool {
   &.active {
-    background: #e0e7ff;
-    color: #1e3a8a;
+    background: var(--lv-accent-soft, #e0e7ff);
+    color: var(--lv-accent-text, #1e3a8a);
     box-shadow: inset 0 0 0 1px #a5b4fc;
   }
 
   &.tool-2 ion-icon { color: var(--accent); font-size: 14px; }
-  &.tool-1 ion-icon { color: #4b5563; }
+  &.tool-1 ion-icon { color: var(--lv-muted, #4b5563); }
 }
 
 .auto-cross {
@@ -381,7 +381,7 @@ const tools = computed(() => [
   height: 42px;
   gap: 8px;
   font-size: 14px;
-  color: #374151;
+  color: var(--lv-text, #374151);
   cursor: pointer;
 
   input {
@@ -389,7 +389,7 @@ const tools = computed(() => [
     padding: 0;
     width: 16px;
     height: 16px;
-    accent-color: var(--accent);
+    --check-accent: var(--accent);
     display: inline-block;
   }
 }

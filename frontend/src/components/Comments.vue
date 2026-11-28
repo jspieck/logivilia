@@ -3,7 +3,7 @@
     <li v-for="comment in getComments()" v-bind:key="comment.id">
       <div class="comment-main-level">
         <div class="comment-avatar">
-          <img :src="getUserAvatar(comment.User.userImageId)"/>
+          <img :src="getUserAvatar(comment.User.avatar)" alt=""/>
           <!-- <img v-if="comment.UserId % 3 == 1" src="@/assets/bear.svg"/>
           <img v-if="comment.UserId % 3 == 2" src="@/assets/chicken.svg"/>
           <img v-if="comment.UserId % 3 == 0" src="@/assets/cat.svg"/> -->
@@ -51,6 +51,7 @@ import { useMainStore } from '@/store/store';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import CommentUpvoteService from '@/services/CommentUpvoteService';
+import { avatarUrl } from '@/settings/avatars';
 
 export default {
   name: "Comments",
@@ -87,11 +88,7 @@ export default {
       }
     };
 
-    const getUserAvatar = (id) => {
-      const paths = ["bear", "chicken", "cat"];
-      const index = id == null ? 0 : id % paths.length;
-      return new URL(`../assets/${paths[index]}.svg`, import.meta.url).href;
-    };
+    const getUserAvatar = avatarUrl;
 
     const getComments = () => {
       return props.comments.filter(m => m.replyId == props.replyId);
@@ -376,7 +373,7 @@ export default {
 }
 
 .comment-box .comment-head {
-  background: #fcfcfc;
+  background: var(--lv-surface-2, #fcfcfc);
   padding: 7px 12px;
   border-bottom: 1px solid #e5e5e5;
   overflow: hidden;
@@ -420,14 +417,14 @@ export default {
 
 .comment-box .comment-head span {
   float: left;
-  color: #999;
+  color: var(--lv-muted, #999999);
   font-size: 13px;
   position: relative;
   top: 1px;
 }
 
 .comment-box .comment-content {
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   background: #efefef;
   padding: 12px;
   font-size: 15px;

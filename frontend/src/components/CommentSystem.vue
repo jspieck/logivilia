@@ -112,17 +112,17 @@ export default {
 <style scoped>
 .comment-area {
   margin-top: 30px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--lv-border, #eeeeee);
   padding-top: 20px;
 
   h3 {
     font-size: 18px;
-    color: #333;
+    color: var(--lv-text, #333333);
     margin-bottom: 15px;
   }
 
   .login-message {
-    color: #666;
+    color: var(--lv-muted, #666666);
     font-style: italic;
   }
 }

@@ -18,7 +18,7 @@
   z-index: 100;
   padding: 16px 24px;
   overflow: auto;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
 
   .grid-area {
     display: flex;
@@ -39,8 +39,8 @@
   align-items: center;
   gap: 4px;
   padding: 4px;
-  background: #fff;
-  border: 1px solid #e3e6ea;
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #e3e6ea);
   border-radius: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
@@ -55,11 +55,11 @@
   border: none;
   border-radius: 7px;
   background: transparent;
-  color: #374151;
+  color: var(--lv-text, #374151);
   font-size: 14px;
   cursor: pointer;
 
-  &:hover:not(:disabled) { background: #f0f2f5; }
+  &:hover:not(:disabled) { background: var(--lv-surface-3, #f0f2f5); }
   &:disabled { opacity: 0.35; cursor: default; }
 
   ion-icon { font-size: 19px; }
@@ -70,7 +70,7 @@
   align-items: center;
   gap: 5px;
   font-variant-numeric: tabular-nums;
-  color: #4b5563;
+  color: var(--lv-muted, #4b5563);
 
   ion-icon { font-size: 18px; }
 }
@@ -80,11 +80,11 @@
   padding: 7px 12px;
   border-radius: 8px;
   font-size: 14px;
-  background: #eff6ff;
-  color: #1e40af;
+  background: var(--lv-accent-soft, #eff6ff);
+  color: var(--lv-accent-text, #1e40af);
 
-  &.error { background: #fef2f2; color: #991b1b; }
-  &.success { background: #f0fdf4; color: #166534; }
+  &.error { background: var(--lv-danger-soft, #fef2f2); color: var(--lv-danger-text, #991b1b); }
+  &.success { background: var(--lv-success-soft, #f0fdf4); color: var(--lv-success-text, #166534); }
   &.empty { background: transparent; }
   min-height: calc(1.5em + 14px);
 }
@@ -128,13 +128,13 @@
 .help {
   margin-top: 10px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--lv-muted, #6b7280);
 }
 
 .solved-time {
   margin-top: 10px;
   font-weight: 600;
-  color: #166534;
+  color: var(--lv-success-text, #166534);
 }
 
 // Phones: one finger over the clues still scrolls the page, but the browser's
@@ -149,6 +149,6 @@
 }
 
 .tool.active {
-  background: #e0e9fd;
+  background: var(--lv-accent-soft, #e0e9fd);
   color: var(--accent);
 }

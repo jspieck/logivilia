@@ -63,6 +63,50 @@ const TEXTS = {
         `${link} \n\n` +
         SIGNATURE.de
     }),
+    emailChange: ({ link }) => ({
+      subject: '[Logivilia] Bitte bestätigen Sie Ihre neue E-Mail-Adresse',
+      text: 'Sie möchten Ihr Logivilia-Konto auf diese E-Mail-Adresse umstellen.\n' +
+        'Bitte bestätigen Sie die Adresse, indem Sie auf folgenden Link klicken oder ihn in Ihren Browser kopieren. ' +
+        'Bis dahin bleibt Ihre bisherige Adresse gültig.\n\n' +
+        `${link} \n\n` +
+        'Wenn Sie das nicht beantragt haben, ignorieren Sie diese E-Mail bitte.\n\n' +
+        SIGNATURE.de
+    }),
+    emailChangeNotice: ({ email }) => ({
+      subject: '[Logivilia] Ihre E-Mail-Adresse soll geändert werden',
+      text: `Für Ihr Logivilia-Konto wurde die neue E-Mail-Adresse ${email} angegeben. ` +
+        'Sobald sie bestätigt ist, gehen alle E-Mails dorthin und Sie melden sich mit ihr an.\n\n' +
+        'Wenn Sie das nicht waren, ändern Sie bitte sofort Ihr Passwort und melden Sie sich in den Einstellungen überall ab.\n\n' +
+        SIGNATURE.de
+    }),
+    commentNew: ({ name, author, text, link, settings }) => ({
+      subject: `[Logivilia] Neuer Kommentar zu „${name}“`,
+      text: `${author} hat Ihr Rätsel „${name}“ kommentiert:
+
+${text}\n\n` +
+        `${link} \n\n` +
+        `Sie bekommen höchstens eine solche E-Mail pro Tag und Rätsel. Abbestellen: ${settings}\n\n` +
+        SIGNATURE.de
+    }),
+    commentReply: ({ name, author, text, link, settings }) => ({
+      subject: `[Logivilia] ${author} hat auf Ihren Kommentar geantwortet`,
+      text: `${author} hat auf Ihren Kommentar zu „${name}“ geantwortet:
+
+${text}\n\n` +
+        `${link} \n\n` +
+        `Abbestellen: ${settings}\n\n` +
+        SIGNATURE.de
+    }),
+    // Weekly: new puzzles by the people the user follows (utils/followMails.js).
+    followDigest: ({ items, settings }) => ({
+      subject: items.length === 1
+        ? `[Logivilia] Neues Rätsel von ${items[0].author}`
+        : `[Logivilia] ${items.length} neue Rätsel von Leuten, denen Sie folgen`,
+      text: 'Diese Woche neu von Leuten, denen Sie folgen:\n\n' +
+        items.map(i => `„${i.name}“ (${i.type}) von ${i.author}\n${i.link}`).join('\n\n') +
+        `\n\nSie bekommen diese E-Mail höchstens einmal pro Woche. Abbestellen: ${settings}\n\n` +
+        SIGNATURE.de
+    }),
     test: () => ({
       subject: '[Logivilia] Test-E-Mail',
       text: 'Diese Test-E-Mail bestätigt, dass Logivilia E-Mails versenden kann.'
@@ -115,6 +159,49 @@ const TEXTS = {
         `${link} \n\n` +
         SIGNATURE.en
     }),
+    emailChange: ({ link }) => ({
+      subject: '[Logivilia] Please confirm your new e-mail address',
+      text: 'You want to move your Logivilia account to this e-mail address.\n' +
+        'Please confirm the address by clicking the following link or copying it into your browser. ' +
+        'Until then your current address stays in use.\n\n' +
+        `${link} \n\n` +
+        'If you did not ask for this, please ignore this e-mail.\n\n' +
+        SIGNATURE.en
+    }),
+    emailChangeNotice: ({ email }) => ({
+      subject: '[Logivilia] Your e-mail address is about to change',
+      text: `The new e-mail address ${email} was entered for your Logivilia account. ` +
+        'Once it is confirmed, all e-mails go there and you log in with it.\n\n' +
+        'If this was not you, please change your password at once and sign out everywhere in the settings.\n\n' +
+        SIGNATURE.en
+    }),
+    commentNew: ({ name, author, text, link, settings }) => ({
+      subject: `[Logivilia] New comment on “${name}”`,
+      text: `${author} commented on your puzzle “${name}”:
+
+${text}\n\n` +
+        `${link} \n\n` +
+        `You get at most one such e-mail per day and puzzle. Unsubscribe: ${settings}\n\n` +
+        SIGNATURE.en
+    }),
+    commentReply: ({ name, author, text, link, settings }) => ({
+      subject: `[Logivilia] ${author} replied to your comment`,
+      text: `${author} replied to your comment on “${name}”:
+
+${text}\n\n` +
+        `${link} \n\n` +
+        `Unsubscribe: ${settings}\n\n` +
+        SIGNATURE.en
+    }),
+    followDigest: ({ items, settings }) => ({
+      subject: items.length === 1
+        ? `[Logivilia] New puzzle by ${items[0].author}`
+        : `[Logivilia] ${items.length} new puzzles by people you follow`,
+      text: 'New this week from people you follow:\n\n' +
+        items.map(i => `“${i.name}” (${i.type}) by ${i.author}\n${i.link}`).join('\n\n') +
+        `\n\nYou get this e-mail at most once a week. Unsubscribe: ${settings}\n\n` +
+        SIGNATURE.en
+    }),
     test: () => ({
       subject: '[Logivilia] Test e-mail',
       text: 'This test e-mail confirms that Logivilia can send e-mails.'
@@ -124,7 +211,7 @@ const TEXTS = {
 
 /**
  * { subject, text } of one e-mail.
- * @param {'forgot'|'verify'|'resetDone'|'test'|'puzzleSubmitted'|'puzzleApproved'|'puzzleRejected'} kind
+ * @param {'forgot'|'verify'|'resetDone'|'test'|'puzzleSubmitted'|'puzzleApproved'|'puzzleRejected'|'emailChange'|'emailChangeNotice'|'commentNew'|'commentReply'|'followDigest'} kind
  * @param {string} locale
  * @param {object} [params]
  */

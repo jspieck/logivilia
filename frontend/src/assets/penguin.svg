@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Avatar "Pinguin": two tones on a square, like bear.svg / cat.svg / chicken.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#d3e4f6"/>
+  <path fill="#1f3a5c" d="M 106,250 C 70,300 64,364 84,400 C 110,380 128,330 136,292 Z"/>
+  <path fill="#1f3a5c" d="M 394,250 C 430,300 436,364 416,400 C 390,380 372,330 364,292 Z"/>
+  <path fill="#1f3a5c" d="M 250,62 C 342,62 386,140 386,250 C 386,370 336,462 250,462 C 164,462 114,370 114,250 C 114,140 158,62 250,62 Z"/>
+  <path fill="#d3e4f6" d="M 250,206 C 226,170 164,162 158,214 C 154,250 172,282 184,302 C 166,348 172,410 206,436 C 226,450 274,450 294,436 C 328,410 334,348 316,302 C 328,282 346,250 342,214 C 336,162 274,170 250,206 Z"/>
+  <ellipse fill="#1f3a5c" cx="212" cy="228" rx="15" ry="17"/>
+  <ellipse fill="#1f3a5c" cx="288" cy="228" rx="15" ry="17"/>
+  <path fill="#1f3a5c" d="M 226,262 L 274,262 L 250,296 Z"/>
+</svg>

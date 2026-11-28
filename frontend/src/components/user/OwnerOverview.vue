@@ -1,6 +1,6 @@
 <template>
   <p v-if="dashboardError" class="ua-card error-text" role="alert">{{ dashboardError }}</p>
-  <p v-else-if="!dashboard" class="ua-muted">{{ t('common.loading') }}</p>
+  <LoadingBlocks v-else-if="!dashboard" :rows="[[170], [92, 92, 92, 92], [300, 300]]" />
   <div v-else class="overview">
     <!-- Weiterspielen -->
     <section aria-labelledby="continue-title" class="continue">
@@ -39,12 +39,12 @@
               <span v-for="(cell, i) in featured.preview.cells" :key="i" :style="{ background: previewColor(featured.preview, cell) }"></span>
             </div>
             <svg v-else role="img" :aria-label="t('userArea.overview.percentDone', { percent: featured.percent })" width="140" height="140" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="26" fill="none" stroke="#ffffff" stroke-width="7" />
+              <circle cx="32" cy="32" r="26" fill="none" stroke-width="7" style="stroke: var(--lv-surface, #ffffff)" />
               <circle
                 cx="32" cy="32" r="26" fill="none" :stroke="typeColor(featured.puzzle.type)" stroke-width="7"
                 stroke-linecap="round" :stroke-dasharray="ringDash(featured.percent / 100)" transform="rotate(-90 32 32)"
               />
-              <text x="32" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#262664">{{ featured.percent }} %</text>
+              <text x="32" y="37" text-anchor="middle" font-size="13" font-weight="800" style="fill: var(--lv-heading, #262664)">{{ featured.percent }} %</text>
             </svg>
           </div>
           <div class="featured-body">
@@ -134,21 +134,45 @@
             <span class="feed-icon" aria-hidden="true" :style="{ color: iconColor(item) }">{{ ICONS[item.kind] }}</span>
             <div class="feed-text">
               <div>
-                <router-link :to="puzzleLink(item.puzzle)" class="feed-title">{{ feedTitle(item) }}</router-link>
+                <router-link :to="feedLink(item)" class="feed-title">{{ feedTitle(item) }}</router-link>
                 {{ feedRest(item) }}
               </div>
               <div class="ua-muted small">
                 {{ when(item.at) }}<template v-if="item.kind === 'solve'"> · {{ typeName(item.puzzle.type) }} {{ puzzleSize(item.puzzle) }}</template>
               </div>
             </div>
+            <span v-if="item.kind === 'achievement'" class="ua-tier-pill feed-badge" :class="`ua-tier-${item.tier}`">
+              {{ t('userArea.overview.activity.achievementBadge', { tier: ach.tierName(item.tier), xp: item.xp }) }}
+            </span>
           </li>
         </ol>
-        <router-link :to="{ name: 'UserStats', params: { id: userId }, hash: '#verlauf' }" class="more-link">
+        <router-link v-if="activity.items.length" :to="{ name: 'UserStats', params: { id: userId }, hash: '#verlauf' }" class="more-link">
           {{ t('userArea.overview.activity.history') }}
         </router-link>
       </section>
 
       <aside class="sidebar">
+        <!-- Nächster Erfolg -->
+        <section v-if="nextBadge" class="ua-card next-card">
+          <h2 class="card-title">{{ t('userArea.overview.next.title') }}</h2>
+          <div class="next-row">
+            <span class="ua-medal is-medium" :class="`ua-tier-${nextBadge.badge.tier}`" aria-hidden="true">{{ ach.glyph(nextBadge.def, nextBadge.badge) }}</span>
+            <div>
+              <div class="strong next-name">{{ t('userArea.achievements.toTier', { name: ach.name(nextBadge.def.key), tier: ach.tierName(nextBadge.badge.tier + 1) }) }}</div>
+              <div class="next-sub">{{ ach.goalText(nextBadge.def, nextBadge.badge.tier) }} · {{ ach.missingText(nextBadge.def, nextBadge.badge) }}</div>
+            </div>
+          </div>
+          <div class="next-track" role="progressbar" :aria-label="t('userArea.overview.next.title')" :aria-valuenow="Math.round(nextShare * 100)" aria-valuemin="0" aria-valuemax="100">
+            <div class="next-fill" :style="{ width: `${nextShare * 100}%` }"></div>
+          </div>
+          <div class="next-sub next-foot">
+            +{{ nextBadge.def.xp[nextBadge.badge.tier] }} XP<template v-if="nextRarity != null"> · {{ nextRarity > 0
+              ? t('userArea.overview.next.rarity', { share: percentText(nextRarity, locale), tier: ach.tierName(nextBadge.badge.tier + 1) })
+              : t('userArea.overview.next.nobody', { tier: ach.tierName(nextBadge.badge.tier + 1) }) }}</template>
+          </div>
+          <router-link :to="{ name: 'UserAchievements', params: { id: userId } }" class="next-link">{{ t('userArea.overview.next.all') }}</router-link>
+        </section>
+
         <!-- Fortschritt im Katalog -->
         <section class="ua-card">
           <h2 class="card-title">{{ t('userArea.overview.catalogue.title') }}</h2>
@@ -158,13 +182,13 @@
                 role="img" width="64" height="64" viewBox="0 0 64 64"
                 :aria-label="t('userArea.overview.catalogue.aria', { type: t(`userArea.typePlural.${entry.type}`), solved: entry.solved, total: entry.total })"
               >
-                <circle cx="32" cy="32" r="26" fill="none" stroke="#ece9f6" stroke-width="8" />
+                <circle cx="32" cy="32" r="26" fill="none" stroke-width="8" style="stroke: var(--lv-surface-3, #ece9f6)" />
                 <circle
                   v-if="entry.solved"
                   cx="32" cy="32" r="26" fill="none" :stroke="typeColor(entry.type)" stroke-width="8"
                   stroke-linecap="round" :stroke-dasharray="ringDash(entry.total ? entry.solved / entry.total : 0)" transform="rotate(-90 32 32)"
                 />
-                <text x="32" y="37" text-anchor="middle" font-size="14" font-weight="700" fill="#262664">{{ percentOf(entry) }} %</text>
+                <text x="32" y="37" text-anchor="middle" font-size="14" font-weight="700" style="fill: var(--lv-heading, #262664)">{{ percentOf(entry) }} %</text>
               </svg>
               <div>
                 <div class="strong">{{ t(`userArea.typePlural.${entry.type}`) }}</div>
@@ -208,10 +232,12 @@
 <script setup>
 // The owner's Übersicht (design: Main artboard): saved games, four key
 // figures, recent activity, catalogue progress and recommendations, all from
-// GET /users/me/dashboard (loaded by UserLayout). "Nächster Erfolg" comes
-// with achievements in Phase 4.
+// GET /users/me/dashboard (loaded by UserLayout). "Nächster Erfolg" is the
+// badge closest to its next tier (GET /users/:id/achievements, also loaded by
+// UserLayout); the feed includes newly reached tiers.
 
 import { ref, computed } from 'vue'
+import LoadingBlocks from './LoadingBlocks.vue'
 import { useI18n } from 'vue-i18n'
 import { useUserArea } from './userArea'
 import { TYPE_COLORS, PUZZLE_TYPES, typeColor } from '@/puzzles/typeColors'
@@ -220,14 +246,33 @@ import { clearProgress } from '@/puzzles/engine/progress'
 import PuzzleService from '@/services/PuzzleService'
 import { useRouter } from 'vue-router'
 import { clock, stars, puzzleSize, puzzleLink, relativeTime, decimal, ringDash } from './format'
+import { useAchievementText, achievementByKey, closest, progressShare, percentText } from './achievementText'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const name = usePuzzleName()
-const { user, dashboard, dashboardError } = useUserArea()
+const { user, dashboard, dashboardError, achievements } = useUserArea()
+const ach = useAchievementText()
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
-const ICONS = { solve: '✓', rating: '★', comment: '“', ownSolved: '◆' }
+const ICONS = { solve: '✓', rating: '★', comment: '“', ownSolved: '◆', achievement: '✦' }
+
+// The badge closest to its next tier; without any progress the first
+// unfinished one (Rätselfreund for a new player).
+const nextBadge = computed(() => {
+  const list = achievements.value?.badges
+  if (!list) return null
+  const best = closest(list, 1)[0]
+  if (best) return best
+  const open = list.find(b => b.tier < 3 && achievementByKey(b.key))
+  return open ? { badge: open, def: achievementByKey(open.key) } : null
+})
+const nextShare = computed(() => (nextBadge.value ? progressShare(nextBadge.value.def, nextBadge.value.badge) : 0))
+const nextRarity = computed(() => {
+  const n = nextBadge.value
+  const rarity = achievements.value?.rarity
+  return n && rarity?.players ? rarity.shares?.[n.badge.key]?.[n.badge.tier] ?? null : null
+})
 
 const userId = computed(() => user.value.id)
 const games = computed(() => dashboard.value.savedGames)
@@ -243,7 +288,7 @@ const recommendations = computed(() => dashboard.value.recommendations)
 const todayIndex = computed(() => (new Date().getDay() + 6) % 7)
 
 const typeName = type => t(`creator.type.${type}`)
-const typePill = type => ({ background: TYPE_COLORS[type].soft, color: '#262664' })
+const typePill = type => ({ background: TYPE_COLORS[type].soft, color: 'var(--lv-heading, #262664)' })
 const when = date => relativeTime(date, locale.value)
 const percentOf = entry => (entry.total ? Math.round((entry.solved / entry.total) * 100) : 0)
 
@@ -286,9 +331,17 @@ const weekSummary = computed(() => {
   })
 })
 
-const iconColor = item => (item.kind === 'rating' ? '#7a5200' : item.kind === 'ownSolved' ? '#1f7a4d' : typeColor(item.puzzle.type) === '#f2b544' ? '#7a5200' : typeColor(item.puzzle.type))
+const AMBER_TEXT = 'var(--lv-warning-text, #7a5200)'
+const iconColor = item => (item.kind === 'rating' || item.kind === 'achievement' ? AMBER_TEXT : item.kind === 'ownSolved' ? 'var(--lv-success-text, #1f7a4d)' : item.puzzle.type === 'linelog' ? AMBER_TEXT : typeColor(item.puzzle.type))
+
+const feedLink = item => (item.kind === 'achievement'
+  ? { name: 'UserAchievements', params: { id: userId.value } }
+  : puzzleLink(item.puzzle))
 
 function feedTitle (item) {
+  if (item.kind === 'achievement') {
+    return t('userArea.overview.activity.achievement', { name: ach.name(item.key), tier: ach.tierName(item.tier) })
+  }
   const n = name(item.puzzle)
   if (item.kind === 'solve') return t('userArea.overview.activity.solve', { name: n })
   if (item.kind === 'rating') return t('userArea.overview.activity.rating', { name: n })
@@ -297,6 +350,10 @@ function feedTitle (item) {
 }
 
 function feedRest (item) {
+  if (item.kind === 'achievement') {
+    const def = achievementByKey(item.key)
+    return def ? ach.goalText(def, item.tier - 1) : ''
+  }
   if (item.kind === 'solve') return item.seconds ? t('userArea.overview.activity.solveTime', { time: clock(item.seconds) }) : ''
   if (item.kind === 'rating') return t('userArea.overview.activity.ratingRest', { count: item.rating })
   if (item.kind === 'comment') return item.text ? `– „${item.text}${item.text.length >= 80 ? '…' : ''}“` : ''
@@ -333,11 +390,11 @@ async function restart (game) {
   h2 { margin: 0; }
 }
 
-.section-title { margin: 0; font-size: 22px; font-weight: 800; color: ua.$ua-navy; }
+.section-title { margin: 0; font-size: 22px; font-weight: 800; color: var(--lv-heading, #262664); }
 .card-title { margin: 0 0 14px !important; font-size: 18px !important; font-weight: 700 !important; }
 .small { font-size: 13px; }
 .strong { font-weight: 700; }
-.error-text { color: ua.$ua-danger; }
+.error-text { color: var(--lv-danger-text, #b42318); }
 
 .link-button {
   font: inherit;
@@ -349,7 +406,7 @@ async function restart (game) {
   padding: 8px 0;
   cursor: pointer;
 
-  &:hover { color: ua.$ua-navy; }
+  &:hover { color: var(--lv-heading, #262664); }
 }
 
 .type-dot {
@@ -401,8 +458,8 @@ async function restart (game) {
 }
 
 .featured-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.stars-pill { background: #fdf1d6; color: #7a5200; }
-.featured-name { margin: 0; font-size: 26px; font-weight: 800; color: ua.$ua-navy; overflow-wrap: anywhere; }
+.stars-pill { background: var(--lv-warning-soft, #fdf1d6); color: var(--lv-warning-text, #7a5200); }
+.featured-name { margin: 0; font-size: 26px; font-weight: 800; color: var(--lv-heading, #262664); overflow-wrap: anywhere; }
 
 .progress-text {
   display: flex;
@@ -413,7 +470,7 @@ async function restart (game) {
   margin-bottom: 6px;
 }
 
-.bar-track { height: 10px; background: #ece9f6; border-radius: 999px; overflow: hidden; }
+.bar-track { height: 10px; background: var(--lv-surface-3, #ece9f6); border-radius: 999px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 999px; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 
@@ -462,10 +519,10 @@ async function restart (game) {
   gap: 4px;
 }
 
-.kpi-label { font-size: 14px; font-weight: 600; color: ua.$ua-muted; }
+.kpi-label { font-size: 14px; font-weight: 600; color: var(--lv-muted, #5b5f7a); }
 .kpi-value { font-size: 34px; font-weight: 800; line-height: 1.1; }
 .kpi-sub { font-size: 14px; font-weight: 600; }
-.is-good { color: #1f7a4d; }
+.is-good { color: var(--lv-success-text, #1f7a4d); }
 
 .week-days { display: flex; gap: 5px; margin-top: 2px; }
 
@@ -476,7 +533,7 @@ async function restart (game) {
   gap: 2px;
   font-size: 11px;
   font-weight: 700;
-  color: ua.$ua-muted;
+  color: var(--lv-muted, #5b5f7a);
 }
 
 .day-box {
@@ -484,11 +541,22 @@ async function restart (game) {
   height: 22px;
   border-radius: 6px;
   box-sizing: border-box;
-  border: 2px solid #d6d1ea;
-  background: #fff;
+  border: 2px solid var(--lv-border-strong, #d6d1ea);
+  background: var(--lv-surface, #ffffff);
 
   &.solved { background: ua.$ua-purple; border-color: ua.$ua-purple; }
   &.future { border-style: dashed; }
+}
+
+// Phones: two tiles per row instead of four stacked ones.
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .kpi { padding: 14px; }
+  .kpi-label, .kpi-sub { font-size: 13px; }
+  .kpi-value { font-size: 28px; }
+  .week-days { gap: 3px; }
+  .week-day { font-size: 10px; }
+  .day-box { width: 14px; height: 14px; border-radius: 4px; border-width: 1.5px; }
 }
 
 // --- Aktivitäten und Seitenleiste ----------------------------------------------
@@ -503,7 +571,7 @@ async function restart (game) {
   display: flex;
   gap: 14px;
   padding: 12px 0;
-  border-top: 1px solid #efedf7;
+  border-top: 1px solid var(--lv-border, #efedf7);
   align-items: flex-start;
 }
 
@@ -512,7 +580,7 @@ async function restart (game) {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: ua.$ua-bg;
+  background: var(--lv-bg, #f4f2fb);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -521,9 +589,45 @@ async function restart (game) {
 }
 
 .feed-text { flex-grow: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
-.feed-title { font-weight: 700; color: ua.$ua-navy; text-decoration: none; }
+.feed-title { font-weight: 700; color: var(--lv-heading, #262664); text-decoration: none; }
 .feed-title:hover { text-decoration: underline; }
 .more-link { display: inline-block; margin-top: 8px; font-weight: 700; font-size: 14px; }
+.feed-badge { flex-shrink: 0; align-self: center; }
+
+// Nächster Erfolg: a navy card in both themes, like the profile header.
+.next-card {
+  background: ua.$ua-navy;
+  color: #fff;
+
+  .card-title { color: #fff; }
+}
+
+[data-theme='dark'] .next-card { background: #24245a; }
+
+.next-row { display: flex; gap: 14px; align-items: center; }
+.next-name { font-size: 16px; }
+.next-sub { font-size: 14px; color: #e4ddfb; }
+.next-foot { font-size: 13px; margin-top: 8px; }
+
+.next-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.next-fill { height: 100%; background: ua.$ua-amber; border-radius: 999px; }
+
+.next-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: ua.$ua-amber;
+  font-weight: 700;
+  font-size: 14px;
+
+  &:hover { color: #fff; }
+}
 
 .sidebar {
   flex: 1 1 320px;
@@ -545,15 +649,15 @@ async function restart (game) {
   gap: 10px;
   align-items: center;
   text-decoration: none;
-  color: ua.$ua-navy;
+  color: var(--lv-heading, #262664);
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid #efedf7;
+  border: 1px solid var(--lv-border, #efedf7);
   min-height: 44px;
 
-  &:hover { border-color: ua.$ua-border-strong; color: ua.$ua-navy; }
+  &:hover { border-color: var(--lv-border-strong, #d6d1ea); color: var(--lv-heading, #262664); }
 }
 
 .rec-text { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; font-size: 15px; }
-.rating { font-size: 13px; font-weight: 700; color: #7a5200; white-space: nowrap; }
+.rating { font-size: 13px; font-weight: 700; color: var(--lv-warning-text, #7a5200); white-space: nowrap; }
 </style>

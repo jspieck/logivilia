@@ -30,7 +30,7 @@
       <div class="pairs" :title="t('linelog.progressTitle')">
         <ion-icon name="git-commit-outline"></ion-icon>{{ t('linelog.progress', { done: connectedPairs, total: totalPairs }) }}
       </div>
-      <div class="timer" :title="t('nonogram.time')"><ion-icon name="time-outline"></ion-icon>{{ formatTime(elapsed) }}</div>
+      <div v-if="timerShown" class="timer" :title="t('nonogram.time')"><ion-icon name="time-outline"></ion-icon>{{ formatTime(elapsed) }}</div>
     </div>
 
     <!-- Always takes its space, so the grid doesn't jump when a message appears. -->
@@ -114,6 +114,8 @@
 // the background. When every number is connected, the answer goes to the
 // server, which compares it with the stored solution (shared/puzzles/linelog.js).
 
+import { showTimer } from '@/settings/account'
+import { useMainStore } from '@/store/store'
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useGridPointer } from '../engine/useGridPointer'
@@ -166,6 +168,8 @@ const paths = ref([])
 const current = ref(null)
 const solved = ref(false)
 const elapsed = ref(0)
+// Settings › Rätsel-Einstellungen: the time is measured either way.
+const timerShown = computed(() => showTimer(useMainStore()))
 const started = ref(false)
 const hover = ref(null)
 const message = ref(null)
@@ -596,7 +600,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 5px;
   font-variant-numeric: tabular-nums;
-  color: #4b5563;
+  color: var(--lv-muted, #4b5563);
 
   ion-icon { font-size: 18px; }
 }

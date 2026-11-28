@@ -10,6 +10,7 @@
     },
     "./puzzles": "./puzzles/index.js",
     "./errorCodes.json": "./errorCodes.json",
+    "./achievements.js": "./achievements.js",
     "./package.json": "./package.json"
   },
   "scripts": {

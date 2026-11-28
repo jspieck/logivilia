@@ -50,7 +50,7 @@ const inputs = defineModel({ type: Object, required: true })
     border-collapse: separate;
     border-spacing: 0;
     min-width: 100%;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--lv-border, #e5e7eb);
     border-radius: 10px;
     overflow: hidden;
   }
@@ -66,14 +66,14 @@ const inputs = defineModel({ type: Object, required: true })
   tbody tr:last-child td { border-bottom: none; }
 
   thead th {
-    background: #f3f4f6;
-    color: #262664;
+    background: var(--lv-surface-3, #f3f4f6);
+    color: var(--lv-heading, #262664);
     font-weight: 600;
   }
 
   tbody th {
     font-weight: 600;
-    background: #fafbfc;
+    background: var(--lv-surface-2, #fafbfc);
     white-space: nowrap;
   }
 }

@@ -4,6 +4,7 @@
 
 const { Op } = require('sequelize');
 const { Puzzle, PuzzleSolve, PuzzleRating, User, sequelize } = require('../models');
+const { onLeaderboard } = require('../utils/userPrivacy');
 const { PUZZLE_TYPES } = require('../puzzles');
 const { puzzleData, nameTranslations } = require('../utils/puzzleView');
 const { sendError } = require('../utils/apiError');
@@ -108,18 +109,26 @@ async function popularIds () {
 }
 
 async function topPlayers () {
+  // Users who turned off "In der Bestenliste erscheinen" are left out.
+  const hidden = (await User.findAll({ attributes: ['id', 'privacy'] }))
+    .filter(user => !onLeaderboard(user)).map(user => user.id);
   const rows = await PuzzleSolve.findAll({
     attributes: ['UserId', [sequelize.fn('COUNT', sequelize.col('id')), 'solvedCount']],
-    where: { UserId: { [Op.ne]: null } },
+    where: { UserId: hidden.length ? { [Op.ne]: null, [Op.notIn]: hidden } : { [Op.ne]: null } },
     group: ['UserId'],
     order: [[sequelize.literal('solvedCount'), 'DESC'], ['UserId', 'ASC']],
     limit: TOP_PLAYERS,
     raw: true
   });
   if (!rows.length) return [];
-  const users = await User.findAll({ attributes: ['id', 'username'], where: { id: rows.map(r => r.UserId) } });
-  const names = new Map(users.map(user => [user.id, user.username]));
-  return rows.map(row => ({ id: row.UserId, username: names.get(row.UserId) || '', solvedCount: Number(row.solvedCount) }));
+  const users = await User.findAll({ attributes: ['id', 'username', 'avatar'], where: { id: rows.map(r => r.UserId) } });
+  const byId = new Map(users.map(user => [user.id, user]));
+  return rows.map(row => ({
+    id: row.UserId,
+    username: byId.has(row.UserId) ? byId.get(row.UserId).username : '',
+    avatar: byId.has(row.UserId) ? byId.get(row.UserId).avatar : null,
+    solvedCount: Number(row.solvedCount)
+  }));
 }
 
 module.exports = {

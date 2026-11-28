@@ -759,7 +759,7 @@ function endDrag () {
   border-radius: 10px;
   transition: background-color 0.15s;
 
-  &.drop-remove { background: #fdecec; }
+  &.drop-remove { background: var(--lv-danger-soft, #fdecec); }
 }
 
 .drop-remove-note {
@@ -768,7 +768,7 @@ function endDrag () {
   bottom: 6px;
   font-size: 12px;
   font-weight: 700;
-  color: #a12a2a;
+  color: var(--lv-danger-text, #a12a2a);
   pointer-events: none;
 }
 
@@ -791,7 +791,7 @@ function endDrag () {
   width: 92px;
   font-size: 13px;
   font-weight: 700;
-  color: #55526a;
+  color: var(--lv-muted, #55526a);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -802,8 +802,8 @@ function endDrag () {
   padding: 0 10px;
   border: 1.5px solid #c7d2fe;
   border-radius: 999px;
-  background: #fff;
-  color: #3730a3;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-accent-text, #3730a3);
   font: inherit;
   font-size: 12.5px;
   font-weight: 700;
@@ -841,8 +841,8 @@ function endDrag () {
   min-width: 30px;
   justify-content: center;
   padding: 0 8px;
-  background: #e0e7ff;
-  color: #3730a3;
+  background: var(--lv-accent-soft, #e0e7ff);
+  color: var(--lv-accent-text, #3730a3);
 
   &.on { background: #4f46e5; color: #fff; }
   &.on.state-ok { background: #1f9d6b; }
@@ -875,7 +875,7 @@ function endDrag () {
   padding: 24px;
   text-align: center;
   font-size: 14px;
-  color: #8b879e;
+  color: var(--lv-muted, #8b879e);
   pointer-events: none;
 }
 
@@ -906,8 +906,8 @@ function endDrag () {
   padding: 2px 9px;
   border-radius: 999px;
   border: 2px solid var(--link);
-  background: #fff;
-  color: #3d3a52;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #3d3a52);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -916,8 +916,8 @@ function endDrag () {
 
   &.same,
   &.not { padding: 0 7px; font-size: 14px; }
-  &.ok { background: #e3f5ec; color: #146c4a; }
-  &.bad { background: #fdecec; color: #a12a2a; }
+  &.ok { background: var(--lv-success-soft, #e3f5ec); color: var(--lv-success-text, #146c4a); }
+  &.bad { background: var(--lv-danger-soft, #fdecec); color: var(--lv-danger-text, #a12a2a); }
 }
 
 .card-origin,
@@ -942,8 +942,8 @@ function endDrag () {
   max-width: 280px;
   padding: 6px;
   border-radius: 10px;
-  background: #fff;
-  border: 1px solid #ddd8ea;
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #ddd8ea);
   box-shadow: 0 1px 3px rgba(31, 29, 43, 0.12);
   cursor: grab;
   touch-action: none;
@@ -1009,13 +1009,13 @@ function endDrag () {
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: #fff;
-    color: #8b879e;
+    background: var(--lv-surface, #ffffff);
+    color: var(--lv-muted, #8b879e);
     font-size: 12px;
     line-height: 1;
     cursor: pointer;
 
-    &:hover { background: #f1eff7; color: #3d3a52; }
+    &:hover { background: var(--lv-surface-3, #f1eff7); color: var(--lv-text, #3d3a52); }
   }
 }
 
@@ -1028,7 +1028,7 @@ function endDrag () {
   gap: 2px;
   margin: -2px -2px -2px 0;
   padding-left: 4px;
-  border-left: 1px solid #f1eff7;
+  border-left: 1px solid var(--lv-border, #f1eff7);
 }
 
 .card-tool {
@@ -1043,8 +1043,8 @@ function endDrag () {
   line-height: 1;
   cursor: pointer;
 
-  &:hover { background: #f1eff7; color: #3d3a52; }
-  &.on { background: #ede9fe; color: #5b3fc4; }
+  &:hover { background: var(--lv-surface-3, #f1eff7); color: var(--lv-text, #3d3a52); }
+  &.on { background: var(--lv-accent-soft, #ede9fe); color: #5b3fc4; }
 }
 
 // Closed card: the values still possible in the rows marked 👁.
@@ -1064,7 +1064,7 @@ function endDrag () {
   font-size: 11px;
   font-weight: 600;
   line-height: 1.3;
-  color: #55526a;
+  color: var(--lv-muted, #55526a);
   font-variant-numeric: tabular-nums;
 
   .note-dot {
@@ -1076,7 +1076,7 @@ function endDrag () {
 
   .summary-values { overflow-wrap: anywhere; }
 
-  &.last { color: #146c4a; }
+  &.last { color: var(--lv-success-text, #146c4a); }
 }
 
 .eye {
@@ -1095,8 +1095,8 @@ function endDrag () {
   font-size: 14px;
   cursor: pointer;
 
-  &.on { color: var(--dot); background: #f5f3ff; }
-  &:hover { background: #f1eff7; }
+  &.on { color: var(--dot); background: var(--lv-accent-soft, #f5f3ff); }
+  &:hover { background: var(--lv-surface-3, #f1eff7); }
   &:disabled { cursor: default; }
 }
 
@@ -1114,9 +1114,9 @@ function endDrag () {
   width: max-content;
   max-width: 300px;
   padding: 7px 8px;
-  border: 1px solid #ddd8ea;
+  border: 1px solid var(--lv-border, #ddd8ea);
   border-radius: 10px;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   box-shadow: 0 10px 26px rgba(31, 29, 43, 0.18);
   cursor: default;
 
@@ -1128,9 +1128,9 @@ function endDrag () {
     left: 16px;
     width: 10px;
     height: 10px;
-    background: #fff;
-    border-left: 1px solid #ddd8ea;
-    border-top: 1px solid #ddd8ea;
+    background: var(--lv-surface, #ffffff);
+    border-left: 1px solid var(--lv-border, #ddd8ea);
+    border-top: 1px solid var(--lv-border, #ddd8ea);
     transform: rotate(45deg);
   }
 }
@@ -1156,8 +1156,8 @@ function endDrag () {
   padding: 0 5px;
   border: 1px solid #e1ddec;
   border-radius: 6px;
-  background: #fff;
-  color: #3d3a52;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #3d3a52);
   font: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -1166,7 +1166,7 @@ function endDrag () {
 
   &:hover { border-color: #b9b2d3; }
   &.crossed { color: #c2bfd0; text-decoration: line-through; text-decoration-color: #d14343; text-decoration-thickness: 2px; }
-  &.last { background: #e3f5ec; border-color: #1f9d6b; color: #146c4a; }
+  &.last { background: var(--lv-success-soft, #e3f5ec); border-color: #1f9d6b; color: var(--lv-success-text, #146c4a); }
   &:disabled { cursor: default; }
 }
 
@@ -1202,8 +1202,8 @@ function endDrag () {
     line-height: 22px;
     text-align: center;
     border-radius: 11px;
-    background: #e0e7ff;
-    color: #3730a3;
+    background: var(--lv-accent-soft, #e0e7ff);
+    color: var(--lv-accent-text, #3730a3);
     font-size: 12px;
     font-weight: 700;
   }
@@ -1222,14 +1222,14 @@ function endDrag () {
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    background: #f1eff7;
-    color: #55526a;
+    background: var(--lv-surface-3, #f1eff7);
+    color: var(--lv-muted, #55526a);
     white-space: nowrap;
     cursor: help;
   }
 
-  .ok .state-badge { background: #e3f5ec; color: #146c4a; }
-  .bad .state-badge { background: #fdecec; color: #a12a2a; }
+  .ok .state-badge { background: var(--lv-success-soft, #e3f5ec); color: var(--lv-success-text, #146c4a); }
+  .bad .state-badge { background: var(--lv-danger-soft, #fdecec); color: var(--lv-danger-text, #a12a2a); }
 
   .clue-remove {
     flex: none;
@@ -1243,7 +1243,7 @@ function endDrag () {
     font-size: 17px;
     cursor: pointer;
 
-    &:hover { background: #f1eff7; color: #3d3a52; }
+    &:hover { background: var(--lv-surface-3, #f1eff7); color: var(--lv-text, #3d3a52); }
   }
 }
 
@@ -1294,9 +1294,9 @@ function endDrag () {
     border-radius: 8px;
     font-size: 13.5px;
     line-height: 1.4;
-    color: #3d3a52;
+    color: var(--lv-text, #3d3a52);
 
-    &.on { background: #f5f3ff; }
+    &.on { background: var(--lv-accent-soft, #f5f3ff); }
   }
 
   .clue-token { flex: none; }
@@ -1316,7 +1316,7 @@ function endDrag () {
     flex-wrap: wrap;
     align-items: flex-start;
     padding-bottom: 8px;
-    border-bottom: 1px solid #f1eff7;
+    border-bottom: 1px solid var(--lv-border, #f1eff7);
 
     .pad-clue-body { order: 3; flex-basis: 100%; }
     .state-badge { margin-left: 0; }

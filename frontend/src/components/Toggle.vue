@@ -85,7 +85,7 @@ export default {
   width: 24px;
   height: 24px;
   display: block;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(154,153,153,0.75);
   transition: all 0.2s ease;

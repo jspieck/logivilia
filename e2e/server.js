@@ -101,6 +101,74 @@ async function creatorDemo () {
   await Comment.create({ UserId: players[5].id, PuzzleId: first, replyId: -1, text: 'Mein Lieblingsnonogramm diesen Monat.', date: ago(3) });
   await Comment.create({ UserId: author.id, PuzzleId: first, replyId: praise.id, text: 'Danke dir!', date: ago(0.05) });
   await Comment.create({ UserId: players[1].id, PuzzleId: published[1].id, replyId: -1, text: 'Oben links ziemlich knifflig.', date: ago(4) });
+  await achievementsDemo(author, players, ago);
+  await profileDemo(author, players, ago);
+}
+
+// --with-seed only: e2euser also plays – one solve a day for two weeks (all
+// three types on some days, a fast 10×10 nonogram), a few ratings, upvotes on
+// a comment – so Erfolge, XP and the feed have data. Tiers come from the
+// backfill, as for existing users after migration 20261128-02.
+async function achievementsDemo (author, players, ago) {
+  const { Op } = require('sequelize');
+  const { PuzzleSolve, PuzzleRating, Comment, CommentUpvote } = require('../backend/models');
+  const others = { status: 'published', [Op.or]: [{ UserId: null }, { UserId: { [Op.ne]: author.id } }] };
+  const pick = async (type, extra = {}) => Puzzle.findAll({ where: { ...others, type, ...extra }, order: [['id', 'ASC']] });
+  const nonograms = await pick('nonogram');
+  const linelogs = await pick('linelog');
+  const logicals = await pick('logical');
+  const small = nonograms.find(p => p.width === 10 && p.height === 10);
+  const plan = [];
+  for (let day = 13; day >= 0; day--) plan.push([nonograms[day % nonograms.length], day, 120 + day * 7]);
+  for (const day of [2, 6, 9]) {
+    if (linelogs[day % linelogs.length]) plan.push([linelogs[day % linelogs.length], day, 200]);
+    if (logicals.length) plan.push([logicals[0], day, 900]);
+  }
+  if (small) plan.push([small, 1, 95]);
+  const seen = new Set();
+  for (const [puzzle, day, seconds] of plan) {
+    if (!puzzle || seen.has(puzzle.id)) continue;
+    seen.add(puzzle.id);
+    const when = ago(day + 0.2);
+    await PuzzleSolve.create({ UserId: author.id, PuzzleId: puzzle.id, bestSeconds: seconds, createdAt: when, updatedAt: when });
+  }
+  for (const puzzle of nonograms.slice(0, 8)) {
+    await PuzzleRating.create({ UserId: author.id, PuzzleId: puzzle.id, rating: 4 });
+  }
+  const reply = await Comment.findOne({ where: { UserId: author.id } });
+  if (reply) {
+    for (const player of players.slice(0, 3)) await CommentUpvote.create({ UserId: player.id, CommentId: reply.id });
+  }
+  await require('../backend/utils/achievements').backfill();
+}
+
+// --with-seed only: the public profile (Phase 5) – e2euser has a bio, a
+// Vitrine and five followers; MiraK solved some of the puzzles e2euser
+// solved (for "Du vs."), follows e2euser and reported bjoern_r, so the Admin
+// account e2eadmin (password e2e-pass1) has a report to handle.
+async function profileDemo (author, players, ago) {
+  const { PuzzleSolve, UserAchievement, UserFollow, UserReport } = require('../backend/models');
+  const reached = [...new Set((await UserAchievement.findAll({ where: { UserId: author.id }, raw: true })).map(r => r.key))];
+  await author.update({
+    bio: 'Jeden Morgen ein Nonogramm zum Kaffee. Logikrätsel am Sonntag.',
+    city: 'Hamburg',
+    favoriteType: 'nonogram',
+    pinnedAchievements: reached.slice(0, 3)
+  });
+  for (const [i, player] of players.slice(0, 5).entries()) {
+    await UserFollow.create({ FollowerId: player.id, FollowedId: author.id, createdAt: ago(i + 1), updatedAt: ago(i + 1) });
+  }
+  const mira = players[0];
+  const authorSolves = await PuzzleSolve.findAll({ where: { UserId: author.id }, order: [['id', 'ASC']], limit: 6 });
+  for (const [i, s] of authorSolves.entries()) {
+    const when = ago(i + 0.5);
+    await PuzzleSolve.findOrCreate({
+      where: { UserId: mira.id, PuzzleId: s.PuzzleId },
+      defaults: { bestSeconds: s.bestSeconds + (i % 2 ? 25 : -15), createdAt: when, updatedAt: when }
+    });
+  }
+  await User.create({ username: 'e2eadmin', email: 'admin@example.com', password: 'e2e-pass1', role: 'Admin', emailVerified: true });
+  await UserReport.create({ UserId: players[3].id, ReporterId: mira.id, reason: 'bio', text: 'Nur Werbung für eine andere Seite.' });
 }
 
 fixtures().then(() => {

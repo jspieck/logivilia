@@ -5,7 +5,7 @@
     </router-link>
 
     <p v-if="error" class="ua-card error-text" role="alert">{{ error }}</p>
-    <p v-else-if="!data" class="ua-muted">{{ t('common.loading') }}</p>
+    <LoadingBlocks v-else-if="!data" :rows="[[140], [92, 92, 92, 92], [220, 220]]" />
 
     <template v-else>
       <section class="ua-card head">
@@ -174,6 +174,7 @@
 // open games, solve times, ratings, comments and the fastest players.
 // Counts other players only (see backend/controllers/CreatorController.js).
 import { ref, computed, watch } from 'vue'
+import LoadingBlocks from './LoadingBlocks.vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { apiErrorMessage } from '@/i18n'
@@ -280,7 +281,7 @@ async function copyLink () {
 .detail { display: flex; flex-direction: column; gap: 24px; width: 100%; }
 .small { font-size: 13px; }
 .strong { font-weight: 700; }
-.error-text { color: ua.$ua-danger; }
+.error-text { color: var(--lv-danger-text, #b42318); }
 
 .back-link {
   font-weight: 700;
@@ -300,7 +301,7 @@ async function copyLink () {
   display: grid;
   gap: 1px;
   padding: 10px;
-  background: #efeafc;
+  background: var(--lv-accent-soft, #efeafc);
   border-radius: 12px;
 
   span { border-radius: 1px; }
@@ -314,15 +315,15 @@ async function copyLink () {
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 999px;
-  color: ua.$ua-navy;
+  color: var(--lv-heading, #262664);
 
-  &.is-published { background: #e6f4ec; color: #1f6b45; }
-  &.is-pending { background: #fdf1d6; color: #7a5200; }
-  &.is-rejected { background: #fdecea; color: ua.$ua-danger; }
-  &.is-stars { background: #fdf1d6; color: #7a5200; }
+  &.is-published { background: var(--lv-success-soft, #e6f4ec); color: var(--lv-success-text, #1f6b45); }
+  &.is-pending { background: var(--lv-warning-soft, #fdf1d6); color: var(--lv-warning-text, #7a5200); }
+  &.is-rejected { background: var(--lv-danger-soft, #fdecea); color: var(--lv-danger-text, #b42318); }
+  &.is-stars { background: var(--lv-warning-soft, #fdf1d6); color: var(--lv-warning-text, #7a5200); }
 }
 
-.page-title { margin: 0; font-size: 30px; font-weight: 800; color: ua.$ua-navy; overflow-wrap: anywhere; }
+.page-title { margin: 0; font-size: 30px; font-weight: 800; color: var(--lv-heading, #262664); overflow-wrap: anywhere; }
 .sub { margin: 4px 0 0; font-size: 15px; }
 .head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -334,11 +335,20 @@ async function copyLink () {
 }
 
 .kpi { padding: 16px 18px; }
-.kpi-label { font-size: 14px; font-weight: 600; color: ua.$ua-muted; }
+.kpi-label { font-size: 14px; font-weight: 600; color: var(--lv-muted, #5b5f7a); }
 .kpi-value { font-size: 28px; font-weight: 800; margin-top: 2px; }
 .kpi-sub { font-size: 13px; font-weight: 600; min-height: 1em; }
-.is-up { color: #1f7a4d; }
-.is-open { color: #7a5200; }
+.is-up { color: var(--lv-success-text, #1f7a4d); }
+.is-open { color: var(--lv-warning-text, #7a5200); }
+
+// Phones: two tiles per row instead of four stacked ones.
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .kpi { padding: 14px; }
+  .kpi-label, .kpi-sub { font-size: 13px; }
+  .kpi-value { font-size: 24px; }
+  .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 // --- Layout ------------------------------------------------------------------
 .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }
@@ -362,7 +372,7 @@ async function copyLink () {
   margin-bottom: 12px;
 }
 
-.card-title { margin: 0 0 14px !important; font-size: 18px !important; font-weight: 700 !important; color: ua.$ua-navy; }
+.card-title { margin: 0 0 14px !important; font-size: 18px !important; font-weight: 700 !important; color: var(--lv-heading, #262664); }
 .card-head .card-title { margin-bottom: 0 !important; }
 
 // --- Bar charts ----------------------------------------------------------------
@@ -371,7 +381,7 @@ async function copyLink () {
   gap: 6px;
   align-items: flex-end;
   height: 180px;
-  border-bottom: 1px solid ua.$ua-border;
+  border-bottom: 1px solid var(--lv-border, #e6e3f2);
 
   &.short { height: 140px; }
 }
@@ -389,7 +399,7 @@ async function copyLink () {
 
 .bar { width: 100%; background: #cdbff3; border-radius: 4px 4px 0 0; }
 .bar.current { background: ua.$ua-purple; }
-.bar-count { font-size: 12px; font-weight: 700; color: ua.$ua-muted; }
+.bar-count { font-size: 12px; font-weight: 700; color: var(--lv-muted, #5b5f7a); }
 
 .week-labels {
   display: flex;
@@ -411,7 +421,7 @@ async function copyLink () {
 // --- Funnel --------------------------------------------------------------------
 .funnel { display: flex; flex-direction: column; gap: 14px; }
 .funnel-head { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 4px; }
-.track { height: 10px; background: #ece9f6; border-radius: 999px; overflow: hidden; }
+.track { height: 10px; background: var(--lv-surface-3, #ece9f6); border-radius: 999px; overflow: hidden; }
 .track.big { height: 14px; }
 .fill { height: 100%; background: ua.$ua-purple; border-radius: 999px; }
 .fill.light { background: #9d85e3; }
@@ -426,10 +436,10 @@ table { width: 100%; border-collapse: collapse; }
 th, td {
   text-align: left;
   padding: 10px 8px;
-  border-top: 1px solid #efedf7;
+  border-top: 1px solid var(--lv-border, #efedf7);
   font-size: 15px;
   white-space: nowrap;
 }
 
-th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
+th { font-size: 13px; color: var(--lv-muted, #5b5f7a); font-weight: 700; border-top: none; }
 </style>

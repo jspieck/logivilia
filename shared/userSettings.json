@@ -1,0 +1,28 @@
+{
+  "avatars": ["bear", "cat", "chicken", "fox", "owl", "frog", "hedgehog", "penguin"],
+  "headerColors": {
+    "navy": "#262664",
+    "purple": "#7957d5",
+    "forest": "#1f5c45",
+    "plum": "#5c1f4f",
+    "slate": "#2f3440"
+  },
+  "genders": ["", "Männlich", "Weiblich", "Divers"],
+  "favoriteTypes": ["nonogram", "logical", "linelog"],
+  "themes": ["system", "light", "dark"],
+  "locales": ["de", "en"],
+  "titles": ["puzzlePro", "tireless", "oldHand", "lightningMind", "clockmaker", "lineAce", "allRounder", "bigPicture", "logicMaster", "puzzlesmith", "crowdFavourite", "starChef", "headCritic", "adviser"],
+  "bioMax": 500,
+  "cityMax": 100,
+  "pinnedMax": 3,
+  "defaults": {
+    "avatar": "bear",
+    "headerColor": "navy",
+    "titleKey": null,
+    "favoriteType": null,
+    "pinnedAchievements": [],
+    "privacy": { "city": true, "gender": false, "age": false, "stats": true, "solves": true, "leaderboard": true },
+    "preferences": { "timer": true, "hideSolved": false, "theme": "system", "locale": null },
+    "notifications": { "review": true, "comment": true, "reply": true, "follow": true }
+  }
+}

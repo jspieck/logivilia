@@ -3,7 +3,7 @@
     <div class="creator-head">
       <div>
         <h1 class="page-title">{{ t('creator.title') }}</h1>
-        <p class="ua-muted subtitle">{{ t('userArea.creator.subtitle') }}</p>
+        <p class="ua-muted page-sub">{{ t('userArea.creator.subtitle') }}</p>
       </div>
       <div class="new-buttons">
         <router-link
@@ -14,7 +14,7 @@
     </div>
 
     <p v-if="error" class="ua-card error-text" role="alert">{{ error }}</p>
-    <p v-else-if="loading" class="ua-muted">{{ t('common.loading') }}</p>
+    <LoadingBlocks v-else-if="loading" :rows="[[92, 92, 92, 92], [300]]" />
 
     <template v-else>
       <section :aria-label="t('userArea.creator.kpisLabel')" class="kpis">
@@ -160,6 +160,7 @@
 // the logged-in user is the one shown. Numbers count other players only.
 
 import { ref, computed, onMounted } from 'vue'
+import LoadingBlocks from './LoadingBlocks.vue'
 import { useI18n } from 'vue-i18n'
 import { useMainStore } from '@/store/store'
 import { apiErrorMessage } from '@/i18n'
@@ -343,8 +344,8 @@ onMounted(load)
 .creator { display: flex; flex-direction: column; gap: 24px; width: 100%; }
 .small { font-size: 13px; }
 .strong { font-weight: 700; }
-.navy { color: ua.$ua-navy; }
-.error-text { color: ua.$ua-danger; }
+.navy { color: var(--lv-heading, #262664); }
+.error-text { color: var(--lv-danger-text, #b42318); }
 
 .creator-head {
   display: flex;
@@ -354,8 +355,8 @@ onMounted(load)
   gap: 16px;
 }
 
-.page-title { margin: 0; font-size: 26px; font-weight: 800; color: ua.$ua-navy; }
-.subtitle { margin: 2px 0 0; font-size: 15px; }
+.page-title { margin: 0; font-size: 26px; font-weight: 800; color: var(--lv-heading, #262664); }
+.page-sub { margin: 2px 0 0; font-size: 15px; }
 
 .new-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -382,15 +383,23 @@ onMounted(load)
 }
 
 .kpi { padding: 18px 20px; }
-.kpi-label { font-size: 14px; font-weight: 600; color: ua.$ua-muted; }
+.kpi-label { font-size: 14px; font-weight: 600; color: var(--lv-muted, #5b5f7a); }
 .kpi-value { font-size: 32px; font-weight: 800; line-height: 1.15; }
 .kpi-sub { font-size: 14px; font-weight: 600; }
-.is-up { color: #1f7a4d; }
-.is-open { color: #7a5200; }
+.is-up { color: var(--lv-success-text, #1f7a4d); }
+.is-open { color: var(--lv-warning-text, #7a5200); }
+
+// Phones: two tiles per row instead of four stacked ones.
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .kpi { padding: 14px; }
+  .kpi-label, .kpi-sub { font-size: 13px; }
+  .kpi-value { font-size: 24px; }
+}
 
 // --- Sent back ---------------------------------------------------------------
 .sent-back {
-  border: 2px solid #f0c9c4;
+  border: 2px solid var(--lv-danger-border, #f0c9c4);
   display: flex;
   gap: 16px;
   align-items: flex-start;
@@ -404,8 +413,8 @@ onMounted(load)
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #fdecea;
-  color: ua.$ua-danger;
+  background: var(--lv-danger-soft, #fdecea);
+  color: var(--lv-danger-text, #b42318);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -435,9 +444,9 @@ onMounted(load)
   padding: 8px 14px;
   min-height: 40px;
   border-radius: 999px;
-  border: 1px solid ua.$ua-border-strong;
-  background: #fff;
-  color: ua.$ua-navy;
+  border: 1px solid var(--lv-border-strong, #d6d1ea);
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-heading, #262664);
   cursor: pointer;
 
   &[aria-pressed='true'] { border-color: ua.$ua-navy; background: ua.$ua-navy; color: #fff; }
@@ -456,10 +465,10 @@ onMounted(load)
     font: inherit;
     padding: 8px 10px;
     border-radius: 8px;
-    border: 1px solid ua.$ua-border-strong;
-    color: ua.$ua-navy;
+    border: 1px solid var(--lv-border-strong, #d6d1ea);
+    color: var(--lv-heading, #262664);
     min-height: 44px;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
   }
 }
 
@@ -472,13 +481,13 @@ table { width: 100%; border-collapse: collapse; }
 th, td {
   text-align: left;
   padding: 12px 10px;
-  border-top: 1px solid #efedf7;
+  border-top: 1px solid var(--lv-border, #efedf7);
   font-size: 15px;
   white-space: nowrap;
   vertical-align: middle;
 }
 
-th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
+th { font-size: 13px; color: var(--lv-muted, #5b5f7a); font-weight: 700; border-top: none; }
 
 .name-cell { display: flex; gap: 10px; align-items: center; }
 .name { white-space: normal; min-width: 140px; }
@@ -490,14 +499,14 @@ th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
   padding: 3px 10px;
   border-radius: 999px;
 
-  &.is-published { background: #e6f4ec; color: #1f6b45; }
-  &.is-pending { background: #fdf1d6; color: #7a5200; }
-  &.is-rejected { background: #fdecea; color: ua.$ua-danger; }
-  &.is-draft { background: #eceaf4; color: #3b3f5c; }
+  &.is-published { background: var(--lv-success-soft, #e6f4ec); color: var(--lv-success-text, #1f6b45); }
+  &.is-pending { background: var(--lv-warning-soft, #fdf1d6); color: var(--lv-warning-text, #7a5200); }
+  &.is-rejected { background: var(--lv-danger-soft, #fdecea); color: var(--lv-danger-text, #b42318); }
+  &.is-draft { background: #eceaf4; color: var(--lv-text, #3b3f5c); }
 }
 
-.rating-cell { color: #7a5200; font-weight: 700; }
-.open-count { color: #7a5200; font-size: 13px; font-weight: 600; }
+.rating-cell { color: var(--lv-warning-text, #7a5200); font-weight: 700; }
+.open-count { color: var(--lv-warning-text, #7a5200); font-size: 13px; font-weight: 600; }
 
 .actions { display: flex; gap: 12px; align-items: center; }
 
@@ -516,8 +525,8 @@ th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
   text-decoration: underline;
   text-underline-offset: 2px;
 
-  &.secondary { font-weight: 600; color: ua.$ua-muted; }
-  &.danger:hover { color: ua.$ua-danger; }
+  &.secondary { font-weight: 600; color: var(--lv-muted, #5b5f7a); }
+  &.danger:hover { color: var(--lv-danger-text, #b42318); }
 }
 
 .locked { margin: 10px 0 0; }
@@ -549,7 +558,7 @@ th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
   margin-bottom: 8px;
 }
 
-.card-title { margin: 0 0 14px !important; font-size: 18px !important; font-weight: 700 !important; color: ua.$ua-navy; }
+.card-title { margin: 0 0 14px !important; font-size: 18px !important; font-weight: 700 !important; color: var(--lv-heading, #262664); }
 .card-head .card-title { margin-bottom: 0 !important; }
 .plain-list { list-style: none; margin: 0; padding: 0; }
 .note { margin: 14px 0 0; font-size: 14px; }

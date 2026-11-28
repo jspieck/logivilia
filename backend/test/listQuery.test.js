@@ -66,3 +66,15 @@ test('sameQuery compares values, not order or types', () => {
   assert.ok(!lq.sameQuery({ a: '1' }, { a: '1', b: 'x' }));
   assert.ok(lq.sameQuery({ a: ['1', '2'] }, { a: '1' }));
 });
+
+test('"hide solved" makes unsolved-only the default; unsolved=0 shows all', () => {
+  const opts = { hideSolved: true };
+  assert.equal(lq.readListQuery({}, opts).filters.unsolved, true);
+  assert.deepEqual(lq.toRouteQuery(lq.readListQuery({}, opts), opts), {});
+  const all = lq.readListQuery({ unsolved: '0' }, opts);
+  assert.equal(all.filters.unsolved, false);
+  assert.deepEqual(lq.toRouteQuery(all, opts), { unsolved: '0' });
+  assert.deepEqual(lq.emptyFilters(opts).unsolved, true);
+  assert.deepEqual(lq.listContext({ unsolved: '0' }, opts), { unsolved: '0' });
+  assert.equal(lq.readListQuery({ unsolved: '0' }).filters.unsolved, false, 'without the setting 0 is just off');
+});

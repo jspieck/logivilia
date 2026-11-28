@@ -49,6 +49,15 @@
     "EMAIL_NOT_VERIFIED": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse (Link in der Registrierungs-E-Mail).",
     "USER_EXPORT_FAILED": "Ihre Daten konnten nicht exportiert werden.",
     "USER_STATS_FAILED": "Die Statistiken konnten nicht geladen werden.",
+    "ACHIEVEMENTS_FAILED": "Die Erfolge konnten nicht geladen werden.",
+    "COMPARE_SELF": "Du kannst dich nicht mit dir selbst vergleichen.",
+    "FOLLOW_SELF": "Du kannst dir nicht selbst folgen.",
+    "FOLLOW_FAILED": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "REPORT_SELF": "Du kannst dein eigenes Profil nicht melden.",
+    "REPORT_INVALID": "Bitte wähle einen Grund (Beschreibung höchstens 500 Zeichen).",
+    "REPORT_EXISTS": "Du hast dieses Profil schon gemeldet. Das Team kümmert sich darum.",
+    "REPORT_FAILED": "Die Meldung konnte nicht gesendet werden.",
+    "REPORT_NOT_FOUND": "Die Meldung wurde nicht gefunden.",
     "USER_DELETE_FAILED": "Das Konto konnte nicht gelöscht werden.",
     "REVIEW_INVALID": "Bitte gib beim Zurückschicken einen Hinweis für den Autor an.",
     "REVIEW_NOT_PENDING": "Dieses Rätsel wartet nicht (mehr) auf Freigabe.",
@@ -57,7 +66,13 @@
     "DRAFT_LIMIT": "Du hast bereits {max} Entwürfe. Lösche einen, um einen neuen anzulegen.",
     "DRAFT_LIST_FAILED": "Die Entwürfe konnten nicht geladen werden.",
     "DRAFT_SAVE_FAILED": "Der Entwurf konnte nicht gespeichert werden.",
-    "PUZZLE_LOCKED": "Veröffentlichte Rätsel können nur Admins ändern."
+    "PUZZLE_LOCKED": "Veröffentlichte Rätsel können nur Admins ändern.",
+    "AUTH_WRONG_PASSWORD": "Das Passwort stimmt nicht.",
+    "AUTH_EMAIL_TAKEN": "Diese E-Mail-Adresse wird schon verwendet.",
+    "AUTH_EMAIL_UNCHANGED": "Das ist schon deine E-Mail-Adresse.",
+    "SESSION_NOT_FOUND": "Dieses Gerät ist nicht mehr angemeldet.",
+    "VALIDATION_SETTING": "Eine Angabe ist ungültig ({field}).",
+    "USER_UPDATE_FAILED": "Die Änderung konnte nicht gespeichert werden."
   },
   "clientErrors": {
     "NETWORK": "Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Internetverbindung.",
@@ -86,7 +101,11 @@
     "mainNav": "Hauptnavigation",
     "language": "Sprache",
     "myPuzzles": "Meine Rätsel",
-    "review": "Freigabe"
+    "review": "Freigabe",
+    "themeToggle": "Hell oder dunkel",
+    "themeLight": "Helle Darstellung",
+    "themeDark": "Dunkle Darstellung",
+    "sessionEnded": "Du wurdest auf diesem Gerät abgemeldet."
   },
   "banner": {
     "verify": "Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen geschickt haben. Erst dann können Sie kommentieren und Rätsel veröffentlichen.",
@@ -264,10 +283,6 @@
   "user": {
     "avatar": "Profilbild",
     "age": "{age} Jahre",
-    "joined": "Dabei seit {date}",
-    "solved": "Gelöste Rätsel",
-    "created": "Erstellte Rätsel",
-    "edit": "Profil bearbeiten",
     "city": "Wohnort",
     "cityPlaceholder": "Stadt eingeben",
     "gender": "Geschlecht",
@@ -275,17 +290,15 @@
     "about": "Über mich",
     "aboutPlaceholder": "Erzähle etwas über dich...",
     "myData": "Meine Daten",
-    "myDataText": "Laden Sie alle zu Ihrem Konto gespeicherten Daten herunter oder löschen Sie Ihr Konto. Mehr dazu unter",
+    "myDataText": "Lade alle Daten herunter, die zu deinem Konto gespeichert sind, oder lösche dein Konto. Mehr dazu unter",
     "myDataMore": "Datenschutz",
     "download": "Daten herunterladen (JSON)",
     "deleteTitle": "Konto löschen",
-    "deleteText": "Löscht Ihr Konto mit allen gelösten Rätseln, Bewertungen, Kommentaren und Upvotes. Das kann nicht rückgängig gemacht werden. Von Ihnen veröffentlichte Rätsel bleiben erhalten, aber ohne Verbindung zu Ihrem Konto.",
+    "deleteText": "Löscht dein Konto mit allen gelösten Rätseln, Bewertungen, Kommentaren und Upvotes. Das lässt sich nicht rückgängig machen. Rätsel, die du veröffentlicht hast, bleiben erhalten, aber ohne Verbindung zu deinem Konto.",
     "deletePassword": "Passwort zur Bestätigung",
     "deleteButton": "Konto endgültig löschen",
-    "updated": "Profil erfolgreich aktualisiert!",
-    "updateFailed": "Fehler beim Aktualisieren des Profils",
-    "deleteConfirm": "Möchten Sie Ihr Konto wirklich endgültig löschen?",
-    "deleted": "Ihr Konto wurde gelöscht.",
+    "deleteConfirm": "Möchtest du dein Konto wirklich endgültig löschen?",
+    "deleted": "Dein Konto wurde gelöscht.",
     "genders": {
       "male": "Männlich",
       "female": "Weiblich",
@@ -721,20 +734,38 @@
     "approved": "„{name}“ ist jetzt veröffentlicht.",
     "rejected": "„{name}“ wurde zurückgeschickt.",
     "adminOnly": "Diese Seite ist nur für Admins.",
-    "toQueue": "Zur Freigabe"
+    "toQueue": "Zur Freigabe",
+    "reports": {
+      "title": "Gemeldete Profile",
+      "filter": "Meldungen anzeigen",
+      "open": "Offen",
+      "handled": "Erledigt",
+      "empty": "Keine offenen Meldungen.",
+      "emptyHandled": "Noch keine erledigten Meldungen.",
+      "reasons": {
+        "username": "Benutzername",
+        "bio": "Text unter „Über mich“",
+        "other": "Etwas anderes"
+      },
+      "by": "gemeldet von {name}",
+      "handledBy": "erledigt von {name} am {date}",
+      "bio": "Über mich:",
+      "markHandled": "Als erledigt markieren",
+      "done": "Meldung zu {name} ist erledigt."
+    }
   },
   "userArea": {
     "comingSoon": "Kommt bald",
-    "comingSoonText": "Dieser Bereich wird gerade gebaut und kommt bald.",
-    "publicPreview": "So sehen andere dein Profil.",
-    "backToOwn": "Zurück zu deinem Bereich",
+    "publicPreview": "So sehen andere Spieler dein Profil.",
+    "backToOwn": "Zurück zu meinem Bereich",
     "header": {
       "level": "Lv {level}",
       "xp": "{current} / {next} XP bis Lv {level}",
       "memberSince": "Mitglied seit {date}",
       "streak": "Tage in Folge",
       "solved": "gelöst",
-      "bestRank": "bester Rang"
+      "bestRank": "bester Rang",
+      "xpLabel": "Fortschritt zum nächsten Level"
     },
     "tabs": {
       "label": "Profilbereiche",
@@ -749,7 +780,11 @@
       "ownPuzzles": "eigene Rätsel | eigenes Rätsel | eigene Rätsel",
       "follow": "Folgen",
       "report": "Melden",
-      "reportLabel": "Profil melden"
+      "reportLabel": "Profil melden",
+      "followers": "Follower | Follower | Follower",
+      "puzzleSolves": "Lösungen dieser Rätsel | Lösung dieser Rätsel | Lösungen dieser Rätsel",
+      "following": "Folgst du ✓",
+      "previewOnly": "In deiner Vorschau nicht verfügbar"
     },
     "overview": {
       "continueTitle": "Weiterspielen",
@@ -796,7 +831,9 @@
         "ownSolved": "Dein Rätsel „{name}“",
         "ownSolvedRest": "wurde diese Woche {count}-mal gelöst",
         "empty": "Noch keine Aktivitäten. Löse dein erstes Rätsel!",
-        "history": "Ganzen Verlauf ansehen"
+        "history": "Ganzen Verlauf ansehen",
+        "achievement": "„{name}“ auf {tier}",
+        "achievementBadge": "{tier} · +{xp} XP"
       },
       "catalogue": {
         "title": "Fortschritt im Katalog",
@@ -811,6 +848,12 @@
         "popular": "Beliebte Rätsel, die du noch nicht gelöst hast",
         "solves": "{count}-mal gelöst",
         "none": "Du hast alle Rätsel gelöst – stark!"
+      },
+      "next": {
+        "title": "Nächster Erfolg",
+        "rarity": "nur {share} der Spieler haben {tier}",
+        "nobody": "noch niemand hat {tier}",
+        "all": "Alle Erfolge"
       }
     },
     "stats": {
@@ -923,18 +966,166 @@
       }
     },
     "achievements": {
-      "soon": "Hier sammelst du bald Erfolge in Bronze, Silber und Gold – und steigst im Level auf."
+      "yourTiers": "Deine Stufen",
+      "earned": "{earned} von {total} erreicht",
+      "xpFromTiers": "Erfolge haben dir bisher {xp} XP gebracht.",
+      "xpFromSolves": "Dazu kommen {xp} XP für {count} gelöste Rätsel. | Dazu kommen {xp} XP für {count} gelöstes Rätsel. | Dazu kommen {xp} XP für {count} gelöste Rätsel.",
+      "almost": "Fast geschafft",
+      "almostNone": "Löse ein paar Rätsel – dann siehst du hier, welche Stufen als Nächstes kommen.",
+      "toTier": "{name} → {tier}",
+      "category": "Kategorie",
+      "categories": {
+        "all": "Alle",
+        "solve": "Meilensteine",
+        "streak": "Serien",
+        "speed": "Tempo",
+        "variety": "Vielfalt",
+        "creator": "Rätselautor",
+        "community": "Community"
+      },
+      "pinnedCount": "Angeheftet: {count} von {max}",
+      "rare": "Selten",
+      "pin": "{name} in der Vitrine anheften",
+      "unpin": "{name} von der Vitrine lösen",
+      "pinLocked": "Anheften kannst du einen Erfolg ab Bronze.",
+      "pinFull": "Die Vitrine ist voll ({max}). Löse zuerst einen anderen Erfolg.",
+      "ofPlayers": "{share} der Spieler",
+      "showcase": "Vitrine",
+      "showcaseText": "Diese Erfolge sehen andere auf deinem öffentlichen Profil. Mit dem Stern heftest du bis zu {max} an.",
+      "freeSlot": "Freier Platz",
+      "tiers": {
+        "bronze": "Bronze",
+        "silver": "Silber",
+        "gold": "Gold",
+        "none": "Noch keine Stufe"
+      },
+      "minutes": "{count} Min.",
+      "under": "unter {time}",
+      "noTime": "Noch keine Zeit – {goal} für {tier}",
+      "speedProgress": "Bestzeit {best} – noch {count} Sekunden bis {tier} | Bestzeit {best} – noch {count} Sekunde bis {tier} | Bestzeit {best} – noch {count} Sekunden bis {tier}",
+      "bigProgress": "größtes: {have} – {need} bis {tier}",
+      "bigNone": "Ein {need} lösen für {tier}",
+      "countProgress": "{have} / {need} {unit} bis {tier}",
+      "leftSeconds": "noch {count} Sekunden schneller | noch {count} Sekunde schneller | noch {count} Sekunden schneller",
+      "leftBig": "ein {need} lösen",
+      "bestTime": "Bestzeit {time}",
+      "largest": "größtes: {size}",
+      "maxed": "Höchste Stufe erreicht · {note}",
+      "badges": {
+        "solved": {
+          "name": "Rätselfreund",
+          "desc": "Löse Rätsel jeder Art",
+          "goal": "{n} gelöst",
+          "unit": "gelöst",
+          "left": "noch {n} Rätsel"
+        },
+        "streak": {
+          "name": "Dranbleiber",
+          "desc": "Löse an mehreren Tagen in Folge",
+          "goal": "{n} Tage | {n} Tag | {n} Tage",
+          "unit": "Tage (beste Serie)",
+          "left": "noch {n} Tage Serie | noch {n} Tag Serie | noch {n} Tage Serie"
+        },
+        "days": {
+          "name": "Stammgast",
+          "desc": "Tage, an denen du gerätselt hast",
+          "goal": "{n} Tage | {n} Tag | {n} Tage",
+          "unit": "Tage",
+          "left": "noch {n} Tage | noch {n} Tag | noch {n} Tage"
+        },
+        "blitz": {
+          "name": "Blitz",
+          "desc": "Nonogramm 10×10 in kurzer Zeit"
+        },
+        "clock": {
+          "name": "Uhrwerk",
+          "desc": "Logikrätsel ★★★★★ in kurzer Zeit"
+        },
+        "sprint": {
+          "name": "Linienflitzer",
+          "desc": "Linelog 10×10 in kurzer Zeit"
+        },
+        "tri": {
+          "name": "Triathlon",
+          "desc": "Alle drei Arten an einem Tag lösen",
+          "goal": "{n} Tage | {n} Tag | {n} Tage",
+          "unit": "Tage",
+          "left": "noch {n} Tage | noch {n} Tag | noch {n} Tage"
+        },
+        "big": {
+          "name": "Großes Bild",
+          "desc": "Große Nonogramme lösen"
+        },
+        "master": {
+          "name": "Meisterlogiker",
+          "desc": "Logikrätsel ★★★★★ lösen",
+          "goal": "{n} gelöst",
+          "unit": "gelöst",
+          "left": "noch {n} Rätsel"
+        },
+        "author": {
+          "name": "Rätselautor",
+          "desc": "Eigene Rätsel veröffentlichen",
+          "goal": "{n} Rätsel",
+          "unit": "veröffentlicht",
+          "left": "noch {n} Rätsel"
+        },
+        "audience": {
+          "name": "Publikumsliebling",
+          "desc": "Andere lösen deine Rätsel",
+          "goal": "{n}-mal",
+          "unit": "Lösungen",
+          "left": "noch {n} Lösungen | noch {n} Lösung | noch {n} Lösungen"
+        },
+        "chef": {
+          "name": "Sternekoch",
+          "desc": "Rätsel mit Ø 4,5 Sternen oder mehr (ab 5 Bewertungen)",
+          "goal": "{n} Rätsel",
+          "unit": "Rätsel",
+          "left": "noch {n} Rätsel"
+        },
+        "critic": {
+          "name": "Kritiker",
+          "desc": "Rätsel bewerten",
+          "goal": "{n} Bewertungen | {n} Bewertung | {n} Bewertungen",
+          "unit": "Bewertungen",
+          "left": "noch {n} Bewertungen | noch {n} Bewertung | noch {n} Bewertungen"
+        },
+        "tip": {
+          "name": "Guter Tipp",
+          "desc": "Upvotes für deine Kommentare",
+          "goal": "{n} Upvotes | {n} Upvote | {n} Upvotes",
+          "unit": "Upvotes",
+          "left": "noch {n} Upvotes | noch {n} Upvote | noch {n} Upvotes"
+        }
+      },
+      "titles": {
+        "puzzlePro": "Rätselprofi",
+        "tireless": "Dauerbrenner",
+        "oldHand": "Urgestein",
+        "lightningMind": "Blitzdenker",
+        "clockmaker": "Uhrmacher",
+        "lineAce": "Linienprofi",
+        "allRounder": "Allrounder",
+        "bigPicture": "Bildermeister",
+        "logicMaster": "Logik-Meister",
+        "puzzlesmith": "Rätselschmied",
+        "crowdFavourite": "Publikumsliebling",
+        "starChef": "Sternekoch",
+        "headCritic": "Chefkritiker",
+        "adviser": "Ratgeber"
+      }
     },
     "puzzles": {
       "open": "Rätsel öffnen"
     },
     "settings": {
       "menuLabel": "Einstellungsbereiche",
-      "profileIntro": "Erscheint auf deinem öffentlichen Profil.",
+      "profileIntro": "Erscheint auf deinem öffentlichen Profil, in der Bestenliste und neben deinen Kommentaren.",
       "sections": {
         "profil": {
           "label": "Profil",
-          "hint": "Angaben, Über mich"
+          "hint": "Bild, Angaben, Über mich"
         },
         "konto": {
           "label": "Konto & Sicherheit",
@@ -956,6 +1147,163 @@
           "label": "Meine Daten",
           "hint": "Herunterladen, Konto löschen"
         }
+      },
+      "saved": "Änderungen gespeichert.",
+      "close": "Schließen",
+      "profile": {
+        "picture": "Profilbild",
+        "headerColor": "Farbe des Profilkopfs",
+        "username": "Benutzername",
+        "usernameFixed": "Kann nicht geändert werden",
+        "favoriteType": "Lieblingsrätsel",
+        "noFavorite": "Keine Angabe",
+        "title": "Titel unter deinem Namen",
+        "noTitle": "Kein Titel",
+        "titleHint": "Neue Titel gibt es mit Gold-Stufen",
+        "bioCount": "{count} / {max}",
+        "discard": "Verwerfen",
+        "save": "Profil speichern",
+        "titleHintUnlocked": "{count} Titel mit Gold-Stufen freigeschaltet"
+      },
+      "avatars": {
+        "bear": "Bär",
+        "cat": "Katze",
+        "chicken": "Huhn",
+        "fox": "Fuchs",
+        "owl": "Eule",
+        "frog": "Frosch",
+        "hedgehog": "Igel",
+        "penguin": "Pinguin"
+      },
+      "headerColors": {
+        "navy": "Marine",
+        "purple": "Lila",
+        "forest": "Wald",
+        "plum": "Pflaume",
+        "slate": "Schiefer"
+      },
+      "account": {
+        "intro": "Anmeldung, Passwort und Geräte",
+        "email": "E-Mail-Adresse",
+        "verified": "bestätigt",
+        "unverified": "nicht bestätigt",
+        "pending": "Die neue Adresse {email} wartet auf Bestätigung. Öffne den Link in der E-Mail, die wir dorthin geschickt haben.",
+        "cancelPending": "Änderung abbrechen",
+        "change": "Ändern",
+        "newEmail": "Neue E-Mail-Adresse",
+        "currentPassword": "Aktuelles Passwort",
+        "sendLink": "Bestätigungslink senden",
+        "cancel": "Abbrechen",
+        "password": "Passwort",
+        "passwordChangedOn": "Zuletzt geändert am {date}",
+        "passwordUnknown": "Hier noch nicht geändert",
+        "changePassword": "Passwort ändern",
+        "newPassword": "Neues Passwort",
+        "newPasswordRepeat": "Neues Passwort wiederholen",
+        "passwordRule": "8–32 Zeichen, mindestens ein Buchstabe und eine Ziffer",
+        "passwordMismatch": "Die beiden Passwörter stimmen nicht überein.",
+        "passwordChanged": "Passwort geändert. Alle anderen Geräte wurden abgemeldet.",
+        "savePassword": "Passwort speichern",
+        "devices": "Angemeldete Geräte",
+        "signOutAll": "Überall abmelden",
+        "signOutAllConfirm": "Auf allen Geräten abmelden – auch auf diesem?",
+        "signOut": "Abmelden",
+        "signOutAria": "{device} abmelden",
+        "thisDevice": "Dieses Gerät",
+        "deviceName": "{browser} auf {os}",
+        "unknownBrowser": "Browser",
+        "unknownOs": "unbekanntem System",
+        "activeNow": "gerade aktiv",
+        "lastSeen": "zuletzt {when}",
+        "devicesNote": "Ein Gerät bleibt bis zu einer Woche nach der Anmeldung angemeldet. Wir speichern nur Browser und System, keinen Standort.",
+        "devicesFailed": "Die Geräte konnten nicht geladen werden."
+      },
+      "privacy": {
+        "intro": "Was andere Spieler auf deinem Profil sehen.",
+        "preview": "Vorschau ansehen",
+        "city": {
+          "label": "Stadt anzeigen",
+          "desc": "Erscheint im Profilkopf"
+        },
+        "gender": {
+          "label": "Geschlecht anzeigen",
+          "desc": "Erscheint im Profilkopf"
+        },
+        "age": {
+          "label": "Alter anzeigen",
+          "desc": "Berechnet aus deinem Geburtsjahr"
+        },
+        "stats": {
+          "label": "Statistiken anzeigen",
+          "desc": "Rangplätze und der Vergleich „Du vs. …“ für andere Spieler"
+        },
+        "solves": {
+          "label": "Zuletzt gelöste Rätsel anzeigen",
+          "desc": "Die letzten Rätsel, die du gelöst hast, mit deiner Zeit"
+        },
+        "leaderboard": {
+          "label": "In der Bestenliste erscheinen",
+          "desc": "Sonst siehst nur du deinen Platz"
+        }
+      },
+      "play": {
+        "intro": "Wie Rätsel für dich angezeigt werden – auf allen deinen Geräten",
+        "timer": {
+          "label": "Timer beim Lösen anzeigen",
+          "desc": "Deine Zeit wird trotzdem gemessen"
+        },
+        "hideSolved": {
+          "label": "Gelöste Rätsel in Übersichten ausblenden",
+          "desc": "Über den Filter kannst du sie trotzdem zeigen"
+        },
+        "language": "Sprache",
+        "languageDesc": "Für die Website und für E-Mails",
+        "theme": "Darstellung",
+        "themeDesc": "Hell, dunkel oder wie das Gerät",
+        "themes": {
+          "light": "Hell",
+          "dark": "Dunkel",
+          "system": "Wie Gerät"
+        }
+      },
+      "notify": {
+        "intro": "Welche E-Mails wir dir schicken",
+        "review": {
+          "label": "Mein Rätsel wurde geprüft",
+          "desc": "Veröffentlicht oder mit Hinweis zurückgeschickt"
+        },
+        "comment": {
+          "label": "Neuer Kommentar zu meinem Rätsel",
+          "desc": "Höchstens eine E-Mail pro Tag und Rätsel"
+        },
+        "reply": {
+          "label": "Antwort auf meinen Kommentar",
+          "desc": "Wenn jemand direkt auf deinen Kommentar antwortet"
+        },
+        "always": "E-Mails zu deinem Konto (Passwort zurücksetzen, Adresse bestätigen) bekommst du immer.",
+        "unverified": "E-Mails zu Kommentaren bekommst du erst, wenn deine E-Mail-Adresse bestätigt ist.",
+        "follow": {
+          "label": "Neue Rätsel von Leuten, denen ich folge",
+          "desc": "Einmal pro Woche (montags) eine Übersicht"
+        }
+      },
+      "data": {
+        "solves": "Lösungen",
+        "savedGames": "Spielstände",
+        "ratings": "Bewertungen",
+        "comments": "Kommentare",
+        "puzzles": "eigene Rätsel",
+        "drafts": "Entwürfe"
+      },
+      "follow": {
+        "title": "Folgen",
+        "following": "Du folgst {n} Spielern | Du folgst {n} Spieler | Du folgst {n} Spielern",
+        "noFollowing": "Du folgst noch niemandem. Auf jedem Profil gibt es den Knopf „Folgen“.",
+        "since": "seit {date}",
+        "unfollow": "Nicht mehr folgen",
+        "followers": "{n} Follower | {n} Follower | {n} Follower",
+        "followersNote": "Nur du siehst, wer dir folgt. Andere sehen nur die Zahl.",
+        "noFollowers": "Dir folgt noch niemand."
       }
     },
     "typePlural": {
@@ -1077,6 +1425,62 @@
       "fastestTitle": "Schnellste Spieler",
       "player": "Spieler",
       "time": "Zeit"
+    },
+    "changeVisibility": "Ändern, was sichtbar ist",
+    "report": {
+      "title": "Profil von {name} melden",
+      "question": "Was stimmt nicht?",
+      "reasons": {
+        "username": "Benutzername",
+        "bio": "Text unter „Über mich“",
+        "other": "Etwas anderes"
+      },
+      "text": "Kurze Beschreibung (freiwillig)",
+      "note": "Nur das Team sieht, wer gemeldet hat.",
+      "cancel": "Abbrechen",
+      "send": "An das Team senden",
+      "sent": "Danke! Deine Meldung ist beim Team angekommen."
+    },
+    "compare": {
+      "title": "Du vs. {name}",
+      "onlyYou": "Nur für dich sichtbar",
+      "you": "Du",
+      "solvedOf": "{type} gelöst",
+      "bestTime": "Bestzeit {category}",
+      "streak": "Längste Serie",
+      "gold": "Gold-Stufen",
+      "days": "{n} Tage | {n} Tag | {n} Tage",
+      "shared": "Ihr habt {count} beide gelöst – bei {faster} davon warst du schneller.",
+      "sharedCount": "{n} Rätsel | {n} Rätsel | {n} Rätsel",
+      "noShared": "Ihr habt noch kein Rätsel beide gelöst."
+    },
+    "public": {
+      "puzzlesBy": "Rätsel von {name}",
+      "published": "{n} veröffentlicht | {n} veröffentlicht | {n} veröffentlicht",
+      "ratingAverage": "★ {rating} im Schnitt",
+      "youSolved": "du hast {n} davon gelöst | du hast {n} davon gelöst | du hast {n} davon gelöst",
+      "sortLabel": "Sortierung",
+      "sorts": {
+        "popular": "Beliebt",
+        "new": "Neu",
+        "rating": "Best bewertet"
+      },
+      "noPuzzles": "{name} hat noch keine Rätsel veröffentlicht.",
+      "solvedBadge": "gelöst",
+      "timesSolved": "{n}-mal gelöst | {n}-mal gelöst | {n}-mal gelöst",
+      "showAll": "Alle {n} Rätsel ansehen",
+      "showLess": "Weniger anzeigen",
+      "about": "Über {name}",
+      "favourite": "Lieblingsrätsel: {type}",
+      "recent": "Zuletzt gelöst",
+      "noSolves": "Noch nichts gelöst.",
+      "comments": "Neueste Kommentare",
+      "noComments": "Noch keine Kommentare.",
+      "commentOn": "zu {puzzle}",
+      "noShowcase": "Noch keine Erfolge in der Vitrine.",
+      "tiersOf": "{earned} von {total} Stufen",
+      "solved": "Gelöst",
+      "leaderboard": "Bestenliste"
     }
   }
 }

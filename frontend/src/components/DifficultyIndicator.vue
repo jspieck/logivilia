@@ -35,13 +35,13 @@ defineProps({
 
 <style lang="scss" scoped>
 .difficulty-indicator {
-  background: white;
+  background: var(--lv-surface, #ffffff);
   border-radius: 12px;
 }
 
 .difficulty-label {
   font-size: 12px;
-  color: #666;
+  color: var(--lv-muted, #666666);
   margin-bottom: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -50,7 +50,7 @@ defineProps({
 .difficulty-bar {
   position: relative;
   height: 24px;
-  background: #f0f0f0;
+  background: var(--lv-surface-3, #f0f0f0);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -79,7 +79,7 @@ defineProps({
   justify-content: center;
   font-size: 12px;
   font-weight: bold;
-  color: #666;
+  color: var(--lv-muted, #666666);
   transition: all 0.3s ease;
   
   @for $i from 1 through 5 {

@@ -49,6 +49,15 @@
     "EMAIL_NOT_VERIFIED": "Please confirm your e-mail address first (link in the registration e-mail).",
     "USER_EXPORT_FAILED": "Your data could not be exported.",
     "USER_STATS_FAILED": "The statistics could not be loaded.",
+    "ACHIEVEMENTS_FAILED": "The achievements could not be loaded.",
+    "COMPARE_SELF": "You cannot compare yourself with yourself.",
+    "FOLLOW_SELF": "You cannot follow yourself.",
+    "FOLLOW_FAILED": "That did not work. Please try again.",
+    "REPORT_SELF": "You cannot report your own profile.",
+    "REPORT_INVALID": "Please choose a reason (description at most 500 characters).",
+    "REPORT_EXISTS": "You have already reported this profile. The team is looking into it.",
+    "REPORT_FAILED": "The report could not be sent.",
+    "REPORT_NOT_FOUND": "The report was not found.",
     "USER_DELETE_FAILED": "The account could not be deleted.",
     "REVIEW_INVALID": "Please add a note for the author when sending a puzzle back.",
     "REVIEW_NOT_PENDING": "This puzzle is not (or no longer) waiting for review.",
@@ -57,7 +66,13 @@
     "DRAFT_LIMIT": "You already have {max} drafts. Delete one to start a new one.",
     "DRAFT_LIST_FAILED": "The drafts could not be loaded.",
     "DRAFT_SAVE_FAILED": "The draft could not be saved.",
-    "PUZZLE_LOCKED": "Only admins can change published puzzles."
+    "PUZZLE_LOCKED": "Only admins can change published puzzles.",
+    "AUTH_WRONG_PASSWORD": "The password is not correct.",
+    "AUTH_EMAIL_TAKEN": "This e-mail address is already in use.",
+    "AUTH_EMAIL_UNCHANGED": "That already is your e-mail address.",
+    "SESSION_NOT_FOUND": "This device is no longer signed in.",
+    "VALIDATION_SETTING": "A value is not valid ({field}).",
+    "USER_UPDATE_FAILED": "The change could not be saved."
   },
   "clientErrors": {
     "NETWORK": "The server cannot be reached. Please check your internet connection.",
@@ -86,7 +101,11 @@
     "mainNav": "Main navigation",
     "language": "Language",
     "myPuzzles": "My puzzles",
-    "review": "Review"
+    "review": "Review",
+    "themeToggle": "Light or dark",
+    "themeLight": "Light mode",
+    "themeDark": "Dark mode",
+    "sessionEnded": "You were signed out on this device."
   },
   "banner": {
     "verify": "Please confirm your e-mail address using the link we sent you. Until then you cannot comment or publish puzzles.",
@@ -264,10 +283,6 @@
   "user": {
     "avatar": "Profile picture",
     "age": "{age} years old",
-    "joined": "Member since {date}",
-    "solved": "Solved puzzles",
-    "created": "Created puzzles",
-    "edit": "Edit profile",
     "city": "City",
     "cityPlaceholder": "Enter your city",
     "gender": "Gender",
@@ -282,8 +297,6 @@
     "deleteText": "Deletes your account together with all solved puzzles, ratings, comments and upvotes. This cannot be undone. Puzzles you have published remain, but are no longer linked to your account.",
     "deletePassword": "Password for confirmation",
     "deleteButton": "Delete account permanently",
-    "updated": "Profile updated successfully!",
-    "updateFailed": "Error while updating the profile",
     "deleteConfirm": "Do you really want to delete your account permanently?",
     "deleted": "Your account has been deleted.",
     "genders": {
@@ -721,20 +734,38 @@
     "approved": "“{name}” is now published.",
     "rejected": "“{name}” was sent back.",
     "adminOnly": "This page is for admins only.",
-    "toQueue": "To the review queue"
+    "toQueue": "To the review queue",
+    "reports": {
+      "title": "Reported profiles",
+      "filter": "Show reports",
+      "open": "Open",
+      "handled": "Handled",
+      "empty": "No open reports.",
+      "emptyHandled": "No handled reports yet.",
+      "reasons": {
+        "username": "Username",
+        "bio": "Text under “About me”",
+        "other": "Something else"
+      },
+      "by": "reported by {name}",
+      "handledBy": "handled by {name} on {date}",
+      "bio": "About me:",
+      "markHandled": "Mark as handled",
+      "done": "The report about {name} is handled."
+    }
   },
   "userArea": {
     "comingSoon": "Coming soon",
-    "comingSoonText": "This part is being built and will arrive soon.",
-    "publicPreview": "This is how others see your profile.",
-    "backToOwn": "Back to your area",
+    "publicPreview": "This is how other players see your profile.",
+    "backToOwn": "Back to my area",
     "header": {
       "level": "Lv {level}",
       "xp": "{current} / {next} XP to Lv {level}",
       "memberSince": "Member since {date}",
       "streak": "day streak",
       "solved": "solved",
-      "bestRank": "best rank"
+      "bestRank": "best rank",
+      "xpLabel": "Progress to the next level"
     },
     "tabs": {
       "label": "Profile sections",
@@ -749,7 +780,11 @@
       "ownPuzzles": "own puzzles | own puzzle | own puzzles",
       "follow": "Follow",
       "report": "Report",
-      "reportLabel": "Report profile"
+      "reportLabel": "Report profile",
+      "followers": "followers | follower | followers",
+      "puzzleSolves": "solves of these puzzles | solve of these puzzles | solves of these puzzles",
+      "following": "Following ✓",
+      "previewOnly": "Not available in your preview"
     },
     "overview": {
       "continueTitle": "Continue playing",
@@ -796,7 +831,9 @@
         "ownSolved": "Your puzzle “{name}”",
         "ownSolvedRest": "was solved {count} times this week",
         "empty": "No activity yet. Solve your first puzzle!",
-        "history": "See full history"
+        "history": "See full history",
+        "achievement": "“{name}” reached {tier}",
+        "achievementBadge": "{tier} · +{xp} XP"
       },
       "catalogue": {
         "title": "Catalogue progress",
@@ -811,6 +848,12 @@
         "popular": "Popular puzzles you have not solved yet",
         "solves": "solved {count} times",
         "none": "You have solved every puzzle – impressive!"
+      },
+      "next": {
+        "title": "Next achievement",
+        "rarity": "only {share} of players have {tier}",
+        "nobody": "nobody has {tier} yet",
+        "all": "All achievements"
       }
     },
     "stats": {
@@ -923,18 +966,166 @@
       }
     },
     "achievements": {
-      "soon": "Soon you will collect bronze, silver and gold achievements here – and level up."
+      "yourTiers": "Your tiers",
+      "earned": "{earned} of {total} reached",
+      "xpFromTiers": "Achievements have earned you {xp} XP so far.",
+      "xpFromSolves": "Plus {xp} XP for {count} solved puzzles. | Plus {xp} XP for {count} solved puzzle. | Plus {xp} XP for {count} solved puzzles.",
+      "almost": "Almost there",
+      "almostNone": "Solve a few puzzles to see which tiers come next.",
+      "toTier": "{name} → {tier}",
+      "category": "Category",
+      "categories": {
+        "all": "All",
+        "solve": "Milestones",
+        "streak": "Streaks",
+        "speed": "Speed",
+        "variety": "Variety",
+        "creator": "Creator",
+        "community": "Community"
+      },
+      "pinnedCount": "Pinned: {count} of {max}",
+      "rare": "Rare",
+      "pin": "Pin {name} to the showcase",
+      "unpin": "Remove {name} from the showcase",
+      "pinLocked": "You can pin an achievement once it reaches Bronze.",
+      "pinFull": "The showcase is full ({max}). Remove another achievement first.",
+      "ofPlayers": "{share} of players",
+      "showcase": "Showcase",
+      "showcaseText": "Others see these achievements on your public profile. Use the star to pin up to {max}.",
+      "freeSlot": "Free slot",
+      "tiers": {
+        "bronze": "Bronze",
+        "silver": "Silver",
+        "gold": "Gold",
+        "none": "No tier yet"
+      },
+      "minutes": "{count} min",
+      "under": "under {time}",
+      "noTime": "No time yet – {goal} for {tier}",
+      "speedProgress": "Best time {best} – {count} seconds to {tier} | Best time {best} – {count} second to {tier} | Best time {best} – {count} seconds to {tier}",
+      "bigProgress": "largest: {have} – {need} for {tier}",
+      "bigNone": "Solve a {need} for {tier}",
+      "countProgress": "{have} / {need} {unit} to {tier}",
+      "leftSeconds": "{count} seconds faster | {count} second faster | {count} seconds faster",
+      "leftBig": "solve a {need}",
+      "bestTime": "best time {time}",
+      "largest": "largest: {size}",
+      "maxed": "Highest tier reached · {note}",
+      "badges": {
+        "solved": {
+          "name": "Puzzle Friend",
+          "desc": "Solve puzzles of any kind",
+          "goal": "{n} solved",
+          "unit": "solved",
+          "left": "{n} more puzzles | {n} more puzzle | {n} more puzzles"
+        },
+        "streak": {
+          "name": "Keeping At It",
+          "desc": "Solve on several days in a row",
+          "goal": "{n} days | {n} day | {n} days",
+          "unit": "days (best streak)",
+          "left": "{n} more days in a row | {n} more day in a row | {n} more days in a row"
+        },
+        "days": {
+          "name": "Regular",
+          "desc": "Days on which you solved a puzzle",
+          "goal": "{n} days | {n} day | {n} days",
+          "unit": "days",
+          "left": "{n} more days | {n} more day | {n} more days"
+        },
+        "blitz": {
+          "name": "Lightning",
+          "desc": "10×10 nonogram in a short time"
+        },
+        "clock": {
+          "name": "Clockwork",
+          "desc": "★★★★★ logic puzzle in a short time"
+        },
+        "sprint": {
+          "name": "Line Sprinter",
+          "desc": "10×10 linelog in a short time"
+        },
+        "tri": {
+          "name": "Triathlon",
+          "desc": "Solve all three types on one day",
+          "goal": "{n} days | {n} day | {n} days",
+          "unit": "days",
+          "left": "{n} more days | {n} more day | {n} more days"
+        },
+        "big": {
+          "name": "Big Picture",
+          "desc": "Solve large nonograms"
+        },
+        "master": {
+          "name": "Master Logician",
+          "desc": "Solve ★★★★★ logic puzzles",
+          "goal": "{n} solved",
+          "unit": "solved",
+          "left": "{n} more puzzles | {n} more puzzle | {n} more puzzles"
+        },
+        "author": {
+          "name": "Puzzle Author",
+          "desc": "Publish your own puzzles",
+          "goal": "{n} puzzles | {n} puzzle | {n} puzzles",
+          "unit": "published",
+          "left": "{n} more puzzles | {n} more puzzle | {n} more puzzles"
+        },
+        "audience": {
+          "name": "Crowd Favourite",
+          "desc": "Others solve your puzzles",
+          "goal": "{n} times | once | {n} times",
+          "unit": "solves",
+          "left": "{n} more solves | {n} more solve | {n} more solves"
+        },
+        "chef": {
+          "name": "Star Chef",
+          "desc": "Puzzles with an average of 4.5 stars or more (from 5 ratings)",
+          "goal": "{n} puzzles | {n} puzzle | {n} puzzles",
+          "unit": "puzzles",
+          "left": "{n} more puzzles | {n} more puzzle | {n} more puzzles"
+        },
+        "critic": {
+          "name": "Critic",
+          "desc": "Rate puzzles",
+          "goal": "{n} ratings | {n} rating | {n} ratings",
+          "unit": "ratings",
+          "left": "{n} more ratings | {n} more rating | {n} more ratings"
+        },
+        "tip": {
+          "name": "Good Tip",
+          "desc": "Upvotes for your comments",
+          "goal": "{n} upvotes | {n} upvote | {n} upvotes",
+          "unit": "upvotes",
+          "left": "{n} more upvotes | {n} more upvote | {n} more upvotes"
+        }
+      },
+      "titles": {
+        "puzzlePro": "Puzzle Pro",
+        "tireless": "Tireless",
+        "oldHand": "Old Hand",
+        "lightningMind": "Lightning Mind",
+        "clockmaker": "Clockmaker",
+        "lineAce": "Line Ace",
+        "allRounder": "All-Rounder",
+        "bigPicture": "Big Picture",
+        "logicMaster": "Logic Master",
+        "puzzlesmith": "Puzzlesmith",
+        "crowdFavourite": "Crowd Favourite",
+        "starChef": "Star Chef",
+        "headCritic": "Head Critic",
+        "adviser": "Adviser"
+      }
     },
     "puzzles": {
       "open": "Open puzzle"
     },
     "settings": {
       "menuLabel": "Settings sections",
-      "profileIntro": "Shown on your public profile.",
+      "profileIntro": "Shown on your public profile, in the leaderboard and next to your comments.",
       "sections": {
         "profil": {
           "label": "Profile",
-          "hint": "Details, about me"
+          "hint": "Picture, details, about me"
         },
         "konto": {
           "label": "Account & security",
@@ -956,6 +1147,163 @@
           "label": "My data",
           "hint": "Download, delete account"
         }
+      },
+      "saved": "Changes saved.",
+      "close": "Close",
+      "profile": {
+        "picture": "Profile picture",
+        "headerColor": "Header colour",
+        "username": "Username",
+        "usernameFixed": "Cannot be changed",
+        "favoriteType": "Favourite puzzle",
+        "noFavorite": "Not specified",
+        "title": "Title under your name",
+        "noTitle": "No title",
+        "titleHint": "Gold tiers unlock new titles",
+        "bioCount": "{count} / {max}",
+        "discard": "Discard",
+        "save": "Save profile",
+        "titleHintUnlocked": "{count} titles unlocked by Gold tiers | {count} title unlocked by Gold tiers | {count} titles unlocked by Gold tiers"
+      },
+      "avatars": {
+        "bear": "Bear",
+        "cat": "Cat",
+        "chicken": "Chicken",
+        "fox": "Fox",
+        "owl": "Owl",
+        "frog": "Frog",
+        "hedgehog": "Hedgehog",
+        "penguin": "Penguin"
+      },
+      "headerColors": {
+        "navy": "Navy",
+        "purple": "Purple",
+        "forest": "Forest",
+        "plum": "Plum",
+        "slate": "Slate"
+      },
+      "account": {
+        "intro": "Sign-in, password and devices",
+        "email": "E-mail address",
+        "verified": "confirmed",
+        "unverified": "not confirmed",
+        "pending": "The new address {email} is waiting for confirmation. Open the link in the e-mail we sent there.",
+        "cancelPending": "Cancel change",
+        "change": "Change",
+        "newEmail": "New e-mail address",
+        "currentPassword": "Current password",
+        "sendLink": "Send confirmation link",
+        "cancel": "Cancel",
+        "password": "Password",
+        "passwordChangedOn": "Last changed on {date}",
+        "passwordUnknown": "Not changed here yet",
+        "changePassword": "Change password",
+        "newPassword": "New password",
+        "newPasswordRepeat": "Repeat new password",
+        "passwordRule": "8–32 characters, at least one letter and one digit",
+        "passwordMismatch": "The two passwords do not match.",
+        "passwordChanged": "Password changed. All other devices were signed out.",
+        "savePassword": "Save password",
+        "devices": "Signed-in devices",
+        "signOutAll": "Sign out everywhere",
+        "signOutAllConfirm": "Sign out on all devices, this one included?",
+        "signOut": "Sign out",
+        "signOutAria": "Sign out {device}",
+        "thisDevice": "This device",
+        "deviceName": "{browser} on {os}",
+        "unknownBrowser": "Browser",
+        "unknownOs": "unknown system",
+        "activeNow": "active now",
+        "lastSeen": "last seen {when}",
+        "devicesNote": "A device stays signed in for up to a week after signing in. We only store browser and system, no location.",
+        "devicesFailed": "The devices could not be loaded."
+      },
+      "privacy": {
+        "intro": "What other players see on your profile.",
+        "preview": "See preview",
+        "city": {
+          "label": "Show city",
+          "desc": "Shown in the profile header"
+        },
+        "gender": {
+          "label": "Show gender",
+          "desc": "Shown in the profile header"
+        },
+        "age": {
+          "label": "Show age",
+          "desc": "Worked out from your year of birth"
+        },
+        "stats": {
+          "label": "Show statistics",
+          "desc": "Ranks and the “You vs. …” comparison for other players"
+        },
+        "solves": {
+          "label": "Show recently solved puzzles",
+          "desc": "The puzzles you solved last, with your time"
+        },
+        "leaderboard": {
+          "label": "Appear in the leaderboard",
+          "desc": "Otherwise only you see your rank"
+        }
+      },
+      "play": {
+        "intro": "How puzzles are shown to you – on all your devices",
+        "timer": {
+          "label": "Show the timer while solving",
+          "desc": "Your time is measured anyway"
+        },
+        "hideSolved": {
+          "label": "Hide solved puzzles in overviews",
+          "desc": "You can still show them with the filter"
+        },
+        "language": "Language",
+        "languageDesc": "For the website and for e-mails",
+        "theme": "Appearance",
+        "themeDesc": "Light, dark or like the device",
+        "themes": {
+          "light": "Light",
+          "dark": "Dark",
+          "system": "Like device"
+        }
+      },
+      "notify": {
+        "intro": "Which e-mails we send you",
+        "review": {
+          "label": "My puzzle was reviewed",
+          "desc": "Published or sent back with a note"
+        },
+        "comment": {
+          "label": "New comment on my puzzle",
+          "desc": "At most one e-mail per day and puzzle"
+        },
+        "reply": {
+          "label": "Reply to my comment",
+          "desc": "When someone answers your comment directly"
+        },
+        "always": "You always get e-mails about your account (password reset, confirming your address).",
+        "unverified": "You get e-mails about comments only once your e-mail address is confirmed.",
+        "follow": {
+          "label": "New puzzles by people I follow",
+          "desc": "A summary once a week (on Mondays)"
+        }
+      },
+      "data": {
+        "solves": "Solves",
+        "savedGames": "Saved games",
+        "ratings": "Ratings",
+        "comments": "Comments",
+        "puzzles": "Own puzzles",
+        "drafts": "Drafts"
+      },
+      "follow": {
+        "title": "Following",
+        "following": "You follow {n} players | You follow {n} player | You follow {n} players",
+        "noFollowing": "You do not follow anyone yet. Every profile has a “Follow” button.",
+        "since": "since {date}",
+        "unfollow": "Unfollow",
+        "followers": "{n} followers | {n} follower | {n} followers",
+        "followersNote": "Only you see who follows you. Others only see the number.",
+        "noFollowers": "Nobody follows you yet."
       }
     },
     "typePlural": {
@@ -1077,6 +1425,62 @@
       "fastestTitle": "Fastest players",
       "player": "Player",
       "time": "Time"
+    },
+    "changeVisibility": "Change what is visible",
+    "report": {
+      "title": "Report {name}'s profile",
+      "question": "What is wrong?",
+      "reasons": {
+        "username": "Username",
+        "bio": "Text under “About me”",
+        "other": "Something else"
+      },
+      "text": "Short description (optional)",
+      "note": "Only the team sees who reported.",
+      "cancel": "Cancel",
+      "send": "Send to the team",
+      "sent": "Thank you! Your report has reached the team."
+    },
+    "compare": {
+      "title": "You vs. {name}",
+      "onlyYou": "Only visible to you",
+      "you": "You",
+      "solvedOf": "{type} solved",
+      "bestTime": "Best time {category}",
+      "streak": "Longest streak",
+      "gold": "Gold tiers",
+      "days": "{n} days | {n} day | {n} days",
+      "shared": "You have both solved {count} – you were faster on {faster} of them.",
+      "sharedCount": "{n} puzzles | {n} puzzle | {n} puzzles",
+      "noShared": "You have not both solved any puzzle yet."
+    },
+    "public": {
+      "puzzlesBy": "Puzzles by {name}",
+      "published": "{n} published | {n} published | {n} published",
+      "ratingAverage": "★ {rating} on average",
+      "youSolved": "you solved {n} of them | you solved {n} of them | you solved {n} of them",
+      "sortLabel": "Sort",
+      "sorts": {
+        "popular": "Popular",
+        "new": "New",
+        "rating": "Top rated"
+      },
+      "noPuzzles": "{name} has not published any puzzles yet.",
+      "solvedBadge": "solved",
+      "timesSolved": "solved {n} times | solved once | solved {n} times",
+      "showAll": "See all {n} puzzles",
+      "showLess": "Show fewer",
+      "about": "About {name}",
+      "favourite": "Favourite puzzles: {type}",
+      "recent": "Recently solved",
+      "noSolves": "Nothing solved yet.",
+      "comments": "Latest comments",
+      "noComments": "No comments yet.",
+      "commentOn": "on {puzzle}",
+      "noShowcase": "No achievements in the showcase yet.",
+      "tiersOf": "{earned} of {total} tiers",
+      "solved": "Solved",
+      "leaderboard": "Leaderboard"
     }
   }
 }

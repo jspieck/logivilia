@@ -10,7 +10,7 @@ h3 {
 .hint-text {
   margin: 10px 0 0;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--lv-muted, #6b7280);
 }
 
 .section-head {
@@ -29,6 +29,6 @@ h3 {
   align-items: center;
   gap: 10px;
   font-size: 14px;
-  color: #4b5563;
+  color: var(--lv-muted, #4b5563);
   cursor: pointer;
 }

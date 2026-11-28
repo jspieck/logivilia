@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { createPinia } from 'pinia'
 import { clearOfflineData } from '../registerServiceWorker'
+import { applyUserSettings } from '../settings/account'
 
 // Create pinia instance
 const pinia = createPinia()
@@ -22,6 +23,8 @@ export const useMainStore = defineStore('main', {
     },
     setUser(user) {
       this.user = user;
+      // Theme and language saved in the account follow the user.
+      applyUserSettings(user);
     },
     logout() {
       clearOfflineData()

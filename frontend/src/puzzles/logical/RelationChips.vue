@@ -123,7 +123,7 @@ const arrowStyle = computed(() => {
   font-size: 20px;
   font-weight: 700;
   line-height: 1;
-  color: #8b879e;
+  color: var(--lv-muted, #8b879e);
   padding: 0 2px;
 
   &.danger { color: #c2410c; }
@@ -171,7 +171,7 @@ $head: 9px;
 .word {
   font-size: 13px;
   font-weight: 700;
-  color: #55526a;
+  color: var(--lv-muted, #55526a);
 }
 
 .or-word {
@@ -179,7 +179,7 @@ $head: 9px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #8b879e;
+  color: var(--lv-muted, #8b879e);
 }
 
 .relation-group {
@@ -196,7 +196,7 @@ $head: 9px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #8b879e;
+    color: var(--lv-muted, #8b879e);
   }
 }
 </style>

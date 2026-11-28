@@ -94,9 +94,9 @@ const chipStyle = (attrIndex) => {
 
 .card {
   padding: 16px 18px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--lv-border, #e5e7eb);
   border-radius: 10px;
-  background: #fafbfc;
+  background: var(--lv-surface-2, #fafbfc);
 }
 
 .clues-list {
@@ -142,18 +142,18 @@ const chipStyle = (attrIndex) => {
     line-height: 22px;
     text-align: center;
     border-radius: 11px;
-    background: #e0e7ff;
-    color: #3730a3;
+    background: var(--lv-accent-soft, #e0e7ff);
+    color: var(--lv-accent-text, #3730a3);
     font-size: 12px;
     font-weight: 700;
   }
 
   &.done {
-    color: #9ca3af;
+    color: var(--lv-muted, #9ca3af);
 
     .clue-text { text-decoration: line-through; }
     .clue-relations { opacity: 0.55; }
-    .clue-number { background: #e5e7eb; color: #9ca3af; }
+    .clue-number { background: var(--lv-surface-3, #e5e7eb); color: var(--lv-muted, #9ca3af); }
   }
 }
 
@@ -162,7 +162,7 @@ const chipStyle = (attrIndex) => {
 
   dt {
     font-weight: 600;
-    color: #374151;
+    color: var(--lv-text, #374151);
     margin-top: 8px;
 
     &:first-child { margin-top: 0; }
@@ -178,7 +178,7 @@ const chipStyle = (attrIndex) => {
   .chip {
     padding: 1px 9px;
     border-radius: 999px;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
     border: 1px solid #dfe3e8;
     font-size: 13px;
   }

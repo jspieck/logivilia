@@ -1,5 +1,4 @@
 const {User} = require('../models');
-const jwt = require('jsonwebtoken');
 const config = require('../config/config');
 const crypto = require('crypto');
 const { Op } = require('sequelize');
@@ -7,8 +6,9 @@ const { ownUser } = require('../utils/userView');
 const { sendError } = require('../utils/apiError');
 const { mailLocale, mailText } = require('../utils/mails');
 const { sendMail, testOutbox } = require('../utils/mailer');
+const { startSession, revokeAll } = require('../utils/sessions');
+const { localeOf } = require('../utils/userSettings');
 
-const ONE_WEEK = 60 * 60 * 24 * 7;
 const ONE_HOUR_S = 60 * 60;
 
 // resetPasswordExpires holds Unix *seconds*. It was a 32-bit INTEGER column,
@@ -19,13 +19,9 @@ function nowSeconds () {
   return Math.floor(Date.now() / 1000);
 }
 
-// Only the user id goes into the token. Everything else is loaded from the
-// database by the passport strategy on each request.
-function jwtSignUser (user) {
-  return jwt.sign({ id: user.id }, config.authentication.jwtSecret, {
-    expiresIn: ONE_WEEK
-  });
-}
+// Only the user id and a session id go into the token (utils/sessions.js).
+// Everything else is loaded from the database by passport on each request.
+const jwtSignUser = startSession;
 
 // Reset tokens are stored hashed, so a leaked database does not leak
 // usable reset links.
@@ -70,7 +66,7 @@ module.exports = {
       await startVerification(user, mailLocale(req));
       res.send({
         user: ownUser(user),
-        token: jwtSignUser(user)
+        token: await jwtSignUser(user, req)
       });
     } catch (err) {
       console.error('Registration failed:', err.name);
@@ -92,7 +88,7 @@ module.exports = {
         user.resetPasswordToken = hashToken(token);
         user.resetPasswordExpires = nowSeconds() + ONE_HOUR_S;
         await user.save();
-        sendForgotPasswordEmail(user.email, token, mailLocale(req));
+        sendForgotPasswordEmail(user.email, token, localeOf(user, mailLocale(req)));
       }
       res.send(genericResponse);
     } catch (err) {
@@ -119,11 +115,14 @@ module.exports = {
       // The reset link reached this address, which proves it as well.
       user.emailVerified = true;
       user.emailVerificationToken = null;
+      user.passwordChangedAt = new Date();
       await user.save();
-      sendPasswordResetConfirmation(user.email, mailLocale(req));
+      // Whoever knew the old password is signed out on every device.
+      await revokeAll(user);
+      sendPasswordResetConfirmation(user.email, localeOf(user, mailLocale(req)));
       res.send({
         user: ownUser(user),
-        token: jwtSignUser(user)
+        token: await jwtSignUser(user, req)
       });
     } catch (err) {
       console.error('Password reset failed:', err.message);
@@ -138,6 +137,14 @@ module.exports = {
       });
       if (!user) {
         return sendError(res, 400, 'AUTH_VERIFY_INVALID');
+      }
+      if (user.pendingEmail) {
+        // Link from "E-Mail-Adresse ändern": the new address is confirmed.
+        if (await User.findOne({ where: { email: user.pendingEmail } })) {
+          return sendError(res, 400, 'AUTH_EMAIL_TAKEN');
+        }
+        user.email = user.pendingEmail;
+        user.pendingEmail = null;
       }
       user.emailVerified = true;
       user.emailVerificationToken = null;
@@ -180,7 +187,7 @@ module.exports = {
       }
       res.send({
         user: ownUser(user),
-        token: jwtSignUser(user)
+        token: await jwtSignUser(user, req)
       });
     } catch (err) {
       console.error('Login failed:', err.message);

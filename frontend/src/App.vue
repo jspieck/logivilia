@@ -73,9 +73,21 @@
                       :aria-pressed="locale === l"
                       :lang="l"
                       :title="LOCALE_NAMES[l]"
-                      @click="setLocale(l)"
+                      @click="changeLocale(l)"
                     >{{ l.toUpperCase() }}</button>
                   </div>
+                </div>
+
+                <div class="navbar-item theme-switch">
+                  <button
+                    type="button"
+                    class="theme-button"
+                    :aria-label="t('nav.themeToggle')"
+                    :title="t(activeTheme === 'dark' ? 'nav.themeLight' : 'nav.themeDark')"
+                    @click="toggleTheme"
+                  >
+                    <ion-icon :name="activeTheme === 'dark' ? 'sunny-outline' : 'moon-outline'" aria-hidden="true"></ion-icon>
+                  </button>
                 </div>
 
                 <div class="login-dropdown-container">
@@ -95,10 +107,7 @@
                   :to="{ path: `/user/${currentUser?.id}` }"
                   class="navbar-item user-profile-link"
                 >
-                  <img
-                    class="avatarImg"
-                    src="@/assets/bear.svg"
-                  >
+                  <UserAvatar class="avatarImg" :avatar="currentUser?.avatar" :size="32" :alt="currentUser?.username || ''" />
                   <p :title="t('nav.welcome', { name: currentUser?.username })">
                     {{ currentUser?.username }}
                   </p>
@@ -143,7 +152,7 @@
                 :lang="l"
                 :class="{ active: locale === l }"
                 :aria-current="locale === l ? 'true' : undefined"
-                @click.prevent="setLocale(l)"
+                @click.prevent="changeLocale(l)"
               >{{ LOCALE_NAMES[l] }}</a>
             </template>
             </span>
@@ -162,6 +171,10 @@ import { useMainStore } from '@/store/store'
 import { useNotification } from '@/composables/useNotification'
 import CookieConsent from './components/CookieConsent.vue'
 import LoginDropdown from './components/LoginDropdown.vue'
+import UserAvatar from './components/UserAvatar.vue'
+import UserService from '@/services/UserService'
+import { activeTheme, setTheme } from '@/settings/theme'
+import { saveSettings } from '@/settings/account'
 import AuthenticationService from '@/services/AuthenticationService'
 import { apiErrorMessage, setLocale, SUPPORTED_LOCALES, LOCALE_NAMES } from '@/i18n'
 import { flushPendingSolves, onSolveSynced } from '@/puzzles/engine/pendingSolves'
@@ -226,6 +239,43 @@ onBeforeUnmount(() => {
 })
 watch(() => mainStore.isUserLoggedIn, loggedIn => { if (loggedIn) syncSolves() })
 
+// Language and theme: a logged-in user's choice is saved in the account
+// (preferences), so it follows them to other devices.
+const saveForUser = changes => {
+  if (!mainStore.isUserLoggedIn || !mainStore.user) return
+  saveSettings(mainStore, changes).catch(err => console.error('Saving settings failed:', err))
+}
+const changeLocale = l => {
+  setLocale(l)
+  saveForUser({ preferences: { locale: l } })
+}
+const toggleTheme = () => {
+  const next = activeTheme.value === 'dark' ? 'light' : 'dark'
+  setTheme(next)
+  saveForUser({ preferences: { theme: next } })
+}
+
+// On start, refresh the stored user (settings may have changed on another
+// device). A signed-out session (Settings › Geräte) ends here.
+const refreshUser = async () => {
+  if (!mainStore.isUserLoggedIn) return
+  try {
+    const { data } = await UserService.me()
+    const user = { ...data }
+    delete user.sessionId
+    mainStore.setUser({ ...mainStore.user, ...user })
+    // First login since languages are stored: keep the one in use.
+    if (!user.preferences?.locale) saveForUser({ preferences: { locale: locale.value } })
+  } catch (err) {
+    if (err?.response?.status === 403) {
+      mainStore.logout()
+      showNotification({ message: t('nav.sessionEnded'), type: 'warning' })
+    }
+  }
+}
+onMounted(refreshUser)
+watch(() => mainStore.isUserLoggedIn, loggedIn => { if (loggedIn) refreshUser() })
+
 // Computed properties to replace authStore references
 const isLoggedIn = computed(() => mainStore.isUserLoggedIn)
 const currentUser = computed(() => mainStore.user)
@@ -287,7 +337,7 @@ button {
 }
 
 h1, h2, h3, h4 {
-  color: #262664;
+  color: var(--lv-heading, #262664);
 }
 
 h2 {
@@ -307,8 +357,8 @@ h2 {
 }
 
 .logFooter {
-  background: #fcfcfc;
-  border-top: 2px solid #f2f2f2;
+  background: var(--lv-surface-2, #fcfcfc);
+  border-top: 2px solid var(--lv-border, #f2f2f2);
   flex-grow: 0;
   flex-shrink: 0; /* Prevent footer from shrinking */
   height: 55px;
@@ -317,7 +367,7 @@ h2 {
 
 #app {
   text-align: left;
-  color: #2c3e50;
+  color: var(--lv-text, #2c3e50);
 }
 
 .body {
@@ -330,7 +380,7 @@ h2 {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   flex-grow: 0;
   flex-shrink: 0; /* Prevent header from shrinking */
 }
@@ -349,7 +399,7 @@ h2 {
 
 .bodyContainer {
   display: flex;
-  background: white;
+  background: var(--lv-surface, #ffffff);
 }
 
 // Phones: less empty room at the sides; the footer text wraps.
@@ -371,13 +421,13 @@ input {
   padding: 10px;
   border-radius: 5px;
   border: none;
-  background-color: #eee;
+  background-color: var(--lv-surface-3, #eeeeee);
   position: relative;
 }
 
 input:focus {
-  background-color: #fff;
-  border: 1px solid #eee;
+  background-color: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #eeeeee);
 }
 
 .puzzleContainer {
@@ -477,7 +527,7 @@ input:focus {
   box-sizing: border-box;
   margin: 0 auto;
   padding: 0.6rem 1rem;
-  background: #fff8e1;
+  background: var(--lv-warning-soft, #fff8e1);
   border: 1px solid #ffe08a;
   display: flex;
   flex-wrap: wrap;
@@ -503,9 +553,9 @@ input:focus {
   .language-options {
     display: inline-flex;
     padding: 2px;
-    border: 1px solid #d8cff5;
+    border: 1px solid var(--lv-border-strong, #d8cff5);
     border-radius: 8px;
-    background: #faf8ff;
+    background: var(--lv-accent-soft, #faf8ff);
   }
 
   button {
@@ -513,18 +563,40 @@ input:focus {
     border: none;
     border-radius: 6px;
     background: none;
-    color: #6b7280;
+    color: var(--lv-muted, #6b7280);
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
 
-    &:hover { color: #262664; }
+    &:hover { color: var(--lv-heading, #262664); }
 
     &.active {
       background: #7957d5;
       color: #fff;
     }
   }
+}
+
+.theme-switch {
+  padding-left: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+.theme-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--lv-border-strong, #d8cff5);
+  border-radius: 8px;
+  background: var(--lv-accent-soft, #faf8ff);
+  color: #7957d5;
+  cursor: pointer;
+  font-size: 18px;
+
+  &:hover { color: var(--lv-heading, #262664); }
+  &:focus-visible { outline: 2px solid #7957d5; outline-offset: 2px; }
 }
 
 .footer-languages {
@@ -553,7 +625,7 @@ input:focus {
 }
 
 .logoutButton {
-  background: #f0f0f0;
+  background: var(--lv-surface-3, #f0f0f0);
 }
 
 .avatarImg {
@@ -628,7 +700,7 @@ html {
   text-align: center;
   margin-top: 1.5rem;
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lv-muted, #666666);
   
   a {
     color: #6e8efb;
@@ -693,16 +765,27 @@ html {
   .language-switch > ion-icon {
     display: none;
   }
+
+  // Room for the light/dark button: on narrow desktops the avatar alone
+  // links to the profile (the name is its tooltip).
+  .navbar .theme-switch {
+    padding-left: 0.15rem;
+    padding-right: 0.15rem;
+  }
+
+  @media (max-width: 1150px) {
+    .user-profile-link p { display: none; }
+  }
 }
 
 .logout-button {
-  background-color: #f5f5f5;
+  background-color: var(--lv-surface-2, #f5f5f5);
   border-radius: 8px;
   margin-left: 0.5rem;
   transition: all 0.3s ease;
   
   &:hover {
-    background-color: #f0f0f0;
+    background-color: var(--lv-surface-3, #f0f0f0);
     color: #e74c3c;
   }
 }

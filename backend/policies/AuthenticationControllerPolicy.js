@@ -7,6 +7,7 @@ const { sendError } = require('../utils/apiError');
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,32}$/;
 
 module.exports = {
+  PASSWORD_REGEX,
   reset (req, res, next) {
     const schema = Joi.object({
       password: Joi.string().pattern(PASSWORD_REGEX).required()

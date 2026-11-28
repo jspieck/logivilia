@@ -15,6 +15,28 @@ test('privacy page is linked from the footer', async ({ page }) => {
   await expect(page.getByText('Meine Daten')).toBeVisible();
 });
 
+test('login page: Enter in the password field logs in', async ({ page, request }) => {
+  // An own account (the shared e2e user is deleted by the test below); its
+  // own address, because registrations are limited per IP.
+  const res = await request.post('/api/register', {
+    headers: { 'X-Forwarded-For': '10.67.0.1' },
+    data: { username: 'enterlogin', email: 'enterlogin@example.com', password: 'e2e-pass1' }
+  });
+  expect(res.ok(), await res.text()).toBeTruthy();
+
+  await page.goto('/login?redirect=/datenschutz');
+  const form = page.locator('form').filter({ has: page.getByRole('heading', { name: 'Anmeldung' }) });
+  await form.locator('input[type="email"]').fill('enterlogin@example.com');
+  await form.locator('input[type="password"]').fill('e2e-pass1');
+  await form.locator('input[type="password"]').press('Enter');
+  // The redirect target, not the login page (whose query also ends in /datenschutz).
+  await expect(page).toHaveURL(/\/datenschutz$/);
+  await expect(page).not.toHaveURL(/\/login/);
+  // Logged in: the store (persisted in sessionStorage) holds the user.
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem('logivilia-store') || '{}').user?.username))
+    .toBe('enterlogin');
+});
+
 test('an invalid verification link says so', async ({ page }) => {
   await page.goto('/verify/0000');
   await expect(page.getByText('Der Bestätigungslink ist ungültig')).toBeVisible();

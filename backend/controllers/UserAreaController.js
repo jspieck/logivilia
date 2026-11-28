@@ -2,6 +2,7 @@
 //   GET /users/me/dashboard          the logged-in user's Übersicht
 //   GET /users/:userId/stats         the Statistiken tab
 //   GET /users/:userId/solves        the paged list of solved puzzles
+//   GET /users/:userId/achievements  the Erfolge tab (Phase 4)
 // Who may see what is decided in utils/userPrivacy.js; the calculations live
 // in utils/userStats.js.
 
@@ -12,7 +13,9 @@ const { sendError } = require('../utils/apiError');
 const { STATUS } = require('../utils/puzzleStatus');
 const { puzzleData } = require('../utils/puzzleView');
 const { canSee } = require('../utils/userPrivacy');
+const { settingsOf } = require('../utils/userSettings');
 const S = require('../utils/userStats');
+const achievements = require('../utils/achievements');
 
 const PUZZLE_ATTRIBUTES = ['id', 'type', 'name', 'names', 'width', 'height', 'difficulty', 'status', 'UserId'];
 const FEED_LENGTH = 8;
@@ -37,7 +40,7 @@ const puzzleRef = p => ({
 /** The user whose area is asked for, after the privacy check; or null after an error response. */
 async function shownUser (req, res, section) {
   const id = parseInt(req.params.userId, 10);
-  const user = Number.isInteger(id) && id > 0 ? await User.findByPk(id, { attributes: ['id', 'username', 'role'] }) : null;
+  const user = Number.isInteger(id) && id > 0 ? await User.findByPk(id, { attributes: ['id', 'username', 'role', 'privacy'] }) : null;
   if (!user) {
     sendError(res, 404, 'USER_NOT_FOUND');
     return null;
@@ -166,7 +169,7 @@ function safeParse (text) {
 }
 
 async function activity (user, solves, mondayStart) {
-  const [ratings, comments, ownPuzzles] = await Promise.all([
+  const [ratings, comments, ownPuzzles, tiers] = await Promise.all([
     PuzzleRating.findAll({
       where: { UserId: user.id },
       include: [{ model: Puzzle, attributes: PUZZLE_ATTRIBUTES }],
@@ -179,7 +182,8 @@ async function activity (user, solves, mondayStart) {
       order: [['createdAt', 'DESC']],
       limit: FEED_LENGTH
     }),
-    Puzzle.findAll({ attributes: PUZZLE_ATTRIBUTES, where: { UserId: user.id, status: STATUS.PUBLISHED } })
+    Puzzle.findAll({ attributes: PUZZLE_ATTRIBUTES, where: { UserId: user.id, status: STATUS.PUBLISHED } }),
+    achievements.recentTiers(user.id, FEED_LENGTH)
   ]);
   // Solves of the user's own puzzles by others this week, one entry per puzzle.
   let ownSolvedThisWeek = [];
@@ -204,7 +208,8 @@ async function activity (user, solves, mondayStart) {
       puzzle: puzzleRef(c.Puzzle),
       text: String(c.text || '').slice(0, COMMENT_SNIPPET)
     })),
-    ...ownSolvedThisWeek
+    ...ownSolvedThisWeek,
+    ...tiers.map(r => ({ kind: 'achievement', at: r.at, key: r.key, tier: r.tier, xp: r.xp }))
   ].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, FEED_LENGTH);
 
   const [ratedThisWeek, commentedThisWeek] = await Promise.all([
@@ -473,6 +478,26 @@ module.exports = {
     } catch (err) {
       console.error(err);
       sendError(res, 500, 'USER_STATS_FAILED');
+    }
+  },
+
+  // GET /users/:userId/achievements - the Erfolge tab: level and XP, every
+  // badge with its tier, current number and when each tier was reached,
+  // rarity per tier, and the Vitrine. Owner and Admins (utils/userPrivacy.js).
+  async achievements (req, res) {
+    try {
+      const user = await shownUser(req, res, 'achievements');
+      if (!user) return;
+      const [data, full] = await Promise.all([
+        achievements.summary(user.id),
+        User.findByPk(user.id, { attributes: ['id', 'pinnedAchievements', 'titleKey'] })
+      ]);
+      const { pinnedAchievements, titleKey } = settingsOf(full);
+      const reached = new Set(data.badges.filter(b => b.tier > 0).map(b => b.key));
+      res.send({ ...data, pinned: pinnedAchievements.filter(k => reached.has(k)), titleKey });
+    } catch (err) {
+      console.error(err);
+      sendError(res, 500, 'ACHIEVEMENTS_FAILED');
     }
   },
 

@@ -8,13 +8,13 @@
 
 .ua-page {
   font-family: $ua-font;
-  color: $ua-navy;
-  background: $ua-bg;
+  color: var(--lv-heading, #262664);
+  background: var(--lv-bg, #f4f2fb);
   width: 100%;
   min-height: 100%;
 
   a { color: $ua-purple; }
-  a:hover { color: $ua-navy; }
+  a:hover { color: var(--lv-heading, #262664); }
 }
 
 .ua-container {
@@ -32,7 +32,7 @@
 }
 
 .ua-card {
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   border-radius: 16px;
   padding: 24px 26px;
   box-shadow: 0 1px 2px rgba(38, 38, 100, 0.06), 0 4px 16px rgba(38, 38, 100, 0.06);
@@ -41,13 +41,13 @@
     margin: 0 0 4px;
     font-size: 22px;
     font-weight: 800;
-    color: $ua-navy;
+    color: var(--lv-heading, #262664);
   }
 
   @media (max-width: 600px) { padding: 16px; }
 }
 
-.ua-muted { color: $ua-muted; }
+.ua-muted { color: var(--lv-muted, #5b5f7a); }
 
 .ua-pill {
   display: inline-flex;
@@ -57,14 +57,14 @@
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
-  background: #efeafc;
-  color: $ua-navy;
+  background: var(--lv-accent-soft, #efeafc);
+  color: var(--lv-heading, #262664);
   white-space: nowrap;
 
   &.is-small { font-size: 12px; padding: 1px 9px; }
-  &.is-success { background: #dcfce7; color: #166534; }
-  &.is-warning { background: #fef3c7; color: #92400e; }
-  &.is-danger { background: #fee2e2; color: #991b1b; }
+  &.is-success { background: var(--lv-success-soft, #dcfce7); color: var(--lv-success-text, #166534); }
+  &.is-warning { background: var(--lv-warning-soft, #fef3c7); color: var(--lv-warning-text, #92400e); }
+  &.is-danger { background: var(--lv-danger-soft, #fee2e2); color: var(--lv-danger-text, #991b1b); }
 }
 
 .ua-btn {
@@ -74,9 +74,9 @@
   min-height: 44px;
   padding: 8px 18px;
   border-radius: 8px;
-  border: 1px solid $ua-border-strong;
-  background: #fff;
-  color: $ua-navy;
+  border: 1px solid var(--lv-border-strong, #d6d1ea);
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-heading, #262664);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -95,19 +95,19 @@
   gap: 6px;
   font-size: 14px;
   font-weight: 600;
-  color: #3b3f5c;
+  color: var(--lv-text, #3b3f5c);
 
   input, select, textarea {
     font: inherit;
     font-weight: 400;
     font-size: 15px;
-    color: $ua-navy;
+    color: var(--lv-heading, #262664);
     padding: 10px 12px;
-    border: 1px solid $ua-border-strong;
+    border: 1px solid var(--lv-border-strong, #d6d1ea);
     border-radius: 10px;
     min-height: 44px;
     box-sizing: border-box;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
 
     &:focus { outline: 2px solid $ua-purple; outline-offset: 1px; }
   }
@@ -135,7 +135,7 @@
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     transition: left 0.15s;
   }
@@ -146,4 +146,67 @@
   }
 
   &:focus-visible { outline: 2px solid $ua-navy; outline-offset: 2px; }
+}
+
+// Settings: one row = label + description left, control right.
+.ua-intro { margin: 0 0 8px; font-size: 15px; }
+
+.ua-setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--lv-border, #efedf7);
+}
+
+.ua-setting-label { font-weight: 700; }
+.ua-setting-desc { font-size: 14px; }
+
+.ua-btn.is-danger-outline { border-color: $ua-danger; color: var(--lv-danger-text, #b42318); }
+
+// Achievement tiers (Erfolge tab, Übersicht, feed). `.ua-tier-0…3` set the
+// tier's colours as variables; `.ua-medal` draws the round medal. The metal
+// colours stay in dark mode, the soft backgrounds and texts get dark values.
+.ua-tier-0 { --ua-tier-color: var(--lv-surface-2, #f1eff7); --ua-tier-edge: var(--lv-border-strong, #d6d1ea); --ua-tier-soft: var(--lv-surface-2, #f1eff7); --ua-tier-text: var(--lv-muted, #5b5f7a); }
+.ua-tier-1 { --ua-tier-color: #c98a52; --ua-tier-edge: #8a5426; --ua-tier-soft: #f7ebdf; --ua-tier-text: #7a4519; }
+.ua-tier-2 { --ua-tier-color: #d3d7e0; --ua-tier-edge: #7c8396; --ua-tier-soft: #eef0f4; --ua-tier-text: #3f4557; }
+.ua-tier-3 { --ua-tier-color: #f2b544; --ua-tier-edge: #a06a00; --ua-tier-soft: #fdf1d6; --ua-tier-text: #6e4a00; }
+
+[data-theme='dark'] {
+  .ua-tier-1 { --ua-tier-soft: #3a291b; --ua-tier-text: #e9b98d; }
+  .ua-tier-2 { --ua-tier-soft: #2c3142; --ua-tier-text: #d3d8e6; }
+  .ua-tier-3 { --ua-tier-soft: #3b3016; --ua-tier-text: #f3ca73; }
+}
+
+.ua-medal {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--ua-tier-color);
+  border: 4px solid var(--ua-tier-edge);
+  color: $ua-navy;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1;
+  box-sizing: border-box;
+  white-space: nowrap;
+
+  &.ua-tier-0 { color: var(--lv-muted, #5b5f7a); }
+  &.is-small { width: 40px; height: 40px; border-width: 3px; font-size: 13px; }
+  &.is-medium { width: 56px; height: 56px; font-size: 15px; }
+}
+
+.ua-tier-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ua-tier-soft);
+  color: var(--ua-tier-text);
+  white-space: nowrap;
 }

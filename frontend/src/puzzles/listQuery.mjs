@@ -24,7 +24,17 @@ export const RATINGS = [2, 3, 4]
 const SORT_FIELDS = ['name', 'difficulty', 'width', 'height', 'numColor', 'avgRating', 'date', 'solved']
 
 /** Filter fields of the overview ('' / false = not set). */
-export const emptyFilters = () => ({ size: '', colors: '', difficulty: '', rating: '', author: '', unsolved: false })
+// `hideSolved` (Settings › Rätsel-Einstellungen, logged-in players only)
+// makes "unsolved only" the default; the URL then says unsolved=0 to show
+// solved puzzles too.
+export const emptyFilters = ({ hideSolved = false } = {}) => ({ size: '', colors: '', difficulty: '', rating: '', author: '', unsolved: hideSolved })
+
+function readUnsolved (value, hideSolved) {
+  const v = first(value)
+  if (v === '1') return true
+  if (v === '0') return false
+  return hideSolved
+}
 
 const first = value => (Array.isArray(value) ? value[0] : value)
 const text = value => {
@@ -41,7 +51,7 @@ const oneOf = (value, allowed) => {
  * { q, filters: emptyFilters(), sort: { field, order }, page }.
  * `search` (the home page's link) is read as `q`.
  */
-export function readListQuery (query = {}) {
+export function readListQuery (query = {}, { hideSolved = false } = {}) {
   const size = text(query.size)
   const sortField = text(query.sort)
   const page = Number(first(query.page))
@@ -53,7 +63,7 @@ export function readListQuery (query = {}) {
       difficulty: oneOf(query.difficulty, DIFFICULTIES),
       rating: oneOf(query.rating, RATINGS),
       author: text(query.author),
-      unsolved: first(query.unsolved) === '1'
+      unsolved: readUnsolved(query.unsolved, hideSolved)
     },
     sort: {
       field: SORT_FIELDS.includes(sortField) ? sortField : null,
@@ -67,13 +77,13 @@ export function readListQuery (query = {}) {
  * Route query for an overview state: only what differs from the defaults,
  * as strings. Without `page` (e.g. for links to a puzzle) the page is left out.
  */
-export function toRouteQuery ({ q, filters, sort, page }, { withPage = true } = {}) {
+export function toRouteQuery ({ q, filters, sort, page }, { withPage = true, hideSolved = false } = {}) {
   const query = {}
   if (q) query.q = q
   for (const key of ['size', 'colors', 'difficulty', 'rating', 'author']) {
     if (filters[key] !== '' && filters[key] != null) query[key] = String(filters[key])
   }
-  if (filters.unsolved) query.unsolved = '1'
+  if (Boolean(filters.unsolved) !== hideSolved) query.unsolved = filters.unsolved ? '1' : '0'
   if (sort.field) {
     query.sort = sort.field
     if (sort.order === 'desc') query.order = 'desc'
@@ -83,7 +93,8 @@ export function toRouteQuery ({ q, filters, sort, page }, { withPage = true } = 
 }
 
 /** The list context to carry from the overview to puzzle links (no page). */
-export const listContext = routeQuery => toRouteQuery(readListQuery(routeQuery), { withPage: false })
+export const listContext = (routeQuery, { hideSolved = false } = {}) =>
+  toRouteQuery(readListQuery(routeQuery, { hideSolved }), { withPage: false, hideSolved })
 
 /**
  * Filter and sort parameters for the API (GET /puzzles?page=... and

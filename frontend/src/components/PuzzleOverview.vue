@@ -178,6 +178,7 @@ import { useI18n } from 'vue-i18n'
 import { localName } from '@/puzzles/puzzleName'
 import { storeToRefs } from 'pinia'
 import { useMainStore } from '@/store/store'
+import { settingsOf } from '@/settings/account'
 import { usePuzzleList } from '@/puzzles/usePuzzleList'
 import {
   SIZES, COLORS, emptyFilters, readListQuery, toRouteQuery, toApiParams, sameQuery
@@ -192,7 +193,10 @@ const props = defineProps({
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { isUserLoggedIn } = storeToRefs(useMainStore())
+const mainStore = useMainStore()
+const { isUserLoggedIn } = storeToRefs(mainStore)
+// "Gelöste Rätsel ausblenden" (Settings): unsolved only by default.
+const listOpts = () => ({ hideSolved: Boolean(isUserLoggedIn.value && settingsOf(mainStore.user).preferences.hideSolved) })
 
 const PAGE_SIZES = [10, 25, 50, 100]
 const PAGE_SIZE_KEY = 'logivilia:pageSize'
@@ -207,7 +211,7 @@ function storedPageSize () {
   return 10
 }
 
-const initial = readListQuery(route.query)
+const initial = readListQuery(route.query, listOpts())
 const search = ref(initial.q)
 const filters = reactive({ ...initial.filters })
 const currentPage = ref(initial.page)
@@ -258,12 +262,12 @@ const query = computed(() => ({
 const { rows, total, loading, failed } = usePuzzleList(props.type, query)
 
 // Links to a puzzle carry the list's filters and sort (not the page).
-const linkQuery = computed(() => toRouteQuery({ ...listState.value, page: 1 }, { withPage: false }))
+const linkQuery = computed(() => toRouteQuery({ ...listState.value, page: 1 }, { withPage: false, ...listOpts() }))
 
-const hasFilters = computed(() => Object.entries(filters).some(([key, value]) => value !== emptyFilters()[key]))
+const hasFilters = computed(() => Object.entries(filters).some(([key, value]) => value !== emptyFilters(listOpts())[key]))
 
 function resetFilters () {
-  Object.assign(filters, emptyFilters())
+  Object.assign(filters, emptyFilters(listOpts()))
 }
 
 function onSort (column, direction) {
@@ -319,7 +323,7 @@ onActivated(() => { active = true; applyUrl(route.query) })
 onDeactivated(() => { active = false })
 const onOwnPage = () => active && route.path === ownPath
 
-const urlQuery = computed(() => toRouteQuery({ ...listState.value, page: currentPage.value }))
+const urlQuery = computed(() => toRouteQuery({ ...listState.value, page: currentPage.value }, listOpts()))
 
 watch(urlQuery, (wanted) => {
   if (!onOwnPage() || sameQuery(wanted, route.query)) return
@@ -328,8 +332,8 @@ watch(urlQuery, (wanted) => {
 
 // Back/Forward, a link with other filters, or the home page's ?search=.
 function applyUrl (routeQuery) {
-  if (sameQuery(toRouteQuery(readListQuery(routeQuery)), urlQuery.value)) return
-  const next = readListQuery(routeQuery)
+  if (sameQuery(toRouteQuery(readListQuery(routeQuery, listOpts()), listOpts()), urlQuery.value)) return
+  const next = readListQuery(routeQuery, listOpts())
   clearTimeout(textTimer)
   search.value = next.q
   debounced.q = next.q
@@ -374,7 +378,7 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   gap: 10px 16px;
   margin-bottom: 18px;
   font-size: 0.9rem;
-  color: #4b5563;
+  color: var(--lv-muted, #4b5563);
 
   .filter {
     display: flex;
@@ -395,9 +399,9 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
     height: 2.2em;
     margin: 0;
     padding: 0 6px;
-    border: 1px solid #dbdbdb;
+    border: 1px solid var(--lv-border, #dbdbdb);
     border-radius: 6px;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
     font: inherit;
   }
 
@@ -419,7 +423,7 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
 .overview-empty {
   padding: 24px 0;
   text-align: center;
-  color: #6b7280;
+  color: var(--lv-muted, #6b7280);
 }
 
 // Page size, range and page buttons below the table.
@@ -475,7 +479,7 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: #4b5563;
+  color: var(--lv-muted, #4b5563);
   font-size: 1.15rem;
   cursor: pointer;
 
@@ -488,7 +492,7 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   }
 
   &:hover, &:focus-visible {
-    background: #f3f4f6;
+    background: var(--lv-surface-3, #f3f4f6);
   }
 }
 
@@ -517,7 +521,7 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
     gap: 8px;
     font-size: 0.8rem;
     font-weight: normal;
-    color: #6b7280;
+    color: var(--lv-muted, #6b7280);
   }
 
   // The name cell needs no "Name" label.
@@ -541,7 +545,7 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   align-items: center;
   gap: 8px 18px;
   font-size: 0.9rem;
-  color: #4b5563;
+  color: var(--lv-muted, #4b5563);
 
   .control {
     display: inline-flex;
@@ -554,9 +558,9 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
     height: 2.2em;
     margin: 0;
     padding: 0 6px;
-    border: 1px solid #dbdbdb;
+    border: 1px solid var(--lv-border, #dbdbdb);
     border-radius: 6px;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
     font: inherit;
   }
 

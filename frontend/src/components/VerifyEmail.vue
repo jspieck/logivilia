@@ -42,7 +42,7 @@ onMounted(async () => {
   padding: 2rem;
 }
 .verify-ok {
-  color: #2e7d32;
+  color: var(--lv-success-text, #2e7d32);
   margin-bottom: 1rem;
 }
 </style>

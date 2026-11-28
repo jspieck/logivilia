@@ -54,7 +54,7 @@
         </button>
       </div>
 
-      <div class="timer" :title="t('nonogram.time')"><ion-icon name="time-outline"></ion-icon>{{ formatTime(elapsed) }}</div>
+      <div v-if="timerShown" class="timer" :title="t('nonogram.time')"><ion-icon name="time-outline"></ion-icon>{{ formatTime(elapsed) }}</div>
     </div>
 
     <!-- Always takes its space, so the grid doesn't jump when a message appears. -->
@@ -179,6 +179,8 @@
 // Progress and time are saved per puzzle (localStorage, and the server for
 // logged-in players); see ../engine/progress.js.
 
+import { showTimer } from '@/settings/account'
+import { useMainStore } from '@/store/store'
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -231,6 +233,8 @@ const solved = ref(false)
 const left = computed(() => (solved.value ? 0 : Math.max(1, ...rowClues.value.map(c => c.length)) * cell.value + 4))
 const top = computed(() => (solved.value ? 0 : Math.max(1, ...columnClues.value.map(c => c.length)) * cell.value + 4))
 const elapsed = ref(0)
+// Settings › Rätsel-Einstellungen: the time is measured either way.
+const timerShown = computed(() => showTimer(useMainStore()))
 const started = ref(false)
 const crossed = ref(new Set())
 const hover = ref(null)

@@ -180,9 +180,9 @@ watch(isUserLoggedIn, loadSolved)
 <style lang="scss" scoped>
 $accent: #7957d5;
 $accent-dark: #5f3fbf;
-$text: #1a1a1a;
-$muted: #6b6b6b;
-$border: rgba(0, 0, 0, 0.08);
+$text: var(--lv-heading, #1a1a1a);
+$muted: var(--lv-muted, #6b6b6b);
+$border: var(--lv-border, rgba(0, 0, 0, 0.08));
 
 .homeScreen {
   width: 100%;
@@ -267,8 +267,8 @@ a {
 }
 
 .secondary-button {
-  border: 1px solid #d6d6d6;
-  background: #fff;
+  border: 1px solid var(--lv-border-strong, #d6d6d6);
+  background: var(--lv-surface, #ffffff);
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -283,7 +283,7 @@ a {
 // Puzzle of the day
 .daily-card {
   display: block;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   border: 1px solid $border;
   border-radius: 16px;
   padding: 16px 18px;
@@ -323,8 +323,8 @@ a {
   span {
     aspect-ratio: 1;
     border-radius: 2px;
-    background: #f1effb;
-    border: 1px solid #e2ddf5;
+    background: var(--lv-accent-soft, #f1effb);
+    border: 1px solid var(--lv-border-strong, #e2ddf5);
   }
 }
 
@@ -357,7 +357,7 @@ a {
 .type-card {
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--lv-surface, #ffffff);
   border: 1px solid $border;
   border-radius: 16px;
   padding: 16px;
@@ -397,7 +397,7 @@ a {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #f1effb;
+  background: var(--lv-accent-soft, #f1effb);
   color: $accent;
   display: flex;
   align-items: center;
@@ -410,7 +410,7 @@ a {
   height: 150px;
   border-radius: 10px;
   margin-bottom: 12px;
-  background: #fafafa;
+  background: var(--lv-surface-2, #fafafa);
 }
 
 .type-image {
@@ -459,7 +459,7 @@ a {
 }
 
 .panel {
-  background: #fafafa;
+  background: var(--lv-surface-2, #fafafa);
   border-radius: 16px;
   padding: 16px 18px;
 

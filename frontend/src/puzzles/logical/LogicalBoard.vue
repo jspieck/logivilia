@@ -5,7 +5,7 @@
       ref="display"
       :logical="view.puzzle"
       :solved="solved"
-      :elapsed="elapsed"
+      :elapsed="timerShown ? elapsed : null"
       @solution-check="check"
       @progress="onProgress"
     />
@@ -27,6 +27,8 @@
 // A translated puzzle (data.translations) is shown in the player's language;
 // answers and saved games keep the German values the server knows.
 
+import { showTimer } from '@/settings/account'
+import { useMainStore } from '@/store/store'
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LogicalDisplay from './LogicalDisplay.vue'
@@ -49,6 +51,8 @@ const solved = ref(false)
 const checking = ref(false)
 const message = ref('')
 const elapsed = ref(0)
+// Settings › Rätsel-Einstellungen: the time is measured either way.
+const timerShown = computed(() => showTimer(useMainStore()))
 const started = ref(false)
 const restored = ref(false)
 

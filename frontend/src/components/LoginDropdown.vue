@@ -270,7 +270,7 @@ const handleLogin = async () => {
 }
 
 .login-card {
-  background: white;
+  background: var(--lv-surface, #ffffff);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -330,7 +330,7 @@ const handleLogin = async () => {
       display: block;
       margin-bottom: 0.5rem;
       font-weight: 500;
-      color: #555;
+      color: var(--lv-muted, #555555);
       font-size: 0.9rem;
     }
   }
@@ -342,14 +342,14 @@ const handleLogin = async () => {
       width: 100%;
       margin: 0;
       padding: 12px 40px 12px 40px;
-      border: 1px solid #ddd;
+      border: 1px solid var(--lv-border, #dddddd);
       border-radius: 8px;
-      background: #fafafa;
+      background: var(--lv-surface-2, #fafafa);
       font-size: 0.95rem;
       transition: border-color 0.2s, box-shadow 0.2s;
 
       &:focus {
-        background: #fff;
+        background: var(--lv-surface, #ffffff);
         border-color: #6e8efb;
         box-shadow: 0 0 0 3px rgba(110, 142, 251, 0.2);
         outline: none;
@@ -421,7 +421,7 @@ const handleLogin = async () => {
   text-align: center;
   margin-top: 1.5rem;
   font-size: 0.9rem;
-  color: #666;
+  color: var(--lv-muted, #666666);
 
   a {
     color: #6e8efb;

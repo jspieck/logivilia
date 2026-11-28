@@ -342,12 +342,12 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState 
   .pad-help {
     margin: 0 0 12px;
     font-size: 13.5px;
-    color: #55526a;
+    color: var(--lv-muted, #55526a);
 
     summary {
       cursor: pointer;
       font-weight: 700;
-      color: #4f46e5;
+      color: var(--lv-accent-text, #4f46e5);
       width: fit-content;
     }
 
@@ -369,7 +369,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState 
     margin: 0;
     padding: 14px 20px 24px;
     overflow-y: auto;
-    background: #fff;
+    background: var(--lv-surface, #ffffff);
 
     .section-head {
       position: sticky;
@@ -377,7 +377,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState 
       z-index: 6;
       margin: -14px -20px 10px;
       padding: 12px 20px 8px;
-      background: #fff;
+      background: var(--lv-surface, #ffffff);
       border-bottom: 1px solid #eeebf5;
     }
   }

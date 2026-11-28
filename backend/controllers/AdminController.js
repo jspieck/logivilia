@@ -7,10 +7,11 @@ const config = require('../config/config');
 const { sendError } = require('../utils/apiError');
 const { mailLocale, mailText } = require('../utils/mails');
 
-const { Puzzle, User } = require('../models');
+const { Puzzle, User, UserReport } = require('../models');
 const { listPuzzle } = require('../utils/puzzleView');
 const { STATUS, ADMIN_ROLE } = require('../utils/puzzleStatus');
 const { notifyAuthorOfReview } = require('../utils/reviewMails');
+const { awardSafely } = require('../utils/achievements');
 const logger = require('../utils/logger');
 
 const MAX_NOTE_LENGTH = 2000;
@@ -82,10 +83,71 @@ module.exports = {
         ? { status: STATUS.PUBLISHED, reviewNote: null }
         : { status: STATUS.REJECTED, reviewNote: note });
       await notifyAuthorOfReview(puzzle);
+      if (puzzle.status === STATUS.PUBLISHED) {
+        await awardSafely([[puzzle.UserId, ['creator']]]);
+      }
       res.send({ id: puzzle.id, status: puzzle.status, reviewNote: puzzle.reviewNote });
     } catch (err) {
       console.error(err);
       sendError(res, 500, 'PUZZLE_UPDATE_FAILED');
+    }
+  },
+
+  // GET /api/admin/reports?status=open|handled - reported profiles, open
+  // ones oldest first, handled ones newest first (at most 100):
+  // [{ id, reason, text, status, createdAt, handledAt, reporter, reported, handledBy }]
+  async reports (req, res) {
+    if (req.user.role !== ADMIN_ROLE) {
+      return sendError(res, 403, 'FORBIDDEN');
+    }
+    try {
+      const status = req.query.status === 'handled' ? 'handled' : 'open';
+      const person = u => (u ? { id: u.id, username: u.username } : null);
+      const rows = await UserReport.findAll({
+        where: { status },
+        include: [
+          { model: User, as: 'Reported', attributes: ['id', 'username', 'bio'] },
+          { model: User, as: 'Reporter', attributes: ['id', 'username'] },
+          { model: User, as: 'HandledBy', attributes: ['id', 'username'] }
+        ],
+        order: status === 'open' ? [['createdAt', 'ASC'], ['id', 'ASC']] : [['handledAt', 'DESC'], ['id', 'DESC']],
+        limit: 100
+      });
+      res.send(rows.map(r => ({
+        id: r.id,
+        reason: r.reason,
+        text: r.text,
+        status: r.status,
+        createdAt: r.createdAt,
+        handledAt: r.handledAt,
+        reported: r.Reported ? { ...person(r.Reported), bio: r.Reported.bio || null } : null,
+        reporter: person(r.Reporter),
+        handledBy: person(r.HandledBy)
+      })));
+    } catch (err) {
+      console.error(err);
+      sendError(res, 500, 'REPORT_FAILED');
+    }
+  },
+
+  // POST /api/admin/reports/:reportId/handled -> { id, status, handledAt }
+  async handleReport (req, res) {
+    if (req.user.role !== ADMIN_ROLE) {
+      return sendError(res, 403, 'FORBIDDEN');
+    }
+    try {
+      const id = Number(req.params.reportId);
+      const report = Number.isInteger(id) && id > 0 && await UserReport.findByPk(id);
+      if (!report) {
+        return sendError(res, 404, 'REPORT_NOT_FOUND');
+      }
+      if (report.status !== 'handled') {
+        await report.update({ status: 'handled', handledAt: new Date(), HandledById: req.user.id });
+      }
+      res.send({ id: report.id, status: report.status, handledAt: report.handledAt });
+    } catch (err) {
+      console.error(err);
+      sendError(res, 500, 'REPORT_FAILED');
     }
   },
 

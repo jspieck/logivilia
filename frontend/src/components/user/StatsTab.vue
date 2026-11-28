@@ -17,7 +17,7 @@
     </div>
 
     <p v-if="error" class="ua-card error-text" role="alert">{{ error }}</p>
-    <p v-else-if="!stats" class="ua-muted">{{ t('common.loading') }}</p>
+    <LoadingBlocks v-else-if="!stats" :rows="[[92, 92, 92, 92], [240], [200, 200]]" />
 
     <template v-else>
       <section :aria-label="t('userArea.stats.summaryLabel')" class="summary" :class="{ stale: loading }">
@@ -137,7 +137,7 @@
           <h2 class="card-title">{{ t('userArea.stats.when.title') }}</h2>
           <div class="weekdays">
             <div v-for="(n, i) in stats.weekdays" :key="i" class="weekday">
-              <div class="weekday-bar" :style="{ height: `${weekdayMax ? Math.max(4, (n / weekdayMax) * 110) : 4}px`, background: n && n === weekdayMax ? '#7957d5' : '#cdbff3' }"></div>
+              <div class="weekday-bar" :style="{ height: `${weekdayMax ? Math.max(4, (n / weekdayMax) * 110) : 4}px`, background: n && n === weekdayMax ? '#7957d5' : 'var(--lv-bar-soft, #cdbff3)' }"></div>
               <span class="ua-muted small strong">{{ t(`userArea.stats.weekdays.${DAYS[i]}`) }}</span>
             </div>
           </div>
@@ -218,7 +218,8 @@
 // "Zeit beim Rätseln" and "Beim ersten Versuch" are left out: the site does
 // not record total playing time or wrong checks (decided in Phase 1).
 
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import LoadingBlocks from './LoadingBlocks.vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import UserService from '@/services/UserService'
@@ -264,7 +265,13 @@ watch([userId, range, type], loadStats, { immediate: true })
 
 const barMax = computed(() => Math.max(1, ...stats.value.perPeriod.buckets.map(b => b.total)))
 const barHeight = n => `${(n / barMax.value) * 180}px`
-const labelEvery = computed(() => Math.ceil(stats.value.perPeriod.buckets.length / 13))
+// Phones have room for about 5 labels under the chart, wider screens for 13.
+const narrowQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(max-width: 560px)') : null
+const narrow = ref(!!narrowQuery?.matches)
+const onNarrow = e => { narrow.value = e.matches }
+onMounted(() => narrowQuery?.addEventListener?.('change', onNarrow))
+onBeforeUnmount(() => narrowQuery?.removeEventListener?.('change', onNarrow))
+const labelEvery = computed(() => Math.ceil(stats.value.perPeriod.buckets.length / (narrow.value ? 5 : 13)))
 
 /** ISO week number of a Monday (YYYY-MM-DD). */
 function isoWeek (key) {
@@ -369,7 +376,7 @@ loadSolves().then(async () => {
 .stats { display: flex; flex-direction: column; gap: 24px; }
 .small { font-size: 13px; }
 .strong { font-weight: 700; }
-.error-text { color: ua.$ua-danger; }
+.error-text { color: var(--lv-danger-text, #b42318); }
 .stale { opacity: 0.6; transition: opacity 0.15s; }
 
 .card-head {
@@ -402,9 +409,9 @@ loadSolves().then(async () => {
   padding: 8px 14px;
   min-height: 40px;
   border-radius: 999px;
-  border: 1px solid ua.$ua-border-strong;
-  background: #fff;
-  color: ua.$ua-navy;
+  border: 1px solid var(--lv-border-strong, #d6d1ea);
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-heading, #262664);
   cursor: pointer;
 
   &[aria-pressed='true'] { border-color: ua.$ua-navy; background: ua.$ua-navy; color: #fff; }
@@ -419,8 +426,16 @@ loadSolves().then(async () => {
 }
 
 .sum-tile { padding: 16px 18px; }
-.sum-label { font-size: 14px; font-weight: 600; color: ua.$ua-muted; }
+.sum-label { font-size: 14px; font-weight: 600; color: var(--lv-muted, #5b5f7a); }
 .sum-value { font-size: 28px; font-weight: 800; margin-top: 2px; }
+
+// Phones: two tiles per row instead of four stacked ones.
+@media (max-width: 560px) {
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sum-tile { padding: 14px; }
+  .sum-label { font-size: 13px; }
+  .sum-value { font-size: 24px; }
+}
 
 // --- Chart -----------------------------------------------------------------
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
@@ -433,7 +448,7 @@ loadSolves().then(async () => {
   align-items: flex-end;
   height: 220px;
   padding-top: 10px;
-  border-bottom: 1px solid ua.$ua-border;
+  border-bottom: 1px solid var(--lv-border, #e6e3f2);
 }
 
 .bar {
@@ -447,7 +462,7 @@ loadSolves().then(async () => {
 
 .bar-part:first-child { border-radius: 0 0 3px 3px; }
 .bar-part:nth-last-child(2) { border-radius: 3px 3px 0 0; }
-.bar-total { font-size: 12px; font-weight: 700; text-align: center; color: ua.$ua-muted; }
+.bar-total { font-size: 12px; font-weight: 700; text-align: center; color: var(--lv-muted, #5b5f7a); }
 
 .chart-labels {
   display: flex;
@@ -470,17 +485,17 @@ table { width: 100%; border-collapse: collapse; }
 th, td {
   text-align: left;
   padding: 10px 8px;
-  border-top: 1px solid #efedf7;
+  border-top: 1px solid var(--lv-border, #efedf7);
   font-size: 15px;
   white-space: nowrap;
 }
 
-th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
+th { font-size: 13px; color: var(--lv-muted, #5b5f7a); font-weight: 700; border-top: none; }
 
 .rank-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 
 .rank {
-  border: 1px solid ua.$ua-border;
+  border: 1px solid var(--lv-border, #e6e3f2);
   border-radius: 12px;
   padding: 14px;
   display: flex;
@@ -510,9 +525,9 @@ th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
   font-size: 14px;
 }
 
-.stars { color: #7a5200; font-weight: 700; }
+.stars { color: var(--lv-warning-text, #7a5200); font-weight: 700; }
 .count { text-align: right; }
-.hbar-track { height: 18px; background: #ece9f6; border-radius: 6px; overflow: hidden; }
+.hbar-track { height: 18px; background: var(--lv-surface-3, #ece9f6); border-radius: 6px; overflow: hidden; }
 .hbar-fill { height: 100%; background: ua.$ua-purple; border-radius: 6px; }
 .note-bottom { margin: 14px 0 0; font-size: 14px; }
 
@@ -533,9 +548,9 @@ th { font-size: 13px; color: ua.$ua-muted; font-weight: 700; border-top: none; }
 // --- History -------------------------------------------------------------------
 .history-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
 .history-controls .search { flex: 1 1 260px; }
-.puzzle-link { font-weight: 700; color: ua.$ua-navy; text-decoration: none; }
+.puzzle-link { font-weight: 700; color: var(--lv-heading, #262664); text-decoration: none; }
 .puzzle-link:hover { text-decoration: underline; }
-.record { background: #fdf1d6; color: #7a5200; margin-left: 4px; }
+.record { background: var(--lv-warning-soft, #fdf1d6); color: var(--lv-warning-text, #7a5200); margin-left: 4px; }
 
 .paging {
   display: flex;

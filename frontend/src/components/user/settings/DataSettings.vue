@@ -5,6 +5,12 @@
       {{ t('user.myDataText') }}
       <router-link to="/datenschutz">{{ t('user.myDataMore') }}</router-link>
     </p>
+    <div v-if="counts" class="counts">
+      <div v-for="key in COUNT_KEYS" :key="key" class="count">
+        <div class="count-value">{{ integer(counts[key], locale) }}</div>
+        <div class="ua-muted count-label">{{ t(`userArea.settings.data.${key}`) }}</div>
+      </div>
+    </div>
     <button type="button" class="ua-btn download" :disabled="exporting" @click="downloadData">
       {{ t('user.download') }}
     </button>
@@ -26,17 +32,19 @@
 </template>
 
 <script setup>
-// Settings › Meine Daten: JSON export and account deletion (moved from the
-// old User.vue).
-import { ref } from 'vue'
+// Settings › Meine Daten: how much is stored (GET /users/me/data), the JSON
+// export (with all settings and devices) and account deletion.
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useOruga } from '@oruga-ui/oruga-next'
 import { apiErrorMessage } from '@/i18n'
 import { useMainStore } from '@/store/store'
 import UserService from '@/services/UserService'
+import { integer } from '../format'
 
-const { t } = useI18n()
+defineEmits(['saved'])
+const { t, locale } = useI18n()
 const oruga = useOruga()
 const router = useRouter()
 const store = useMainStore()
@@ -44,6 +52,16 @@ const store = useMainStore()
 const exporting = ref(false)
 const deleting = ref(false)
 const password = ref('')
+
+const COUNT_KEYS = ['solves', 'savedGames', 'ratings', 'comments', 'puzzles', 'drafts']
+const counts = ref(null)
+onMounted(async () => {
+  try {
+    counts.value = (await UserService.dataSummary()).data
+  } catch (err) {
+    console.error('Loading the data summary failed:', err)
+  }
+})
 
 const notify = (message, variant) => oruga.notification.open({
   message, duration: 4000, variant, position: 'bottom-right'
@@ -86,16 +104,32 @@ async function deleteAccount () {
 <style lang="scss" scoped>
 .intro { margin: 0 0 16px; font-size: 15px; }
 
-.download { border-color: #7957d5; color: #5a3fb8; }
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.count {
+  background: var(--lv-surface-2, #f6f5fa);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.count-value { font-size: 20px; font-weight: 800; }
+.count-label { font-size: 13px; }
+
+.download { border-color: #7957d5; color: var(--lv-accent-text, #5a3fb8); }
 
 .danger-zone {
   margin-top: 26px;
   padding: 18px;
-  border: 1px solid #f3c7c2;
-  background: #fff7f6;
+  border: 1px solid var(--lv-danger-border, #f3c7c2);
+  background: var(--lv-danger-soft, #fff7f6);
   border-radius: 12px;
 
-  h3 { margin: 0; font-weight: 700; color: #b42318; font-size: 17px; }
+  h3 { margin: 0; font-weight: 700; color: var(--lv-danger-text, #b42318); font-size: 17px; }
   p { margin: 4px 0 12px; font-size: 14px; }
 }
 
