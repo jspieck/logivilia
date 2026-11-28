@@ -90,6 +90,10 @@ export default {
   progress (puzzleId) {
     return Api().get(`puzzles/${puzzleId}/progress`);
   },
+  // Forgets the logged-in user's saved game ("Neu beginnen" on the overview)
+  deleteProgress (puzzleId) {
+    return Api().delete(`puzzles/${puzzleId}/progress`);
+  },
   // The logged-in user's rating: { rating: 1..5 | null }
   myRating (puzzleId) {
     return Api().get(`puzzles/${puzzleId}/rating`);

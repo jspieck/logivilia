@@ -1,0 +1,14 @@
+// Colours and sizes of the user area, without any CSS output, so components
+// can `@use '../../styles/user-area-vars' as ua;` in scoped styles.
+
+$ua-navy: #262664;
+$ua-purple: #7957d5;
+$ua-purple-light: #a48ced;
+$ua-amber: #f2b544;
+$ua-bg: #f4f2fb;
+$ua-border: #e6e3f2;
+$ua-border-strong: #d6d1ea;
+$ua-muted: #5b5f7a;
+$ua-danger: #b42318;
+$ua-max-width: 1180px;
+$ua-font: 'Source Sans 3', 'Source Sans Pro', Helvetica, Arial, sans-serif;

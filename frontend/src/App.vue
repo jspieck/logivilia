@@ -53,7 +53,7 @@
                 <router-link class="navbar-item" :to="{ path: '/leaderboard' }">
                   {{ t('nav.leaderboard') }}
                 </router-link>
-                <router-link v-if="isLoggedIn" class="navbar-item" :to="{ path: '/my-puzzles' }">
+                <router-link v-if="isLoggedIn" class="navbar-item" :to="{ name: 'UserPuzzles', params: { id: currentUser?.id } }">
                   {{ t('nav.myPuzzles') }}
                 </router-link>
                 <router-link v-if="isLoggedIn && currentUser?.role === 'Admin'" class="navbar-item" :to="{ path: '/admin/review' }">

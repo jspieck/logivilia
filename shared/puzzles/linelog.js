@@ -48,6 +48,20 @@ const linelog = {
     return { ...rest, informationColors: informationColors(data) };
   },
 
+  // Share of cells covered by the player's paths, 0-100.
+  // `state` is the board's save: { w, h, paths: [{ cells: [[x, y], ...] }] }.
+  progressPercent (state) {
+    const total = state ? Number(state.w) * Number(state.h) : 0;
+    if (!Number.isInteger(total) || total <= 0 || !Array.isArray(state.paths)) return 0;
+    const covered = new Set();
+    for (const path of state.paths) {
+      for (const cell of (path && Array.isArray(path.cells) ? path.cells : [])) {
+        if (Array.isArray(cell)) covered.add(`${cell[0]},${cell[1]}`);
+      }
+    }
+    return Math.min(100, Math.round((covered.size / total) * 100));
+  },
+
   // The coloured grid must equal the stored solution. A puzzle with a second
   // valid path layout would reject it; the solver (audit B6) should rule
   // such puzzles out when they are created.

@@ -12,6 +12,7 @@ const HomeController = require('./controllers/HomeController');
 const rateLimit = require('./policies/rateLimit');
 const AdminController = require('./controllers/AdminController');
 const DraftController = require('./controllers/DraftController');
+const UserAreaController = require('./controllers/UserAreaController');
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const loginLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 10 });
@@ -97,6 +98,18 @@ module.exports = () => {
   router.delete('/drafts/:draftId',
     isAuthenticated,
     DraftController.delete);
+
+  // User area (docs/USER_AREA_PLAN.md). "me/dashboard" is registered before
+  // ":userId"; who may see stats and solves is decided in utils/userPrivacy.js.
+  router.get('/users/me/dashboard',
+    isAuthenticated,
+    UserAreaController.dashboard);
+  router.get('/users/:userId/stats',
+    isAuthenticated,
+    UserAreaController.stats);
+  router.get('/users/:userId/solves',
+    isAuthenticated,
+    UserAreaController.solves);
 
   // User Pages
   router.get('/users/:userId',

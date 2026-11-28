@@ -146,6 +146,35 @@ const logical = {
     return relations.length ? { ...rest, relations } : rest;
   },
 
+  // How far the player got, 0-100: the share of answer-table cells filled
+  // in, or of helper-grid cells marked, whichever is further along.
+  // `state` is the board's save: { n, m, grid, attrInputs, ... }; the grid
+  // is the staircase of logicalGrid.js (cells outside it are ignored).
+  progressPercent (state) {
+    if (!state || typeof state !== 'object') return 0;
+    const inputs = state.attrInputs && typeof state.attrInputs === 'object' ? Object.values(state.attrInputs) : [];
+    const table = inputs.length
+      ? inputs.filter(v => v !== null && v !== undefined && v !== '').length / inputs.length
+      : 0;
+    let grid = 0;
+    const n = Number(state.n);
+    const m = Number(state.m);
+    if (Array.isArray(state.grid) && Number.isInteger(n) && Number.isInteger(m) && n > 1 && m > 0) {
+      const size = (n - 1) * m;
+      let valid = 0;
+      let marked = 0;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (Math.floor(x / m) + Math.floor(y / m) >= n - 1) continue;
+          valid++;
+          if (state.grid[y * size + x]) marked++;
+        }
+      }
+      grid = valid ? marked / valid : 0;
+    }
+    return Math.round(Math.max(table, grid) * 100);
+  },
+
   // Rows in the same order, values compared as strings. Column 0 is the fixed
   // row label, not player input, so it is not compared.
   validate (data, answer) {

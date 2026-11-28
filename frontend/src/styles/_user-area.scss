@@ -1,0 +1,149 @@
+// Shared look of the user area (/user/:id/...): colours, cards, pills,
+// switches. Loaded once, unscoped, by components/user/UserLayout.vue; the
+// classes are prefixed `ua-` so they do not clash with Bulma.
+// Type colours live in src/puzzles/typeColors.js; the variables in
+// _user-area-vars.scss.
+
+@use 'user-area-vars' as *;
+
+.ua-page {
+  font-family: $ua-font;
+  color: $ua-navy;
+  background: $ua-bg;
+  width: 100%;
+  min-height: 100%;
+
+  a { color: $ua-purple; }
+  a:hover { color: $ua-navy; }
+}
+
+.ua-container {
+  max-width: $ua-max-width;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+
+  @media (max-width: 600px) { padding: 0 12px; }
+}
+
+.ua-main {
+  padding-top: 28px;
+  padding-bottom: 56px;
+}
+
+.ua-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 26px;
+  box-shadow: 0 1px 2px rgba(38, 38, 100, 0.06), 0 4px 16px rgba(38, 38, 100, 0.06);
+
+  > h2, .ua-card-title {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 800;
+    color: $ua-navy;
+  }
+
+  @media (max-width: 600px) { padding: 16px; }
+}
+
+.ua-muted { color: $ua-muted; }
+
+.ua-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #efeafc;
+  color: $ua-navy;
+  white-space: nowrap;
+
+  &.is-small { font-size: 12px; padding: 1px 9px; }
+  &.is-success { background: #dcfce7; color: #166534; }
+  &.is-warning { background: #fef3c7; color: #92400e; }
+  &.is-danger { background: #fee2e2; color: #991b1b; }
+}
+
+.ua-btn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: 1px solid $ua-border-strong;
+  background: #fff;
+  color: $ua-navy;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+
+  &.is-primary { border-color: $ua-purple; background: $ua-purple; color: #fff; }
+  &.is-danger { border-color: $ua-danger; background: $ua-danger; color: #fff; }
+  &:disabled { opacity: 0.55; cursor: not-allowed; }
+}
+
+.ua-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3b3f5c;
+
+  input, select, textarea {
+    font: inherit;
+    font-weight: 400;
+    font-size: 15px;
+    color: $ua-navy;
+    padding: 10px 12px;
+    border: 1px solid $ua-border-strong;
+    border-radius: 10px;
+    min-height: 44px;
+    box-sizing: border-box;
+    background: #fff;
+
+    &:focus { outline: 2px solid $ua-purple; outline-offset: 1px; }
+  }
+
+  textarea { min-height: 100px; resize: vertical; }
+}
+
+// <button class="ua-switch" role="switch" :aria-checked="on"><span class="ua-switch-knob"></span></button>
+.ua-switch {
+  flex-shrink: 0;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: #9a97ab;
+  transition: background 0.15s;
+
+  .ua-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: left 0.15s;
+  }
+
+  &[aria-checked='true'] {
+    background: $ua-purple;
+    .ua-switch-knob { left: 25px; }
+  }
+
+  &:focus-visible { outline: 2px solid $ua-navy; outline-offset: 2px; }
+}

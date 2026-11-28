@@ -232,6 +232,11 @@ export interface PuzzleTypePlugin<T extends PuzzleType> {
   /** True when `answer` solves the puzzle. Runs on the server. */
   validate(data: PuzzleData[T], answer: unknown): boolean;
   /**
+   * How far a saved game (the board's own save object, PuzzleProgress.state)
+   * got, 0-100. Shown on the user's overview; never trusts the shape.
+   */
+  progressPercent(state: any): number;
+  /**
    * Finds the solutions of a puzzle from its clues alone (audit B6; nonogram
    * so far). `solutions` stops at `limit` (default 2, enough to prove
    * uniqueness); `maxNodes` and `maxMillis` bound the work.

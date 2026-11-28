@@ -1,5 +1,5 @@
 // Account pages added for GDPR (audit B15): privacy page, verification
-// banner, data export and account deletion on the own profile.
+// banner, data export and account deletion in the own settings (Meine Daten).
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
@@ -29,7 +29,7 @@ test('own profile: unverified banner, data download and account deletion', async
     sessionStorage.setItem('logivilia-store', JSON.stringify(state));
   }, { token, user, isUserLoggedIn: true });
 
-  await page.goto(`/user/${user.id}`);
+  await page.goto(`/user/${user.id}/einstellungen/daten`);
   await expect(page.getByText('Bitte bestätigen Sie Ihre E-Mail-Adresse')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Meine Daten' })).toBeVisible();
 

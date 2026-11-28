@@ -20,6 +20,19 @@ export default {
   solved (userId, type) {
     return Api().get(`users/${userId}/solved`, { params: type ? { type } : {} });
   },
+  // The logged-in user's overview: saved games, KPIs, streak, activity,
+  // catalogue progress, recommendations (backend UserAreaController)
+  dashboard () {
+    return Api().get('users/me/dashboard');
+  },
+  // Statistics tab: { range: '30d'|'90d'|'1y'|'all', type? }
+  stats (userId, params) {
+    return Api().get(`users/${userId}/stats`, { params });
+  },
+  // Solved puzzles, 10 per page: { q?, sort: 'date'|'time'|'name', type?, page }
+  solves (userId, params) {
+    return Api().get(`users/${userId}/solves`, { params });
+  },
   // Top 10 per type: { nonogram: [...], linelog: [...], logical: [...] }
   getRankings () {
     return Api().get('rankings');

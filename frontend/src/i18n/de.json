@@ -48,6 +48,7 @@
     "AUTH_VERIFY_INVALID": "Der Bestätigungslink ist ungültig oder wurde schon benutzt.",
     "EMAIL_NOT_VERIFIED": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse (Link in der Registrierungs-E-Mail).",
     "USER_EXPORT_FAILED": "Ihre Daten konnten nicht exportiert werden.",
+    "USER_STATS_FAILED": "Die Statistiken konnten nicht geladen werden.",
     "USER_DELETE_FAILED": "Das Konto konnte nicht gelöscht werden.",
     "REVIEW_INVALID": "Bitte gib beim Zurückschicken einen Hinweis für den Autor an.",
     "REVIEW_NOT_PENDING": "Dieses Rätsel wartet nicht (mehr) auf Freigabe.",
@@ -699,7 +700,6 @@
     "confirmDelete": "Entwurf „{name}“ wirklich löschen?",
     "edit": "Bearbeiten",
     "reviewNote": "Hinweis vom Admin:",
-    "loginNeeded": "Melde dich an, um deine Rätsel und Entwürfe zu sehen.",
     "pendingText": "Nur du und die Admins sehen dieses Rätsel, bis es freigegeben ist.",
     "rejectedText": "Bitte überarbeite das Rätsel; beim Speichern wird es erneut eingereicht.",
     "new": {
@@ -735,5 +735,250 @@
     "rejected": "„{name}“ wurde zurückgeschickt.",
     "adminOnly": "Diese Seite ist nur für Admins.",
     "toQueue": "Zur Freigabe"
+  },
+  "userArea": {
+    "comingSoon": "Kommt bald",
+    "comingSoonText": "Dieser Bereich wird gerade gebaut und kommt bald.",
+    "publicPreview": "So sehen andere dein Profil.",
+    "backToOwn": "Zurück zu deinem Bereich",
+    "header": {
+      "level": "Lv {level}",
+      "xp": "{current} / {next} XP bis Lv {level}",
+      "memberSince": "Mitglied seit {date}",
+      "streak": "Tage in Folge",
+      "solved": "gelöst",
+      "bestRank": "bester Rang"
+    },
+    "tabs": {
+      "label": "Profilbereiche",
+      "overview": "Übersicht",
+      "stats": "Statistiken",
+      "achievements": "Erfolge",
+      "puzzles": "Meine Rätsel",
+      "settings": "Einstellungen",
+      "viewPublic": "Öffentliches Profil ansehen"
+    },
+    "visitor": {
+      "ownPuzzles": "eigene Rätsel | eigenes Rätsel | eigene Rätsel",
+      "follow": "Folgen",
+      "report": "Melden",
+      "reportLabel": "Profil melden"
+    },
+    "overview": {
+      "continueTitle": "Weiterspielen",
+      "allGames": "Alle {count} Spielstände",
+      "fewerGames": "Weniger anzeigen",
+      "noGames": "Du hast gerade kein angefangenes Rätsel. Such dir eins aus:",
+      "lastPlayed": "Zuletzt gespielt {when}",
+      "percentDone": "{percent} % geschafft",
+      "played": "{time} gespielt",
+      "categoryBest": "Deine Bestzeit für {category}: {time}",
+      "continue": "Weiterspielen",
+      "continueShort": "Weiter",
+      "continueAria": "„{name}“ weiterspielen",
+      "restart": "Neu beginnen",
+      "restartConfirm": "Spielstand von „{name}“ löschen und neu beginnen?",
+      "previewAlt": "Spielstand von „{name}“, {percent} % geschafft",
+      "kpis": {
+        "label": "Kennzahlen",
+        "solved": "Gelöste Rätsel",
+        "solvedWeek": "+{count} diese Woche",
+        "solvedWeekNone": "Diese Woche noch keins",
+        "streak": "Serie",
+        "streakDays": "{count} Tage | {count} Tag | {count} Tage",
+        "weekAria": "Diese Woche an {count} von 7 Tagen gelöst",
+        "average": "Ø Lösungszeit",
+        "faster": "{percent} % schneller als im {month}",
+        "slower": "{percent} % langsamer als im {month}",
+        "same": "So schnell wie im {month}",
+        "averageAll": "Bestzeit je Rätsel",
+        "rank": "Bestenliste",
+        "rankNone": "Noch kein Platz"
+      },
+      "activity": {
+        "title": "Letzte Aktivitäten",
+        "week": "Diese Woche: {solved} · {rated} · {commented}",
+        "weekSolved": "{count} gelöst",
+        "weekRated": "{count} bewertet",
+        "weekCommented": "{count} Kommentare | {count} Kommentar | {count} Kommentare",
+        "solve": "„{name}“ gelöst",
+        "solveTime": "in {time}",
+        "rating": "„{name}“ bewertet",
+        "ratingRest": "mit {count} Sternen | mit {count} Stern | mit {count} Sternen",
+        "comment": "„{name}“ kommentiert",
+        "ownSolved": "Dein Rätsel „{name}“",
+        "ownSolvedRest": "wurde diese Woche {count}-mal gelöst",
+        "empty": "Noch keine Aktivitäten. Löse dein erstes Rätsel!",
+        "history": "Ganzen Verlauf ansehen"
+      },
+      "catalogue": {
+        "title": "Fortschritt im Katalog",
+        "solvedOf": "{solved} von {total} gelöst",
+        "hardest": "Schwerstes gelöst: {stars}",
+        "largest": "Größtes gelöst: {size}",
+        "aria": "{type}: {solved} von {total} gelöst"
+      },
+      "recs": {
+        "title": "Für dich empfohlen",
+        "byDifficulty": "Ungelöst, im Schwierigkeitsgrad, den du am schnellsten löst",
+        "popular": "Beliebte Rätsel, die du noch nicht gelöst hast",
+        "solves": "{count}-mal gelöst",
+        "none": "Du hast alle Rätsel gelöst – stark!"
+      }
+    },
+    "stats": {
+      "rangeLabel": "Zeitraum",
+      "ranges": {
+        "30d": "30 Tage",
+        "90d": "90 Tage",
+        "1y": "Jahr",
+        "all": "Gesamt"
+      },
+      "typeLabel": "Rätselart",
+      "allTypes": "Alle Arten",
+      "summaryLabel": "Zusammenfassung",
+      "solved": "Gelöst",
+      "solvedSub": {
+        "30d": "in den letzten 30 Tagen",
+        "90d": "in den letzten 90 Tagen",
+        "1y": "in den letzten 12 Monaten",
+        "all": "seit deinem ersten Rätsel"
+      },
+      "average": "Ø Lösungszeit",
+      "averageSub": "Bestzeit je Rätsel",
+      "fastest": "Schnellste Lösung",
+      "longestStreak": "Längste Serie",
+      "streakRange": "{from} – {to}",
+      "perWeek": "Gelöst pro Woche",
+      "perMonth": "Gelöst pro Monat",
+      "weekLabel": "KW {week}",
+      "barTitle": "{period}: {count} gelöst",
+      "chartEmpty": "In diesem Zeitraum hast du noch nichts gelöst.",
+      "records": {
+        "title": "Persönliche Rekorde",
+        "note": "Über alle Zeiten, je Rätsel deine Bestzeit",
+        "category": "Kategorie",
+        "best": "Bestzeit",
+        "average": "Dein Schnitt",
+        "everyone": "Schnitt aller",
+        "set": "Aufgestellt",
+        "empty": "Noch keine Zeiten. Sobald du Rätsel mit Timer löst, stehen hier deine Rekorde."
+      },
+      "categories": {
+        "nonogram-small": "Nonogramm bis 10×10",
+        "nonogram-medium": "Nonogramm bis 15×15",
+        "nonogram-large": "Nonogramm ab 16×16",
+        "logical-easy": "Logikrätsel ★–★★",
+        "logical-medium": "Logikrätsel ★★★–★★★★",
+        "logical-hard": "Logikrätsel ★★★★★",
+        "linelog": "Linelog (alle Größen)"
+      },
+      "ranks": {
+        "title": "Bestenliste",
+        "ahead": "{solved} gelöst · {ahead} hinter Platz {place}",
+        "top": "{solved} gelöst · ganz vorne",
+        "none": "Noch nicht in der Bestenliste",
+        "link": "Zur Bestenliste"
+      },
+      "difficulty": {
+        "title": "Schwierigkeitsgrade",
+        "mostly": "Du löst meistens {stars}.",
+        "none": "In diesem Zeitraum noch keine Rätsel mit Schwierigkeitsgrad."
+      },
+      "when": {
+        "title": "Wann du rätselst",
+        "favourite": "Am liebsten rätselst du {day} zwischen {from} und {to} Uhr.",
+        "none": "In diesem Zeitraum noch keine Lösungen."
+      },
+      "weekdays": {
+        "mon": "Mo",
+        "tue": "Di",
+        "wed": "Mi",
+        "thu": "Do",
+        "fri": "Fr",
+        "sat": "Sa",
+        "sun": "So"
+      },
+      "weekdayAdverbs": {
+        "mon": "montags",
+        "tue": "dienstags",
+        "wed": "mittwochs",
+        "thu": "donnerstags",
+        "fri": "freitags",
+        "sat": "samstags",
+        "sun": "sonntags"
+      },
+      "history": {
+        "title": "Alle gelösten Rätsel",
+        "entries": "{count} Einträge | {count} Eintrag | {count} Einträge",
+        "search": "Suchen",
+        "searchPlaceholder": "Rätselname",
+        "sort": "Sortieren nach",
+        "sorts": {
+          "date": "Neueste zuerst",
+          "time": "Schnellste zuerst",
+          "name": "Name A–Z"
+        },
+        "puzzle": "Rätsel",
+        "type": "Art",
+        "size": "Größe / Grad",
+        "date": "Gelöst am",
+        "best": "Deine Bestzeit",
+        "everyone": "Schnitt aller",
+        "rating": "Deine Bewertung",
+        "record": "Rekord",
+        "noResults": "Kein gelöstes Rätsel passt zu deiner Suche.",
+        "empty": "Du hast noch kein Rätsel gelöst.",
+        "page": "Seite {page} von {pages}",
+        "pagesLabel": "Seiten",
+        "prev": "Zurück",
+        "next": "Weiter"
+      }
+    },
+    "achievements": {
+      "soon": "Hier sammelst du bald Erfolge in Bronze, Silber und Gold – und steigst im Level auf."
+    },
+    "puzzles": {
+      "details": "Statistik",
+      "back": "Zurück zu Meine Rätsel",
+      "open": "Rätsel öffnen",
+      "statsTitle": "Rätsel-Statistik",
+      "statsSoon": "Hier siehst du bald, wie oft dein Rätsel gelöst wurde, wie lange es dauert und wie es bewertet wird."
+    },
+    "settings": {
+      "menuLabel": "Einstellungsbereiche",
+      "profileIntro": "Erscheint auf deinem öffentlichen Profil.",
+      "sections": {
+        "profil": {
+          "label": "Profil",
+          "hint": "Angaben, Über mich"
+        },
+        "konto": {
+          "label": "Konto & Sicherheit",
+          "hint": "E-Mail, Passwort, Geräte"
+        },
+        "privatsphaere": {
+          "label": "Privatsphäre",
+          "hint": "Was andere sehen"
+        },
+        "raetsel": {
+          "label": "Rätsel-Einstellungen",
+          "hint": "Timer, Sprache, Darstellung"
+        },
+        "benachrichtigungen": {
+          "label": "Benachrichtigungen",
+          "hint": "E-Mails von Logivilia"
+        },
+        "daten": {
+          "label": "Meine Daten",
+          "hint": "Herunterladen, Konto löschen"
+        }
+      }
+    },
+    "typePlural": {
+      "logical": "Logikrätsel",
+      "nonogram": "Nonogramme",
+      "linelog": "Linelogs"
+    }
   }
 }

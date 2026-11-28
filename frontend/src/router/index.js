@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Home from '@/components/Home.vue'
+import { useMainStore } from '@/store/store'
+import { isOwnId, SETTINGS_SECTIONS } from '@/components/user/userArea'
 
 // Old links used per-type IDs (/nonogramSolve/12). Puzzles now share one ID
 // space, so look up the new ID and redirect; unknown IDs go to the overview.
@@ -31,9 +33,46 @@ const routes = [
     component: () => import('@/components/Register.vue'),
   },
   {
+    // User area: own tabs for the owner, the public profile for everyone else.
     path: '/user/:id',
-    name: 'Benutzer',
-    component: () => import('@/components/User.vue'),
+    component: () => import('@/components/user/UserLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'UserProfile',
+        component: () => import('@/components/user/UserHome.vue'),
+      },
+      {
+        path: 'statistik',
+        name: 'UserStats',
+        meta: { ownerOnly: true },
+        component: () => import('@/components/user/StatsTab.vue'),
+      },
+      {
+        path: 'erfolge',
+        name: 'UserAchievements',
+        meta: { ownerOnly: true },
+        component: () => import('@/components/user/AchievementsTab.vue'),
+      },
+      {
+        path: 'raetsel',
+        name: 'UserPuzzles',
+        meta: { ownerOnly: true },
+        component: () => import('@/components/user/CreatorTab.vue'),
+      },
+      {
+        path: 'raetsel/:puzzleId',
+        name: 'UserPuzzleDetail',
+        meta: { ownerOnly: true },
+        component: () => import('@/components/user/PuzzleDetailTab.vue'),
+      },
+      {
+        path: 'einstellungen/:section?',
+        name: 'UserSettings',
+        meta: { ownerOnly: true },
+        component: () => import('@/components/user/SettingsTab.vue'),
+      },
+    ],
   },
   {
     path: '/login',
@@ -124,10 +163,15 @@ const routes = [
   legacyRedirect('linelog', '/linelog-overview'),
   legacyRedirect('logical', '/logical-overview'),
   {
-    // The creator's drafts and own puzzles with their review status
+    // Old address of "Meine Rätsel" (also in review e-mails): now a tab of
+    // the own user area.
     path: '/my-puzzles',
-    name: 'My Puzzles',
-    component: () => import('@/components/MyPuzzles.vue'),
+    redirect: () => {
+      const store = useMainStore()
+      return store.isUserLoggedIn && store.user
+        ? { name: 'UserPuzzles', params: { id: store.user.id } }
+        : { path: '/login' }
+    },
   },
   {
     // Admin: puzzles waiting for review
@@ -153,6 +197,19 @@ const router = createRouter({
     if (to.path === from.path) return false
     return { top: 0 }
   }
+})
+
+// Tabs of the user area that only the owner sees send everyone else to the
+// public profile; /einstellungen opens the first section, unknown sections too.
+// A global guard (not beforeEnter) so it also runs when only :id changes.
+router.beforeEach((to) => {
+  if (to.meta.ownerOnly && !isOwnId(useMainStore(), to.params.id)) {
+    return { name: 'UserProfile', params: { id: to.params.id }, replace: true }
+  }
+  if (to.name === 'UserSettings' && !SETTINGS_SECTIONS.includes(String(to.params.section))) {
+    return { name: 'UserSettings', params: { id: to.params.id, section: SETTINGS_SECTIONS[0] }, replace: true }
+  }
+  return true
 })
 
 export default router

@@ -96,6 +96,15 @@ const nonogram = {
     return { ...rest, ...clues(data) };
   },
 
+  // Share of cells the player has decided (filled or marked empty), 0-100.
+  // `state` is the board's save: { w, h, cells } with -1 for undecided.
+  progressPercent (state) {
+    const cells = state && Array.isArray(state.cells) ? state.cells : [];
+    if (!cells.length) return 0;
+    const decided = cells.filter(c => Number.isInteger(c) && c !== -1).length;
+    return Math.round((decided / cells.length) * 100);
+  },
+
   validate (data, answer) {
     if (!normalizedSolution(data)) {
       return false;

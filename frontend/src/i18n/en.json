@@ -48,6 +48,7 @@
     "AUTH_VERIFY_INVALID": "The confirmation link is invalid or has already been used.",
     "EMAIL_NOT_VERIFIED": "Please confirm your e-mail address first (link in the registration e-mail).",
     "USER_EXPORT_FAILED": "Your data could not be exported.",
+    "USER_STATS_FAILED": "The statistics could not be loaded.",
     "USER_DELETE_FAILED": "The account could not be deleted.",
     "REVIEW_INVALID": "Please add a note for the author when sending a puzzle back.",
     "REVIEW_NOT_PENDING": "This puzzle is not (or no longer) waiting for review.",
@@ -699,7 +700,6 @@
     "confirmDelete": "Really delete the draft “{name}”?",
     "edit": "Edit",
     "reviewNote": "Note from the admin:",
-    "loginNeeded": "Log in to see your puzzles and drafts.",
     "pendingText": "Only you and the admins can see this puzzle until it is approved.",
     "rejectedText": "Please revise the puzzle; saving it submits it again.",
     "new": {
@@ -735,5 +735,250 @@
     "rejected": "“{name}” was sent back.",
     "adminOnly": "This page is for admins only.",
     "toQueue": "To the review queue"
+  },
+  "userArea": {
+    "comingSoon": "Coming soon",
+    "comingSoonText": "This part is being built and will arrive soon.",
+    "publicPreview": "This is how others see your profile.",
+    "backToOwn": "Back to your area",
+    "header": {
+      "level": "Lv {level}",
+      "xp": "{current} / {next} XP to Lv {level}",
+      "memberSince": "Member since {date}",
+      "streak": "day streak",
+      "solved": "solved",
+      "bestRank": "best rank"
+    },
+    "tabs": {
+      "label": "Profile sections",
+      "overview": "Overview",
+      "stats": "Statistics",
+      "achievements": "Achievements",
+      "puzzles": "My puzzles",
+      "settings": "Settings",
+      "viewPublic": "View public profile"
+    },
+    "visitor": {
+      "ownPuzzles": "own puzzles | own puzzle | own puzzles",
+      "follow": "Follow",
+      "report": "Report",
+      "reportLabel": "Report profile"
+    },
+    "overview": {
+      "continueTitle": "Continue playing",
+      "allGames": "All {count} saved games",
+      "fewerGames": "Show fewer",
+      "noGames": "You have no unfinished puzzle right now. Pick one:",
+      "lastPlayed": "Last played {when}",
+      "percentDone": "{percent} % done",
+      "played": "{time} played",
+      "categoryBest": "Your best time for {category}: {time}",
+      "continue": "Continue",
+      "continueShort": "Continue",
+      "continueAria": "Continue “{name}”",
+      "restart": "Start over",
+      "restartConfirm": "Delete your saved game of “{name}” and start over?",
+      "previewAlt": "Saved game of “{name}”, {percent} % done",
+      "kpis": {
+        "label": "Key figures",
+        "solved": "Puzzles solved",
+        "solvedWeek": "+{count} this week",
+        "solvedWeekNone": "None yet this week",
+        "streak": "Streak",
+        "streakDays": "{count} days | {count} day | {count} days",
+        "weekAria": "Solved on {count} of 7 days this week",
+        "average": "Avg. solving time",
+        "faster": "{percent} % faster than in {month}",
+        "slower": "{percent} % slower than in {month}",
+        "same": "As fast as in {month}",
+        "averageAll": "Best time per puzzle",
+        "rank": "Leaderboard",
+        "rankNone": "No place yet"
+      },
+      "activity": {
+        "title": "Recent activity",
+        "week": "This week: {solved} · {rated} · {commented}",
+        "weekSolved": "{count} solved",
+        "weekRated": "{count} rated",
+        "weekCommented": "{count} comments | {count} comment | {count} comments",
+        "solve": "Solved “{name}”",
+        "solveTime": "in {time}",
+        "rating": "Rated “{name}”",
+        "ratingRest": "with {count} stars | with {count} star | with {count} stars",
+        "comment": "Commented on “{name}”",
+        "ownSolved": "Your puzzle “{name}”",
+        "ownSolvedRest": "was solved {count} times this week",
+        "empty": "No activity yet. Solve your first puzzle!",
+        "history": "See full history"
+      },
+      "catalogue": {
+        "title": "Catalogue progress",
+        "solvedOf": "{solved} of {total} solved",
+        "hardest": "Hardest solved: {stars}",
+        "largest": "Largest solved: {size}",
+        "aria": "{type}: {solved} of {total} solved"
+      },
+      "recs": {
+        "title": "Recommended for you",
+        "byDifficulty": "Unsolved, in the difficulty you solve fastest",
+        "popular": "Popular puzzles you have not solved yet",
+        "solves": "solved {count} times",
+        "none": "You have solved every puzzle – impressive!"
+      }
+    },
+    "stats": {
+      "rangeLabel": "Period",
+      "ranges": {
+        "30d": "30 days",
+        "90d": "90 days",
+        "1y": "Year",
+        "all": "All time"
+      },
+      "typeLabel": "Puzzle type",
+      "allTypes": "All types",
+      "summaryLabel": "Summary",
+      "solved": "Solved",
+      "solvedSub": {
+        "30d": "in the last 30 days",
+        "90d": "in the last 90 days",
+        "1y": "in the last 12 months",
+        "all": "since your first puzzle"
+      },
+      "average": "Avg. solving time",
+      "averageSub": "Best time per puzzle",
+      "fastest": "Fastest solve",
+      "longestStreak": "Longest streak",
+      "streakRange": "{from} – {to}",
+      "perWeek": "Solved per week",
+      "perMonth": "Solved per month",
+      "weekLabel": "W {week}",
+      "barTitle": "{period}: {count} solved",
+      "chartEmpty": "You have not solved anything in this period yet.",
+      "records": {
+        "title": "Personal records",
+        "note": "All time, your best time per puzzle",
+        "category": "Category",
+        "best": "Best time",
+        "average": "Your average",
+        "everyone": "Everyone’s average",
+        "set": "Set on",
+        "empty": "No times yet. Once you solve puzzles with the timer, your records show up here."
+      },
+      "categories": {
+        "nonogram-small": "Nonogram up to 10×10",
+        "nonogram-medium": "Nonogram up to 15×15",
+        "nonogram-large": "Nonogram 16×16 and larger",
+        "logical-easy": "Logic puzzle ★–★★",
+        "logical-medium": "Logic puzzle ★★★–★★★★",
+        "logical-hard": "Logic puzzle ★★★★★",
+        "linelog": "Linelog (all sizes)"
+      },
+      "ranks": {
+        "title": "Leaderboard",
+        "ahead": "{solved} solved · {ahead} behind place {place}",
+        "top": "{solved} solved · in the lead",
+        "none": "Not on the leaderboard yet",
+        "link": "Go to the leaderboard"
+      },
+      "difficulty": {
+        "title": "Difficulty",
+        "mostly": "You mostly solve {stars}.",
+        "none": "No puzzles with a difficulty in this period yet."
+      },
+      "when": {
+        "title": "When you solve",
+        "favourite": "You like solving best {day} between {from}:00 and {to}:00.",
+        "none": "No solves in this period yet."
+      },
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "weekdayAdverbs": {
+        "mon": "on Mondays",
+        "tue": "on Tuesdays",
+        "wed": "on Wednesdays",
+        "thu": "on Thursdays",
+        "fri": "on Fridays",
+        "sat": "on Saturdays",
+        "sun": "on Sundays"
+      },
+      "history": {
+        "title": "All solved puzzles",
+        "entries": "{count} entries | {count} entry | {count} entries",
+        "search": "Search",
+        "searchPlaceholder": "Puzzle name",
+        "sort": "Sort by",
+        "sorts": {
+          "date": "Newest first",
+          "time": "Fastest first",
+          "name": "Name A–Z"
+        },
+        "puzzle": "Puzzle",
+        "type": "Type",
+        "size": "Size / level",
+        "date": "Solved on",
+        "best": "Your best time",
+        "everyone": "Everyone’s average",
+        "rating": "Your rating",
+        "record": "Record",
+        "noResults": "No solved puzzle matches your search.",
+        "empty": "You have not solved a puzzle yet.",
+        "page": "Page {page} of {pages}",
+        "pagesLabel": "Pages",
+        "prev": "Back",
+        "next": "Next"
+      }
+    },
+    "achievements": {
+      "soon": "Soon you will collect bronze, silver and gold achievements here – and level up."
+    },
+    "puzzles": {
+      "details": "Statistics",
+      "back": "Back to My puzzles",
+      "open": "Open puzzle",
+      "statsTitle": "Puzzle statistics",
+      "statsSoon": "Soon you will see how often your puzzle was solved, how long it takes and how it is rated."
+    },
+    "settings": {
+      "menuLabel": "Settings sections",
+      "profileIntro": "Shown on your public profile.",
+      "sections": {
+        "profil": {
+          "label": "Profile",
+          "hint": "Details, about me"
+        },
+        "konto": {
+          "label": "Account & security",
+          "hint": "E-mail, password, devices"
+        },
+        "privatsphaere": {
+          "label": "Privacy",
+          "hint": "What others see"
+        },
+        "raetsel": {
+          "label": "Puzzle settings",
+          "hint": "Timer, language, display"
+        },
+        "benachrichtigungen": {
+          "label": "Notifications",
+          "hint": "E-mails from Logivilia"
+        },
+        "daten": {
+          "label": "My data",
+          "hint": "Download, delete account"
+        }
+      }
+    },
+    "typePlural": {
+      "logical": "Logic puzzles",
+      "nonogram": "Nonograms",
+      "linelog": "Linelogs"
+    }
   }
 }
