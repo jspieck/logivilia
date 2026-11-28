@@ -76,10 +76,23 @@ Order matters: each phase builds on the one before. Status: ☐ open · ◐ in p
   - "Ganzen Verlauf ansehen" links to `statistik#verlauf`. "Neu beginnen" deletes the saved game (local + `DELETE /puzzles/:id/progress`) and opens the puzzle.
   - i18n: `userArea.typePlural`, `userArea.overview.*`, `userArea.stats.*` (de + en). lint, typecheck, `npm test` (262) and `npm run test:e2e` (10) pass; checked in the browser with the e2e seed server (de + en).
 
-### ☐ Phase 2 – Meine Rätsel + Rätsel-Statistik
+### ☑ Phase 2 – Meine Rätsel + Rätsel-Statistik
 - Extend `GET /my/puzzles` with solves, 8-week trend, avg time, rating, comment count, unanswered comment count.
 - `GET /my/puzzles/:id/stats` (owner or Admin): KPIs, weekly solves (16 w), started vs solved (started = solves + open PuzzleProgress rows), give-up point (percent of open saves), time histogram, rating breakdown, comments, top 5 fastest.
 - Open decision: "Geöffnet" count needs a new view counter (table or column, throttled per user/IP). "Gefühlte Schwierigkeit" needs a new question after solving. Both can be skipped in the first version.
+- **Done 2026-11-28.** Notes for the next phases:
+  - Decision: "Geöffnet" and "Gefühlte Schwierigkeit" are **left out** (the owner chose this; no migration). The funnel is "Vom Anfangen zum Lösen" with two steps (Angefangen, Gelöst); no felt-difficulty line under the ratings. Adding them later: a view counter table + a question after solving.
+  - Backend: new `controllers/CreatorController.js` (`mine`, `feedback`, `puzzleStats`; `PuzzleController.mine` removed), pure calculations in `utils/creatorStats.js` (`weeklyCounts`, `unansweredComments`, `giveUpPoint`, `timeHistogram`, `ratingBreakdown`, `median`), tests in `test/creatorStats.test.js` (14).
+  - Endpoints: `GET /my/puzzles` is still an array; each row has `stats: { solves, solvesThisWeek, trend[8], averageSeconds, rating: { average, count, counts[5] }, comments, unanswered }`. New `GET /my/feedback` (4 newest comments of others on own published puzzles + totals). `GET /my/puzzles/:puzzleId/stats` for the author or an Admin (403 otherwise).
+  - **Everything counts other players only**: the author's own solves, saves, ratings and comments are left out (an Admin sees the same numbers as the author).
+  - "Unbeantwortet" = a comment by someone else that is top-level or answers one of the author's comments, with no direct reply by the author. Talk between other players does not count.
+  - Started = solves + open saves; saves of players who solved it anyway (replays) are not open. Give-up point = fullest 10 % bin of the open saves' `progressPercent`. Lösungsquote = solved / started. Only logged-in players count (guests have no saves or solves).
+  - Time histogram: equal bins of a round width (10 s … 2 h) so ~90 % of the times fit into ≤ 8 bins, last bin open; the fullest bin is highlighted. The note compares the puzzle's average with other published puzzles in the same record category (Phase 1 categories).
+  - The detail page shows the nonogram's solution picture (author/Admin only endpoint); other types have no picture.
+  - Frontend: `CreatorTab.vue` (KPIs, one banner per sent-back puzzle, one table for puzzles and drafts with status filter + sort, Neueste Rückmeldungen, Erhaltene Bewertungen), `PuzzleDetailTab.vue`, shared `RatingBreakdown.vue` and `CommentItem.vue`; `format.js` gained `initials`, `isoWeek`, `integer`. "Antworten" links to `/puzzle/:id#comment-area`. Published puzzles stay locked for authors; Admins get an extra "Bearbeiten" link. The design's "22 % schneller" hint on the overview was left out.
+  - i18n: `userArea.creator.*`, `userArea.puzzleStats.*`; unused `creator.*` keys (old list) and `userArea.puzzles.{details,back,statsTitle,statsSoon}` removed.
+  - `e2e/server.js --with-seed` now adds creator demo data (e2euser owns 3 published, 1 pending, 1 sent-back nonogram; 8 demo players solve, save, rate, comment). Plain `node e2e/server.js` (Playwright) is unchanged.
+  - lint, typecheck, `npm test` (276) and `npm run test:e2e` (10) pass; checked in the browser with the e2e seed server (de + en, desktop + 375 px).
 
 ### ☐ Phase 3 – Einstellungen
 - Migration: User columns `avatar` (string key), `headerColor`, `titleKey`, `favoriteType`, `privacy` JSON, `preferences` JSON, `notifications` JSON (defaults decided once, documented here).

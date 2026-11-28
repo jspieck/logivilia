@@ -688,25 +688,12 @@
   },
   "creator": {
     "title": "My puzzles",
-    "drafts": "Drafts",
-    "puzzles": "Submitted and published puzzles",
-    "noDrafts": "No drafts. A draft is created as soon as you draw or write something in an editor.",
-    "noPuzzles": "You have not submitted a puzzle yet.",
     "untitled": "Untitled",
-    "savedAt": "saved on {date}",
-    "changedAt": "changed on {date}",
-    "continue": "Continue editing",
     "deleteDraft": "Delete",
     "confirmDelete": "Really delete the draft “{name}”?",
     "edit": "Edit",
-    "reviewNote": "Note from the admin:",
     "pendingText": "Only you and the admins can see this puzzle until it is approved.",
     "rejectedText": "Please revise the puzzle; saving it submits it again.",
-    "new": {
-      "nonogram": "New nonogram",
-      "logical": "New logic puzzle",
-      "linelog": "New linelog"
-    },
     "status": {
       "pending": "Awaiting review",
       "published": "Published",
@@ -939,11 +926,7 @@
       "soon": "Soon you will collect bronze, silver and gold achievements here – and level up."
     },
     "puzzles": {
-      "details": "Statistics",
-      "back": "Back to My puzzles",
-      "open": "Open puzzle",
-      "statsTitle": "Puzzle statistics",
-      "statsSoon": "Soon you will see how often your puzzle was solved, how long it takes and how it is rated."
+      "open": "Open puzzle"
     },
     "settings": {
       "menuLabel": "Settings sections",
@@ -979,6 +962,121 @@
       "logical": "Logic puzzles",
       "nonogram": "Nonograms",
       "linelog": "Linelogs"
+    },
+    "creator": {
+      "subtitle": "How your puzzles are doing and what is left to do",
+      "kpisLabel": "Key figures",
+      "kpi": {
+        "published": "Published puzzles",
+        "solved": "Solved by others",
+        "rating": "Avg. rating",
+        "comments": "Comments"
+      },
+      "inReview": "{n} in review",
+      "sentBackCount": "{n} sent back",
+      "nothingWaiting": "nothing waiting for review",
+      "thisWeek": "+{n} this week",
+      "ratingCount": "from {n} rating | from {n} ratings",
+      "ratingBar": "{stars} stars: {n}",
+      "unanswered": "{n} unanswered",
+      "openShort": "{n} open",
+      "unansweredTag": "unanswered",
+      "sentBack": "“{name}” was sent back",
+      "reviewNote": "Note from the review: “{note}”",
+      "revise": "Revise and resubmit",
+      "statusLabel": "Status",
+      "filter": {
+        "all": "All",
+        "published": "Published",
+        "pending": "In review",
+        "rejected": "Sent back",
+        "draft": "Drafts"
+      },
+      "status": {
+        "published": "Published",
+        "pending": "In review",
+        "rejected": "Sent back",
+        "draft": "Draft"
+      },
+      "sortLabel": "Sort by",
+      "sort": {
+        "solves": "Most solved",
+        "rating": "Best rated",
+        "newest": "Newest",
+        "comments": "Most comments"
+      },
+      "col": {
+        "puzzle": "Puzzle",
+        "status": "Status",
+        "solves": "Solved",
+        "trend": "Last 8 weeks",
+        "average": "Avg. time",
+        "rating": "Rating",
+        "comments": "Comments",
+        "actions": "Actions"
+      },
+      "action": {
+        "stats": "Statistics",
+        "preview": "Preview",
+        "revise": "Revise",
+        "continue": "Continue editing"
+      },
+      "submitted": "submitted {when}",
+      "changed": "changed {when}",
+      "saved": "saved {when}",
+      "empty": "Nothing here right now.",
+      "emptyAll": "You have not created a puzzle yet. Start a new one above – drafts are saved automatically.",
+      "sparkLabel": "Solves per week for {name}: {counts}",
+      "feedbackTitle": "Latest feedback",
+      "feedbackEmpty": "No comments on your puzzles yet.",
+      "onPuzzle": "on {name}",
+      "reply": "Reply",
+      "deletedUser": "Deleted account",
+      "ratingsTitle": "Ratings received",
+      "bestType": "Your best-rated puzzles are your {type}."
+    },
+    "puzzleStats": {
+      "previewAlt": "Solution picture of “{name}”",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "publishedOn": "Published on {date}",
+      "lastSolved": "last solved {when}",
+      "neverSolved": "not solved yet",
+      "kpi": {
+        "solves": "Solved",
+        "rate": "Solve rate",
+        "rateSub": "of everyone who starts",
+        "average": "Avg. solve time",
+        "fastest": "fastest {time}",
+        "rating": "Rating"
+      },
+      "perWeek": "Solves per week",
+      "lastWeeks": "last {n} weeks",
+      "week": "W {n}",
+      "weekTitle": "Week {week}: {n} solve | Week {week}: {n} solves",
+      "noSolvesYet": "Nobody has solved this puzzle yet.",
+      "funnelTitle": "From starting to solving",
+      "funnelEmpty": "Nobody has started yet.",
+      "started": "Started",
+      "startedNote": "Logged-in players with a saved game or a solve",
+      "solved": "Solved",
+      "openNote": "{n} open game – given up at {from}–{to} % | {n} open games – mostly given up at {from}–{to} %",
+      "noOpen": "No open games",
+      "timesTitle": "Solve times",
+      "noTimes": "No times yet.",
+      "timeBar": "{range}: {n}",
+      "minutes": "minutes",
+      "timesNote": "Most common: {range} (median {median}).",
+      "compareFaster": "On average {pct} % faster than other puzzles in “{category}” (avg. {other}).",
+      "compareSlower": "On average {pct} % slower than other puzzles in “{category}” (avg. {other}).",
+      "compareSame": "On average about as fast as other puzzles in “{category}” (avg. {other}).",
+      "ratingsTitle": "Ratings",
+      "commentsCount": "{total} in total · {open} unanswered",
+      "noComments": "No comments yet.",
+      "allComments": "All {n} comments",
+      "fastestTitle": "Fastest players",
+      "player": "Player",
+      "time": "Time"
     }
   }
 }

@@ -51,7 +51,56 @@ async function fixtures () {
     for (const row of require('../backend/seed/linelogs.json')) {
       await Puzzle.create({ ...toPuzzleRow('linelog', row, null), UserId: null });
     }
+    await creatorDemo();
   }
+}
+
+// --with-seed only: e2euser becomes the author of a few seed puzzles (three
+// published, one in review, one sent back) that other players solved, saved,
+// rated and commented, so "Meine Rätsel" and the puzzle statistics have data.
+async function creatorDemo () {
+  const { PuzzleSolve, PuzzleProgress, PuzzleRating, Comment } = require('../backend/models');
+  const author = await User.findOne({ where: { username: 'e2euser' } });
+  const players = [];
+  for (const name of ['MiraK', 'logictom', 'Annika', 'bjoern_r', 'pixelliese', 'Henrik', 'susa_b', 'speedpix']) {
+    players.push(await User.create({ username: name, email: `${name.toLowerCase()}@example.com`, password: 'demo-pass1', role: 'Mitglied' }));
+  }
+  const nonograms = await Puzzle.findAll({ where: { type: 'nonogram' }, order: [['id', 'ASC']], offset: 2, limit: 5 });
+  const statuses = ['published', 'published', 'published', 'pending', 'rejected'];
+  for (const [i, p] of nonograms.entries()) {
+    await p.update({
+      UserId: author.id,
+      status: statuses[i],
+      reviewNote: statuses[i] === 'rejected' ? 'Zeile 4 hat zwei mögliche Lösungen – bitte ein gefülltes Feld ergänzen.' : null
+    });
+  }
+  const now = Date.now();
+  const ago = days => new Date(now - days * 86400e3);
+  const published = nonograms.slice(0, 3);
+  for (const [i, puzzle] of published.entries()) {
+    const solvers = players.slice(0, 7 - i * 2);
+    for (const [j, player] of solvers.entries()) {
+      const when = ago(j * 9 + i * 3);
+      await PuzzleSolve.create({ UserId: player.id, PuzzleId: puzzle.id, bestSeconds: 70 + j * 45 + i * 30, createdAt: when, updatedAt: when });
+      await PuzzleRating.create({ UserId: player.id, PuzzleId: puzzle.id, rating: 5 - ((j + i) % 3) });
+    }
+    // Open games of the players who have not solved it yet.
+    for (const [j, player] of players.slice(solvers.length).entries()) {
+      const cells = puzzle.width * puzzle.height;
+      const decided = Math.round(cells * (0.6 + 0.05 * j));
+      await PuzzleProgress.create({
+        UserId: player.id,
+        PuzzleId: puzzle.id,
+        state: { w: puzzle.width, h: puzzle.height, cells: Array.from({ length: cells }, (_, k) => (k < decided ? 0 : -1)) }
+      });
+    }
+  }
+  const first = published[0].id;
+  const praise = await Comment.create({ UserId: players[0].id, PuzzleId: first, replyId: -1, text: 'Schönes Motiv, das Ende war eine tolle Überraschung!', date: ago(0.1) });
+  await Comment.create({ UserId: players[4].id, PuzzleId: first, replyId: -1, text: 'Spalte 9 war für mich der Knackpunkt.', date: ago(1) });
+  await Comment.create({ UserId: players[5].id, PuzzleId: first, replyId: -1, text: 'Mein Lieblingsnonogramm diesen Monat.', date: ago(3) });
+  await Comment.create({ UserId: author.id, PuzzleId: first, replyId: praise.id, text: 'Danke dir!', date: ago(0.05) });
+  await Comment.create({ UserId: players[1].id, PuzzleId: published[1].id, replyId: -1, text: 'Oben links ziemlich knifflig.', date: ago(4) });
 }
 
 fixtures().then(() => {

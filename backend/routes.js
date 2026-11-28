@@ -13,6 +13,7 @@ const rateLimit = require('./policies/rateLimit');
 const AdminController = require('./controllers/AdminController');
 const DraftController = require('./controllers/DraftController');
 const UserAreaController = require('./controllers/UserAreaController');
+const CreatorController = require('./controllers/CreatorController');
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const loginLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 10 });
@@ -77,10 +78,17 @@ module.exports = () => {
     isAuthenticated,
     AdminController.review);
 
-  // The logged-in creator's puzzles in every status, and editor drafts.
+  // The logged-in creator's puzzles in every status with their numbers, the
+  // newest comments on them, one puzzle's statistics, and editor drafts.
   router.get('/my/puzzles',
     isAuthenticated,
-    PuzzleController.mine);
+    CreatorController.mine);
+  router.get('/my/feedback',
+    isAuthenticated,
+    CreatorController.feedback);
+  router.get('/my/puzzles/:puzzleId/stats',
+    isAuthenticated,
+    CreatorController.puzzleStats);
   router.get('/drafts',
     isAuthenticated,
     DraftController.index);

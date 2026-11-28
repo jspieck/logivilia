@@ -44,9 +44,18 @@ export default {
     return Api().put(`puzzles/${puzzle.id}`, puzzle);
   },
   // The logged-in creator's own puzzles in every status ("Meine Rätsel"):
-  // [{ id, type, name, ..., status: 'pending'|'published'|'rejected', reviewNote, updatedAt }]
+  // [{ id, type, name, ..., status: 'pending'|'published'|'rejected', reviewNote, updatedAt,
+  //    stats: { solves, solvesThisWeek, trend, averageSeconds, rating, comments, unanswered } }]
   mine () {
     return Api().get('my/puzzles');
+  },
+  // Newest comments of others on the own puzzles: { items, total, unanswered }
+  feedback () {
+    return Api().get('my/feedback');
+  },
+  // Statistics of one own puzzle (author or Admin), see CreatorController.puzzleStats.
+  puzzleStats (puzzleId) {
+    return Api().get(`my/puzzles/${puzzleId}/stats`);
   },
   // Editor drafts of the logged-in creator (see puzzles/engine/useDraft.js).
   // List: [{ id, type, name, updatedAt }]; one: { ..., state }.

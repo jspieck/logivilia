@@ -575,29 +575,6 @@ module.exports = {
     }
   },
 
-  // GET /my/puzzles - the logged-in user's own puzzles in every status,
-  // most recently changed first, for "Meine Rätsel":
-  // [{ id, type, name, names, difficulty, ..., status, reviewNote, updatedAt }]
-  async mine (req, res) {
-    try {
-      const rows = await Puzzle.findAll({
-        attributes: ['id', 'type', 'name', 'names', 'difficulty', 'width', 'height', 'numColor', 'date', 'author',
-          'status', 'reviewNote', 'createdAt', 'updatedAt'],
-        where: { UserId: req.user.id },
-        order: [['updatedAt', 'DESC'], ['id', 'DESC']]
-      });
-      res.send(rows.map(p => listPuzzle(p, {
-        status: p.status,
-        reviewNote: p.reviewNote ?? null,
-        createdAt: p.createdAt,
-        updatedAt: p.updatedAt
-      })));
-    } catch (err) {
-      console.error(err);
-      sendError(res, 500, 'PUZZLE_LIST_FAILED');
-    }
-  },
-
   // GET /puzzles/:puzzleId/rating - the logged-in user's rating or null.
   async myRating (req, res) {
     try {

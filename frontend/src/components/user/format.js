@@ -52,3 +52,23 @@ export function ringDash (share, r = 26) {
   const c = 2 * Math.PI * r
   return `${(c * Math.max(0, Math.min(1, share))).toFixed(1)} ${c.toFixed(1)}`
 }
+
+/** "MiraK" -> "MI", "Anna Berg" -> "AB"; '?' for no name. */
+export function initials (name) {
+  const words = String(name || '').trim().split(/[\s_.-]+/).filter(Boolean)
+  if (!words.length) return '?'
+  const letters = words.length > 1 ? words[0][0] + words[1][0] : words[0].slice(0, 2)
+  return letters.toUpperCase()
+}
+
+/** ISO week number of a YYYY-MM-DD day. */
+export function isoWeek (key) {
+  const date = new Date(`${key}T00:00:00Z`)
+  const thursday = new Date(date)
+  thursday.setUTCDate(date.getUTCDate() + 3 - ((date.getUTCDay() + 6) % 7))
+  const firstThursday = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 4))
+  return 1 + Math.round(((thursday - firstThursday) / 86400000 - 3 + ((firstThursday.getUTCDay() + 6) % 7)) / 7)
+}
+
+/** 1234 -> "1.234" in German */
+export const integer = (value, locale) => Number(value || 0).toLocaleString(locale)

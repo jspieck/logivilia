@@ -688,25 +688,12 @@
   },
   "creator": {
     "title": "Meine Rätsel",
-    "drafts": "Entwürfe",
-    "puzzles": "Eingereichte und veröffentlichte Rätsel",
-    "noDrafts": "Keine Entwürfe. Ein Entwurf entsteht, sobald du in einem Editor etwas zeichnest oder schreibst.",
-    "noPuzzles": "Du hast noch kein Rätsel eingereicht.",
     "untitled": "Ohne Namen",
-    "savedAt": "gespeichert am {date}",
-    "changedAt": "geändert am {date}",
-    "continue": "Weiter bearbeiten",
     "deleteDraft": "Löschen",
     "confirmDelete": "Entwurf „{name}“ wirklich löschen?",
     "edit": "Bearbeiten",
-    "reviewNote": "Hinweis vom Admin:",
     "pendingText": "Nur du und die Admins sehen dieses Rätsel, bis es freigegeben ist.",
     "rejectedText": "Bitte überarbeite das Rätsel; beim Speichern wird es erneut eingereicht.",
-    "new": {
-      "nonogram": "Neues Nonogramm",
-      "logical": "Neues Logical",
-      "linelog": "Neues Linelog"
-    },
     "status": {
       "pending": "Wartet auf Freigabe",
       "published": "Veröffentlicht",
@@ -939,11 +926,7 @@
       "soon": "Hier sammelst du bald Erfolge in Bronze, Silber und Gold – und steigst im Level auf."
     },
     "puzzles": {
-      "details": "Statistik",
-      "back": "Zurück zu Meine Rätsel",
-      "open": "Rätsel öffnen",
-      "statsTitle": "Rätsel-Statistik",
-      "statsSoon": "Hier siehst du bald, wie oft dein Rätsel gelöst wurde, wie lange es dauert und wie es bewertet wird."
+      "open": "Rätsel öffnen"
     },
     "settings": {
       "menuLabel": "Einstellungsbereiche",
@@ -979,6 +962,121 @@
       "logical": "Logikrätsel",
       "nonogram": "Nonogramme",
       "linelog": "Linelogs"
+    },
+    "creator": {
+      "subtitle": "Wie deine Rätsel ankommen und was du noch erledigen musst",
+      "kpisLabel": "Kennzahlen",
+      "kpi": {
+        "published": "Veröffentlichte Rätsel",
+        "solved": "Von anderen gelöst",
+        "rating": "Ø Bewertung",
+        "comments": "Kommentare"
+      },
+      "inReview": "{n} in Prüfung",
+      "sentBackCount": "{n} zurückgeschickt",
+      "nothingWaiting": "nichts wartet auf Prüfung",
+      "thisWeek": "+{n} diese Woche",
+      "ratingCount": "aus {n} Bewertung | aus {n} Bewertungen",
+      "ratingBar": "{stars} Sterne: {n}",
+      "unanswered": "{n} unbeantwortet",
+      "openShort": "{n} offen",
+      "unansweredTag": "unbeantwortet",
+      "sentBack": "„{name}“ wurde zurückgeschickt",
+      "reviewNote": "Hinweis der Prüfung: „{note}“",
+      "revise": "Überarbeiten und neu einreichen",
+      "statusLabel": "Status",
+      "filter": {
+        "all": "Alle",
+        "published": "Veröffentlicht",
+        "pending": "In Prüfung",
+        "rejected": "Zurückgeschickt",
+        "draft": "Entwürfe"
+      },
+      "status": {
+        "published": "Veröffentlicht",
+        "pending": "In Prüfung",
+        "rejected": "Zurückgeschickt",
+        "draft": "Entwurf"
+      },
+      "sortLabel": "Sortieren nach",
+      "sort": {
+        "solves": "Meist gelöst",
+        "rating": "Beste Bewertung",
+        "newest": "Neueste",
+        "comments": "Meiste Kommentare"
+      },
+      "col": {
+        "puzzle": "Rätsel",
+        "status": "Status",
+        "solves": "Gelöst",
+        "trend": "Letzte 8 Wochen",
+        "average": "Ø Zeit",
+        "rating": "Bewertung",
+        "comments": "Kommentare",
+        "actions": "Aktionen"
+      },
+      "action": {
+        "stats": "Statistik",
+        "preview": "Vorschau",
+        "revise": "Überarbeiten",
+        "continue": "Weiterbearbeiten"
+      },
+      "submitted": "eingereicht {when}",
+      "changed": "geändert {when}",
+      "saved": "gespeichert {when}",
+      "empty": "Hier ist gerade nichts.",
+      "emptyAll": "Du hast noch kein Rätsel erstellt. Leg oben mit einem neuen los – Entwürfe werden automatisch gespeichert.",
+      "sparkLabel": "Lösungen pro Woche für {name}: {counts}",
+      "feedbackTitle": "Neueste Rückmeldungen",
+      "feedbackEmpty": "Noch keine Kommentare zu deinen Rätseln.",
+      "onPuzzle": "zu {name}",
+      "reply": "Antworten",
+      "deletedUser": "Gelöschtes Konto",
+      "ratingsTitle": "Erhaltene Bewertungen",
+      "bestType": "Am besten bewertet sind deine {type}."
+    },
+    "puzzleStats": {
+      "previewAlt": "Lösungsbild von „{name}“",
+      "copyLink": "Link kopieren",
+      "copied": "Link kopiert",
+      "publishedOn": "Veröffentlicht am {date}",
+      "lastSolved": "zuletzt gelöst {when}",
+      "neverSolved": "noch nicht gelöst",
+      "kpi": {
+        "solves": "Gelöst",
+        "rate": "Lösungsquote",
+        "rateSub": "von allen, die anfangen",
+        "average": "Ø Lösungszeit",
+        "fastest": "schnellste {time}",
+        "rating": "Bewertung"
+      },
+      "perWeek": "Lösungen pro Woche",
+      "lastWeeks": "letzte {n} Wochen",
+      "week": "KW {n}",
+      "weekTitle": "KW {week}: {n} Lösung | KW {week}: {n} Lösungen",
+      "noSolvesYet": "Noch niemand hat dieses Rätsel gelöst.",
+      "funnelTitle": "Vom Anfangen zum Lösen",
+      "funnelEmpty": "Noch hat niemand angefangen.",
+      "started": "Angefangen",
+      "startedNote": "Angemeldete Spieler mit Spielstand oder Lösung",
+      "solved": "Gelöst",
+      "openNote": "{n} offener Spielstand – bei {from}–{to} % aufgegeben | {n} offene Spielstände – meist bei {from}–{to} % aufgegeben",
+      "noOpen": "Keine offenen Spielstände",
+      "timesTitle": "Lösungszeiten",
+      "noTimes": "Noch keine Zeiten.",
+      "timeBar": "{range}: {n}",
+      "minutes": "Minuten",
+      "timesNote": "Am häufigsten {range} (Median {median}).",
+      "compareFaster": "Im Schnitt {pct} % schneller als andere Rätsel der Klasse „{category}“ (Ø {other}).",
+      "compareSlower": "Im Schnitt {pct} % langsamer als andere Rätsel der Klasse „{category}“ (Ø {other}).",
+      "compareSame": "Im Schnitt etwa so schnell wie andere Rätsel der Klasse „{category}“ (Ø {other}).",
+      "ratingsTitle": "Bewertungen",
+      "commentsCount": "{total} insgesamt · {open} unbeantwortet",
+      "noComments": "Noch keine Kommentare.",
+      "allComments": "Alle {n} Kommentare",
+      "fastestTitle": "Schnellste Spieler",
+      "player": "Spieler",
+      "time": "Zeit"
     }
   }
 }
