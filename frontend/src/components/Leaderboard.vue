@@ -137,7 +137,7 @@ const settingsLink = computed(() => store.user
                   :key="entry.id"
                   :class="[`place-${index + 1}`, { mine: store.user && store.user.id === entry.id }]"
                 >
-                  <td class="col-rank">{{ index + 1 }}</td>
+                  <td class="col-rank"><span>{{ index + 1 }}</span></td>
                   <td>
                     <router-link :to="`/user/${entry.id}`" class="player">
                       <UserAvatar :avatar="entry.avatar" :size="30" />
@@ -212,15 +212,18 @@ const settingsLink = computed(() => store.user
   color: var(--lv-heading, #{ua.$ua-navy});
   background: var(--lv-bg, #{ua.$ua-bg});
   min-height: 100%;
+  // .bodyContainer is a flex row: without this the page shrinks to its
+  // content and leaves a white strip on the right.
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 .lb-container {
-  max-width: ua.$ua-max-width;
-  margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
   box-sizing: border-box;
 
-  @media (max-width: 600px) { padding: 0 12px; }
+  @media (max-width: 600px) { padding: 0 14px; }
 }
 
 .muted { color: var(--lv-muted, #{ua.$ua-muted}); }
@@ -325,7 +328,7 @@ const settingsLink = computed(() => store.user
 }
 
 .lb-content {
-  flex: 999 1 560px;
+  flex: 999 1 520px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -333,11 +336,14 @@ const settingsLink = computed(() => store.user
 }
 
 .lb-side {
-  flex: 1 1 300px;
+  flex: 1 1 280px;
+  max-width: 340px;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
+
+  @media (max-width: 900px) { max-width: none; }
 }
 
 .lb-card {
@@ -360,13 +366,13 @@ const settingsLink = computed(() => store.user
 
 table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 4px;
+  border-collapse: collapse;
   font-size: 15px;
 }
 
 th {
-  padding: 4px 12px;
+  padding: 6px 12px 10px;
+  border-bottom: 1px solid var(--lv-border, #{ua.$ua-border});
   font-size: 13px;
   font-weight: 700;
   text-align: left;
@@ -374,36 +380,42 @@ th {
 }
 
 td {
-  padding: 8px 12px;
-  background: var(--lv-surface-2, #faf9fd);
+  padding: 10px 12px;
   vertical-align: middle;
-
-  &:first-child { border-radius: 10px 0 0 10px; }
-  &:last-child { border-radius: 0 10px 10px 0; }
+  border-bottom: 1px solid var(--lv-border-soft, #{ua.$ua-border-soft});
 }
+
+tbody tr:last-child td { border-bottom: 0; }
 
 .col-rank { width: 56px; font-weight: 800; color: var(--lv-muted, #{ua.$ua-muted}); }
 .col-trend { width: 90px; }
 .col-solved { text-align: right; font-weight: 800; }
 th.col-solved { font-weight: 700; }
 
-tbody tr:hover td { background: var(--lv-surface-hover, #f1eefb); }
+tbody tr:hover td { background: var(--lv-surface-hover, #f6f4fc); }
 
-// Gold, silver, bronze rows.
+// Gold, silver, bronze: a round badge on the place number.
+td.col-rank span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
 $medals: (
-  1: (#fdf1d6, #6e4a00, #3b3016, #f3ca73),
-  2: (#eef0f4, #3f4557, #2a2d3d, #c9cdd8),
-  3: (#f6e8dc, #7a4519, #3a2a1e, #e0a77a)
+  1: (#f6d27a, #5a3c00),
+  2: (#d9dde6, #343a4c),
+  3: (#ecc2a0, #5e3412)
 );
 
 @each $place, $c in $medals {
-  tr.place-#{$place} td { background: nth($c, 1); }
-  tr.place-#{$place} .col-rank { color: nth($c, 2); }
-  :root[data-theme='dark'] tr.place-#{$place} td { background: nth($c, 3); }
-  :root[data-theme='dark'] tr.place-#{$place} .col-rank { color: nth($c, 4); }
+  tr.place-#{$place} td.col-rank span { background: nth($c, 1); color: nth($c, 2); }
 }
 
-tr.mine td:first-child { box-shadow: inset 4px 0 0 ua.$ua-purple; }
+tr.mine td { background: var(--lv-surface-hover, #f1eefb); }
+tr.mine .player span { color: var(--lv-accent-text, #{ua.$ua-purple}); }
 
 .player {
   display: inline-flex;
@@ -444,7 +456,6 @@ tr.mine td:first-child { box-shadow: inset 4px 0 0 ua.$ua-purple; }
   gap: 18px;
   align-items: center;
   flex-wrap: wrap;
-  border: 2px solid var(--lv-bar-soft, #cdbff3);
 }
 
 .me-body { flex: 1 1 260px; min-width: 0; }
