@@ -88,7 +88,8 @@ watch(current, () => { saved.value = false })
 
   &.active {
     background: var(--lv-accent-soft, #efeafc);
-    box-shadow: inset 3px 0 0 #7957d5;
+
+    .section-name { color: var(--lv-accent-text, #5b3fb8); }
   }
 }
 

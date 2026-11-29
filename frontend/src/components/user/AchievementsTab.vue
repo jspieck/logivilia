@@ -133,7 +133,7 @@
 
 <script setup>
 // Erfolge (design: Achievements artboard): reached tiers, the badges closest
-// to their next tier, all 14 badges with goals, rarity and progress, and the
+// to their next tier, all 15 badges with goals, rarity and progress, and the
 // Vitrine (up to 3 pinned badges, saved as pinnedAchievements via
 // PATCH /users/:id). Data: GET /users/:id/achievements, loaded by UserLayout.
 
@@ -229,8 +229,9 @@ h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; color: var(--lv-headin
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--ua-tier-color);
-  border: 3px solid var(--ua-tier-edge);
+  background: var(--ua-tier-metal);
+  border: 2px solid var(--ua-tier-edge);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(20, 16, 60, 0.18);
   box-sizing: border-box;
 }
 
@@ -353,7 +354,7 @@ h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; color: var(--lv-headin
     background: var(--ua-tier-soft);
     border-color: var(--ua-tier-edge);
 
-    .tier-dot { background: var(--ua-tier-color); }
+    .tier-dot { background: var(--ua-tier-metal); box-shadow: 0 0 0 1px var(--ua-tier-edge); }
     .tier-label { color: var(--ua-tier-text); }
   }
 }

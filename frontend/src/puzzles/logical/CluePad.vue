@@ -1330,4 +1330,27 @@ function endDrag () {
     .source-title { width: auto; }
   }
 }
+
+// Dark mode: the pad and the parts above that use fixed light colours.
+[data-theme='dark'] {
+  .pad {
+    border-color: #3d3d66;
+    background-color: #17172e;
+    background-image: radial-gradient(#2e2e52 1px, transparent 1px);
+
+    &.target { border-color: #9b80f0; }
+  }
+
+  .text-button { border-color: #4a4a74; }
+  .text-button:hover { background: #2a2a4b; }
+  .landing { border-color: #9b80f0; background: rgba(155, 128, 240, 0.12); }
+  .card-origin { border-color: #4a4a74; background: rgba(155, 128, 240, 0.06); }
+  .card { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+  .card.open { border-color: #5d5d8a; }
+  .cand { border-color: #3d3d66; }
+  .cand:hover { border-color: #6a6a96; }
+  .cand.crossed { color: #6f6d8c; }
+  .summary { border-top-color: #34345a; }
+  .summary-row .join-line { border-top-color: #4a4a74; }
+}
 </style>

@@ -163,7 +163,7 @@ describe('Du vs. X', () => {
     await solve(them, shared[0], 221, 5);
     await solve(them, shared[1], 250, 5);
     await solve(them, await nonogram({ size: 5 }), 30, 5);
-    await UserAchievement.create({ UserId: them.id, key: 'blitz', tier: 3, reachedAt: new Date() });
+    await UserAchievement.create({ UserId: them.id, key: 'hard', tier: 3, reachedAt: new Date() });
 
     const res = await get(`/users/${them.id}/compare`, me);
     assert.equal(res.status, 200, JSON.stringify(res.body));

@@ -976,7 +976,7 @@
         "all": "All",
         "solve": "Milestones",
         "streak": "Streaks",
-        "speed": "Speed",
+        "difficulty": "Difficulty",
         "variety": "Variety",
         "creator": "Creator",
         "community": "Community"
@@ -1031,17 +1031,33 @@
           "unit": "days",
           "left": "{n} more days | {n} more day | {n} more days"
         },
-        "blitz": {
-          "name": "Lightning",
-          "desc": "10×10 nonogram in a short time"
+        "easy": {
+          "name": "Warm-up",
+          "desc": "Solve easy puzzles (★–★★)",
+          "goal": "{n} solved",
+          "unit": "easy solved",
+          "left": "{n} easy puzzles to go | {n} easy puzzle to go | {n} easy puzzles to go"
         },
-        "clock": {
-          "name": "Clockwork",
-          "desc": "★★★★★ logic puzzle in a short time"
+        "medium": {
+          "name": "Brain Athlete",
+          "desc": "Solve medium puzzles (★★★)",
+          "goal": "{n} solved",
+          "unit": "medium solved",
+          "left": "{n} medium puzzles to go | {n} medium puzzle to go | {n} medium puzzles to go"
         },
-        "sprint": {
-          "name": "Line Sprinter",
-          "desc": "10×10 linelog in a short time"
+        "hard": {
+          "name": "Tough Nut",
+          "desc": "Solve hard puzzles (★★★★–★★★★★)",
+          "goal": "{n} solved",
+          "unit": "hard solved",
+          "left": "{n} hard puzzles to go | {n} hard puzzle to go | {n} hard puzzles to go"
+        },
+        "ladder": {
+          "name": "Ladder",
+          "desc": "Solve every difficulty (★ to ★★★★★) of every puzzle type",
+          "goal": "{n} steps | {n} step | {n} steps",
+          "unit": "steps",
+          "left": "{n} steps to go | {n} step to go | {n} steps to go"
         },
         "tri": {
           "name": "Triathlon",
@@ -1101,9 +1117,10 @@
         "puzzlePro": "Puzzle Pro",
         "tireless": "Tireless",
         "oldHand": "Old Hand",
-        "lightningMind": "Lightning Mind",
-        "clockmaker": "Clockmaker",
-        "lineAce": "Line Ace",
+        "warmUp": "Warmed Up",
+        "brainAthlete": "Brain Champion",
+        "toughNut": "Nutcracker",
+        "summitClimber": "Summit Climber",
         "allRounder": "All-Rounder",
         "bigPicture": "Big Picture",
         "logicMaster": "Logic Master",

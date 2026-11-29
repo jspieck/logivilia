@@ -40,47 +40,44 @@ watch(selectedOption, (newValue) => {
 </script>
 
 <style scoped lang="scss">
-select{
+// A native select with our own caret; theme tokens for light and dark mode.
+select {
   -webkit-appearance: none;
-  border: none;
-  font-size: 13px;
-  list-style: none;
-  outline: none;
-  overflow: hidden;
-  text-align: left;
-  text-decoration: none;
-  vertical-align: middle;
-  background-color: transparent;
-  color: #202124!important;
+  appearance: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
   height: 36px;
-  padding-left: 8px;
-  padding-right: 30px;
-  background-image: none;
-  min-width: 70px;
-  background: var(--lv-surface-3, #eeeeee);
-  text-align: center;
+  min-width: 110px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--lv-border-strong, #d6d1ea);
+  border-radius: 8px;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #202124);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover:not(:disabled) { border-color: #9b88dd; }
+  &:focus-visible { border-color: #7957d5; box-shadow: 0 0 0 3px rgba(121, 87, 213, 0.25); }
+  &:disabled { cursor: default; opacity: 0.75; }
 }
 
 .select-icon {
-  font-size: 1.2em;
+  font-size: 1.1em;
   position: absolute;
   right: 10px;
-  top: 9px;
-  transition: .3s all;
-  transform: rotate(0deg);
+  top: 50%;
+  margin-top: -0.55em;
+  color: var(--lv-muted, #6b6f86);
+  transition: transform 0.3s;
   pointer-events: none;
 }
 
-.selectBox{
+.selectBox {
   position: relative;
-  border-radius: 6px;
-  background-color: var(--lv-surface, #ffffff);
-  border: none;
   display: inline-block;
 
-  &.clicked .select-icon {
-    transform: rotate(180deg);
-  }
+  &.clicked .select-icon { transform: rotate(180deg); }
 }
-
 </style>

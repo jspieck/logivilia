@@ -42,7 +42,7 @@
       <svg ref="gridEl" class="main-grid linelog" :class="{ solved }"
            :width="width * cell + 2" :height="height * cell + 2"
            :style="{ cursor: gridCursor }" v-on="gridHandlers">
-        <rect :width="width * cell" :height="height * cell" :fill="solved ? backgroundColour : '#ffffff'" />
+        <rect :width="width * cell" :height="height * cell" class="board-bg" :style="solved ? { fill: backgroundColour } : null" />
 
         <!-- Solved: the picture alone -->
         <template v-if="solved">
@@ -658,4 +658,5 @@ onBeforeUnmount(() => {
 }
 
 .drag-count rect.full { fill: #16a34a; }
+.board-bg { fill: var(--board-bg); }
 </style>

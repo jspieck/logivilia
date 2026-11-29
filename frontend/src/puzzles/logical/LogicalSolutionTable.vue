@@ -57,7 +57,7 @@ const inputs = defineModel({ type: Object, required: true })
 
   th, td {
     padding: 8px 12px;
-    border-bottom: 1px solid #eef0f3;
+    border-bottom: 1px solid var(--lv-border, #eef0f3);
     text-align: left;
     vertical-align: middle;
   }

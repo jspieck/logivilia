@@ -168,10 +168,24 @@
 // Achievement tiers (Erfolge tab, Übersicht, feed). `.ua-tier-0…3` set the
 // tier's colours as variables; `.ua-medal` draws the round medal. The metal
 // colours stay in dark mode, the soft backgrounds and texts get dark values.
-.ua-tier-0 { --ua-tier-color: var(--lv-surface-2, #f1eff7); --ua-tier-edge: var(--lv-border-strong, #d6d1ea); --ua-tier-soft: var(--lv-surface-2, #f1eff7); --ua-tier-text: var(--lv-muted, #5b5f7a); }
-.ua-tier-1 { --ua-tier-color: #c98a52; --ua-tier-edge: #8a5426; --ua-tier-soft: #f7ebdf; --ua-tier-text: #7a4519; }
-.ua-tier-2 { --ua-tier-color: #d3d7e0; --ua-tier-edge: #7c8396; --ua-tier-soft: #eef0f4; --ua-tier-text: #3f4557; }
-.ua-tier-3 { --ua-tier-color: #f2b544; --ua-tier-edge: #a06a00; --ua-tier-soft: #fdf1d6; --ua-tier-text: #6e4a00; }
+// --ua-tier-metal is the medal face: a light-to-dark sheen of the metal.
+.ua-tier-0 {
+  --ua-tier-color: var(--lv-surface-2, #f1eff7); --ua-tier-edge: var(--lv-border-strong, #d6d1ea);
+  --ua-tier-soft: var(--lv-surface-2, #f1eff7); --ua-tier-text: var(--lv-muted, #5b5f7a);
+  --ua-tier-metal: var(--lv-surface-2, #f1eff7); --ua-tier-ink: var(--lv-muted, #5b5f7a);
+}
+.ua-tier-1 {
+  --ua-tier-color: #cd8a52; --ua-tier-edge: #8a5426; --ua-tier-soft: #f7ebdf; --ua-tier-text: #7a4519;
+  --ua-tier-metal: linear-gradient(150deg, #f6cfa6 0%, #d99560 38%, #b06a33 72%, #8a4c1f 100%); --ua-tier-ink: #4d2a0e;
+}
+.ua-tier-2 {
+  --ua-tier-color: #cfd4de; --ua-tier-edge: #7c8396; --ua-tier-soft: #eef0f4; --ua-tier-text: #3f4557;
+  --ua-tier-metal: linear-gradient(150deg, #ffffff 0%, #dde1e9 38%, #aeb5c4 72%, #858d9f 100%); --ua-tier-ink: #2c3142;
+}
+.ua-tier-3 {
+  --ua-tier-color: #f2b544; --ua-tier-edge: #a06a00; --ua-tier-soft: #fdf1d6; --ua-tier-text: #6e4a00;
+  --ua-tier-metal: linear-gradient(150deg, #fff3c4 0%, #f7c95a 38%, #e09d22 72%, #b57509 100%); --ua-tier-ink: #4f3300;
+}
 
 [data-theme='dark'] {
   .ua-tier-1 { --ua-tier-soft: #3a291b; --ua-tier-text: #e9b98d; }
@@ -184,9 +198,18 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: var(--ua-tier-color);
-  border: 4px solid var(--ua-tier-edge);
-  color: $ua-navy;
+  // Shine across the upper left over the metal.
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.65) 0, rgba(255, 255, 255, 0) 42%),
+    var(--ua-tier-metal);
+  border: 3px solid var(--ua-tier-edge);
+  // Inner ring and a little depth, like a struck coin.
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.35),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(20, 16, 60, 0.18);
+  color: var(--ua-tier-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -196,8 +219,15 @@
   box-sizing: border-box;
   white-space: nowrap;
 
-  &.ua-tier-0 { color: var(--lv-muted, #5b5f7a); }
-  &.is-small { width: 40px; height: 40px; border-width: 3px; font-size: 13px; }
+  &.ua-tier-0 {
+    background: var(--ua-tier-metal);
+    border: 2px dashed var(--ua-tier-edge);
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  &.is-small { width: 40px; height: 40px; border-width: 2px; font-size: 13px; }
+  &.is-small:not(.ua-tier-0) { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), inset 0 -3px 5px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(20, 16, 60, 0.16); }
   &.is-medium { width: 56px; height: 56px; font-size: 15px; }
 }
 

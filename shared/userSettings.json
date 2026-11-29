@@ -11,7 +11,7 @@
   "favoriteTypes": ["nonogram", "logical", "linelog"],
   "themes": ["system", "light", "dark"],
   "locales": ["de", "en"],
-  "titles": ["puzzlePro", "tireless", "oldHand", "lightningMind", "clockmaker", "lineAce", "allRounder", "bigPicture", "logicMaster", "puzzlesmith", "crowdFavourite", "starChef", "headCritic", "adviser"],
+  "titles": ["puzzlePro", "tireless", "oldHand", "warmUp", "brainAthlete", "toughNut", "summitClimber", "allRounder", "bigPicture", "logicMaster", "puzzlesmith", "crowdFavourite", "starChef", "headCritic", "adviser"],
   "bioMax": 500,
   "cityMax": 100,
   "pinnedMax": 3,
@@ -22,7 +22,7 @@
     "favoriteType": null,
     "pinnedAchievements": [],
     "privacy": { "city": true, "gender": false, "age": false, "stats": true, "solves": true, "leaderboard": true },
-    "preferences": { "timer": true, "hideSolved": false, "theme": "system", "locale": null },
+    "preferences": { "timer": true, "hideSolved": false, "theme": "light", "locale": null },
     "notifications": { "review": true, "comment": true, "reply": true, "follow": true }
   }
 }

@@ -1,45 +1,44 @@
 <template>
-  <ul id="comments-list" class="comments-list">
-    <li v-for="comment in getComments()" v-bind:key="comment.id">
-      <div class="comment-main-level">
-        <div class="comment-avatar">
-          <img :src="getUserAvatar(comment.User.avatar)" alt=""/>
-          <!-- <img v-if="comment.UserId % 3 == 1" src="@/assets/bear.svg"/>
-          <img v-if="comment.UserId % 3 == 2" src="@/assets/chicken.svg"/>
-          <img v-if="comment.UserId % 3 == 0" src="@/assets/cat.svg"/> -->
-        </div>
-        <div class="comment-row">
-          <div class="comment-box">
-            <div class="comment-head">
-              <div :class="comment.User.role == 'Admin' ? ['comment-name', 'by-author'] : 'comment-name'">
-                <router-link :to="`/user/${comment.UserId}`" class="navLink">{{comment.User.username}}</router-link>
-              </div>
-              <span>{{commentDate(comment.date)}}</span>
-              <div v-if="commentLevel < 4 && loggedIn" class="comment-action" @click="showReply(comment.id)">
-                <ion-icon class="chatbubble" name="chatbubble"></ion-icon>
-                <label class="comment-action-label reply-label">{{ $t('comments.answer') }}</label>
-              </div>
-              <div :class="loggedIn ? (userVotes.includes(comment.id) ? ['comment-action', 'upvoted'] : ['comment-action']) :'comment-action-anonymous' " @click="commentUpvote(comment.id)">
-                <ion-icon class="comment-heart" name="heart"></ion-icon>
-                <label class="comment-action-label">{{comment.upvotes}}</label>
-              </div>
-            </div>
-            <div class="comment-content">{{decodeURIComponent(comment.text)}}</div>
+  <ul class="comments-list" :class="{ 'is-replies': commentLevel > 1 }">
+    <li v-for="comment in getComments()" :key="comment.id" class="comment">
+      <img class="comment-avatar" :src="getUserAvatar(comment.User.avatar)" alt="" />
+      <div class="comment-main">
+        <div class="comment-box">
+          <div class="comment-head">
+            <router-link :to="`/user/${comment.UserId}`" class="comment-name">{{ comment.User.username }}</router-link>
+            <span v-if="comment.User.role == 'Admin'" class="comment-role">Admin</span>
+            <span class="comment-date">{{ commentDate(comment.date) }}</span>
+            <span class="comment-actions">
+              <button
+                v-if="loggedIn" type="button" class="comment-action"
+                :class="{ upvoted: userVotes.includes(comment.id) }"
+                :aria-pressed="String(userVotes.includes(comment.id))"
+                @click="commentUpvote(comment.id)"
+              >
+                <ion-icon class="comment-heart" name="heart" aria-hidden="true"></ion-icon>{{ comment.upvotes }}
+              </button>
+              <span v-else class="comment-action is-static">
+                <ion-icon class="comment-heart" name="heart" aria-hidden="true"></ion-icon>{{ comment.upvotes }}
+              </span>
+              <button v-if="commentLevel < 4 && loggedIn" type="button" class="comment-action" @click="showReply(comment.id)">
+                <ion-icon name="chatbubble-outline" aria-hidden="true"></ion-icon><span class="reply-label">{{ $t('comments.answer') }}</span>
+              </button>
+            </span>
           </div>
-          <div v-if="commentLevel < 4" :id="`reply${comment.id}`" :class="activeReply == comment.id ? ['replyInput'] : ['replyInput', 'replyInactive']">
-            <textarea
-              :id="`comment-input-area${comment.id}`"
-              class="comment-input"
-              v-model="userComments[comment.id]"
-              :placeholder="$t('comments.replyPlaceholder')"
-            ></textarea>
-            <div class="divsend">
-              <button class="button is-primary is-small" @click="sendComment(comment.id)"><span>{{ $t('comments.reply') }}</span><ion-icon name="paper-plane-sharp"></ion-icon></button>
-              <div id="danke-box0" class="dankeBox replyInactive">{{ $t('comments.thanks') }}</div>
-            </div>
-          </div>
-          <Comments :comments="comments" :commentLevel="commentLevel + 1" :userVotes="userVotes" :replyId="comment.id"/>
+          <div class="comment-content">{{ decodeURIComponent(comment.text) }}</div>
         </div>
+        <div v-if="commentLevel < 4 && activeReply == comment.id" :id="`reply${comment.id}`" class="replyInput">
+          <textarea
+            :id="`comment-input-area${comment.id}`"
+            class="comment-input"
+            v-model="userComments[comment.id]"
+            :placeholder="$t('comments.replyPlaceholder')"
+          ></textarea>
+          <div class="divsend">
+            <button class="button is-primary is-small" @click="sendComment(comment.id)"><span>{{ $t('comments.reply') }}</span><ion-icon name="paper-plane-sharp"></ion-icon></button>
+          </div>
+        </div>
+        <Comments :comments="comments" :commentLevel="commentLevel + 1" :userVotes="userVotes" :replyId="comment.id"/>
       </div>
     </li>
   </ul>
@@ -158,341 +157,136 @@ export default {
 </script>
 
 <style>
-.comment-action-label {
-  vertical-align: text-bottom;
-  margin-left: 3px;
-  cursor: pointer;
-}
-#mainComment {
-  width: 100%;
-  height: 75px;
-  padding: 10px;
-  border-radius: 8px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-  border: none;
-}
-.divsend {
-  position: relative;
-  margin-top: 10px;
-}
-.dankeBox {
-  position: absolute;
-  left: 50px;
-  color: white;
-  top: 7px;
-  padding: 3px;
-  border-radius: 4px;
-  background-color: #1568a0;
-}
-.dankeBox:after {
-  content: "";
-  height: 0;
-  width: 0;
-  position: absolute;
-  display: block;
-  border-width: 6px 10px 6px 0;
-  border-style: solid;
-  border-color: transparent #1568a0;
-  top: 7px;
-  left: -10px;
-}
-.replyInactive {
-  display: none;
-}
-.replyActive {
-  display: block;
-}
-
-.replyInput {
-  margin-top: 10px;
-}
-
-.comment-area {
-  position: relative;
-  width: 100%;
-  margin: 0;
+/* Comment thread under a puzzle (CommentSystem.vue). Colours come from the
+   theme tokens (styles/dark.scss), so light and dark mode both work.
+   Replies are indented with a thin thread line. */
+.comments-list {
+  list-style: none;
+  margin: 16px 0 0;
   padding: 0;
-  margin-bottom: -15px;
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-.comment-area a {
-  color: #03658c;
+
+.comments-list.is-replies {
+  margin-top: 12px;
+  padding-left: 16px;
+  border-left: 2px solid var(--lv-border, #e6e3f2);
+  gap: 12px;
+}
+
+.comment {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.comment-avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--lv-surface-2, #f4f2fb);
+}
+
+.is-replies .comment-avatar { width: 36px; height: 36px; }
+
+.comment-main { flex-grow: 1; min-width: 0; }
+
+.comment-box {
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #e6e3f2);
+  border-radius: 12px;
+  padding: 10px 14px 12px;
+}
+
+.comment-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 14px;
+}
+
+.comment-head .comment-name {
+  font-weight: 700;
+  color: var(--lv-heading, #262664);
   text-decoration: none;
 }
-.comment-area ul {
-  list-style-type: none;
-}
-#content h6 {
-  padding-bottom: 0px;
-}
-.comment-area h6 {
-  margin: 0px;
-  padding-bottom: 0px;
-}
-#content ul ul {
-  margin-bottom: 0;
-  margin-left: 0px;
-  margin-right: 0px;
-}
 
-/** ====================
- * Lista de Comentarios
- =======================*/
-.comments-container {
-  margin: 0 auto;
-  /*margin: 60px auto 15px;*/
-}
+.comment-head .comment-name:hover { color: var(--lv-accent-text, #7957d5); text-decoration: underline; }
 
-.comments-container h1 {
-  font-family: "Roboto", Arial, Helvetica, Sans-serif, Verdana;
-  font-size: 36px;
-  color: #283035;
-  font-weight: 400;
-}
-
-.comments-container h1 a {
-  font-size: 18px;
+.comment-role {
+  font-size: 12px;
   font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--lv-accent-soft, #efeafd);
+  color: var(--lv-accent-text, #5b3fb8);
 }
 
-.comments-list {
-  position: relative;
-  padding-left: 0;
-}
-.comments-list li:first-child {
-  margin-top: 20px;
-}
-/* .comments-list:after {
-  content: "";
-  position: absolute;
-  background: #c7cacb;
-  bottom: 0;
-  left: 27px;
-  width: 7px;
-  height: 7px;
-  border: 3px solid #dee1e3;
-  -webkit-border-radius: 50%;
-  -moz-border-radius: 50%;
-  border-radius: 50%;
-} */
+.comment-date { font-size: 13px; color: var(--lv-muted, #6b6f86); }
 
-.comments-list li {
-  margin-bottom: 15px;
-  position: relative;
-}
+.comment-actions { margin-left: auto; display: inline-flex; gap: 4px; }
 
-.comments-list li:after {
-  content: "";
-  display: block;
-  clear: both;
-  height: 0;
-  width: 0;
-}
-
-/**
- * Avatar
- ---------------------------*/
-.comments-list .comment-avatar {
-  width: 65px;
-  height: 65px;
-  position: relative;
-  z-index: 99;
-  float: left;
-  border-radius: 37%;
-  overflow: hidden;
-}
-
-.comments-list .comment-avatar img {
-  width: 100%;
-  height: 100%;
-}
-
-.reply-list .comment-avatar {
-  width: 50px;
-  height: 50px;
-}
-.comment-main-level {
-  display: grid;
-  grid-template-columns: .001fr 1fr;
-  grid-auto-rows: minmax(0,auto);
-  grid-column-gap: 20px;
-  padding-left: 0;
-  border-left: 1px solid #e2e2e2;
-  padding-left: 10px;
-  border-left: 4px solid #9d9dff;
-  padding: 10px;
-  padding-left: 10px;
-  background: #c3c3c34f;
-}
-.comment-main-level:after {
-  content: "";
-  width: 0;
-  height: 0;
-  display: block;
-  clear: both;
-}
-
-.comment-main-level .comment-main-level {
-  border-left: 4px solid #ff9da4;
-}
-
-.comment-main-level .comment-main-level .comment-main-level  {
-  border-left: 4px solid #ffff9d;
-}
-
-.comment-main-level .comment-main-level .comment-main-level .comment-main-level {
-  border-left: 4px solid #9dffa3;
-}
-/**
- * Caja del Comentario
- ---------------------------*/
-.comments-list .comment-box {
-  position: relative;
-  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.15);
-}
-
-.comments-list .comment-box:before,
-.comments-list .comment-box:after {
-  content: "";
-  height: 0;
-  width: 0;
-  position: absolute;
-  display: block;
-  border-width: 10px 12px 10px 0;
-  border-style: solid;
-  border-color: transparent #fcfcfc;
-  top: 8px;
-  left: -11px;
-}
-
-.comments-list .comment-box:before {
-  border-width: 11px 13px 11px 0;
-  border-color: transparent rgba(0, 0, 0, 0.05);
-  border-color: transparent rgb(0 0 0 / 15%);
-  left: -12px;
-}
-
-.comment-box .comment-head {
-  background: var(--lv-surface-2, #fcfcfc);
-  padding: 7px 12px;
-  border-bottom: 1px solid #e5e5e5;
-  overflow: hidden;
-  -webkit-border-radius: 4px 4px 0 0;
-  -moz-border-radius: 4px 4px 0 0;
-  border-radius: 4px 4px 0 0;
-}
-
-.comment-box .comment-head .comment-action, .comment-box .comment-head .comment-action-anonymous {
-  float: right;
-  margin-left: 14px;
-  position: relative;
-  top: 2px;
-  color: #6f6f6f;
-  transition: color 0.3s ease;
-}
-.comment-box .comment-head .comment-action {
+.comment-action {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lv-muted, #6b6f86);
   cursor: pointer;
 }
 
-.comment-box .comment-head .comment-action:hover {
-  color: #03658c;
-}
+.comment-action ion-icon { font-size: 15px; }
+.comment-action:hover:not(.is-static) { background: var(--lv-surface-2, #f4f2fb); color: var(--lv-heading, #262664); }
+.comment-action:focus-visible { outline: 2px solid #7957d5; outline-offset: 1px; }
+.comment-action.is-static { cursor: default; }
+.comment-action.upvoted { color: #d42020; }
+.comment-action:hover:not(.is-static) .comment-heart { color: #d42020; }
 
-.comment-box .comment-head .comment-action:hover .comment-heart,
-.comment-box .comment-head .comment-action.upvoted .comment-heart {
-  color: #d42020;
-}
-
-.comment-box .comment-name {
-  color: #283035;
-  font-size: 14px;
-  font-weight: 700;
-  float: left;
-  margin-right: 10px;
-}
-
-.comment-box .comment-name a {
-  color: #283035;
-}
-
-.comment-box .comment-head span {
-  float: left;
-  color: var(--lv-muted, #999999);
-  font-size: 13px;
-  position: relative;
-  top: 1px;
-}
-
-.comment-box .comment-content {
-  background: var(--lv-surface, #ffffff);
-  background: #efefef;
-  padding: 12px;
+.comment-content {
+  margin-top: 6px;
   font-size: 15px;
-  color: #595959;
-  border-radius: 0 0 4px 4px;
+  line-height: 1.5;
+  color: var(--lv-text, #363636);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.comment-box .comment-name.by-author,
-.comment-box .comment-name.by-author a {
-  color: #03658c;
-}
-.comment-box .comment-name.by-author:after {
-  content: "Admin";
-  background: #6c6c6c;
-  color: #fff;
-  font-size: 12px;
-  padding: 3px 5px;
-  font-weight: 700;
-  margin-left: 10px;
-  -webkit-border-radius: 3px;
-  -moz-border-radius: 3px;
-  border-radius: 3px;
-}
+.replyInput { margin-top: 10px; }
+.replyInactive { display: none; }
 
-/** =====================
- * Responsive
- ========================*/
-@media only screen and (max-width: 1078px) {
-  .comments-container {
-  }
-
-  .comments-list .comment-box {
-  }
+/* Also the main field in CommentSystem.vue. */
+.comment-input {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  border-radius: 10px;
+  border: 1px solid var(--lv-border-strong, #d6d1ea);
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #363636);
+  resize: vertical;
+  box-sizing: border-box;
 }
+.comment-input:focus { outline: none; border-color: #7957d5; box-shadow: 0 0 0 3px rgba(121, 87, 213, 0.2); }
 
-@media only screen and (max-width: 767px) {
-  .comment-main-level {
-    display: block;
-  }
-  .comment-main-level .comment-avatar {
-    display: none;
-  }
-  .comments-list .comment-box:before, .comments-list .comment-box:after {
-    display: none;
-  }
-  .by-author:after {
-    display: none;
-  }
-}
-@media only screen and (max-width: 480px) {
-  .comments-container {
-  }
-  .comments-list .comment-box {
-  }
-  .comment-main-level {
-    display: block;
-  }
-  .comment-main-level .comment-avatar {
-    display: none;
-  }
-  .comments-list .comment-box:before, .comments-list .comment-box:after {
-    display: none;
-  }
-  .by-author:after {
-    display: none;
-  }
-  .reply-label {
-    display: none;
-  }
+.divsend { position: relative; margin-top: 8px; }
+
+@media (max-width: 480px) {
+  .comment-avatar { display: none; }
+  .comments-list.is-replies { padding-left: 10px; }
+  .reply-label { display: none; }
 }
 </style>

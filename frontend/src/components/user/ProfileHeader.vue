@@ -1,11 +1,5 @@
 <template>
   <header class="profile-header" :style="{ '--header-bg': headerBg }">
-    <svg class="header-pattern" aria-hidden="true" width="520" height="220" viewBox="0 0 520 220">
-      <g fill="#ffffff">
-        <rect v-for="(cell, i) in PATTERN" :key="i" :x="cell[0]" :y="cell[1]" width="26" height="26" rx="4" />
-      </g>
-    </svg>
-
     <div class="ua-container header-row">
       <div class="avatar">
         <div class="avatar-circle">
@@ -103,31 +97,12 @@ const age = computed(() => new Date().getFullYear() - props.user.birthyear)
 const memberSince = computed(() => new Date(props.user.joined)
   .toLocaleDateString(locale.value, { month: '2-digit', year: 'numeric' }))
 
-// Decorative nonogram-like pattern on the right.
-const PATTERN = [
-  [200, 20], [232, 20], [328, 20], [392, 20], [424, 20],
-  [232, 52], [264, 52], [296, 52], [456, 52],
-  [168, 84], [296, 84], [328, 84], [360, 84], [424, 84],
-  [200, 116], [264, 116], [392, 116], [488, 116],
-  [232, 148], [328, 148], [360, 148], [456, 148],
-  [296, 180], [392, 180], [424, 180]
-]
 </script>
 
 <style lang="scss" scoped>
 .profile-header {
   background: var(--header-bg, #262664);
   color: #fff;
-  position: relative;
-  overflow: hidden;
-}
-
-.header-pattern {
-  position: absolute;
-  right: -40px;
-  top: 0;
-  opacity: 0.18;
-  pointer-events: none;
 }
 
 .header-row {

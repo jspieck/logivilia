@@ -363,6 +363,24 @@ const tools = computed(() => [
   --line: #d4d8de;
   --line-strong: #1f2937;
   --hover: rgba(37, 99, 235, 0.1);
+  --cell: #ffffff;
+  --cell-alt: #f8fafc;
+  --label: #374151;
+  --yes-bg: #dbeafe;
+  --cross: #6b7280;
+}
+
+// Dark mode: dark cells with soft lines; the block edges stay clearly visible.
+[data-theme='dark'] .logic-grid-wrap {
+  --accent: #7fa8ff;
+  --line: #3a3a62;
+  --line-strong: #9a98c4;
+  --hover: rgba(127, 168, 255, 0.14);
+  --cell: #1c1c35;
+  --cell-alt: #22223f;
+  --label: #c9c8de;
+  --yes-bg: #1e3159;
+  --cross: #9a98b8;
 }
 
 .tool {
@@ -410,13 +428,13 @@ const tools = computed(() => [
   dominant-baseline: central;
   font-size: 13px;
   font-weight: 700;
-  fill: #262664;
+  fill: var(--lv-heading, #262664);
 }
 
 .top-label,
 .left-label {
   font-size: 13px;
-  fill: #374151;
+  fill: var(--label);
   dominant-baseline: central;
   text-anchor: end;
   transition: fill 0.1s;
@@ -432,9 +450,9 @@ const tools = computed(() => [
 }
 
 .block-bg {
-  fill: #fff;
+  fill: var(--cell);
 
-  &.alt { fill: #f8fafc; }
+  &.alt { fill: var(--cell-alt); }
 }
 
 .clue-lines rect {
@@ -457,7 +475,7 @@ const tools = computed(() => [
 }
 
 .yes-bg {
-  fill: #dbeafe;
+  fill: var(--yes-bg);
 }
 
 .yes-dot {
@@ -465,7 +483,7 @@ const tools = computed(() => [
 }
 
 .no-cross {
-  stroke: #6b7280;
+  stroke: var(--cross);
   stroke-width: 2;
   stroke-linecap: round;
   fill: none;

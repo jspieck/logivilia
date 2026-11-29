@@ -188,7 +188,7 @@ $head: 9px;
   align-items: flex-start;
   gap: 4px;
   padding: 6px 10px 8px;
-  border: 1.5px dashed #c9c4da;
+  border: 1.5px dashed var(--lv-border-strong, #c9c4da);
   border-radius: 12px;
 
   .group-tag {

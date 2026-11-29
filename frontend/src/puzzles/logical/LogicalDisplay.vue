@@ -378,7 +378,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState 
       margin: -14px -20px 10px;
       padding: 12px 20px 8px;
       background: var(--lv-surface, #ffffff);
-      border-bottom: 1px solid #eeebf5;
+      border-bottom: 1px solid var(--lv-border, #eeebf5);
     }
   }
 }

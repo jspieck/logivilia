@@ -37,10 +37,10 @@ async function makeUser (role = 'Mitglied') {
 }
 
 let puzzleCount = 0;
-function nonogram ({ size = 2, UserId = null, status = 'published' } = {}) {
+function nonogram ({ size = 2, UserId = null, status = 'published', difficulty = 1 } = {}) {
   const solution = Array.from({ length: size }, (_, r) => Array.from({ length: size }, (_, c) => (r === 0 && c === 0 ? 1 : 0)));
   return Puzzle.create({
-    type: 'nonogram', name: `Bild ${++puzzleCount}`, difficulty: 1, UserId, status,
+    type: 'nonogram', name: `Bild ${++puzzleCount}`, difficulty, UserId, status,
     data: { width: size, height: size, numColor: 1, colors: ['#ffffff', '#000000'], solution }
   });
 }
@@ -57,8 +57,8 @@ before(async () => {
 after(() => sequelize.close());
 
 describe('rules', () => {
-  test('14 badges with three rising (or, for times, falling) goals and XP', () => {
-    assert.equal(rules.ACHIEVEMENTS.length, 14);
+  test('15 badges with three rising (or, for times, falling) goals and XP', () => {
+    assert.equal(rules.ACHIEVEMENTS.length, 15);
     for (const a of rules.ACHIEVEMENTS) {
       assert.equal(a.goals.length, 3, a.key);
       assert.ok(a.lowerIsBetter ? a.goals[0] > a.goals[2] : a.goals[0] < a.goals[2], a.key);
@@ -85,12 +85,12 @@ describe('rules', () => {
     assert.equal(rules.tierFor(solved, 9), 0);
     assert.equal(rules.tierFor(solved, 10), 1);
     assert.equal(rules.tierFor(solved, 500), 3);
-    const blitz = rules.achievementByKey('blitz');
-    assert.equal(rules.tierFor(blitz, null), 0);
-    assert.equal(rules.tierFor(blitz, 180), 0);
-    assert.equal(rules.tierFor(blitz, 179), 1);
-    assert.equal(rules.tierFor(blitz, 59), 3);
-    assert.equal(rules.tierXp({ solved: 2, blitz: 1 }), 20 + 100 + 30);
+    const timed = { key: 'timed', goals: [180, 120, 60], lowerIsBetter: true };
+    assert.equal(rules.tierFor(timed, null), 0);
+    assert.equal(rules.tierFor(timed, 180), 0);
+    assert.equal(rules.tierFor(timed, 179), 1);
+    assert.equal(rules.tierFor(timed, 59), 3);
+    assert.equal(rules.tierXp({ solved: 2, hard: 1 }), 20 + 100 + 40);
   });
 });
 
@@ -98,15 +98,16 @@ describe('measuring solves', () => {
   const goals = () => Object.fromEntries(rules.ACHIEVEMENTS.map(a => [a.metric, a.goals]));
   const at = (day, hour = 12) => new Date(`2026-11-${String(day).padStart(2, '0')}T${String(hour).padStart(2, '0')}:00:00Z`);
 
-  test('days, streak, all three types on one day, largest nonogram, best times', () => {
+  test('days, streak, all three types on one day, largest nonogram, difficulties', () => {
     const solves = [];
     // 1st–8th: a nonogram each day (8 days in a row); the 3rd also linelog + logical.
-    for (let d = 1; d <= 8; d++) solves.push({ type: 'nonogram', width: 5, height: 5, solvedAt: at(d) });
-    solves.push({ type: 'linelog', width: 10, height: 10, bestSeconds: 170, solvedAt: at(3, 13), setAt: at(3, 13) });
-    solves.push({ type: 'logical', difficulty: 5, bestSeconds: 1500, solvedAt: at(3, 14) });
-    // A gap, then a big nonogram (20×25 counts as 20) and a fast 10×10.
-    solves.push({ type: 'nonogram', width: 20, height: 25, solvedAt: at(20) });
-    solves.push({ type: 'nonogram', width: 10, height: 10, bestSeconds: 59, solvedAt: at(21), setAt: at(22) });
+    // Difficulties: the nonograms 1, 2, 3, 4, 5, 1, 2, 3.
+    for (let d = 1; d <= 8; d++) solves.push({ type: 'nonogram', width: 5, height: 5, difficulty: (d - 1) % 5 + 1, solvedAt: at(d) });
+    solves.push({ type: 'linelog', width: 10, height: 10, difficulty: 3, solvedAt: at(3, 13) });
+    solves.push({ type: 'logical', difficulty: 5, solvedAt: at(3, 14) });
+    // A gap, then a big nonogram (20×25 counts as 20) and one without a difficulty.
+    solves.push({ type: 'nonogram', width: 20, height: 25, difficulty: 4, solvedAt: at(20) });
+    solves.push({ type: 'nonogram', width: 10, height: 10, difficulty: null, solvedAt: at(21) });
     const m = A.playMetrics(solves, goals());
     assert.equal(m.solved.value, 12);
     assert.deepEqual(m.solved.dates, [at(8), null, null], '10th solve');
@@ -117,11 +118,12 @@ describe('measuring solves', () => {
     assert.deepEqual(m.triDays.dates[0], at(3, 14));
     assert.equal(m.largestNonogram.value, 20);
     assert.deepEqual(m.largestNonogram.dates, [at(20), at(20), null]);
-    assert.equal(m.nonogram10.value, 59);
-    assert.deepEqual(m.nonogram10.dates, [at(22), at(22), at(22)], 'when the best time was set');
-    assert.equal(m.linelog10.value, 170);
-    assert.deepEqual(m.linelog10.dates.map(Boolean), [true, true, false]);
-    assert.equal(m.logical5.value, 1500);
+    assert.equal(m.easySolved.value, 4, '★1–2: days 1, 2, 6, 7');
+    assert.equal(m.mediumSolved.value, 3, '★3: days 3, 8 and the linelog');
+    assert.equal(m.hardSolved.value, 4, '★4–5: days 4, 5, the logical, the big nonogram');
+    // Nonogram 1–5 (day 5 is the 5th step), linelog 3, logical 5.
+    assert.equal(m.difficultySteps.value, 7);
+    assert.deepEqual(m.difficultySteps.dates, [at(3, 14), null, null], 'the 5th different pair');
     assert.equal(m.logical5Solved.value, 1);
   });
 
@@ -129,14 +131,15 @@ describe('measuring solves', () => {
     const m = A.playMetrics([], goals());
     assert.equal(m.solved.value, 0);
     assert.equal(m.longestStreak.value, 0);
-    assert.equal(m.nonogram10.value, null);
+    assert.equal(m.hardSolved.value, 0);
+    assert.equal(m.difficultySteps.value, 0);
     assert.equal(m.largestNonogram.value, null);
     assert.deepEqual(A.newTiers(1, m, []), []);
   });
 });
 
 describe('awarding', () => {
-  test('the 10th solve gives Rätselfreund Bronze; tiers stay when solves go', async () => {
+  test('the 10th solve gives Rätselfreund and Fingerübung Bronze; tiers stay when solves go', async () => {
     const anna = await makeUser();
     const puzzles = [];
     for (let i = 0; i < 10; i++) puzzles.push(await nonogram());
@@ -150,22 +153,31 @@ describe('awarding', () => {
       .send({ answer: solutionOf(puzzles[9]) });
     assert.equal(res.status, 200, JSON.stringify(res.body));
     assert.equal(res.body.firstSolve, true);
-    assert.deepEqual(await tiersOf(anna), ['solved:1']);
+    assert.deepEqual(await tiersOf(anna), ['easy:1', 'solved:1']);
     const row = await UserAchievement.findOne({ where: { UserId: anna.id } });
     assert.ok(Date.now() - row.reachedAt < 60e3, 'reached now, with the 10th solve');
 
     await PuzzleSolve.destroy({ where: { UserId: anna.id } });
     await A.award(anna.id);
-    assert.deepEqual(await tiersOf(anna), ['solved:1'], 'a reached tier is kept');
+    assert.deepEqual(await tiersOf(anna), ['easy:1', 'solved:1'], 'a reached tier is kept');
   });
 
-  test('a fast 10×10 nonogram gives all Blitz tiers at once', async () => {
+  test('the 5th hard puzzle gives Harte Nuss Bronze, the 5th difficulty Stufenleiter Bronze', async () => {
     const ben = await makeUser();
-    const puzzle = await nonogram({ size: 10 });
-    const res = await api().post(`/api/puzzles/${puzzle.id}/solve`).set('Authorization', ben.auth)
-      .send({ answer: solutionOf(puzzle), seconds: 50 });
-    assert.equal(res.status, 200);
-    assert.deepEqual(await tiersOf(ben), ['blitz:1', 'blitz:2', 'blitz:3']);
+    const hard = [];
+    for (let i = 0; i < 5; i++) hard.push(await nonogram({ difficulty: 4 + (i % 2) }));
+    await PuzzleSolve.bulkCreate(hard.slice(0, 4).map(p => ({ UserId: ben.id, PuzzleId: p.id })));
+    await api().post(`/api/puzzles/${hard[4].id}/solve`).set('Authorization', ben.auth)
+      .send({ answer: solutionOf(hard[4]) }).expect(200);
+    assert.deepEqual(await tiersOf(ben), ['hard:1']);
+
+    // Nonogram ★4 and ★5 so far; ★1, ★2 and ★3 make five steps.
+    for (const difficulty of [1, 2, 3]) {
+      const puzzle = await nonogram({ difficulty });
+      await api().post(`/api/puzzles/${puzzle.id}/solve`).set('Authorization', ben.auth)
+        .send({ answer: solutionOf(puzzle) }).expect(200);
+    }
+    assert.deepEqual(await tiersOf(ben), ['hard:1', 'ladder:1']);
   });
 
   test('publishing after the review gives Rätselautor; own solves do not count for the author', async () => {
@@ -228,7 +240,7 @@ describe('awarding', () => {
     })));
     const added = await A.backfill();
     assert.ok(added >= 4);
-    assert.deepEqual(await tiersOf(old), ['days:1', 'solved:1', 'streak:1', 'streak:2']);
+    assert.deepEqual(await tiersOf(old), ['days:1', 'easy:1', 'solved:1', 'streak:1', 'streak:2']);
     const rows = await UserAchievement.findAll({ where: { UserId: old.id }, raw: true });
     const dateOf = key => new Date(rows.find(r => r.key === key).reachedAt).getTime();
     assert.equal(dateOf('solved'), start + 9 * DAY, '10th solve');
@@ -240,10 +252,10 @@ describe('awarding', () => {
 
   test('rarity: share of players with at least the tier', async () => {
     const { players, shares } = await A.rarity({ fresh: true });
-    const holders = await UserAchievement.count({ where: { key: 'blitz', tier: 3 } });
-    assert.ok(players > 0);
-    assert.equal(shares.blitz[2], (holders / players) * 100);
-    assert.equal(shares.clock[0], 0);
+    const holders = await UserAchievement.count({ where: { key: 'hard', tier: 1 } });
+    assert.ok(players > 0 && holders > 0);
+    assert.equal(shares.hard[0], (holders / players) * 100);
+    assert.equal(shares.hard[2], 0);
   });
 });
 
@@ -253,39 +265,42 @@ describe('endpoints and settings', () => {
   before(async () => {
     owner = await makeUser();
     other = await makeUser();
-    const puzzle = await nonogram({ size: 10 });
-    await api().post(`/api/puzzles/${puzzle.id}/solve`).set('Authorization', owner.auth)
-      .send({ answer: solutionOf(puzzle), seconds: 100 }).expect(200);
+    // Five hard puzzles: Harte Nuss Bronze.
+    for (let i = 0; i < 5; i++) {
+      const puzzle = await nonogram({ difficulty: 5 });
+      await api().post(`/api/puzzles/${puzzle.id}/solve`).set('Authorization', owner.auth)
+        .send({ answer: solutionOf(puzzle), seconds: 100 }).expect(200);
+    }
   });
 
   test('GET achievements: owner only, with level, badges, rarity', async () => {
     const res = await api().get(`/api/users/${owner.id}/achievements`).set('Authorization', owner.auth).expect(200);
-    assert.equal(res.body.badges.length, 14);
-    const blitz = res.body.badges.find(b => b.key === 'blitz');
-    assert.equal(blitz.tier, 2);
-    assert.equal(blitz.value, 100);
-    assert.ok(blitz.reachedAt[0] && blitz.reachedAt[1] && !blitz.reachedAt[2]);
-    assert.equal(res.body.earned, 2);
-    assert.equal(res.body.total, 42);
-    // 30 + 80 XP from Blitz and 5 for the solve.
-    assert.equal(res.body.level.xp, 115);
-    assert.equal(res.body.level.fromSolves, 5);
-    assert.equal(res.body.level.level, 2);
+    assert.equal(res.body.badges.length, 15);
+    const hard = res.body.badges.find(b => b.key === 'hard');
+    assert.equal(hard.tier, 1);
+    assert.equal(hard.value, 5);
+    assert.ok(hard.reachedAt[0] && !hard.reachedAt[1] && !hard.reachedAt[2]);
+    assert.equal(res.body.earned, 1);
+    assert.equal(res.body.total, 45);
+    // 40 XP from Harte Nuss and 5 × 5 for the solves.
+    assert.equal(res.body.level.xp, 65);
+    assert.equal(res.body.level.fromSolves, 25);
+    assert.equal(res.body.level.level, 1);
     assert.deepEqual(res.body.pinned, []);
-    assert.equal(res.body.rarity.shares.blitz.length, 3);
+    assert.equal(res.body.rarity.shares.hard.length, 3);
     await api().get(`/api/users/${owner.id}/achievements`).set('Authorization', other.auth).expect(403);
     await api().get(`/api/users/${owner.id}/achievements`).expect(403);
   });
 
   test('public profile shows the level', async () => {
     const res = await api().get(`/api/users/${owner.id}`).expect(200);
-    assert.equal(res.body.level, 2);
+    assert.equal(res.body.level, 1);
   });
 
   test('dashboard feed has the new tiers', async () => {
     const res = await api().get('/api/users/me/dashboard').set('Authorization', owner.auth).expect(200);
     const tiers = res.body.activity.items.filter(i => i.kind === 'achievement');
-    assert.deepEqual(tiers.map(i => `${i.key}:${i.tier}:${i.xp}`).sort(), ['blitz:1:30', 'blitz:2:80']);
+    assert.deepEqual(tiers.map(i => `${i.key}:${i.tier}:${i.xp}`).sort(), ['hard:1:40']);
   });
 
   test('Vitrine: up to 3 different reached badges', async () => {
@@ -298,33 +313,33 @@ describe('endpoints and settings', () => {
     };
     await bad({ pinnedAchievements: ['solved'] }, 'not reached');
     await bad({ pinnedAchievements: ['dragon'] }, 'unknown badge');
-    await bad({ pinnedAchievements: ['blitz', 'blitz'] }, 'twice');
-    await bad({ pinnedAchievements: 'blitz' }, 'not a list');
+    await bad({ pinnedAchievements: ['hard', 'hard'] }, 'twice');
+    await bad({ pinnedAchievements: 'hard' }, 'not a list');
     await UserAchievement.bulkCreate(['solved', 'days', 'tri'].map(key => ({ UserId: owner.id, key, tier: 1, reachedAt: new Date() })));
-    await bad({ pinnedAchievements: ['blitz', 'solved', 'days', 'tri'] }, 'more than 3');
-    const ok = await patch({ pinnedAchievements: ['days', 'blitz'] }).expect(200);
-    assert.deepEqual(ok.body.user.pinnedAchievements, ['days', 'blitz']);
+    await bad({ pinnedAchievements: ['hard', 'solved', 'days', 'tri'] }, 'more than 3');
+    const ok = await patch({ pinnedAchievements: ['days', 'hard'] }).expect(200);
+    assert.deepEqual(ok.body.user.pinnedAchievements, ['days', 'hard']);
     const read = await api().get(`/api/users/${owner.id}/achievements`).set('Authorization', owner.auth).expect(200);
-    assert.deepEqual(read.body.pinned, ['days', 'blitz']);
+    assert.deepEqual(read.body.pinned, ['days', 'hard']);
     await patch({ pinnedAchievements: [] }).expect(200);
   });
 
   test('titles: only those unlocked by a Gold tier', async () => {
     const patch = body => api().patch(`/api/users/${owner.id}`).set('Authorization', owner.auth).send(body);
-    const locked = await patch({ titleKey: 'lightningMind' });
+    const locked = await patch({ titleKey: 'toughNut' });
     assert.equal(locked.status, 400);
     assert.equal(locked.body.params.field, 'titleKey');
     assert.equal((await patch({ titleKey: 'emperor' })).status, 400);
-    await UserAchievement.create({ UserId: owner.id, key: 'blitz', tier: 3, reachedAt: new Date() });
-    const ok = await patch({ titleKey: 'lightningMind' }).expect(200);
-    assert.equal(ok.body.user.titleKey, 'lightningMind');
-    assert.equal((await api().get(`/api/users/${owner.id}`)).body.titleKey, 'lightningMind');
+    await UserAchievement.create({ UserId: owner.id, key: 'hard', tier: 3, reachedAt: new Date() });
+    const ok = await patch({ titleKey: 'toughNut' }).expect(200);
+    assert.equal(ok.body.user.titleKey, 'toughNut');
+    assert.equal((await api().get(`/api/users/${owner.id}`)).body.titleKey, 'toughNut');
     await patch({ titleKey: null }).expect(200);
   });
 
   test('export lists the tiers and the level; deleting the account removes them', async () => {
     const exp = await api().get(`/api/users/${owner.id}/export`).set('Authorization', owner.auth).expect(200);
-    assert.ok(exp.body.achievements.some(a => a.key === 'blitz' && a.tier === 3));
+    assert.ok(exp.body.achievements.some(a => a.key === 'hard' && a.tier === 3));
     assert.equal(typeof exp.body.level.xp, 'number');
     assert.ok(Array.isArray(exp.body.account.pinnedAchievements));
     await api().delete(`/api/users/${owner.id}`).set('Authorization', owner.auth).set('X-Forwarded-For', ip())

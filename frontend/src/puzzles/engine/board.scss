@@ -10,6 +10,31 @@
   --hover: rgba(37, 99, 235, 0.09);
   --error: #dc2626;
   --hint: #f59e0b;
+  // Empty cells; clue numbers and the lines between clues.
+  --board-bg: #ffffff;
+  --clue-text: #111827;
+  --clue-line: #d5d9df;
+  --clue-hovered: #e1eafd;
+  --clue-complete: #eef0f3;
+  --clue-hinted: #fdecc8;
+  --clue-error: #fde2e2;
+}
+
+// Dark mode: the empty board is a soft grey, not white (too bright) and not
+// black (the usual colour of filled cells). Clues sit on the dark page.
+[data-theme='dark'] .board {
+  --accent: #6d8ff5;
+  --line: #9997b4;
+  --line-strong: #1a1a30;
+  --clue-bg: #22223f;
+  --hover: rgba(45, 80, 200, 0.2);
+  --board-bg: #c8c6da;
+  --clue-text: #e6e5f7;
+  --clue-line: #34345a;
+  --clue-hovered: #2c3766;
+  --clue-complete: #1a1a31;
+  --clue-hinted: #4a3a15;
+  --clue-error: #4d2026;
 }
 
 .board.expanded {

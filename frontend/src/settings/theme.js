@@ -1,5 +1,6 @@
 // Light / dark mode for the whole site. The choice is 'light', 'dark' or
-// 'system' (follow the device, the default). It is kept in localStorage for
+// 'system' (follow the device). The default is 'light' for now (owner
+// decision 2026-11-29, until dark mode is finished). It is kept in localStorage for
 // guests and for the first paint (public/theme-init.js); logged-in users
 // also store it in their account (preferences.theme), which wins on login.
 // The page gets <html data-theme="light|dark">; the dark colours are in
@@ -20,9 +21,9 @@ export const activeTheme = ref('light')
 function readStored () {
   try {
     const stored = localStorage.getItem(KEY)
-    return OPTIONS.themes.includes(stored) ? stored : 'system'
+    return OPTIONS.themes.includes(stored) ? stored : OPTIONS.defaults.preferences.theme
   } catch {
-    return 'system'
+    return OPTIONS.defaults.preferences.theme
   }
 }
 

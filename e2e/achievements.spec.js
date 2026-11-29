@@ -38,9 +38,9 @@ test('achievements: Erfolge tab, pinning, header and overview', async ({ page, r
     if (!localStorage.getItem('theme')) localStorage.setItem('theme', 'light');
   }, { token, user, isUserLoggedIn: true });
 
-  // Erfolge: Triathlon Bronze, 1 of 42 tiers.
+  // Erfolge: Triathlon Bronze, 1 of 45 tiers.
   await page.goto(`/user/${user.id}/erfolge`);
-  await expect(page.getByText('1 von 42 erreicht')).toBeVisible();
+  await expect(page.getByText('1 von 45 erreicht')).toBeVisible();
   const triathlon = page.locator('[data-badge="tri"]');
   await expect(triathlon.locator('.ua-tier-pill')).toHaveText('Bronze');
   // 40 XP for the tier + 3 × 5 XP for the solves.
@@ -48,7 +48,7 @@ test('achievements: Erfolge tab, pinning, header and overview', async ({ page, r
   await expect(page.locator('.level-badge')).toHaveText('Lv 1');
 
   // Badges without a tier cannot be pinned.
-  await expect(page.getByRole('button', { name: 'Blitz in der Vitrine anheften' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Harte Nuss in der Vitrine anheften' })).toBeDisabled();
 
   // Pin Triathlon; it stays after a reload and shows in the Vitrine.
   await page.getByRole('button', { name: 'Triathlon in der Vitrine anheften' }).click();

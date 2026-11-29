@@ -1,5 +1,5 @@
 // Achievements, XP and levels (user area Phase 4, docs/USER_AREA_PLAN.md).
-// The rules (14 badges × 3 tiers, XP, level curve) are in
+// The rules (15 badges × 3 tiers, XP, level curve) are in
 // shared/achievements.js; this file measures a user's numbers, stores newly
 // reached tiers in UserAchievements and answers the Erfolge tab.
 //
@@ -37,7 +37,7 @@ function loaded () {
 }
 
 const GROUPS = {
-  play: ['solved', 'longestStreak', 'solveDays', 'nonogram10', 'logical5', 'linelog10', 'triDays', 'largestNonogram', 'logical5Solved'],
+  play: ['solved', 'longestStreak', 'solveDays', 'easySolved', 'mediumSolved', 'hardSolved', 'difficultySteps', 'triDays', 'largestNonogram', 'logical5Solved'],
   creator: ['published', 'audience', 'starPuzzles'],
   community: ['ratings', 'upvotes']
 };
@@ -61,7 +61,7 @@ function countMetric (events, goals) {
 /**
  * The play metrics from a user's solves.
  * @param {{ type: string, width?: number|null, height?: number|null, difficulty?: number|null,
- *   bestSeconds?: number|null, solvedAt: Date, setAt?: Date }[]} solves oldest first
+ *   solvedAt: Date }[]} solves oldest first
  * @param {Record<string, number[]>} goalsOf metric → goals
  * @returns {Record<string, { value: number|null, dates: (Date|null)[] }>}
  */
@@ -101,18 +101,24 @@ function playMetrics (solves, goalsOf) {
   }
   result.longestStreak = { value: longest, dates: streakDates };
 
-  // Best times. The date is when the best time was set (lower tiers may have
-  // been reached earlier, which is not stored).
-  const bestOf = (metric, match) => {
-    const best = sorted.filter(s => match(s) && s.bestSeconds > 0)
-      .reduce((b, s) => (!b || s.bestSeconds < b.bestSeconds ? s : b), null);
-    const value = best ? best.bestSeconds : null;
-    const at = best ? new Date(best.setAt || best.solvedAt) : null;
-    result[metric] = { value, dates: goalsOf[metric].map(goal => (value !== null && value < goal ? at : null)) };
-  };
-  bestOf('nonogram10', s => s.type === 'nonogram' && s.width === 10 && s.height === 10);
-  bestOf('linelog10', s => s.type === 'linelog' && s.width === 10 && s.height === 10);
-  bestOf('logical5', s => s.type === 'logical' && Number(s.difficulty) === 5);
+  // Solves by difficulty (★1–2 easy, ★3 medium, ★4–5 hard; puzzles
+  // without a difficulty do not count), and the different type × difficulty
+  // pairs solved (the ladder).
+  const level = s => Number(s.difficulty) || 0;
+  const solvedWhere = match => sorted.filter(s => match(level(s))).map(s => new Date(s.solvedAt));
+  result.easySolved = countMetric(solvedWhere(d => d >= 1 && d <= 2), goalsOf.easySolved);
+  result.mediumSolved = countMetric(solvedWhere(d => d === 3), goalsOf.mediumSolved);
+  result.hardSolved = countMetric(solvedWhere(d => d >= 4 && d <= 5), goalsOf.hardSolved);
+  const steps = new Set();
+  const stepEvents = [];
+  for (const s of sorted) {
+    if (level(s) < 1 || level(s) > 5) continue;
+    const step = `${s.type}:${level(s)}`;
+    if (steps.has(step)) continue;
+    steps.add(step);
+    stepEvents.push(new Date(s.solvedAt));
+  }
+  result.difficultySteps = countMetric(stepEvents, goalsOf.difficultySteps);
 
   // Largest nonogram: the shorter side counts (25×25 needs both sides 25).
   let largest = 0;
@@ -137,7 +143,7 @@ const goalsByMetric = () => Object.fromEntries(loaded().ACHIEVEMENTS.map(a => [a
 
 async function measurePlay (userId, goalsOf) {
   const rows = await PuzzleSolve.findAll({
-    attributes: ['bestSeconds', 'createdAt', 'updatedAt'],
+    attributes: ['createdAt'],
     where: { UserId: userId },
     include: [{ model: Puzzle, attributes: ['type', 'width', 'height', 'difficulty'] }],
     order: [['createdAt', 'ASC'], ['id', 'ASC']]
@@ -147,9 +153,7 @@ async function measurePlay (userId, goalsOf) {
     width: r.Puzzle.width,
     height: r.Puzzle.height,
     difficulty: r.Puzzle.difficulty,
-    bestSeconds: r.bestSeconds,
-    solvedAt: r.createdAt,
-    setAt: r.updatedAt || r.createdAt
+    solvedAt: r.createdAt
   })), goalsOf);
 }
 

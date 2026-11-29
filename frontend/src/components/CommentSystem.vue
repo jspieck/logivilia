@@ -117,7 +117,7 @@ export default {
 
   h3 {
     font-size: 18px;
-    color: var(--lv-text, #333333);
+    color: var(--lv-heading, #262664);
     margin-bottom: 15px;
   }
 
@@ -125,18 +125,6 @@ export default {
     color: var(--lv-muted, #666666);
     font-style: italic;
   }
-}
-
-.comment-action-label {
-  vertical-align: text-bottom;
-  margin-left: 3px;
-  cursor: pointer;
-}
-
-.comment-input {
-  width: 100%;
-  height: 75px;
-  padding: 10px;
 }
 
 .divsend {

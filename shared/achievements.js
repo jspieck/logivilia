@@ -5,14 +5,14 @@
 //
 // Each badge has three tiers (Bronze, Silber, Gold) with a goal and the XP
 // it gives. `metric` names the number the backend measures for the user;
-// `lowerIsBetter` badges are times in seconds (reached when the best time is
-// below the goal). A tier, once reached, is kept even if the number later
+// `lowerIsBetter` badges would be times in seconds (reached when the best
+// time is below the goal; none at the moment). A tier, once reached, is kept even if the number later
 // drops (owner decision 2026-11-28). Each Gold tier unlocks a title
 // (`title`, also listed in userSettings.json `titles`).
 //
 // XP = XP of every reached tier + SOLVE_XP per solved puzzle (first solve).
 
-/** @typedef {'solve'|'streak'|'speed'|'variety'|'creator'|'community'} AchievementCategory */
+/** @typedef {'solve'|'streak'|'difficulty'|'variety'|'creator'|'community'} AchievementCategory */
 
 /**
  * @typedef {object} Achievement
@@ -27,7 +27,7 @@
 
 export const TIERS = ['bronze', 'silver', 'gold']
 
-export const CATEGORIES = ['solve', 'streak', 'speed', 'variety', 'creator', 'community']
+export const CATEGORIES = ['solve', 'streak', 'difficulty', 'variety', 'creator', 'community']
 
 /** @type {Achievement[]} */
 export const ACHIEVEMENTS = [
@@ -37,12 +37,14 @@ export const ACHIEVEMENTS = [
   { key: 'streak', category: 'streak', metric: 'longestStreak', goals: [7, 30, 100], xp: [50, 200, 500], title: 'tireless' },
   // Days with at least one solve.
   { key: 'days', category: 'streak', metric: 'solveDays', goals: [30, 150, 365], xp: [30, 120, 300], title: 'oldHand' },
-  // Best time on a 10×10 nonogram.
-  { key: 'blitz', category: 'speed', metric: 'nonogram10', goals: [180, 120, 60], xp: [30, 80, 150], lowerIsBetter: true, title: 'lightningMind' },
-  // Best time on a ★★★★★ logic puzzle.
-  { key: 'clock', category: 'speed', metric: 'logical5', goals: [2400, 1800, 1200], xp: [50, 150, 300], lowerIsBetter: true, title: 'clockmaker' },
-  // Best time on a 10×10 linelog.
-  { key: 'sprint', category: 'speed', metric: 'linelog10', goals: [300, 180, 120], xp: [30, 80, 150], lowerIsBetter: true, title: 'lineAce' },
+  // Solved puzzles by difficulty (Puzzles.difficulty 1–5, as the puzzle
+  // lists label them: ★1–2 leicht, ★3 mittel, ★4–5 schwer). They replaced the
+  // three best-time badges on 2026-11-29 (owner decision: counts, not speed).
+  { key: 'easy', category: 'difficulty', metric: 'easySolved', goals: [10, 50, 200], xp: [20, 80, 200], title: 'warmUp' },
+  { key: 'medium', category: 'difficulty', metric: 'mediumSolved', goals: [10, 50, 150], xp: [30, 100, 250], title: 'brainAthlete' },
+  { key: 'hard', category: 'difficulty', metric: 'hardSolved', goals: [5, 25, 100], xp: [40, 150, 400], title: 'toughNut' },
+  // Different (type, difficulty) pairs solved: 3 types × 5 levels = 15.
+  { key: 'ladder', category: 'difficulty', metric: 'difficultySteps', goals: [5, 10, 15], xp: [30, 100, 300], title: 'summitClimber' },
   // Days on which all three types were solved.
   { key: 'tri', category: 'variety', metric: 'triDays', goals: [1, 10, 50], xp: [40, 120, 300], title: 'allRounder' },
   // Largest nonogram solved: the shorter side of the biggest one.

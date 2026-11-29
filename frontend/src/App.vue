@@ -25,7 +25,7 @@
 
             <div class="navbar-menu" :class="{ 'is-active': menuOpen }">
               <div class="navbar-start">
-                <router-link class="navbar-item" :to="{ path: '/' }">
+                <router-link class="navbar-item home-link" :to="{ path: '/' }">
                   {{ t('nav.home') }}
                 </router-link>
                 <!-- The heading itself opens the overview; hovering shows "Erstellen".
@@ -118,8 +118,10 @@
                   @click="handleLogout"
                   class="navbar-item logout-button"
                   role="button"
+                  :title="t('nav.logout')"
                 >
-                  <span>{{ t('nav.logout') }}</span>
+                  <ion-icon name="log-out-outline" class="logout-icon" aria-hidden="true"></ion-icon>
+                  <span class="logout-label">{{ t('nav.logout') }}</span>
                 </a>
               </div>
             </div>
@@ -412,6 +414,12 @@ h2 {
   margin: auto;
 }
 
+// The navbar is a bit wider than the page: with every link (Admins also get
+// Freigabe) it needs about 1240px, more than the 1200px page.
+.headerContainer {
+  max-width: calc(var(--page-width) + 80px);
+}
+
 .bodyContainer {
   display: flex;
   background: var(--lv-surface, #ffffff);
@@ -616,11 +624,14 @@ input:focus {
   margin-left: 1rem;
   white-space: nowrap;
   display: inline-flex;
-  align-items: center;
+  // Baseline, so the names sit on the same line as the footer text; the
+  // globe is centred on them.
+  align-items: baseline;
   gap: 0.25em;
 
   ion-icon {
     margin-right: 2px;
+    align-self: center;
   }
 
   a {
@@ -757,9 +768,9 @@ html {
   }
 }
 
-// Between the burger breakpoint and the full page width the desktop navbar
-// has to squeeze into less room.
-@media (min-width: 1024px) and (max-width: 1250px) {
+// Between the burger breakpoint and the full header width the desktop
+// navbar has to squeeze into less room.
+@media (min-width: 1024px) and (max-width: 1330px) {
   .navbar .navbar-item, .navbar .navbar-link {
     padding-left: 0.45rem;
     padding-right: 0.45rem;
@@ -790,6 +801,16 @@ html {
 
   @media (max-width: 1150px) {
     .user-profile-link p { display: none; }
+
+    // The logo links to the start page as well.
+    .navbar .home-link { display: none; }
+
+    // Only the icon; the label stays for screen readers.
+    .navbar .logout-button { padding: 0 0.55rem; }
+    .navbar .logout-button .logout-icon { display: inline-block; }
+    .navbar .logout-button .logout-label {
+      position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
   }
 }
 
@@ -806,6 +827,8 @@ html {
   font-size: 0.9rem;
   font-weight: 600;
   transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+
+  .logout-icon { display: none; font-size: 1.15rem; }
 
   &:hover {
     background-color: var(--lv-danger-soft, #fdecea);

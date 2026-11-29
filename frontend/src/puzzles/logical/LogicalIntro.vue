@@ -83,9 +83,8 @@ defineProps({
   .question {
     margin: 0;
     padding: 10px 14px;
-    border-left: 4px solid var(--accent, #2563eb);
     background: var(--lv-accent-soft, #eff6ff);
-    border-radius: 0 8px 8px 0;
+    border-radius: 10px;
     font-weight: 600;
     color: var(--lv-accent-text, #1e3a8a);
   }

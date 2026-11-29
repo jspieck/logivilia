@@ -8,8 +8,6 @@ import { clock, decimal } from './format'
 
 export { ACHIEVEMENTS, TIERS, RARE_PERCENT, achievementByKey }
 
-const SPEED = ['blitz', 'clock', 'sprint']
-
 /** The goal of the tier after the reached one, or null when Gold is reached. */
 export function nextGoal (def, badge) {
   return badge.tier >= 3 ? null : { tier: badge.tier + 1, goal: def.goals[badge.tier] }
@@ -123,5 +121,5 @@ export function useAchievementText () {
     return `${(Number(badge.value) || 0).toLocaleString(locale.value)} ${t(`${base(def.key)}.unit`)}`
   }
 
-  return { t, locale, tierName, name, desc, titleName, goalText, glyph, progressText, missingText, maxedText, isSpeed: key => SPEED.includes(key) }
+  return { t, locale, tierName, name, desc, titleName, goalText, glyph, progressText, missingText, maxedText }
 }

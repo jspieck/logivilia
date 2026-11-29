@@ -976,7 +976,7 @@
         "all": "Alle",
         "solve": "Meilensteine",
         "streak": "Serien",
-        "speed": "Tempo",
+        "difficulty": "Schwierigkeit",
         "variety": "Vielfalt",
         "creator": "Rätselautor",
         "community": "Community"
@@ -1031,17 +1031,33 @@
           "unit": "Tage",
           "left": "noch {n} Tage | noch {n} Tag | noch {n} Tage"
         },
-        "blitz": {
-          "name": "Blitz",
-          "desc": "Nonogramm 10×10 in kurzer Zeit"
+        "easy": {
+          "name": "Fingerübung",
+          "desc": "Leichte Rätsel lösen (★–★★)",
+          "goal": "{n} gelöst",
+          "unit": "leichte gelöst",
+          "left": "noch {n} leichte Rätsel | noch {n} leichtes Rätsel | noch {n} leichte Rätsel"
         },
-        "clock": {
-          "name": "Uhrwerk",
-          "desc": "Logikrätsel ★★★★★ in kurzer Zeit"
+        "medium": {
+          "name": "Denksportler",
+          "desc": "Mittelschwere Rätsel lösen (★★★)",
+          "goal": "{n} gelöst",
+          "unit": "mittlere gelöst",
+          "left": "noch {n} mittlere Rätsel | noch {n} mittleres Rätsel | noch {n} mittlere Rätsel"
         },
-        "sprint": {
-          "name": "Linienflitzer",
-          "desc": "Linelog 10×10 in kurzer Zeit"
+        "hard": {
+          "name": "Harte Nuss",
+          "desc": "Schwere Rätsel lösen (★★★★–★★★★★)",
+          "goal": "{n} gelöst",
+          "unit": "schwere gelöst",
+          "left": "noch {n} schwere Rätsel | noch {n} schweres Rätsel | noch {n} schwere Rätsel"
+        },
+        "ladder": {
+          "name": "Stufenleiter",
+          "desc": "Jede Schwierigkeit (★ bis ★★★★★) in jeder Rätselart lösen",
+          "goal": "{n} Stufen | {n} Stufe | {n} Stufen",
+          "unit": "Stufen",
+          "left": "noch {n} Stufen | noch {n} Stufe | noch {n} Stufen"
         },
         "tri": {
           "name": "Triathlon",
@@ -1101,9 +1117,10 @@
         "puzzlePro": "Rätselprofi",
         "tireless": "Dauerbrenner",
         "oldHand": "Urgestein",
-        "lightningMind": "Blitzdenker",
-        "clockmaker": "Uhrmacher",
-        "lineAce": "Linienprofi",
+        "warmUp": "Aufwärmer",
+        "brainAthlete": "Denksportass",
+        "toughNut": "Nussknacker",
+        "summitClimber": "Gipfelstürmer",
         "allRounder": "Allrounder",
         "bigPicture": "Bildermeister",
         "logicMaster": "Logik-Meister",

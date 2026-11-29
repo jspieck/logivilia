@@ -118,7 +118,7 @@ const chipStyle = (attrIndex) => {
   gap: 8px;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px dashed #e4e0ef;
+  border-top: 1px dashed var(--lv-border, #e4e0ef);
   cursor: default;
 }
 
@@ -133,7 +133,7 @@ const chipStyle = (attrIndex) => {
   user-select: none;
   transition: background-color 0.15s, color 0.15s;
 
-  &:hover { background: #eef2f7; }
+  &:hover { background: var(--lv-surface-hover, #eef2f7); }
 
   .clue-number {
     flex: none;
@@ -176,11 +176,13 @@ const chipStyle = (attrIndex) => {
   }
 
   .chip {
-    padding: 1px 9px;
+    padding: 2px 10px;
     border-radius: 999px;
-    background: var(--lv-surface, #ffffff);
-    border: 1px solid #dfe3e8;
+    background: var(--lv-surface-2, #f6f5fb);
+    border: 1px solid var(--lv-border, #e4e1ee);
+    color: var(--lv-text, #363636);
     font-size: 13px;
+    font-weight: 600;
   }
 }
 

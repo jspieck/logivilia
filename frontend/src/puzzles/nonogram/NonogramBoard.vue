@@ -109,7 +109,7 @@
         <!-- Main grid -->
         <svg ref="gridEl" :x="left" :y="top" :width="width * cell + 2" :height="height * cell + 2"
              class="main-grid" :class="{ solved }" v-on="gridHandlers">
-          <rect :width="width * cell" :height="height * cell" :fill="solved ? backgroundColour : '#ffffff'" />
+          <rect :width="width * cell" :height="height * cell" class="board-bg" :style="solved ? { fill: backgroundColour } : null" />
 
           <!-- Hover cross -->
           <template v-if="hover && !solved">
@@ -681,10 +681,10 @@ onBeforeUnmount(() => {
 .clue-bg {
   fill: var(--clue-bg);
 
-  &.hovered { fill: #e1eafd; }
-  &.complete { fill: #eef0f3; }
-  &.hinted { fill: #fdecc8; }
-  &.error { fill: #fde2e2; }
+  &.hovered { fill: var(--clue-hovered); }
+  &.complete { fill: var(--clue-complete); }
+  &.hinted { fill: var(--clue-hinted); }
+  &.error { fill: var(--clue-error); }
 }
 
 .clue {
@@ -693,7 +693,7 @@ onBeforeUnmount(() => {
   text {
     font-size: calc(var(--cell) * 0.56);
     font-weight: 600;
-    fill: #111827;
+    fill: var(--clue-text);
     text-anchor: middle;
     dominant-baseline: middle;
   }
@@ -704,13 +704,13 @@ onBeforeUnmount(() => {
 }
 
 .strike {
-  stroke: #6b7280;
+  stroke: var(--lv-muted, #6b7280);
   stroke-width: 1.5;
   pointer-events: none;
 }
 
 .clue-lines {
-  stroke: #d5d9df;
+  stroke: var(--clue-line);
   stroke-width: 1;
   fill: none;
 }
@@ -746,6 +746,10 @@ onBeforeUnmount(() => {
   path { stroke: var(--error); stroke-width: 2; }
 }
 
+.board-bg { fill: var(--board-bg); }
 .dot { fill: #4b5563; pointer-events: none; }
+
+// Coloured clue blocks get a hairline so black ones show on the dark clues.
+[data-theme='dark'] .clue rect { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; }
 
 </style>
