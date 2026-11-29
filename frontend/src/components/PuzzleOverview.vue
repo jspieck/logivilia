@@ -67,40 +67,44 @@
       :aria-previous-label="t('table.previous')"
       :aria-page-label="t('table.page')"
       :aria-current-label="t('table.current')"
-      :row-class="row => (isOpen(row) ? 'is-open' : '')"
       @sort="onSort"
     >
-      <!-- On a phone (Oruga's mobile cards) a row shows only this cell: the
-           name, the status and a chevron; the other cells (.col-extra) open
-           on a tap. -->
+      <!-- On a phone (Oruga's mobile cards) a row shows only this cell, as
+           two lines: name and status, then difficulty, size/colours, rating
+           and date. The other cells (.col-extra, .col-status) are hidden. -->
       <o-table-column field="name" :label="t('overview.name')" v-slot="props" sortable :td-attrs="NAME">
         <div class="name-cell">
-          <div class="name-main">
+          <div class="name-line">
             <router-link :to="{ path: `/puzzle/${props.row.id}`, query: linkQuery }" class="navLink">{{ localName(props.row, locale) }}</router-link>
-            <!-- Phone: a short summary under the name, so a closed row still says something. -->
-            <span class="mobile-only name-meta">
-              <template v-if="showSize">
-                <span v-if="props.row.width">{{ props.row.width }}×{{ props.row.height }}</span>
-                <span v-if="props.row.colors" class="swatches" aria-hidden="true">
-                  <span v-for="(c, i) in props.row.colors" :key="i" class="swatch" :style="{ background: c }"></span>
-                </span>
-              </template>
-              <span v-else>{{ t('overview.difficulty') }} {{ props.row.difficulty }}</span>
+            <span class="mobile-only status">
+              <span v-if="props.row.solved" class="tag is-success">{{ t('overview.solved') }}</span>
+              <span v-else class="tag is-danger is-light">{{ t('overview.unsolved') }}</span>
             </span>
           </div>
-          <span class="mobile-only name-extras">
-            <span v-if="props.row.solved" class="tag is-success">{{ t('overview.solved') }}</span>
-            <span v-else class="tag is-danger is-light">{{ t('overview.unsolved') }}</span>
-            <button
-              type="button"
-              class="row-toggle"
-              :aria-expanded="isOpen(props.row)"
-              :aria-label="t(isOpen(props.row) ? 'overview.hideDetails' : 'overview.showDetails')"
-              @click="toggle(props.row)"
+          <div class="mobile-only name-meta">
+            <span
+              class="meta-item"
+              role="img"
+              :title="`${t('overview.difficulty')} ${props.row.difficulty}/5`"
+              :aria-label="`${t('overview.difficulty')} ${props.row.difficulty}/5`"
             >
-              <ion-icon name="chevron-down-outline" aria-hidden="true"></ion-icon>
-            </button>
-          </span>
+              <span class="pips" aria-hidden="true">
+                <span v-for="n in 5" :key="n" class="pip" :class="{ on: n <= props.row.difficulty }"></span>
+              </span>
+            </span>
+            <span v-if="showSize && props.row.width" class="meta-item" :title="t('overview.size')">
+              {{ props.row.width }}×{{ props.row.height }}
+              <span v-if="props.row.colors" class="swatches" aria-hidden="true">
+                <span v-for="(c, i) in props.row.colors" :key="i" class="swatch" :style="{ background: c }"></span>
+              </span>
+            </span>
+            <span v-if="props.row.avgRating" class="meta-item rating" :title="t('overview.rating')">
+              <ion-icon name="star" aria-hidden="true"></ion-icon>
+              <span class="is-sr-only">{{ t('overview.rating') }}</span>
+              {{ ratingText(props.row.avgRating) }}
+            </span>
+            <span class="meta-item date" :title="t('overview.date')">{{ shortDate(props.row.date) }}</span>
+          </div>
         </div>
       </o-table-column>
       <o-table-column field="difficulty" :label="t('overview.difficulty')" v-slot="props" sortable :td-attrs="EXTRA">
@@ -277,18 +281,12 @@ function onSort (column, direction) {
   currentPage.value = 1
 }
 
-// Phone view: which rows show their details (cleared when the rows change).
+// Phone view: only the name cell shows; it carries the other columns' data.
 const NAME = { class: 'col-name' }
 const EXTRA = { class: 'col-extra' }
 const STATUS = { class: 'col-status' }
-const openRows = ref(new Set())
-const isOpen = row => openRows.value.has(row.id)
-function toggle (row) {
-  const next = new Set(openRows.value)
-  if (!next.delete(row.id)) next.add(row.id)
-  openRows.value = next
-}
-watch(rows, () => { openRows.value = new Set() })
+const ratingText = avg => avg.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const shortDate = date => new Date(date).toLocaleDateString(locale.value, { day: '2-digit', month: '2-digit', year: '2-digit' })
 
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / perPage.value)))
 
@@ -451,77 +449,104 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
-// --- Phone: compact cards -----------------------------------------------------
+// --- Phone: two-line cards ---------------------------------------------------
 .mobile-only {
   display: none;
 }
 
-.name-cell {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.name-main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.row-toggle {
+.pips {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--lv-muted, #4b5563);
-  font-size: 1.15rem;
-  cursor: pointer;
+  gap: 2px;
+}
 
-  ion-icon {
-    transition: transform 0.15s;
-  }
+.pip {
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--lv-border-strong, #c9c9d4);
 
-  &[aria-expanded="true"] ion-icon {
-    transform: rotate(180deg);
-  }
-
-  &:hover, &:focus-visible {
-    background: var(--lv-surface-3, #f3f4f6);
+  &.on {
+    background: var(--lv-accent-text, #7957d5);
   }
 }
 
 :deep(.o-table__root--mobile) {
+  // One compact card per puzzle; nothing to open.
+  tr {
+    margin-bottom: 8px;
+    border: 1px solid var(--lv-border, #e5e7eb);
+    border-radius: 8px;
+    background: var(--lv-surface, #ffffff);
+    overflow: hidden;
+  }
+
+  tr td.o-table__td.col-name {
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+  }
+
   .mobile-only {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    flex-shrink: 0;
+    display: flex;
   }
 
   .name-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
     width: 100%;
+    min-width: 0;
     text-align: left;
   }
 
-  .name-cell .navLink {
-    min-width: 0;
-    font-weight: 600;
+  // Line 1: name, status on the right.
+  .name-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
   }
 
-  // Overrides the extras' rule above: a line of its own, on the left.
-  .name-main .name-meta {
-    margin-left: 0;
-    gap: 8px;
+  .name-line .navLink {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .status {
+    flex-shrink: 0;
+
+    .tag {
+      height: 1.7em;
+      font-size: 0.72rem;
+    }
+  }
+
+  // Line 2: difficulty · size + colours · rating · date.
+  .name-meta {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
     font-size: 0.8rem;
-    font-weight: normal;
+    line-height: 1.2;
     color: var(--lv-muted, #6b7280);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .rating ion-icon {
+    color: #f2b544;
+    font-size: 0.95em;
+  }
+
+  .date {
+    margin-left: auto;
   }
 
   // The name cell needs no "Name" label.
@@ -530,11 +555,8 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   }
 
   // (Specific enough to beat Oruga's "display: flex" for card cells.)
-  tr td.o-table__td.col-status {
-    display: none;
-  }
-
-  tr:not(.is-open) td.col-extra {
+  tr td.o-table__td.col-status,
+  tr td.o-table__td.col-extra {
     display: none;
   }
 }

@@ -139,9 +139,7 @@
     "author": "Author",
     "unsolvedOnly": "Unsolved only",
     "resetFilters": "Reset filters",
-    "failed": "The puzzles could not be loaded.",
-    "showDetails": "Show details",
-    "hideDetails": "Hide details"
+    "failed": "The puzzles could not be loaded."
   },
   "table": {
     "perPage": "Per page",

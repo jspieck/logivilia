@@ -102,11 +102,14 @@ test('a dry run changes nothing', async () => {
 test('--apply copies puzzles, ratings, solves and comment links', async () => {
   assert.equal(await migrate(true), true);
 
-  // The copied old puzzles, plus the new seed nonograms that later
-  // migrations add to every existing database.
+  // The copied old puzzles, plus the new seed nonograms and logicals that
+  // later migrations add to every existing database.
   const puzzles = await Puzzle.findAll({ where: { legacyId: { [Op.ne]: null } }, order: [['id', 'ASC']] });
   assert.equal(puzzles.length, 6);
-  const added = require('../migrations/20261115-03-new-nonograms').NAMES;
+  const added = [
+    ...require('../migrations/20261115-03-new-nonograms').NAMES,
+    ...require('../migrations/20261129-01-new-logicals').NAMES
+  ];
   assert.equal(await Puzzle.count({ where: { legacyId: null } }), added.length);
   const idOf = (type, legacyId) => puzzles.find(p => p.type === type && p.legacyId === legacyId).id;
 

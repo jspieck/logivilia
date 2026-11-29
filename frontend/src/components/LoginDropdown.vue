@@ -345,13 +345,14 @@ const handleLogin = async () => {
       border: 1px solid var(--lv-border, #dddddd);
       border-radius: 8px;
       background: var(--lv-surface-2, #fafafa);
+      color: var(--lv-text, #363636);
       font-size: 0.95rem;
       transition: border-color 0.2s, box-shadow 0.2s;
 
       &:focus {
         background: var(--lv-surface, #ffffff);
-        border-color: #6e8efb;
-        box-shadow: 0 0 0 3px rgba(110, 142, 251, 0.2);
+        border-color: var(--lv-focus, #6e8efb);
+        box-shadow: 0 0 0 3px var(--lv-focus-ring, rgba(110, 142, 251, 0.2));
         outline: none;
       }
     }
@@ -361,7 +362,7 @@ const handleLogin = async () => {
       left: 12px;
       top: 50%;
       transform: translateY(-50%);
-      color: #aaa;
+      color: var(--lv-muted, #aaa);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -375,7 +376,7 @@ const handleLogin = async () => {
       right: 8px;
       top: 50%;
       transform: translateY(-50%);
-      color: #aaa;
+      color: var(--lv-muted, #aaa);
       background: transparent;
       border: none;
       padding: 0;

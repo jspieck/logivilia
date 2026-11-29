@@ -445,7 +445,7 @@ describe('seed formalisations (seed/logicalRules.js)', () => {
     for (const r of results) {
       assert.equal(r.status, 'unique', `${r.name}: ${JSON.stringify(r)}`);
     }
-    assert.equal(results.length, 54);
+    assert.equal(results.length, 64);
   });
 });
 

@@ -213,6 +213,47 @@ test('new seed nonograms are added to an existing database once, owned by the Ad
   await User.destroy({ where: { username: 'player' } });
 });
 
+test('the new seed logic puzzles are added once, unique, translated and owned by the Admin', async () => {
+  const migration = require('../migrations/20261129-01-new-logicals');
+  const puzzles = require('../puzzles');
+  const { User, Puzzle } = require('../models');
+  await puzzles.ready;
+  const plugin = puzzles.getPlugin('logical');
+  const count = async () => (await sequelize.query(
+    `SELECT COUNT(*) AS n FROM Puzzles WHERE type = 'logical' AND name IN (${migration.NAMES.map(() => '?').join(',')})`,
+    { replacements: migration.NAMES, type: sequelize.QueryTypes.SELECT }))[0].n;
+
+  // Every one is valid and, with the check run when a puzzle is saved, unique.
+  for (const data of migration.seedRows()) {
+    assert.equal(plugin.checkData(data), null, data.name);
+    assert.equal(plugin.checkSolvable(data), null, data.name);
+  }
+
+  await migration.up(qi); // fresh database: nothing added
+  assert.equal(Number(await count()), 0);
+
+  const now = new Date();
+  await qi.bulkInsert('Puzzles', [{ type: 'logical', name: 'old-one', data: '{}', createdAt: now, updatedAt: now }]);
+  const admin = await User.create({ username: 'boss2', email: 'b2@example.test', password: 'secret123A', role: 'Admin', emailVerified: true });
+
+  await migration.up(qi);
+  await migration.up(qi); // idempotent
+  assert.equal(Number(await count()), migration.NAMES.length);
+  const puzzle = await Puzzle.findOne({ where: { type: 'logical', name: 'Schachturnier' } });
+  assert.equal(puzzle.UserId, admin.id);
+  assert.equal(puzzle.status, 'published');
+  const names = typeof puzzle.names === 'string' ? JSON.parse(puzzle.names) : puzzle.names;
+  assert.deepEqual(names, { en: 'Chess Tournament' });
+  const data = typeof puzzle.data === 'string' ? JSON.parse(puzzle.data) : puzzle.data;
+  assert.equal(data.rules.length > 0, true);
+  assert.equal(plugin.checkSolvable(data), null);
+
+  await migration.down(qi);
+  assert.equal(Number(await count()), 0);
+  await qi.bulkDelete('Puzzles', { name: 'old-one' });
+  await User.destroy({ where: { id: [admin.id] } });
+});
+
 test('seed logic puzzles get their formal rules once, edited ones stay', async () => {
   const migration = require('../migrations/20261116-01-logical-rules');
   const logicals = require('../seed/logicals.json');

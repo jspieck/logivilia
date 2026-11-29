@@ -356,13 +356,28 @@ h2 {
   margin-right: 5px;
 }
 
+// Flex centring: a fixed line-height plus the 2px border put the text off
+// centre, and the globe icon sat on its own baseline.
 .logFooter {
-  background: var(--lv-surface-2, #fcfcfc);
+  background: var(--lv-chrome, #fcfcfc);
   border-top: 2px solid var(--lv-border, #f2f2f2);
   flex-grow: 0;
   flex-shrink: 0; /* Prevent footer from shrinking */
-  height: 55px;
-  line-height: 55px;
+  min-height: 55px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  > .content {
+    margin: 0;
+    width: 100%;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
 }
 
 #app {
@@ -409,8 +424,6 @@ h2 {
   }
 
   .logFooter {
-    height: auto;
-    line-height: 1.6;
     padding: 12px 8px;
   }
 }
@@ -602,10 +615,12 @@ input:focus {
 .footer-languages {
   margin-left: 1rem;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
 
   ion-icon {
-    vertical-align: -2px;
-    margin-right: 4px;
+    margin-right: 2px;
   }
 
   a {
@@ -778,15 +793,31 @@ html {
   }
 }
 
-.logout-button {
-  background-color: var(--lv-surface-2, #f5f5f5);
+// A compact pill like the language/theme buttons, not a full-height slab
+// stuck to the right edge.
+.navbar .logout-button {
+  align-self: center;
+  height: 34px;
+  padding: 0 0.85rem;
+  margin-left: 0.35rem;
+  border: 1px solid var(--lv-border-strong, #d8cff5);
   border-radius: 8px;
-  margin-left: 0.5rem;
-  transition: all 0.3s ease;
-  
+  background-color: var(--lv-accent-soft, #faf8ff);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+
   &:hover {
-    background-color: var(--lv-surface-3, #f0f0f0);
-    color: #e74c3c;
+    background-color: var(--lv-danger-soft, #fdecea);
+    border-color: var(--lv-danger-border, #f5c2bd);
+    color: var(--lv-danger-text, #e74c3c);
+  }
+}
+
+@media (max-width: 1023px) {
+  .navbar .logout-button {
+    align-self: flex-start;
+    margin: 0.5rem 0.75rem;
   }
 }
 

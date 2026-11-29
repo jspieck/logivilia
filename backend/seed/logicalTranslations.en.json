@@ -2908,5 +2908,551 @@
     ]
    }
   ]
+ },
+ "Flohmarkt am Sonntag": {
+  "name": "Sunday Flea Market",
+  "description": "On Sunday the big flea market takes place on the church square. Four neighbours from Linden Street have cleared out their cellars and rented a long table together. In the evening they happily count their takings.",
+  "question": "Who sold what and how much did they take?",
+  "clues": [
+   "Bernd took the least money by the end of the day.",
+   "The toys brought in exactly €15 more than Dieter's spot.",
+   "Bernd did not bring any crockery.",
+   "The records brought in more money than the toys.",
+   "Clara took less than Anna."
+  ],
+  "attributes": [
+   {
+    "name": "Seller",
+    "values": [
+     "Anna",
+     "Bernd",
+     "Clara",
+     "Dieter"
+    ]
+   },
+   {
+    "name": "Goods",
+    "values": [
+     "Books",
+     "Crockery",
+     "Records",
+     "Toys"
+    ]
+   },
+   {
+    "name": "Takings",
+    "values": [
+     "€20",
+     "€35",
+     "€50",
+     "€65"
+    ]
+   }
+  ]
+ },
+ "Eis für alle": {
+  "name": "Ice Cream for Everyone",
+  "description": "It is the hottest day of the summer. Grandma Gerda takes her four grandchildren to the ice cream parlour on the market square. Each child may choose one flavour – only the number of scoops takes a little negotiating.",
+  "question": "Which child ate which flavour with how many scoops?",
+  "clues": [
+   "Greta got the most scoops.",
+   "The chocolate ice cream has exactly one scoop more than Hannes's ice cream.",
+   "Pistachio came with fewer scoops than strawberry.",
+   "Neither Emil nor Hannes got the fewest scoops.",
+   "The mango ice cream has more scoops than the chocolate one."
+  ],
+  "attributes": [
+   {
+    "name": "Child",
+    "values": [
+     "Emil",
+     "Frieda",
+     "Greta",
+     "Hannes"
+    ]
+   },
+   {
+    "name": "Flavour",
+    "values": [
+     "Strawberry",
+     "Mango",
+     "Pistachio",
+     "Chocolate"
+    ]
+   },
+   {
+    "name": "Scoops",
+    "values": [
+     "1 scoop",
+     "2 scoops",
+     "3 scoops",
+     "4 scoops"
+    ]
+   }
+  ]
+ },
+ "Drachenfest": {
+  "name": "Kite Festival",
+  "description": "In autumn a strong wind always blows on the dyke behind the village. Four children have brought their home-made kites and want to find out whose kite flies highest. Dad Uwe measures with binoculars and a knotted string.",
+  "question": "Which child has which kite (colour and shape) and how high does it fly?",
+  "clues": [
+   "The eagle flies highest; it is not green.",
+   "Jonas's kite is red, but does not fly as high as the dolphin.",
+   "The blue kite flies exactly 15 metres higher than the box kite.",
+   "Karla has neither the green nor the blue kite.",
+   "Leo is not flying a dolphin, and Ida's kite is not a diamond.",
+   "The green kite flies higher than the blue one.",
+   "Leo's kite does not fly as high as Ida's."
+  ],
+  "attributes": [
+   {
+    "name": "Child",
+    "values": [
+     "Ida",
+     "Jonas",
+     "Karla",
+     "Leo"
+    ]
+   },
+   {
+    "name": "Colour",
+    "values": [
+     "Blue",
+     "Yellow",
+     "Green",
+     "Red"
+    ]
+   },
+   {
+    "name": "Shape",
+    "values": [
+     "Eagle",
+     "Dolphin",
+     "Box",
+     "Diamond"
+    ]
+   },
+   {
+    "name": "Height",
+    "values": [
+     "30 m",
+     "45 m",
+     "60 m",
+     "75 m"
+    ]
+   }
+  ]
+ },
+ "Frühschicht in der Backstube": {
+  "name": "Early Shift at the Bakery",
+  "description": "Long before the first customers arrive, the lights are already on at the Kornblume bakery. Four bakers start their shifts one after another, and each is in charge of one kind of bake, of which they slide a certain number of trays into the oven.",
+  "question": "Who bakes what, when does their shift start and how many trays do they bake?",
+  "clues": [
+   "The rye bread goes into the oven first. It is baked by neither Kurt nor Jana.",
+   "Ingo starts half an hour after Jana, but bakes 6 more trays than she does.",
+   "Whoever bakes the poppy seed swirls starts last.",
+   "Kurt bakes fewer trays than Hilde.",
+   "The pretzels fill more trays than the rye bread."
+  ],
+  "attributes": [
+   {
+    "name": "Baker",
+    "values": [
+     "Hilde",
+     "Ingo",
+     "Jana",
+     "Kurt"
+    ]
+   },
+   {
+    "name": "Bake",
+    "values": [
+     "Pretzels",
+     "Croissants",
+     "Poppy seed swirls",
+     "Rye bread"
+    ]
+   },
+   {
+    "name": "Start",
+    "values": [
+     "3:00 am",
+     "3:30 am",
+     "4:00 am",
+     "4:30 am"
+    ]
+   },
+   {
+    "name": "Trays",
+    "values": [
+     "6",
+     "8",
+     "10",
+     "12"
+    ]
+   }
+  ]
+ },
+ "Urlaubsgrüße": {
+  "name": "Greetings from Holiday",
+  "description": "During the summer holidays Mrs Möller from the ground floor waters her neighbours' flowers. As a thank-you, they all send her a postcard from their holiday. From Monday to Friday there is exactly one new card in the letterbox every day.",
+  "question": "Who sent a card with which picture from which city, and on which day did it arrive?",
+  "clues": [
+   "The card from Rome arrived first. It is from neither Doris nor Fiona.",
+   "The card with the harbour arrived exactly one day after Erik's card.",
+   "Fiona sent the card with the bridge, but not from Oslo.",
+   "The beach card arrived on Friday; it is not from Lisbon.",
+   "The card from Vienna shows a market.",
+   "Carlo's card arrived earlier than Bea's.",
+   "Doris was either in Split or in Vienna.",
+   "The card from Oslo arrived later than the one from Vienna, but earlier than Fiona's card."
+  ],
+  "attributes": [
+   {
+    "name": "Sender",
+    "values": [
+     "Bea",
+     "Carlo",
+     "Doris",
+     "Erik",
+     "Fiona"
+    ]
+   },
+   {
+    "name": "City",
+    "values": [
+     "Lisbon",
+     "Oslo",
+     "Rome",
+     "Split",
+     "Vienna"
+    ]
+   },
+   {
+    "name": "Picture",
+    "values": [
+     "Bridge",
+     "Harbour",
+     "Cathedral",
+     "Market",
+     "Beach"
+    ]
+   },
+   {
+    "name": "Arrival",
+    "values": [
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday"
+    ]
+   }
+  ]
+ },
+ "Kürbisfest": {
+  "name": "Pumpkin Festival",
+  "description": "Every year at the pumpkin festival in Moorbach the heaviest pumpkin of the area is crowned. Five hobby gardeners from five villages have come with their best specimens. The scales show remarkably round numbers.",
+  "question": "Who comes from which village and brought which pumpkin variety of what weight?",
+  "clues": [
+   "The Giant Hundredweight weighs twice as much as Albers's pumpkin.",
+   "The pumpkin from Sandhagen is the lightest.",
+   "Claasen comes from Altenau; her pumpkin weighs 6 kg more than the Hokkaido.",
+   "Ewert's pumpkin is heavier than the one from Altenau, but lighter than the one from Eichen.",
+   "The spaghetti squash comes from neither Eichen nor Moorbach.",
+   "Dorn brought neither a Muscat nor a Hokkaido, and his pumpkin is lighter than Brandt's.",
+   "The spaghetti squash is heavier than the Muscat pumpkin.",
+   "The butternut and the Hokkaido together weigh exactly as much as Ewert's pumpkin."
+  ],
+  "attributes": [
+   {
+    "name": "Gardener",
+    "values": [
+     "Albers",
+     "Brandt",
+     "Claasen",
+     "Dorn",
+     "Ewert"
+    ]
+   },
+   {
+    "name": "Variety",
+    "values": [
+     "Butternut",
+     "Hokkaido",
+     "Muscat",
+     "Giant Hundredweight",
+     "Spaghetti"
+    ]
+   },
+   {
+    "name": "Weight",
+    "values": [
+     "12 kg",
+     "18 kg",
+     "24 kg",
+     "30 kg",
+     "36 kg"
+    ]
+   },
+   {
+    "name": "Village",
+    "values": [
+     "Altenau",
+     "Birkhof",
+     "Eichen",
+     "Moorbach",
+     "Sandhagen"
+    ]
+   }
+  ]
+ },
+ "Musikschule": {
+  "name": "Music School",
+  "description": "The Wiesental music school invites everyone to a recital afternoon. Five children show what they have learned on their instrument over the past year, and each is taught by a different teacher.",
+  "question": "Which child plays which instrument, how old are they and who teaches them?",
+  "clues": [
+   "The youngest child is learning the guitar.",
+   "Pia is older than Romy, but younger than the child with the trombone.",
+   "Mr Novak teaches a child who is exactly three years older than Nele.",
+   "Mrs Berger teaches neither harp nor cello nor clarinet.",
+   "The clarinet is taught by a woman, but not by Mrs Ulrich.",
+   "Pia does not study with Mrs Lorenz, and Nele does not play the cello.",
+   "The child taught by Mrs Ulrich is one year older than the child taught by Mrs Berger.",
+   "Ole is younger than Nele, and Nele is younger than Romy."
+  ],
+  "attributes": [
+   {
+    "name": "Child",
+    "values": [
+     "Mats",
+     "Nele",
+     "Ole",
+     "Pia",
+     "Romy"
+    ]
+   },
+   {
+    "name": "Instrument",
+    "values": [
+     "Cello",
+     "Guitar",
+     "Harp",
+     "Clarinet",
+     "Trombone"
+    ]
+   },
+   {
+    "name": "Age",
+    "values": [
+     "8 years",
+     "9 years",
+     "10 years",
+     "11 years",
+     "12 years"
+    ]
+   },
+   {
+    "name": "Teacher",
+    "values": [
+     "Mrs Berger",
+     "Mr Haas",
+     "Mrs Lorenz",
+     "Mr Novak",
+     "Mrs Ulrich"
+    ]
+   }
+  ]
+ },
+ "Überfällige Bücher": {
+  "name": "Overdue Books",
+  "description": "It is reminder week at the city library. Five readers returned their books late, each on a different weekday. The librarian notes how many days each loan period was exceeded.",
+  "question": "Who returned which book how many days late, and on which day?",
+  "clues": [
+   "The book that was overdue the longest was returned on Monday.",
+   "Mr Falk returned his book exactly one day after Mrs Gerber.",
+   "The biography was 2 days more overdue than Mrs Engel's book.",
+   "The novel came back later than the crime novel, but earlier than the travel guide.",
+   "Mrs Imhof borrowed neither the biography nor the crime novel.",
+   "On Friday a book came back that was more than 6 days overdue.",
+   "The cookbook was 6 days more overdue than the novel.",
+   "Mrs Gerber borrowed neither the crime novel nor the biography, and Mrs Imhof did not have the cookbook.",
+   "Mr Horn returned his book later than Mrs Imhof."
+  ],
+  "attributes": [
+   {
+    "name": "Reader",
+    "values": [
+     "Mrs Engel",
+     "Mr Falk",
+     "Mrs Gerber",
+     "Mr Horn",
+     "Mrs Imhof"
+    ]
+   },
+   {
+    "name": "Book",
+    "values": [
+     "Biography",
+     "Cookbook",
+     "Crime novel",
+     "Travel guide",
+     "Novel"
+    ]
+   },
+   {
+    "name": "Overdue",
+    "values": [
+     "2 days",
+     "4 days",
+     "6 days",
+     "8 days",
+     "10 days"
+    ]
+   },
+   {
+    "name": "Returned",
+    "values": [
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday"
+    ]
+   }
+  ]
+ },
+ "Abfahrt am Hauptbahnhof": {
+  "name": "Departures at the Central Station",
+  "description": "The central station of Grünstadt is bustling in the morning. Within one hour five trains leave the station, each from a different platform and with a different driver in the cab.",
+  "question": "Which train goes where, when and from which platform does it leave, and who is driving it?",
+  "clues": [
+   "The train to Bremen leaves first, but from neither platform 1 nor platform 2.",
+   "The S 4 leaves exactly 30 minutes after the RE 7.",
+   "Celik drives the ICE, which does not go to Kassel.",
+   "The train from platform 5 leaves last.",
+   "Bauer leaves from the platform right next to Krüger's.",
+   "The train to Ulm leaves earlier and from a lower platform than the train to Dresden.",
+   "Dietz leaves a quarter of an hour before Krüger.",
+   "The train to Leipzig leaves from platform 1.",
+   "The IC leaves before the ICE.",
+   "The train to Dresden leaves directly after the ICE.",
+   "Arndt drives neither the IC nor the RE 7, and the train to Kassel leaves later than the ICE."
+  ],
+  "attributes": [
+   {
+    "name": "Train",
+    "values": [
+     "IC 2012",
+     "ICE 578",
+     "RB 33",
+     "RE 7",
+     "S 4"
+    ]
+   },
+   {
+    "name": "Destination",
+    "values": [
+     "Bremen",
+     "Dresden",
+     "Kassel",
+     "Leipzig",
+     "Ulm"
+    ]
+   },
+   {
+    "name": "Departure",
+    "values": [
+     "8:05 am",
+     "8:20 am",
+     "8:35 am",
+     "8:50 am",
+     "9:05 am"
+    ]
+   },
+   {
+    "name": "Platform",
+    "values": [
+     "Platform 1",
+     "Platform 2",
+     "Platform 3",
+     "Platform 4",
+     "Platform 5"
+    ]
+   },
+   {
+    "name": "Driver",
+    "values": [
+     "Arndt",
+     "Bauer",
+     "Celik",
+     "Dietz",
+     "Krüger"
+    ]
+   }
+  ]
+ },
+ "Schachturnier": {
+  "name": "Chess Tournament",
+  "description": "At the youth chess tournament in the parish hall everyone plays everyone: six talents from six clubs face each other over five rounds. A win earns one point, a draw half a point. After the last round the organisers put up the table.",
+  "question": "Who plays for which club, how old are they and how many points did they score?",
+  "clues": [
+   "The tournament was won by the member of SK Nord.",
+   "The oldest person in the field scored exactly 2.5 points fewer than Berit.",
+   "Cem is the youngest and does not play for SC Turm.",
+   "Dana scored exactly half a point more than Anton.",
+   "Whoever plays for Bauernopfer is older than Dana, but younger than Anton.",
+   "Elif does not play for Rochade 09, Finn not for SV Läufer and Anton not for SC Turm.",
+   "Whoever plays for Springer Ost scored the fewest points.",
+   "Berit is exactly one year older than Anton.",
+   "The member of SC Turm is younger than the member of SV Läufer.",
+   "Finn scored fewer points than Elif, but more than Cem."
+  ],
+  "attributes": [
+   {
+    "name": "Player",
+    "values": [
+     "Anton",
+     "Berit",
+     "Cem",
+     "Dana",
+     "Elif",
+     "Finn"
+    ]
+   },
+   {
+    "name": "Club",
+    "values": [
+     "Bauernopfer",
+     "Rochade 09",
+     "SC Turm",
+     "SK Nord",
+     "Springer Ost",
+     "SV Läufer"
+    ]
+   },
+   {
+    "name": "Age",
+    "values": [
+     "12 years",
+     "13 years",
+     "15 years",
+     "16 years",
+     "17 years",
+     "18 years"
+    ]
+   },
+   {
+    "name": "Points",
+    "values": [
+     "0.5 points",
+     "1.5 points",
+     "2 points",
+     "3 points",
+     "3.5 points",
+     "4.5 points"
+    ]
+   }
+  ]
  }
 }

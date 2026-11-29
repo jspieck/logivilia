@@ -139,9 +139,7 @@
     "author": "Autor",
     "unsolvedOnly": "Nur ungelöste",
     "resetFilters": "Filter zurücksetzen",
-    "failed": "Die Rätsel konnten nicht geladen werden.",
-    "showDetails": "Details anzeigen",
-    "hideDetails": "Details ausblenden"
+    "failed": "Die Rätsel konnten nicht geladen werden."
   },
   "table": {
     "perPage": "Pro Seite",

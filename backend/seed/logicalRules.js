@@ -767,6 +767,155 @@ const FORMALIZATIONS = {
       [not('Wasser', 'Tonschüssel')],
       [same('Eisentopf', 'Zimt')]
     ]
+  },
+
+  'Flohmarkt am Sonntag': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Einnahmen: 'numeric' },
+    clues: [
+      [same('Bernd', '20€')],
+      [diff('Spielzeug', 'Dieter', 'Einnahmen', 15)],
+      [not('Bernd', 'Geschirr')],
+      [after('Schallplatten', 'Spielzeug', 'Einnahmen')],
+      [before('Clara', 'Anna', 'Einnahmen')]
+    ]
+  },
+
+  'Eis für alle': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Kugeln: 'numeric' },
+    clues: [
+      [same('Greta', '4 Kugeln')],
+      [diff('Schokolade', 'Hannes', 'Kugeln', 1)],
+      [before('Pistazie', 'Erdbeere', 'Kugeln')],
+      [not('Emil', '1 Kugel'), not('Hannes', '1 Kugel')],
+      [after('Mango', 'Schokolade', 'Kugeln')]
+    ]
+  },
+
+  'Drachenfest': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Höhe: 'numeric' },
+    clues: [
+      [same('Adler', '75 m'), not('Adler', 'Grün')],
+      [same('Jonas', 'Rot'), before('Jonas', 'Delfin', 'Höhe')],
+      [diff('Blau', 'Kasten', 'Höhe', 15)],
+      [not('Karla', 'Grün'), not('Karla', 'Blau')],
+      [not('Leo', 'Delfin'), not('Ida', 'Raute')],
+      [after('Grün', 'Blau', 'Höhe')],
+      [before('Leo', 'Ida', 'Höhe')]
+    ]
+  },
+
+  'Frühschicht in der Backstube': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Bleche: 'numeric' },
+    order: { Beginn: ['3:00 Uhr', '3:30 Uhr', '4:00 Uhr', '4:30 Uhr'] },
+    clues: [
+      [same('Roggenbrot', '3:00 Uhr'), not('Roggenbrot', 'Kurt'), not('Roggenbrot', 'Jana')],
+      [diff('Ingo', 'Jana', 'Beginn', 1), diff('Ingo', 'Jana', 'Bleche', 6)],
+      [same('Mohnschnecken', '4:30 Uhr')],
+      [before('Kurt', 'Hilde', 'Bleche')],
+      [after('Brezeln', 'Roggenbrot', 'Bleche')]
+    ]
+  },
+
+  'Urlaubsgrüße': {
+    // Added 2026-11-29 (migration 20261129-01).
+    order: { Ankunft: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'] },
+    clues: [
+      [same('Rom', 'Montag'), not('Doris', 'Rom'), not('Fiona', 'Rom')],
+      [dAfter('Hafen', 'Erik', 'Ankunft')],
+      [same('Fiona', 'Brücke'), not('Fiona', 'Oslo')],
+      [same('Strand', 'Freitag'), not('Strand', 'Lissabon')],
+      [same('Markt', 'Wien')],
+      [before('Carlo', 'Bea', 'Ankunft')],
+      [oneOf('Doris', ['Split', 'Wien'])],
+      [after('Oslo', 'Wien', 'Ankunft'), before('Oslo', 'Fiona', 'Ankunft')]
+    ]
+  },
+
+  'Kürbisfest': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Gewicht: 'numeric' },
+    clues: [
+      [times('Riesen-Zentner', 'Albers', 'Gewicht', 2)],
+      [same('Sandhagen', '12 kg')],
+      [same('Claasen', 'Altenau'), diff('Claasen', 'Hokkaido', 'Gewicht', 6)],
+      [after('Ewert', 'Altenau', 'Gewicht'), before('Ewert', 'Eichen', 'Gewicht')],
+      [not('Spaghetti', 'Eichen'), not('Spaghetti', 'Moorbach')],
+      [not('Dorn', 'Muskat'), not('Dorn', 'Hokkaido'), before('Dorn', 'Brandt', 'Gewicht')],
+      [after('Spaghetti', 'Muskat', 'Gewicht')],
+      [sum('Butternut', 'Hokkaido', 'Ewert', 'Gewicht')]
+    ]
+  },
+
+  'Musikschule': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Alter: 'numeric' },
+    clues: [
+      [same('Gitarre', '8 Jahre')],
+      [after('Pia', 'Romy', 'Alter'), before('Pia', 'Posaune', 'Alter')],
+      [diff('Herr Novak', 'Nele', 'Alter', 3)],
+      [not('Frau Berger', 'Harfe'), not('Frau Berger', 'Cello'), not('Frau Berger', 'Klarinette')],
+      [oneOf('Klarinette', ['Frau Berger', 'Frau Lorenz'])],
+      [not('Pia', 'Frau Lorenz'), not('Nele', 'Cello')],
+      [diff('Frau Ulrich', 'Frau Berger', 'Alter', 1)],
+      [before('Ole', 'Nele', 'Alter'), before('Nele', 'Romy', 'Alter')]
+    ]
+  },
+
+  'Überfällige Bücher': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Verspätung: 'numeric' },
+    order: { Rückgabe: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag'] },
+    clues: [
+      [same('10 Tage', 'Montag')],
+      [dAfter('Herr Falk', 'Frau Gerber', 'Rückgabe')],
+      [diff('Biografie', 'Frau Engel', 'Verspätung', 2)],
+      [after('Roman', 'Krimi', 'Rückgabe'), before('Roman', 'Reiseführer', 'Rückgabe')],
+      [not('Frau Imhof', 'Biografie'), not('Frau Imhof', 'Krimi')],
+      [oneOf('Freitag', ['8 Tage', '10 Tage'])],
+      [diff('Kochbuch', 'Roman', 'Verspätung', 6)],
+      [not('Frau Gerber', 'Krimi'), not('Frau Gerber', 'Biografie'), not('Kochbuch', 'Frau Imhof')],
+      [after('Herr Horn', 'Frau Imhof', 'Rückgabe')]
+    ]
+  },
+
+  'Abfahrt am Hauptbahnhof': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Gleis: 'numeric' },
+    order: { Abfahrt: ['8:05 Uhr', '8:20 Uhr', '8:35 Uhr', '8:50 Uhr', '9:05 Uhr'] },
+    clues: [
+      [same('Bremen', '8:05 Uhr'), not('Bremen', 'Gleis 1'), not('Bremen', 'Gleis 2')],
+      [diff('S 4', 'RE 7', 'Abfahrt', 2)],
+      [same('Celik', 'ICE 578'), not('ICE 578', 'Kassel')],
+      [same('Gleis 5', '9:05 Uhr')],
+      [nextTo('Bauer', 'Krüger', 'Gleis')],
+      [before('Ulm', 'Dresden', 'Abfahrt'), before('Ulm', 'Dresden', 'Gleis')],
+      [diff('Dietz', 'Krüger', 'Abfahrt', -1)],
+      [same('Leipzig', 'Gleis 1')],
+      [before('IC 2012', 'ICE 578', 'Abfahrt')],
+      [dAfter('Dresden', 'ICE 578', 'Abfahrt')],
+      [not('Arndt', 'IC 2012'), not('Arndt', 'RE 7'), after('Kassel', 'ICE 578', 'Abfahrt')]
+    ]
+  },
+
+  'Schachturnier': {
+    // Added 2026-11-29 (migration 20261129-01).
+    ordered: { Alter: 'numeric', Punkte: 'numeric' },
+    clues: [
+      [same('SK Nord', '4,5 Punkte')],
+      [diff('18 Jahre', 'Berit', 'Punkte', -2.5)],
+      [same('Cem', '12 Jahre'), not('Cem', 'SC Turm')],
+      [diff('Dana', 'Anton', 'Punkte', 0.5)],
+      [after('Bauernopfer', 'Dana', 'Alter'), before('Bauernopfer', 'Anton', 'Alter')],
+      [not('Elif', 'Rochade 09'), not('Finn', 'SV Läufer'), not('Anton', 'SC Turm')],
+      [same('Springer Ost', '0,5 Punkte')],
+      [diff('Berit', 'Anton', 'Alter', 1)],
+      [before('SC Turm', 'SV Läufer', 'Alter')],
+      [before('Finn', 'Elif', 'Punkte'), after('Finn', 'Cem', 'Punkte')]
+    ]
   }
 };
 /* eslint-enable quote-props */
