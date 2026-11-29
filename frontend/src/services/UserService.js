@@ -97,8 +97,10 @@ export default {
   revokeAllSessions () {
     return Api().delete('users/me/sessions');
   },
-  // Top 10 per type: { nonogram: [...], linelog: [...], logical: [...] }
-  getRankings () {
-    return Api().get('rankings');
+  // Top 10 per type plus the viewer's own place:
+  // { period, nonogram: [...], linelog: [...], logical: [...], me }
+  // period: 'all' | 'month' | 'week'
+  getRankings (period = 'all') {
+    return Api().get('rankings', { params: { period } });
   }
 };

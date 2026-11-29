@@ -294,7 +294,25 @@ export interface RankingEntry {
   /** Avatar key from userSettings.json; null = default */
   avatar: string | null;
   solvedCount: number;
+  /** Period "all" only: places gained since a week ago (negative = lost); null = new in the list. */
+  trend?: number | null;
 }
 
-/** `GET /rankings`: top 10 per type. */
-export type Rankings = Record<PuzzleType, RankingEntry[]>;
+export type RankingPeriod = 'all' | 'month' | 'week';
+
+/** The logged-in viewer's own place, also when hidden from the public list. */
+export interface OwnRank {
+  rank: number;
+  solvedCount: number;
+  /** The viewer turned off "In der Bestenliste erscheinen". */
+  hidden: boolean;
+  /** The player one place up, or null on place 1. */
+  next: { rank: number; username: string; solvedCount: number } | null;
+}
+
+/** `GET /rankings?period=`: top 10 per type, plus `me` for logged-in viewers. */
+export type Rankings = Record<PuzzleType, RankingEntry[]> & {
+  period: RankingPeriod;
+  /** null for guests; per type null without solves in the period. */
+  me: Record<PuzzleType, OwnRank | null> | null;
+};

@@ -305,8 +305,33 @@
     }
   },
   "leaderboard": {
-    "top10": "Top 10 Spieler",
-    "solved": "gelöst"
+    "intro": "Wer hat die meisten Rätsel gelöst?",
+    "typeLabel": "Rätselart",
+    "periodLabel": "Zeitraum",
+    "period": { "all": "Gesamt", "month": "Diesen Monat", "week": "Diese Woche" },
+    "periodHint": { "all": "Seit Beginn.", "month": "In diesem Monat.", "week": "Seit Montag." },
+    "topTitle": "Top 10 · {type}",
+    "col": { "rank": "Platz", "player": "Spieler", "trend": "Trend", "solved": "Gelöst" },
+    "trendNew": "neu",
+    "trendUp": "{n} Plätze hoch seit letzter Woche | {n} Platz hoch seit letzter Woche | {n} Plätze hoch seit letzter Woche",
+    "trendDown": "{n} Plätze runter seit letzter Woche | {n} Platz runter seit letzter Woche | {n} Plätze runter seit letzter Woche",
+    "trendSame": "Unverändert seit letzter Woche",
+    "trendNewHint": "Neu in den Top 10 seit letzter Woche",
+    "empty": "In diesem Zeitraum hat noch niemand eins gelöst.",
+    "me": {
+      "title": "Dein Platz · {type}",
+      "solved": "{n} gelöst",
+      "toNext": "Noch {n} Rätsel bis Platz {rank} ({name})",
+      "first": "Du bist auf Platz 1 – stark!",
+      "none": "Du hast noch keine {type} gelöst.",
+      "nonePeriod": "In diesem Zeitraum hast du noch keine {type} gelöst.",
+      "hidden": "Du bist in der Bestenliste ausgeblendet – nur du siehst deinen Platz.",
+      "play": "Nächstes Rätsel lösen",
+      "login": "Melde dich an, um deinen eigenen Platz zu sehen."
+    },
+    "others": "Alle Rätselarten",
+    "privacy": "Gezählt werden gelöste Rätsel. Du willst nicht auftauchen? In den {link} kannst du dich ausblenden – deinen Platz siehst du trotzdem.",
+    "privacyLink": "Einstellungen"
   },
   "puzzle": {
     "loginToRate": "Bitte loggen Sie sich ein, um das Rätsel zu bewerten.",

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+  <rect width="50" height="50" fill="#fff"/>
+  <!-- branch -->
+  <path d="M0 30 Q25 28 50 33" stroke="#1F2937" stroke-width="3" fill="none"/>
+  <path d="M42 31.5 q4 -5 7 -6" stroke="#1F2937" stroke-width="1.4" fill="none"/>
+  <!-- tail -->
+  <polygon points="28,29 32,29 42,48.5 38,49.5" fill="#2563EB"/>
+  <polygon points="24.5,29 29,29 35,49.5 30.5,49.5" fill="#DC2626"/>
+  <!-- body and head -->
+  <path d="M22 11 C13 13 13 26 19 31 L28 31 C32 24 31 13 22 11 Z" fill="#DC2626"/>
+  <circle cx="21" cy="12" r="6.3" fill="#DC2626"/>
+  <ellipse cx="17.6" cy="12" rx="3" ry="3.6" fill="#fff"/>
+  <circle cx="18.3" cy="11.6" r="1.2" fill="#1F2937"/>
+  <!-- beak -->
+  <path d="M15 8.5 C10 8.5 8.5 14 10.5 17.5 C11.5 15.5 13 14.5 15.5 15 Z" fill="#1F2937"/>
+  <!-- wing: yellow band, blue feathers -->
+  <path d="M23.5 15.5 C33 17 35 28 30.5 37 C27 32 24 26 23.5 15.5 Z" fill="#2563EB"/>
+  <path d="M23.5 15.5 C29 16 32 19 32.5 23.5 L24.4 22 Z" fill="#FACC15"/>
+  <path d="M26 26 L32 27 M27.5 31 L31 32" stroke="#DC2626" stroke-width="1"/>
+  <!-- feet -->
+  <rect x="19.5" y="29.5" width="1.5" height="2" fill="#1F2937"/><rect x="23" y="29.5" width="1.5" height="2" fill="#1F2937"/>
+</svg>

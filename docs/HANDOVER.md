@@ -183,7 +183,7 @@ All variables are documented in [`.env.example`](../.env.example). The important
 | Linelog (number paths, Link-a-Pix style) | `linelog` | same, plus `information` (the numbers shown) | Coloured grid must equal `solution` |
 | Logical (logic grid / zebra puzzle) | `logical` | `description`, `question`, `clues`, `attributes`, `solution` (table, first column = row label), `image` | Table must equal `solution` |
 
-Seed data: 241 nonograms, 85 linelogs, 54 logicals.
+Seed data: 241 nonograms, 85 linelogs, 64 logicals, plus 39 big motif puzzles in `seed/motifPuzzles.json`: 14 nonograms (50x50 to 60x40) and 25 linelogs (20x20 to 30x30), drawn as SVG in `seed/motifs/` (list in `manifest.json`). `npm run generate:puzzles -w backend` rebuilds them with `scripts/imageToPuzzle.mjs`, the picture-to-puzzle step. It renders each image in headless Chromium, turns it into a grid (by palette or by the editor's colour clustering), makes it unique with the solvers and runs the save check; `--preview <file.html>` shows image, grid and result side by side. It also takes PNG/JPG, so open-licence images can be added to a manifest (note the licence there). `npm run seed` and `e2e/server.js --with-seed` load the motif puzzles after the others.
 
 **One model for all types.** Every puzzle is a row of `Puzzles`: common columns (`type`, `name`, `difficulty`, `date`, `author`, `UserId`, `legacyId`) plus a `data` JSON with the fields above. `PuzzleRatings` (one per user and puzzle), `PuzzleSolves` (verified solves, one per user and puzzle) and `Comments.PuzzleId` refer to it. `legacyId` is the puzzle's ID in the old per-type table, so old links such as `/nonogramSolve/12` still redirect to `/puzzle/<id>`.
 

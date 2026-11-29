@@ -52,6 +52,14 @@ async function fixtures () {
       await Puzzle.create({ ...toPuzzleRow('linelog', row, null), UserId: null });
     }
     await creatorDemo();
+    // The big motif puzzles (backend/seed/motifs/, npm run generate:puzzles)
+    // last, so the IDs above stay as they were.
+    const motifPuzzles = require('../backend/seed/motifPuzzles.json');
+    for (const type of ['nonogram', 'linelog']) {
+      for (const row of motifPuzzles[type]) {
+        await Puzzle.create({ ...toPuzzleRow(type, row, null), UserId: null });
+      }
+    }
   }
 }
 

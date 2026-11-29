@@ -32,8 +32,10 @@ const logicals = require('./logicals.json')
   .map(l => (formalize(l.name, l) || { data: l }).data)
   .map(l => (logicalTranslations[l.name] ? { ...l, translations: { en: logicalTranslations[l.name] } } : l));
 const { backfillNames } = require('../migrations/20261121-04-logical-translations');
-const nonograms = require('./nonograms.json');
-const linelogs = require('./linelogs.json');
+// Followed by the big motif puzzles drawn in seed/motifs/ (npm run generate:puzzles).
+const motifPuzzles = require('./motifPuzzles.json');
+const nonograms = [...require('./nonograms.json'), ...motifPuzzles.nonogram];
+const linelogs = [...require('./linelogs.json'), ...motifPuzzles.linelog];
 const users = require('./users.json');
 const logicalRatings = require('./logicalRatings.json');
 const nonogramRatings = require('./nonogramRatings.json');

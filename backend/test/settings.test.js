@@ -160,6 +160,65 @@ describe('PATCH /users/:id', () => {
     assert.equal((await ids()).includes(fritz.user.id), false);
     const home = await api().get('/api/home');
     assert.equal(home.body.topPlayers.some(p => p.id === fritz.user.id), false);
+    // Fritz still sees his own place.
+    const own = await api().get('/api/rankings').set('Authorization', fritz.auth);
+    assert.equal(own.body.me.nonogram.hidden, true);
+    assert.ok(own.body.me.nonogram.rank >= 1);
+  });
+});
+
+describe('Bestenliste: period, trend and own place', () => {
+  let anna, bert, cleo;
+  const puzzles = [];
+  const DAY = 86400000;
+  const solve = async (user, index, daysAgo) => {
+    const row = await PuzzleSolve.create({ UserId: user.user.id, PuzzleId: puzzles[index].id });
+    const at = new Date(Date.now() - daysAgo * DAY);
+    await sequelize.query('UPDATE PuzzleSolves SET createdAt = ? WHERE id = ?', { replacements: [at, row.id] });
+  };
+
+  before(async () => {
+    for (let i = 0; i < 4; i++) {
+      puzzles.push(await Puzzle.create({
+        type: 'linelog', name: `Rank ${i}`, difficulty: 1, data: { width: 2, height: 2, solution: [] }
+      }));
+    }
+    [anna, bert, cleo] = [await register('anna'), await register('bert'), await register('cleo')];
+    // A week ago Anna led with 2; since then Bert solved 3 new ones.
+    await solve(anna, 0, 30); await solve(anna, 1, 20);
+    await solve(bert, 0, 10);
+    await solve(bert, 1, 0); await solve(bert, 2, 0); await solve(bert, 3, 0);
+    await solve(cleo, 0, 40);
+  });
+
+  const linelog = (body, user) => body.linelog.find(e => e.id === user.user.id);
+
+  test('trend counts places gained since a week ago', async () => {
+    const res = await api().get('/api/rankings');
+    assert.equal(linelog(res.body, bert).trend, 1);
+    assert.equal(linelog(res.body, anna).trend, -1);
+    assert.equal(linelog(res.body, cleo).trend, 0);
+  });
+
+  test('period=week only counts this week\'s solves and has no trend', async () => {
+    const res = await api().get('/api/rankings?period=week');
+    assert.equal(res.body.period, 'week');
+    assert.equal(linelog(res.body, bert).solvedCount, 3);
+    assert.equal(linelog(res.body, cleo), undefined);
+    assert.equal('trend' in linelog(res.body, bert), false);
+    const bad = await api().get('/api/rankings?period=year');
+    assert.equal(bad.body.period, 'all');
+  });
+
+  test('me gives the viewer\'s place and the player one place up', async () => {
+    const res = await api().get('/api/rankings').set('Authorization', anna.auth);
+    const me = res.body.me.linelog;
+    const list = res.body.linelog;
+    assert.equal(me.rank, list.findIndex(e => e.id === anna.user.id) + 1);
+    assert.equal(me.solvedCount, 2);
+    assert.equal(me.hidden, false);
+    assert.deepEqual(me.next, { rank: me.rank - 1, username: list[me.rank - 2].username, solvedCount: list[me.rank - 2].solvedCount });
+    assert.equal(res.body.me.logical, null);
   });
 });
 

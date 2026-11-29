@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+  <rect width="50" height="50" fill="#fff"/>
+  <!-- sun -->
+  <circle cx="42" cy="8" r="3.5" fill="#000"/>
+  <path d="M42 1.5 v1.5 M42 13 v1.5 M35.5 8 h1.5 M47 8 h1.5 M37.3 3.3 l1.1 1.1 M45.6 11.6 l1.1 1.1 M46.7 3.3 l-1.1 1.1 M38.4 11.6 l-1.1 1.1" stroke="#000" stroke-width="1"/>
+  <!-- body, legs, tail -->
+  <ellipse cx="30" cy="28" rx="14" ry="10" fill="#000"/>
+  <rect x="19" y="32" width="5" height="13" fill="#000"/>
+  <rect x="26" y="34" width="4.5" height="11" fill="#000"/>
+  <rect x="34" y="34" width="4.5" height="11" fill="#000"/>
+  <rect x="39.5" y="32" width="4.5" height="13" fill="#000"/>
+  <path d="M43.5 25 Q47 28 47 33" stroke="#000" stroke-width="1" fill="none"/>
+  <path d="M46 33 l1 2.5 l1 -2.5 Z" fill="#000"/>
+  <!-- head, raised trunk -->
+  <circle cx="16" cy="22" r="8" fill="#000"/>
+  <path d="M10.5 25 C6 23 3.5 18 5 13 C5.5 11 7.5 10.5 8 12.5" stroke="#000" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <!-- ear outline, eye, tusk -->
+  <ellipse cx="21" cy="23" rx="4.5" ry="6.5" fill="#fff"/>
+  <ellipse cx="21" cy="23" rx="3" ry="5" fill="#000"/>
+  <circle cx="13.5" cy="19.5" r="1.2" fill="#fff"/>
+  <path d="M12.5 27.5 Q11 30.5 8 30" stroke="#fff" stroke-width="1.2" fill="none"/>
+  <!-- grass -->
+  <rect x="0" y="45" width="50" height="1.5" fill="#000"/>
+  <path d="M2 45 l1 -3 l1 3 M8 45 l1 -2.5 l1 2.5 M14 45 l1 -3 l1 3 M47 45 l1 -3 l1 3" stroke="#000" stroke-width="1" fill="none"/>
+</svg>

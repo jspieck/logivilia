@@ -305,8 +305,33 @@
     }
   },
   "leaderboard": {
-    "top10": "Top 10 players",
-    "solved": "solved"
+    "intro": "Who has solved the most puzzles?",
+    "typeLabel": "Puzzle type",
+    "periodLabel": "Period",
+    "period": { "all": "All time", "month": "This month", "week": "This week" },
+    "periodHint": { "all": "Since the start.", "month": "This month.", "week": "Since Monday." },
+    "topTitle": "Top 10 · {type}",
+    "col": { "rank": "Rank", "player": "Player", "trend": "Trend", "solved": "Solved" },
+    "trendNew": "new",
+    "trendUp": "Up {n} places since last week | Up {n} place since last week | Up {n} places since last week",
+    "trendDown": "Down {n} places since last week | Down {n} place since last week | Down {n} places since last week",
+    "trendSame": "Unchanged since last week",
+    "trendNewHint": "New in the top 10 since last week",
+    "empty": "Nobody has solved one in this period yet.",
+    "me": {
+      "title": "Your rank · {type}",
+      "solved": "{n} solved",
+      "toNext": "{n} more puzzles to rank {rank} ({name})",
+      "first": "You are number 1 – well done!",
+      "none": "You haven't solved any {type} yet.",
+      "nonePeriod": "You haven't solved any {type} in this period yet.",
+      "hidden": "You are hidden from the leaderboard – only you see your rank.",
+      "play": "Solve the next puzzle",
+      "login": "Log in to see your own rank."
+    },
+    "others": "All puzzle types",
+    "privacy": "Solved puzzles are counted. Don't want to appear? You can hide yourself in the {link} – you will still see your rank.",
+    "privacyLink": "settings"
   },
   "puzzle": {
     "loginToRate": "Please log in to rate this puzzle.",

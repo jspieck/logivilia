@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+  <rect width="50" height="50" fill="#fff"/>
+  <!-- window -->
+  <rect x="5" y="4" width="40" height="36" fill="none" stroke="#000" stroke-width="2"/>
+  <rect x="24.2" y="4" width="1.6" height="36" fill="#000"/>
+  <rect x="5" y="21.2" width="40" height="1.6" fill="#000"/>
+  <circle cx="14" cy="12.5" r="4.5" fill="#000"/>
+  <circle cx="15.8" cy="11.3" r="3.8" fill="#fff"/>
+  <path d="M37 8 v3 M35.5 9.5 h3 M40.5 14 v3 M39 15.5 h3 M33 15 v2" stroke="#000" stroke-width="1"/>
+  <!-- sill -->
+  <rect x="1" y="40" width="48" height="3.2" fill="#000"/>
+  <!-- plant -->
+  <polygon points="8,40 16,40 15,34.5 9,34.5" fill="#000"/>
+  <path d="M12 34.5 Q9 30 7.5 27 M12 34.5 Q12 29 12.5 25.5 M12 34.5 Q15 30 17.5 28" stroke="#000" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <!-- cat from behind -->
+  <ellipse cx="31" cy="33" rx="7" ry="7.5" fill="#000"/>
+  <circle cx="31" cy="23" r="5" fill="#000"/>
+  <polygon points="26.3,22 26.5,15 30,19" fill="#000"/>
+  <polygon points="35.7,22 35.5,15 32,19" fill="#000"/>
+  <path d="M37 38.5 Q43 40.5 42 45.5 Q41 49 38 48" stroke="#000" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>

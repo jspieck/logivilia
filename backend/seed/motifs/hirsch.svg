@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+  <rect width="50" height="50" fill="#fff"/>
+  <!-- moon ring -->
+  <circle cx="27" cy="19" r="14" fill="none" stroke="#000" stroke-width="1.5"/>
+  <!-- pines -->
+  <g id="p" fill="#000">
+    <polygon points="4,18 -1,28 9,28"/><polygon points="4,23 -2,35 10,35"/><polygon points="4,29 -3,42 11,42"/>
+    <rect x="3" y="42" width="2" height="3"/>
+  </g>
+  <use href="#p" transform="translate(42 4)"/>
+  <!-- stag -->
+  <ellipse cx="28" cy="31" rx="9" ry="4.8" fill="#000"/>
+  <polygon points="19,31.5 23,28 21,19.5 17,21" fill="#000"/>
+  <ellipse cx="17.5" cy="20" rx="3.2" ry="2.1" transform="rotate(-20 17.5 20)" fill="#000"/>
+  <polygon points="15.5,19.5 11.5,22.5 13,23.5 17,22" fill="#000"/>
+  <path d="M18 18 L16 11 L13 7 M16 11 L18.5 7.5 M17 14.5 L13.5 13 M19.5 18 L22.5 12 L22.5 6.5 M22.5 12 L25.5 9.5 M21.2 15 L24.5 14" stroke="#000" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <path d="M21.5 34 L21 43 M24 35 L24.5 43 M32 35 L32.5 43 M35 34 L36 43" stroke="#000" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M36.5 29 L38.5 28" stroke="#000" stroke-width="1.2"/>
+  <!-- rocky ground -->
+  <path d="M0 50 L0 45 L9 43 L18 44 L28 42.5 L38 44 L50 43 L50 50 Z" fill="#000"/>
+</svg>

@@ -363,8 +363,10 @@ describe('solving', () => {
     const res = await api().get('/api/rankings');
     assert.equal(res.status, 200);
     for (const type of ['nonogram', 'linelog', 'logical']) {
-      assert.deepEqual(res.body[type], [{ id: alice.user.id, username: 'alice', avatar: null, solvedCount: 1 }], type);
+      assert.deepEqual(res.body[type], [{ id: alice.user.id, username: 'alice', avatar: null, solvedCount: 1, trend: null }], type);
     }
+    assert.equal(res.body.period, 'all');
+    assert.equal(res.body.me, null);
   });
 
   test('solving an unknown puzzle gives 404', async () => {
