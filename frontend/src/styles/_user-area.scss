@@ -15,6 +15,14 @@
 
   a { color: $ua-purple; }
   a:hover { color: var(--lv-heading, #262664); }
+
+  // On phones App.vue's .bodyContainer leaves 8px on each side; the
+  // coloured profile header should reach the screen edges.
+  @media (max-width: 768px) {
+    flex-shrink: 0;
+    width: calc(100% + 16px);
+    margin: 0 -8px;
+  }
 }
 
 .ua-container {

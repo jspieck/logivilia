@@ -1,9 +1,5 @@
 <template>
   <div ref="root" class="board" :class="{ 'is-solved': solved, expanded }">
-    <div v-if="!solved" class="notification is-warning beta" role="note">
-      {{ t('linelog.beta') }}
-    </div>
-
     <div v-if="!solved" class="toolbar">
       <div class="tool-group">
         <button class="tool" :title="t('nonogram.undo')" :disabled="!history.canUndo.value" @click="undo">
@@ -588,12 +584,6 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 @import '../engine/board.scss';
-
-.beta {
-  margin-bottom: 12px;
-  padding: 8px 12px;
-  font-size: 14px;
-}
 
 .pairs {
   display: inline-flex;

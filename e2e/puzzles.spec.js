@@ -75,10 +75,10 @@ test('overview filters live in the URL, and "next" follows them', async ({ page 
   const rows = page.locator('tbody tr');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('E2E Nonogramm Gross');
-  await expect(page.getByLabel('Schwierigkeit')).toHaveValue('3');
+  await expect(page.getByRole('combobox', { name: 'Schwierigkeit' })).toHaveValue('3');
 
   // Changing a filter updates the URL; puzzle links carry filters and sort.
-  await page.getByLabel('Schwierigkeit').selectOption('');
+  await page.getByRole('combobox', { name: 'Schwierigkeit' }).selectOption('');
   await expect(page).toHaveURL(/\/nonogram-overview\?sort=name&order=desc$/);
   await expect(page.getByRole('link', { name: 'E2E Nonogramm', exact: true }))
     .toHaveAttribute('href', '/puzzle/1?sort=name&order=desc');

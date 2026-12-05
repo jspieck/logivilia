@@ -1,8 +1,50 @@
 <template>
   <div class="overviewPage">
-    <h2 class="tableTitle">{{ title }}</h2>
+    <h2 ref="titleEl" class="tableTitle">{{ title }}</h2>
 
-    <div class="overview-filters" role="group" :aria-label="t('overview.filters')">
+    <!-- Phone / tablet: search, then a Filter and a Sort button that open
+         bottom sheets, then the active filters as removable chips. -->
+    <div v-if="isCompact" class="compact-bar">
+      <input
+        v-model="search"
+        type="search"
+        class="autocomplete-input overview-search"
+        :placeholder="t('overview.search')"
+        :aria-label="t('overview.search')"
+        spellcheck="false"
+      >
+      <div class="compact-buttons">
+        <button type="button" class="bar-button" aria-haspopup="dialog" @click="openSheet(filterSheet)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          {{ t('overview.filters') }}
+          <span v-if="chips.length" class="badge">
+            {{ chips.length }}<span class="is-sr-only">{{ t('overview.activeFilters') }}</span>
+          </span>
+        </button>
+        <button type="button" class="bar-button sort-button" aria-haspopup="dialog" @click="openSheet(sortSheet)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" /></svg>
+          <span class="is-sr-only">{{ t('overview.sortBy') }}:</span>
+          <span class="sort-label">{{ sortLabel }}</span>
+        </button>
+      </div>
+      <div v-if="chips.length" class="chips">
+        <button
+          v-for="chip in chips"
+          :key="chip.key"
+          type="button"
+          class="chip"
+          :aria-label="t('overview.removeFilter', { name: chip.label })"
+          @click="clearFilter(chip.key)"
+        >
+          {{ chip.label }}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <button type="button" class="chip-reset" @click="resetFilters">{{ t('overview.resetAll') }}</button>
+      </div>
+      <p class="result-count" aria-live="polite">{{ loading && !total ? t('overview.loading') : t('overview.count', { n: total }, total) }}</p>
+    </div>
+
+    <div v-else class="overview-filters" role="group" :aria-label="t('overview.filters')">
       <input
         v-model="search"
         type="search"
@@ -57,7 +99,8 @@
       v-model:current-page="currentPage"
       :default-sort="tableSort"
       :data="rows"
-      paginated
+      :paginated="!isCompact"
+      :mobile-breakpoint="COMPACT_WIDTH"
       backend-pagination
       backend-sorting
       :total="total"
@@ -76,9 +119,10 @@
         <div class="name-cell">
           <div class="name-line">
             <router-link :to="{ path: `/puzzle/${props.row.id}`, query: linkQuery }" class="navLink">{{ localName(props.row, locale) }}</router-link>
-            <span class="mobile-only status">
-              <span v-if="props.row.solved" class="tag is-success">{{ t('overview.solved') }}</span>
-              <span v-else class="tag is-danger is-light">{{ t('overview.unsolved') }}</span>
+            <!-- On a card only solved puzzles are marked. -->
+            <span v-if="props.row.solved" class="mobile-only solved-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
+              {{ t('overview.solved') }}
             </span>
           </div>
           <div class="mobile-only name-meta">
@@ -162,6 +206,110 @@
         </div>
       </template>
     </o-table>
+
+    <!-- Phone / tablet paging: ‹ Seite [n] von m ›, then range and page size. -->
+    <nav v-if="isCompact && total" class="compact-pager" :aria-label="t('table.pages')">
+      <div class="pager-row">
+        <button
+          type="button"
+          class="pager-step"
+          :disabled="currentPage <= 1"
+          :aria-label="t('table.previous')"
+          @click="goToPage(currentPage - 1)"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+        </button>
+        <label class="pager-page">
+          <span>{{ t('table.page') }}</span>
+          <select :value="currentPage" @change="goToPage(Number($event.target.value))" :aria-label="t('table.choosePage')">
+            <option v-for="n in pageCount" :key="n" :value="n">{{ n }}</option>
+          </select>
+          <span class="pager-of">{{ t('table.of', { n: pageCount }) }}</span>
+        </label>
+        <button
+          type="button"
+          class="pager-step is-next"
+          :disabled="currentPage >= pageCount"
+          :aria-label="t('table.next')"
+          @click="goToPage(currentPage + 1)"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+        </button>
+      </div>
+      <div class="pager-info">
+        <span class="range">{{ t('table.range', range) }}</span>
+        <label class="control">
+          {{ t('table.perPage') }}
+          <select v-model.number="perPage">
+            <option v-for="n in PAGE_SIZES" :key="n" :value="n">{{ n }}</option>
+          </select>
+        </label>
+      </div>
+    </nav>
+
+    <!-- Bottom sheets (native <dialog>: focus stays inside, Esc closes). -->
+    <dialog v-if="isCompact" ref="filterSheet" class="sheet" :aria-label="t('overview.filters')" @click="onSheetClick">
+      <div class="sheet-body">
+        <header class="sheet-head">
+          <h2>{{ t('overview.filters') }}</h2>
+          <button type="button" class="sheet-close" :aria-label="t('overview.close')" @click="closeSheet(filterSheet)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div class="sheet-scroll">
+          <fieldset v-for="group in filterGroups" :key="group.key" class="seg-group">
+            <legend>{{ group.label }}</legend>
+            <div class="seg" :style="{ '--cols': group.cols }">
+              <button
+                v-for="opt in group.options"
+                :key="String(opt.value)"
+                type="button"
+                class="seg-opt"
+                :class="{ on: filters[group.key] === opt.value }"
+                :aria-pressed="filters[group.key] === opt.value"
+                @click="filters[group.key] = opt.value"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </fieldset>
+          <label class="sheet-field">
+            <span class="seg-legend">{{ t('overview.author') }}</span>
+            <input v-model="filters.author" type="search" spellcheck="false">
+          </label>
+          <label v-if="isUserLoggedIn" class="sheet-switch">
+            {{ t('overview.unsolvedOnly') }}
+            <input v-model="filters.unsolved" type="checkbox" role="switch">
+          </label>
+        </div>
+        <footer class="sheet-foot">
+          <button type="button" class="sheet-secondary" :disabled="!hasFilters" @click="resetFilters">{{ t('overview.resetShort') }}</button>
+          <button type="button" class="sheet-primary" @click="closeSheet(filterSheet)">
+            {{ loading ? t('overview.loading') : t('overview.showResults', { n: total }, total) }}
+          </button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog v-if="isCompact" ref="sortSheet" class="sheet" :aria-label="t('overview.sortBy')" @click="onSheetClick">
+      <div class="sheet-body">
+        <header class="sheet-head">
+          <h2>{{ t('overview.sortBy') }}</h2>
+          <button type="button" class="sheet-close" :aria-label="t('overview.close')" @click="closeSheet(sortSheet)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <div class="sheet-scroll sort-list" role="radiogroup" :aria-label="t('overview.sortBy')">
+          <template v-for="(group, i) in sortGroups" :key="i">
+            <p v-if="group.label" class="sort-group">{{ group.label }}</p>
+            <label v-for="opt in group.options" :key="opt.id" class="sort-row" :class="{ on: opt.id === currentPreset }">
+              <span>{{ opt.label }}</span>
+              <input type="radio" :name="`sort-${type}`" :checked="opt.id === currentPreset" @change="pickSort(opt)">
+            </label>
+          </template>
+        </div>
+      </div>
+    </dialog>
   </div>
 </template>
 
@@ -176,7 +324,7 @@
 // so a list can be shared and Back returns to it. Puzzle links carry the
 // filters, so "next puzzle" on the puzzle page continues in this list.
 
-import { ref, reactive, computed, watch, onActivated, onDeactivated } from 'vue'
+import { ref, reactive, computed, watch, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { localName } from '@/puzzles/puzzleName'
@@ -185,7 +333,7 @@ import { useMainStore } from '@/store/store'
 import { settingsOf } from '@/settings/account'
 import { usePuzzleList } from '@/puzzles/usePuzzleList'
 import {
-  SIZES, COLORS, emptyFilters, readListQuery, toRouteQuery, toApiParams, sameQuery
+  SIZES, COLORS, DIFFICULTIES, RATINGS, emptyFilters, readListQuery, toRouteQuery, toApiParams, sameQuery
 } from '@/puzzles/listQuery'
 
 const props = defineProps({
@@ -281,6 +429,135 @@ function onSort (column, direction) {
   currentPage.value = 1
 }
 
+// --- Phone / tablet ----------------------------------------------------------
+// Below this width Oruga shows cards, and the page swaps the filter row for
+// a Filter and a Sort button (bottom sheets) and Oruga's page buttons for
+// its own "‹ Seite n von m ›" row.
+const COMPACT_WIDTH = '1023px'
+const compactQuery = typeof window !== 'undefined' && window.matchMedia
+  ? window.matchMedia(`(max-width: ${COMPACT_WIDTH})`)
+  : null
+const isCompact = ref(Boolean(compactQuery?.matches))
+const onCompactChange = (e) => { isCompact.value = e.matches }
+compactQuery?.addEventListener('change', onCompactChange)
+
+const filterSheet = ref(null)
+const sortSheet = ref(null)
+
+function openSheet (sheet) {
+  if (sheet && !sheet.open) sheet.showModal()
+}
+function closeSheet (sheet) {
+  if (sheet?.open) sheet.close()
+}
+// A tap on the dimmed backdrop (the <dialog> itself, outside its body).
+function onSheetClick (event) {
+  if (event.target === event.currentTarget) closeSheet(event.currentTarget)
+}
+// Sheets must not stay open on a wider screen or another page.
+watch(isCompact, (compact) => {
+  if (!compact) { closeSheet(filterSheet.value); closeSheet(sortSheet.value) }
+})
+onDeactivated(() => { closeSheet(filterSheet.value); closeSheet(sortSheet.value) })
+onBeforeUnmount(() => compactQuery?.removeEventListener('change', onCompactChange))
+
+const anyOption = () => ({ value: '', label: t('overview.any') })
+const filterGroups = computed(() => [
+  ...(props.showSize
+    ? [
+        { key: 'size', label: t('overview.size'), cols: 3, options: [anyOption(), ...SIZES.map(s => ({ value: s.value, label: s.label }))] },
+        { key: 'colors', label: t('overview.colors'), cols: 5, options: [anyOption(), ...COLORS.map(c => ({ value: c, label: c === 4 ? '4+' : String(c) }))] }
+      ]
+    : []),
+  { key: 'difficulty', label: t('overview.difficulty'), cols: 6, options: [anyOption(), ...DIFFICULTIES.map(d => ({ value: d, label: String(d) }))] },
+  { key: 'rating', label: t('overview.rating'), cols: 4, options: [anyOption(), ...RATINGS.map(r => ({ value: r, label: t('overview.atLeastStarsShort', { n: r }) }))] }
+])
+
+// The active filters (those that differ from the default) as chips.
+const chips = computed(() => {
+  const defaults = emptyFilters(listOpts())
+  const list = []
+  if (filters.size !== defaults.size) {
+    const size = SIZES.find(s => s.value === filters.size)
+    list.push({ key: 'size', label: `${t('overview.size')} ${size ? size.label : filters.size}` })
+  }
+  if (filters.colors !== defaults.colors) list.push({ key: 'colors', label: `${t('overview.colors')} ${filters.colors === 4 ? '4+' : filters.colors}` })
+  if (filters.difficulty !== defaults.difficulty) list.push({ key: 'difficulty', label: `${t('overview.difficulty')} ${filters.difficulty}` })
+  if (filters.rating !== defaults.rating) list.push({ key: 'rating', label: t('overview.atLeastStars', { n: filters.rating }) })
+  if (debounced.author) list.push({ key: 'author', label: `${t('overview.author')}: ${debounced.author}` })
+  if (isUserLoggedIn.value && filters.unsolved !== defaults.unsolved) {
+    list.push({ key: 'unsolved', label: filters.unsolved ? t('overview.unsolvedOnly') : t('overview.withSolved') })
+  }
+  return list
+})
+
+function clearFilter (key) {
+  filters[key] = emptyFilters(listOpts())[key]
+}
+
+// Sorting on a phone: plain choices instead of column + direction.
+const sortGroups = computed(() => {
+  const o = (field, order, label) => ({ id: `${field || ''}:${order}`, field, order, label })
+  return [
+    { label: '', options: [o(null, 'asc', t('overview.sorts.default'))] },
+    { label: t('overview.date'), options: [o('date', 'desc', t('overview.sorts.newest')), o('date', 'asc', t('overview.sorts.oldest'))] },
+    { label: t('overview.name'), options: [o('name', 'asc', t('overview.sorts.nameAsc')), o('name', 'desc', t('overview.sorts.nameDesc'))] },
+    { label: t('overview.difficulty'), options: [o('difficulty', 'asc', t('overview.sorts.easiest')), o('difficulty', 'desc', t('overview.sorts.hardest'))] },
+    ...(props.showSize
+      ? [{
+          label: t('overview.sortGroups.size'),
+          options: [
+            o('width', 'asc', t('overview.sorts.smallest')),
+            o('width', 'desc', t('overview.sorts.largest')),
+            o('numColor', 'asc', t('overview.sorts.fewestColors')),
+            o('numColor', 'desc', t('overview.sorts.mostColors'))
+          ]
+        }]
+      : []),
+    {
+      label: t('overview.sortGroups.other'),
+      options: [
+        o('avgRating', 'desc', t('overview.sorts.bestRated')),
+        ...(isUserLoggedIn.value ? [o('solved', 'asc', t('overview.sorts.unsolvedFirst'))] : [])
+      ]
+    }
+  ]
+})
+
+const currentPreset = computed(() => (sort.value.field ? `${sort.value.field}:${sort.value.order}` : ':asc'))
+
+// The sort button's text; a sort set on the desktop table (e.g. by height)
+// that has no preset reads "Höhe ↑".
+const COLUMN_LABELS = { width: 'width', height: 'height', numColor: 'colors', avgRating: 'rating', solved: 'status' }
+const sortLabel = computed(() => {
+  for (const group of sortGroups.value) {
+    const hit = group.options.find(opt => opt.id === currentPreset.value)
+    if (hit) return hit.label
+  }
+  const field = sort.value.field
+  return `${t(`overview.${COLUMN_LABELS[field] || field}`)} ${sort.value.order === 'desc' ? '↓' : '↑'}`
+})
+
+// The pager sits below the list: after a page change, show the new page
+// from its top (the title, so search and filters are in view too).
+const titleEl = ref(null)
+function goToPage (page) {
+  currentPage.value = Math.min(Math.max(page, 1), pageCount.value)
+  titleEl.value?.scrollIntoView({ block: 'start' })
+}
+
+function pickSort (opt) {
+  const next = { field: opt.field, order: opt.order }
+  if (next.field !== sort.value.field || next.order !== sort.value.order) {
+    sort.value = next
+    // The table (cards) gets the new sort too, for when the screen widens.
+    tableSort.value = sortArrow(next)
+    tableKey.value++
+    currentPage.value = 1
+  }
+  closeSheet(sortSheet.value)
+}
+
 // Phone view: only the name cell shows; it carries the other columns' data.
 const NAME = { class: 'col-name' }
 const EXTRA = { class: 'col-extra' }
@@ -355,6 +632,7 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
 
 .tableTitle {
   margin: 0 0 14px;
+  scroll-margin-top: 80px; // below the fixed site header
 }
 
 // In the filter row, pushed to the right and as tall as the other boxes.
@@ -471,7 +749,12 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
 }
 
 :deep(.o-table__root--mobile) {
-  // One compact card per puzzle; nothing to open.
+  // The header row is empty on cards (sorting is the Sort button).
+  thead {
+    display: none;
+  }
+
+  // One compact card per puzzle.
   tr {
     margin-bottom: 8px;
     border: 1px solid var(--lv-border, #e5e7eb);
@@ -514,13 +797,37 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
     overflow-wrap: anywhere;
   }
 
-  .status {
-    flex-shrink: 0;
+  // The whole card opens the puzzle.
+  tr {
+    position: relative;
+  }
 
-    .tag {
-      height: 1.7em;
-      font-size: 0.72rem;
-    }
+  .name-line .navLink::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .name-line .navLink:focus-visible {
+    outline: none;
+  }
+
+  tr:has(.navLink:focus-visible) {
+    outline: 2px solid var(--lv-focus, #7957d5);
+    outline-offset: 2px;
+  }
+
+  .solved-badge {
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 11px;
+    background: var(--lv-success-soft, #e3f4ea);
+    color: var(--lv-success-text, #17663a);
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
   // Line 2: difficulty · size + colours · rating · date.
@@ -547,6 +854,10 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
 
   .date {
     margin-left: auto;
+  }
+
+  .name-line .navLink {
+    font-size: 1rem;
   }
 
   // The name cell needs no "Name" label.
@@ -595,42 +906,435 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   }
 }
 
+// Oruga's own sort select for cards; the Sort button replaces it.
+:deep(.o-table__mobile-sort) {
+  display: none;
+}
+
+// --- Phone / tablet: search, Filter / Sort buttons, chips ---------------------
+.compact-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+
+  .overview-search {
+    order: 0;
+    flex: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    font-size: 16px; // no zoom-in on iOS
+  }
+}
+
+// Filter as wide as its text, the sort (longer labels) takes the rest.
+.compact-buttons {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+
+  .bar-button:first-child {
+    padding: 0 16px;
+  }
+}
+
+.bar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--lv-border, #d6d6e3);
+  border-radius: 10px;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-heading, #262664);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+.sort-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #7957d5;
+  color: #ffffff;
+  font-size: 0.75rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--lv-accent-soft, #efeafb);
+  color: var(--lv-accent-text, #4a2fa3);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-reset {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--lv-accent-text, #5b3fc4);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.result-count {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--lv-muted, #5c5c78);
+}
+
+// --- Phone / tablet paging -------------------------------------------------
+.compact-pager {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 0.9rem;
+  color: var(--lv-muted, #5c5c78);
+
+  select {
+    height: 32px;
+    margin: 0;
+    padding: 0 6px;
+    border: 1px solid var(--lv-border, #d6d6e3);
+    border-radius: 6px;
+    background: var(--lv-surface, #ffffff);
+    color: var(--lv-text, #262664);
+    font: inherit;
+  }
+}
+
+.pager-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+}
+
+.pager-step, .pager-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  margin: 0;
+  border: 1px solid var(--lv-border, #d6d6e3);
+  border-radius: 10px;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-heading, #262664);
+}
+
+.pager-step {
+  padding: 0;
+  cursor: pointer;
+
+  &.is-next:not(:disabled) {
+    border-color: #7957d5;
+    background: #7957d5;
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+.pager-page {
+  gap: 6px;
+  font-weight: 600;
+
+  select {
+    font-weight: 600;
+  }
+}
+
+.pager-of {
+  font-weight: 400;
+  color: var(--lv-muted, #5c5c78);
+}
+
+.pager-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  .range {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+}
+
+// --- Bottom sheets -----------------------------------------------------------
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #262664);
+  box-shadow: 0 -8px 30px rgba(20, 20, 50, 0.18);
+
+  &::backdrop {
+    background: rgba(20, 20, 50, 0.45);
+  }
+
+  &[open] {
+    animation: sheet-in 0.18s ease-out;
+  }
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] { animation: none; }
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 20px;
+  border-bottom: 1px solid var(--lv-border-soft, #ececf3);
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--lv-heading, #262664);
+  }
+}
+
+.sheet-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sheet-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.seg-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+  }
+}
+
+.seg-group legend, .seg-legend {
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lv-muted, #5c5c78);
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-opt {
+  height: 40px;
+  padding: 0 4px;
+  border: 1px solid var(--lv-border, #d6d6e3);
+  border-radius: 8px;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #262664);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &.on {
+    border-color: #7957d5;
+    background: #7957d5;
+    color: #ffffff;
+  }
+}
+
+.sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+
+  input {
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--lv-border, #d6d6e3);
+    border-radius: 10px;
+    background: var(--lv-surface, #ffffff);
+    color: var(--lv-text, #262664);
+    font: inherit;
+    font-size: 16px;
+  }
+}
+
+.sheet-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin: 0;
+  font-weight: 600;
+  cursor: pointer;
+
+  input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: #7957d5;
+  }
+}
+
+.sheet-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 10px;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--lv-border-soft, #ececf3);
+
+  button {
+    height: 48px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.sheet-secondary {
+  border: 1px solid var(--lv-border, #d6d6e3);
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #262664);
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.sheet-primary {
+  border: 0;
+  background: #7957d5;
+  color: #ffffff;
+}
+
+.sort-list {
+  gap: 0;
+  padding: 0 0 calc(16px + env(safe-area-inset-bottom));
+}
+
+.sort-group {
+  margin: 0;
+  padding: 14px 20px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lv-muted, #5c5c78);
+}
+
+.sort-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--lv-border-soft, #f0f0f5);
+  cursor: pointer;
+
+  &.on {
+    background: var(--lv-accent-soft, #f6f3fe);
+    color: var(--lv-accent-text, #5b3fc4);
+    font-weight: 600;
+  }
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: #7957d5;
+  }
+}
+
 @media (max-width: 600px) {
   .overviewPage {
-    padding: 20px 4px;
-  }
-
-  .overview-filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-
-    // The search first, over the whole width.
-    .overview-search {
-      order: -1;
-      grid-column: 1 / -1;
-      margin: 0;
-    }
-
-    select, .author-input {
-      width: 100%;
-    }
-  }
-
-  // Page size, range and "go to" above the page buttons instead of pushing
-  // them off the screen.
-  :deep(.o-table__pagination) {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  :deep(.o-table__pagination > *) {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
-  .table-controls {
-    min-width: 0;
-    gap: 8px 12px;
+    padding: 20px 12px;
   }
 }
 </style>

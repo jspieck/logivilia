@@ -102,4 +102,31 @@ const TABS = [
   border-radius: 8px;
   color: var(--lv-heading, #262664) !important;
 }
+
+// Phones: tighter tabs, no scrollbar under them, and a fade on the right
+// that shows there is more to swipe to.
+@media (max-width: 600px) {
+  .tab-bar { position: relative; }
+
+  .tab-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 40px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--lv-surface, #ffffff));
+  }
+
+  .tab-row {
+    gap: 12px;
+    padding-right: 40px;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+
+  .tabs-nav { gap: 0; }
+  .tab { padding: 14px 12px 11px; }
+}
 </style>

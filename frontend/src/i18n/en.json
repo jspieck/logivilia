@@ -139,7 +139,36 @@
     "author": "Author",
     "unsolvedOnly": "Unsolved only",
     "resetFilters": "Reset filters",
-    "failed": "The puzzles could not be loaded."
+    "failed": "The puzzles could not be loaded.",
+    "activeFilters": " active filters",
+    "sortBy": "Sort by",
+    "removeFilter": "Remove filter {name}",
+    "resetAll": "Reset all",
+    "resetShort": "Reset",
+    "count": "No puzzles | 1 puzzle | {n} puzzles",
+    "close": "Close",
+    "atLeastStarsShort": "{n}+ ★",
+    "withSolved": "Including solved",
+    "showResults": "No puzzles found | Show 1 puzzle | Show {n} puzzles",
+    "sortGroups": {
+      "size": "Size & colours",
+      "other": "Other"
+    },
+    "sorts": {
+      "default": "Default",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "nameAsc": "A–Z",
+      "nameDesc": "Z–A",
+      "easiest": "Easiest first",
+      "hardest": "Hardest first",
+      "smallest": "Smallest first",
+      "largest": "Largest first",
+      "fewestColors": "Fewest colours first",
+      "mostColors": "Most colours first",
+      "bestRated": "Best rated first",
+      "unsolvedFirst": "Unsolved first"
+    }
   },
   "table": {
     "perPage": "Per page",
@@ -149,7 +178,10 @@
     "next": "Next page",
     "previous": "Previous page",
     "page": "Page",
-    "current": "Current page"
+    "current": "Current page",
+    "pages": "Pages",
+    "choosePage": "Choose page",
+    "of": "of {n}"
   },
   "comments": {
     "title": "Comments",
@@ -351,7 +383,6 @@
     "allSolved": "You have solved every puzzle of this type!"
   },
   "linelog": {
-    "beta": "This puzzle type is still in testing. Errors may occur.",
     "progress": "{done}/{total} connected",
     "progressTitle": "Connected number pairs",
     "help": "Drag from a number to the same number: the path is as many cells long as the number (both numbers included) · drag back to remove cells · click inside a path to cut it there · right-click deletes a path",
@@ -788,6 +819,8 @@
       "streak": "day streak",
       "solved": "solved",
       "bestRank": "best rank",
+      "streakShort": "days",
+      "bestRankShort": "rank",
       "xpLabel": "Progress to the next level"
     },
     "tabs": {

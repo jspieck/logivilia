@@ -139,7 +139,36 @@
     "author": "Autor",
     "unsolvedOnly": "Nur ungelöste",
     "resetFilters": "Filter zurücksetzen",
-    "failed": "Die Rätsel konnten nicht geladen werden."
+    "failed": "Die Rätsel konnten nicht geladen werden.",
+    "activeFilters": " aktive Filter",
+    "sortBy": "Sortieren nach",
+    "removeFilter": "Filter {name} entfernen",
+    "resetAll": "Alle zurücksetzen",
+    "resetShort": "Zurücksetzen",
+    "count": "Keine Rätsel | 1 Rätsel | {n} Rätsel",
+    "close": "Schließen",
+    "atLeastStarsShort": "ab {n} ★",
+    "withSolved": "Auch gelöste",
+    "showResults": "Keine Rätsel gefunden | 1 Rätsel anzeigen | {n} Rätsel anzeigen",
+    "sortGroups": {
+      "size": "Größe & Farben",
+      "other": "Sonstiges"
+    },
+    "sorts": {
+      "default": "Standard",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "nameAsc": "A–Z",
+      "nameDesc": "Z–A",
+      "easiest": "Leichteste zuerst",
+      "hardest": "Schwerste zuerst",
+      "smallest": "Kleinste zuerst",
+      "largest": "Größte zuerst",
+      "fewestColors": "Wenigste Farben zuerst",
+      "mostColors": "Meiste Farben zuerst",
+      "bestRated": "Beste Bewertung zuerst",
+      "unsolvedFirst": "Ungelöste zuerst"
+    }
   },
   "table": {
     "perPage": "Pro Seite",
@@ -149,7 +178,10 @@
     "next": "Nächste Seite",
     "previous": "Vorherige Seite",
     "page": "Seite",
-    "current": "Aktuelle Seite"
+    "current": "Aktuelle Seite",
+    "pages": "Seiten",
+    "choosePage": "Seite wählen",
+    "of": "von {n}"
   },
   "comments": {
     "title": "Kommentare",
@@ -351,7 +383,6 @@
     "allSolved": "Du hast alle Rätsel dieser Art gelöst!"
   },
   "linelog": {
-    "beta": "Dieser Rätseltyp befindet sich noch in der Testphase. Es kann zu Fehlern kommen.",
     "progress": "{done}/{total} verbunden",
     "progressTitle": "Verbundene Zahlenpaare",
     "help": "Von einer Zahl zur gleichen Zahl ziehen: der Pfad ist so viele Felder lang wie die Zahl (beide Zahlen mitgezählt) · zurückziehen nimmt Felder weg · Klick in einen Pfad kürzt ihn dort · Rechtsklick löscht einen Pfad",
@@ -788,6 +819,8 @@
       "streak": "Tage in Folge",
       "solved": "gelöst",
       "bestRank": "bester Rang",
+      "streakShort": "Tage",
+      "bestRankShort": "Rang",
       "xpLabel": "Fortschritt zum nächsten Level"
     },
     "tabs": {

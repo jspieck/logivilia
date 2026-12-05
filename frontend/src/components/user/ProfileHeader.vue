@@ -1,5 +1,5 @@
 <template>
-  <header class="profile-header" :style="{ '--header-bg': headerBg }">
+  <header class="profile-header" :class="{ 'has-xp': xp }" :style="{ '--header-bg': headerBg }">
     <div class="ua-container header-row">
       <div class="avatar">
         <div class="avatar-circle">
@@ -22,6 +22,7 @@
           <span v-if="user.joined" class="pill">{{ t('userArea.header.memberSince', { date: memberSince }) }}</span>
         </div>
         <div v-if="xp" class="xp-row">
+          <span class="xp-level">{{ t('userArea.header.level', { level }) }}</span>
           <div
             class="xp-track" role="progressbar"
             :aria-label="t('userArea.header.xpLabel')"
@@ -35,16 +36,25 @@
 
       <div class="tiles">
         <div v-if="streak != null" class="stat-tile">
+          <ion-icon name="flame-outline" class="tile-icon is-amber" aria-hidden="true"></ion-icon>
           <div class="tile-value">{{ streak }}</div>
-          <div class="tile-label">{{ t('userArea.header.streak') }}</div>
+          <div class="tile-label">
+            <span class="label-long">{{ t('userArea.header.streak') }}</span>
+            <span class="label-short">{{ t('userArea.header.streakShort') }}</span>
+          </div>
         </div>
         <div class="stat-tile">
+          <ion-icon name="checkmark-outline" class="tile-icon" aria-hidden="true"></ion-icon>
           <div class="tile-value">{{ loading ? '–' : solvedTotal }}</div>
           <div class="tile-label">{{ t('userArea.header.solved') }}</div>
         </div>
         <div v-if="bestRank != null" class="stat-tile">
+          <ion-icon name="trophy-outline" class="tile-icon is-amber" aria-hidden="true"></ion-icon>
           <div class="tile-value">#{{ bestRank }}</div>
-          <div class="tile-label">{{ t('userArea.header.bestRank') }}</div>
+          <div class="tile-label">
+            <span class="label-long">{{ t('userArea.header.bestRank') }}</span>
+            <span class="label-short">{{ t('userArea.header.bestRankShort') }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -228,9 +238,89 @@ const memberSince = computed(() => new Date(props.user.joined)
   .tile-label { font-size: 13px; color: #e4ddfb; margin-top: 4px; }
 }
 
+// Only shown on phones (next to the XP bar there).
+.xp-level, .tile-icon, .label-short { display: none; }
+
+// Phones (design: "Profilkopf mobil · B Schlank"): small avatar next to the
+// name, level badge before the XP bar, the numbers as one line with icons.
+// .identity dissolves so its rows can sit in the header grid.
 @media (max-width: 600px) {
-  .header-row { padding-top: 20px; padding-bottom: 20px; gap: 16px; }
-  .avatar-circle { width: 80px; height: 80px; }
-  .name-row h1 { font-size: 26px; }
+  .header-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 4px;
+    padding-top: 18px;
+    padding-bottom: 14px;
+  }
+
+  .avatar { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  .identity { display: contents; }
+  .name-row, .pills { grid-column: 2; }
+  .name-row { align-self: end; }
+  .pills { align-self: start; }
+  .xp-row, .tiles { grid-column: 1 / -1; }
+
+  .avatar-circle { width: 56px; height: 56px; border-width: 3px; }
+  .level-badge { font-size: 11px; padding: 0 6px; bottom: -8px; }
+  .has-xp .level-badge { display: none; }
+
+  .name-row {
+    gap: 0 8px;
+
+    h1 { font-size: 22px; line-height: 1.15; min-height: 0; }
+    .header-sub { font-size: 14px; }
+  }
+
+  // The details as one line of text: "Hamburg · 34 Jahre · Mitglied seit …"
+  .pills { gap: 0; font-size: 14px; color: #cfc4f7; }
+  .pill {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+
+    & + .pill::before { content: '·'; margin: 0 6px; }
+  }
+
+  .xp-row { max-width: none; margin-top: 12px; gap: 10px; }
+  .xp-track { height: 8px; }
+  .xp-level {
+    display: inline-block;
+    flex-shrink: 0;
+    background: #f2b544;
+    color: #262664;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  .tiles {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .stat-tile {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    padding: 0;
+    min-width: 0;
+    border-radius: 0;
+    font-size: 15px;
+
+    .tile-value { font-size: 15px; line-height: inherit; }
+    .tile-label { font-size: 15px; margin-top: 0; white-space: nowrap; }
+  }
+
+  .tile-icon { display: inline-block; flex-shrink: 0; font-size: 17px; color: #a48ced; }
+  .tile-icon.is-amber { color: #f2b544; }
+  .label-long { display: none; }
+  .label-short { display: inline; }
 }
 </style>
