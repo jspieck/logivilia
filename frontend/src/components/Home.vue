@@ -46,6 +46,16 @@
         <span>{{ difficultyLabel(daily.difficulty) }}</span>
         <span v-if="daily.solvedLast24h">{{ t('home.solvedLast24h', { count: daily.solvedLast24h }) }}</span>
       </div>
+      <!-- Today's fastest solvers (full board on the puzzle page) -->
+      <div v-if="daily.leaders && daily.leaders.length" class="daily-leaders" data-testid="daily-leaders">
+        <span class="leaders-label"><ion-icon name="stopwatch-outline" aria-hidden="true"></ion-icon> {{ t('home.fastestToday') }}</span>
+        <ol>
+          <li v-for="leader in daily.leaders" :key="leader.id">
+            <span class="leader-rank">{{ leader.rank }}.</span> {{ leader.username }}
+            <span class="leader-time">{{ formatTime(leader.seconds) }}</span>
+          </li>
+        </ol>
+      </div>
     </router-link>
   </section>
 
@@ -103,6 +113,7 @@ import { useMainStore } from '@/store/store'
 import PuzzleService from '@/services/PuzzleService'
 import UserService from '@/services/UserService'
 import { recentPuzzle } from '@/puzzles/recentPuzzle'
+import { formatTime } from '@/puzzles/engine/progress'
 import nonoExample from '@/assets/nonoExample.png'
 import linelogExample from '@/assets/linelogExample.png'
 
@@ -306,6 +317,29 @@ a {
   ion-icon {
     vertical-align: -2px;
   }
+}
+
+.daily-leaders {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(127, 127, 127, 0.18);
+  font-size: 0.8rem;
+  color: $muted;
+
+  ion-icon { vertical-align: -2px; }
+
+  ol {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+
+  li { white-space: nowrap; }
+  .leader-rank { font-weight: 700; }
+  .leader-time { font-variant-numeric: tabular-nums; font-weight: 600; }
 }
 
 .daily-name {

@@ -244,6 +244,14 @@ export interface PuzzleTypePlugin<T extends PuzzleType> {
   solve?(clues: PublicPuzzleData[T], options?: { limit?: number, maxNodes?: number, maxMillis?: number }): SolveResult<T>;
   /** Planned (audit B8): the next logical step from a partly solved state. */
   hint?(clues: PublicPuzzleData[T], state: PuzzleAnswer[T]): Hint | null;
+  /**
+   * Player help that needs the solution, so it runs on the server
+   * (POST /puzzles/:id/assist; linelog and logical). `kind` 'check' lists
+   * mistakes, 'hint' gives the next step; `state` is what the board sends.
+   * Returns null if `state` does not fit the puzzle. See linelogPlay.js and
+   * logicalPlay.js for the result shapes.
+   */
+  assist?(data: PuzzleData[T], kind: 'check' | 'hint', state: unknown): ({ kind: string } & Record<string, unknown>) | null;
 }
 
 /**

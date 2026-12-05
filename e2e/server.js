@@ -19,6 +19,7 @@ const createApp = require('../backend/createApp');
 const { Puzzle, User } = require('../backend/models');
 const { resetDatabase } = require('../backend/migrator');
 const { toPuzzleRow } = require('../backend/utils/legacyPuzzles');
+const { formalize } = require('../backend/seed/logicalRules');
 const seedLogicals = require('../backend/seed/logicals.json');
 const seedTranslations = require('../backend/seed/logicalTranslations.en.json');
 
@@ -36,8 +37,10 @@ async function fixtures () {
     type: 'linelog', name: 'E2E Linelog', difficulty: 1,
     data: { width: 3, height: 1, numColor: 1, colors: ['#e53935', '#ffffff'], information: [[3, 0, 3]], solution: [[1, 1, 1]] }
   });
-  // With its English texts, as the seed and migration 20261121-04 add them.
-  const logical = { ...seedLogicals[0], translations: { en: seedTranslations[seedLogicals[0].name] } };
+  // With its formal rules and English texts, as the seed and migrations
+  // 20261116-01 and 20261121-04 add them (the rules drive "Tipp").
+  const first = (formalize(seedLogicals[0].name, seedLogicals[0]) || { data: seedLogicals[0] }).data;
+  const logical = { ...first, translations: { en: seedTranslations[seedLogicals[0].name] } };
   await Puzzle.create({ ...toPuzzleRow('logical', logical, null), UserId: null });
   await Puzzle.create({
     type: 'nonogram', name: 'E2E Nonogramm Gross', difficulty: 3,

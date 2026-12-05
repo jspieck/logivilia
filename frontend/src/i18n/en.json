@@ -1,5 +1,9 @@
 {
   "errors": {
+    "ASSIST_INVALID": "Your game does not fit this puzzle. Reload the page.",
+    "ASSIST_UNAVAILABLE": "There is no server help for this puzzle type.",
+    "ASSIST_FAILED": "The help could not be worked out just now. Please try again in a moment.",
+    "TIMES_FETCH_FAILED": "The best times could not be loaded.",
     "INTERNAL_ERROR": "An unexpected error occurred. Please try again later.",
     "FORBIDDEN": "You do not have access to this resource.",
     "RATE_LIMITED": "Too many requests. Please try again later.",
@@ -214,7 +218,22 @@
     "medium": "medium",
     "hard": "hard"
   },
+  "times": {
+    "title": "Best times",
+    "dailyTag": "Puzzle of the day",
+    "period": "Period",
+    "periods": {
+      "today": "Today",
+      "all": "All time"
+    },
+    "empty": "No times yet. Be the first to solve it!",
+    "emptyToday": "Nobody has solved it today yet.",
+    "own": "Your place: {rank} · {time}",
+    "ownHidden": "(Only you see this: you are hidden from leaderboards.)",
+    "note": "Each player's fastest solve without Hint or Check counts."
+  },
   "home": {
+    "fastestToday": "Fastest today",
     "kicker": "Free logic puzzles, with a different puzzle of the day every day",
     "titleBefore": "Time for your ",
     "titleHighlight": "mental workout",
@@ -366,6 +385,7 @@
     "privacyLink": "settings"
   },
   "puzzle": {
+    "solvedWithHelp": "Solved with Hint or Check: the puzzle counts as solved, but the time does not count for the best times.",
     "loginToRate": "Please log in to rate this puzzle.",
     "solvedNow": "Congratulations! You solved this puzzle!",
     "alreadySolved": "You have already solved this puzzle.",
@@ -383,6 +403,14 @@
     "allSolved": "You have solved every puzzle of this type!"
   },
   "linelog": {
+    "hintTitle": "Shows one connection of the solution",
+    "checkTitle": "Marks paths that do not fit the picture",
+    "pathHint": "This connection ({n} cells) is part of the solution (dashed). Click it to draw it.",
+    "wrongPaths": "{n} path does not fit the picture (outlined red). | {n} paths do not fit the picture (outlined red).",
+    "allConnected": "Every number is connected.",
+    "hintUnavailable": "No hint is available for this puzzle right now.",
+    "hintBlocked": "A finished path is in the way. Remove it first.",
+    "helpHint": "clicking the dashed connection draws it",
     "progress": "{done}/{total} connected",
     "progressTitle": "Connected number pairs",
     "help": "Drag from a number to the same number: the path is as many cells long as the number (both numbers included) · drag back to remove cells · click inside a path to cut it there · right-click deletes a path",
@@ -399,6 +427,16 @@
     }
   },
   "logical": {
+    "hintTitle": "Shows the next step and which clue it follows from",
+    "checkTitle": "Marks wrong entries in the grid and the table",
+    "hintClue": "One cell follows from clue {clue} (outlined yellow). | {n} cells follow from clue {clue} (outlined yellow).",
+    "hintGrid": "One cell already follows from your marks (outlined yellow). | {n} cells already follow from your marks (outlined yellow).",
+    "hintCombined": "The cell outlined yellow follows from several clues together. | The cells outlined yellow follow from several clues together.",
+    "hintContradiction": "Suppose the pair outlined yellow belonged together: then not every clue could hold. So it is a cross. | Suppose the pairs outlined yellow belonged together: then not every clue could hold.",
+    "hintReveal": "One pair of the solution (outlined yellow). | {n} pairs of the solution (outlined yellow).",
+    "gridComplete": "Everything in the grid is marked.",
+    "wrongMarks": "{n} mark in the grid is wrong (red). | {n} marks in the grid are wrong (red).",
+    "wrongAnswers": "{n} answer in the table is wrong. | {n} answers in the table are wrong.",
     "check": "Check",
     "fillAll": "Please fill in all cells first.",
     "solved": "Congratulations, the puzzle is solved!",

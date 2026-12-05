@@ -909,3 +909,149 @@ export function solveLogical (puzzle, { limit = 2, maxNodes = 2e6, maxMillis = I
   if (solutions.length !== 1) technique = 'search';
   return { solutions, logicalOnly: technique !== 'search', technique, steps, complete: budget.complete, nodes: budget.nodes };
 }
+
+// ---------------------------------------------------------------------------
+// Hints: the next step a player can take
+// ---------------------------------------------------------------------------
+
+/**
+ * @typedef {{ a: { attr: number, v: number }, b: { attr: number, v: number }, same: boolean }} Fact
+ * @typedef {{ kind: 'grid' | 'clue' | 'combined' | 'contradiction' | 'none', clue?: number, facts: Fact[] }} Deduction
+ */
+
+/**
+ * The next deduction from what the player already knows. `facts` are the
+ * player's grid marks: { a: { attr, v }, b: { attr, v }, same } with value
+ * indices of two visible categories (same: true = "belong together").
+ * Tries, in this order, and returns the first that gives something new:
+ *   'grid'          the marks alone (one category is a permutation)
+ *   'clue'          one clue together with the marks (`clue` = its index;
+ *                   the clue giving the most new facts, ties: lower index)
+ *   'combined'      all clues together (one fact)
+ *   'contradiction' "if this pair belonged together, the clues could not
+ *                   all hold" (one fact, same: false)
+ *   'none'          nothing found (or the puzzle has repeated values,
+ *                   whose copies the solver does not tell apart)
+ * `facts` in the result are the new ones, in the same shape.
+ * Throws nothing on contradicting marks: then 'none' (mistakes are found by
+ * comparing with the solution).
+ * @param {{ attributes: any[], hiddenAttributes?: any[], rules?: any[] }} puzzle
+ * @param {{ a: { attr: number, v: number }, b: { attr: number, v: number }, same: boolean }[]} facts
+ * @param {{ maxMillis?: number }} [options]
+ * @returns {Deduction}
+ */
+export function nextDeduction (puzzle, facts, { maxMillis = 2000 } = {}) {
+  /** @type {Deduction} */
+  const none = { kind: 'none', facts: [] };
+  const attributes = allAttributes(puzzle);
+  const visible = puzzle.attributes.length;
+  const m = attributes.length;
+  const n = attributes[0].values.length;
+  if (n > 30 || attributes.some(a => !a || !Array.isArray(a.values) || a.values.length !== n)) return none;
+  const ctx = context(attributes);
+  if (ctx.dups.length) return none;
+  const deadline = Date.now() + maxMillis;
+
+  const valid = (puzzle.rules || []).filter(r => r && Number.isInteger(r.clue) && !ruleProblem(r, attributes));
+  const byClue = new Map();
+  for (const rule of valid) {
+    if (!byClue.has(rule.clue)) byClue.set(rule.clue, []);
+    byClue.get(rule.clue).push(compileRule(rule, attributes));
+  }
+  const allRules = [...byClue.values()].flat()
+    .sort((x, y) => Number(x.type === 'anyOf') - Number(y.type === 'anyOf'));
+
+  const inRange = ref => ref && Number.isInteger(ref.attr) && ref.attr >= 0 && ref.attr < visible &&
+    Number.isInteger(ref.v) && ref.v >= 0 && ref.v < n;
+  const known = facts.filter(f => f && inRange(f.a) && inRange(f.b) && f.a.attr !== f.b.attr);
+  const knowledge = known.map(f => ({
+    type: f.same ? 'same' : 'notSame',
+    a: { c: f.a.attr, v: f.a.v },
+    b: { c: f.b.attr, v: f.b.v }
+  }));
+  const marked = new Set(known.map(f => pairKey(f.a.attr, f.a.v, f.b.attr, f.b.v)));
+
+  // Every pair of values of two visible categories, decided in `dom` or not.
+  const status = (dom, c1, v1, c2, v2) => {
+    const d1 = dom[c1 * n + v1];
+    const d2 = dom[c2 * n + v2];
+    if (!(d1 & d2)) return false;
+    if (popcount(d1) === 1 && d1 === d2) return true;
+    return null;
+  };
+  const newFacts = (dom, before) => {
+    const out = [];
+    for (let c1 = 0; c1 < visible; c1++) {
+      for (let c2 = c1 + 1; c2 < visible; c2++) {
+        for (let v1 = 0; v1 < n; v1++) {
+          for (let v2 = 0; v2 < n; v2++) {
+            const now = status(dom, c1, v1, c2, v2);
+            if (now === null || marked.has(pairKey(c1, v1, c2, v2))) continue;
+            if (before && status(before, c1, v1, c2, v2) !== null) continue;
+            out.push({ a: { attr: c1, v: v1 }, b: { attr: c2, v: v2 }, same: now });
+          }
+        }
+      }
+    }
+    return out;
+  };
+  const run = (rules, from = makeState(m, n)) => {
+    const dom = from.slice();
+    try {
+      propagate(dom, m, n, rules, ctx);
+    } catch (e) {
+      if (!(e instanceof Contradiction)) throw e;
+      return null;
+    }
+    return dom;
+  };
+
+  const base = run(knowledge);
+  if (!base) return none;
+  const fromGrid = newFacts(base, null);
+  if (fromGrid.length) return { kind: 'grid', facts: fromGrid };
+
+  /** @type {Deduction | null} */
+  let best = null;
+  for (const [clue, rules] of [...byClue.entries()].sort((x, y) => x[0] - y[0])) {
+    if (Date.now() > deadline) return none;
+    const dom = run([...knowledge, ...rules], base);
+    if (!dom) continue;
+    const found = newFacts(dom, base);
+    if (found.length && (!best || found.length > best.facts.length)) best = { kind: 'clue', clue, facts: found };
+  }
+  if (best) return best;
+
+  const together = run([...knowledge, ...allRules], base);
+  if (!together) return none;
+  const combined = newFacts(together, base);
+  // A "yes" reads better than a "no"; one fact is enough for this kind.
+  const pick = list => list.find(f => f.same) || list[0];
+  if (combined.length) return { kind: 'combined', facts: [pick(combined)] };
+
+  // "Assume value v of category c is in row r": fails -> they don't belong together.
+  for (let c = 1; c < visible; c++) {
+    for (let v = 0; v < n; v++) {
+      let d = together[c * n + v];
+      if (popcount(d) < 2) continue;
+      while (d) {
+        if (Date.now() > deadline) return none;
+        const bit = lowBit(d);
+        d ^= bit;
+        const r = bitIndex(bit);
+        if (marked.has(pairKey(0, r, c, v))) continue;
+        const trial = together.slice();
+        trial[c * n + v] = bit;
+        if (!run([...knowledge, ...allRules], trial)) {
+          return { kind: 'contradiction', facts: [{ a: { attr: 0, v: r }, b: { attr: c, v }, same: false }] };
+        }
+      }
+    }
+  }
+  return none;
+}
+
+/** Order-independent key of a pair of (category, value) cells. */
+function pairKey (c1, v1, c2, v2) {
+  return c1 < c2 ? `${c1}:${v1}|${c2}:${v2}` : `${c2}:${v2}|${c1}:${v1}`;
+}

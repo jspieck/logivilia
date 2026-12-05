@@ -236,6 +236,9 @@ const elapsed = ref(0)
 // Settings › Rätsel-Einstellungen: the time is measured either way.
 const timerShown = computed(() => showTimer(useMainStore()))
 const started = ref(false)
+// "Tipp" or "Prüfen" was used: the time then does not count for the
+// best-time boards (PuzzlePage). Saved with the game.
+const assisted = ref(false)
 const crossed = ref(new Set())
 const hover = ref(null)
 const message = ref(null)
@@ -346,7 +349,8 @@ function save () {
   // Nothing to keep yet (also after "Neu starten").
   if (!started.value) return
   saveProgress('nonogram', props.puzzle.id, {
-    w: width.value, h: height.value, cells: state.value, elapsed: elapsed.value, crossed: [...crossed.value]
+    w: width.value, h: height.value, cells: state.value, elapsed: elapsed.value, crossed: [...crossed.value],
+    assisted: assisted.value
   })
 }
 
@@ -376,7 +380,7 @@ function checkSolved () {
     save()
     emit('solved')
     // The clues prove it is solved; this records it for logged-in players.
-    props.submit(answer(), { seconds: elapsed.value, verified: true })
+    props.submit(answer(), { seconds: elapsed.value, verified: true, assisted: assisted.value })
   }
 }
 
@@ -391,6 +395,7 @@ function reset () {
   state.value = saved ? saved.cells : new Array(width.value * height.value).fill(UNKNOWN)
   elapsed.value = saved ? saved.elapsed || 0 : 0
   crossed.value = new Set(saved ? saved.crossed || [] : [])
+  assisted.value = Boolean(saved && saved.assisted)
   started.value = Boolean(saved)
   solved.value = false
   solution = null
@@ -425,7 +430,14 @@ function restart () {
   reset()
 }
 
+function markAssisted () {
+  assisted.value = true
+  started.value = true
+  save()
+}
+
 function showHint () {
+  markAssisted()
   mistakes.value = []
   const result = nextHint(state.value, { rowClues: rowClues.value, columnClues: columnClues.value })
   const name = (axis, index) => t(axis === 'row' ? 'nonogram.row' : 'nonogram.column', { n: index + 1 })
@@ -456,6 +468,7 @@ function showHint () {
 }
 
 function checkMistakes () {
+  markAssisted()
   hint.value = null
   if (!solution) solution = solutionFromClues({ rowClues: rowClues.value, columnClues: columnClues.value })
   if (!solution) {

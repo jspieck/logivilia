@@ -17,6 +17,7 @@
 
 import { solveLogical, ruleProblem, brokenRules, orderMode, orderKeys, allAttributes, ORDER_MODES, MAX_HIDDEN } from './logicalSolver.js';
 import { translationsProblem } from './logicalTranslation.js';
+import { readState, logicalMistakes, logicalHint } from './logicalPlay.js';
 
 // Time the uniqueness check may take when a puzzle is saved.
 const SOLVABLE_CHECK_MILLIS = 3000;
@@ -187,6 +188,17 @@ const logical = {
       answer[i].length === row.length &&
       row.every((cell, j) => j === 0 || String(cell) === String(answer[i][j]))
     );
+  },
+
+  // Player help (POST /puzzles/:id/assist): kind 'check' -> wrong grid marks
+  // and table answers; kind 'hint' -> the next step (logicalPlay.js).
+  // `state`: { grid, table } with the table in the stored language.
+  // Null if the state does not fit the puzzle.
+  assist (data, kind, state) {
+    const read = readState(state, data.attributes);
+    if (!read || !Array.isArray(data.solution)) return null;
+    if (kind === 'check') return { kind: 'check', ...logicalMistakes(data, read) };
+    return logicalHint(data, read, { formalized: fullyFormalized(data) });
   },
 
   // Rules must fit the stored solution; when every clue has one, they must

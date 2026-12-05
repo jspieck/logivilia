@@ -1,12 +1,12 @@
 # Logivilia – Improvement Audit
 
-_First audit: 2026-11-08 · Cleaned up: 2026-11-21 · Scope: `logivilia/` (Express + Sequelize backend, Vue 3 + Vite frontend)_
+_First audit: 2026-11-08 · Cleaned up: 2026-11-21, 2026-12-05 · Scope: `logivilia/` (Express + Sequelize backend, Vue 3 + Vite frontend)_
 
-Part A lists what is still open from the first audit. Part B ranks the next improvements. Part C is a short log of what is done; the full notes for each item are in the git history of this file (before 2026-11-21). For how to run and deploy the project, see [HANDOVER.md](HANDOVER.md).
+Part A lists what is still open from earlier rounds. Part B ranks the next big improvements. Part C is a short log of what is done; full notes are in the git history of this file and in [USER_AREA_PLAN.md](USER_AREA_PLAN.md). For running and deploying, see [HANDOVER.md](HANDOVER.md).
 
 ---
 
-## Part A – Still open from the first audit
+## Part A – Still open
 
 ### Needs the owner (production)
 
@@ -16,75 +16,100 @@ Part A lists what is still open from the first audit. Part B ranks the next impr
 | A2 | `do_not_check_in` committed | It was tracked until 2026-11-21 and is on `origin/main`. If it holds a secret, change that secret. |
 | A3 | Nonogram cells outside their size | Run `npm run fix:nonograms -w backend -- --apply` on the live DB (the seed is fixed). |
 | A4 | Old per-type tables | After the new version has run for a while: back up, `npm run drop:legacy -w backend`, then with `-- --apply`. |
-| A5 | Not yet seen working | The MySQL CI job and real verification / reset e-mails in production. |
+| A5 | Not yet seen working | The MySQL CI job, real verification / reset / digest e-mails in production. |
+| A6 | Backups and uptime | Schedule the Plesk Backup-Manager, add an uptime monitor on `GET /api/health`. |
 
-## Part B – Next points
+### Small leftovers
 
-Ranked by value for players and by what the work already done makes cheap. **Type:** 🏗 architecture · ✨ feature · 🎨 UX · 🔧 engineering.
+| # | Item | What is left |
+|---|---|---|
+| A7 | Server-side difficulty | Compute difficulty on save from the solver and run it once over all puzzles (the editors only suggest one). Part of B8. |
+| A8 | Dependency upkeep | Node ≥ 22 on Plesk for `vue-i18n` 11; Sequelize 7 once stable, then drop the `uuid` override. |
+| A9 | Logical "Raster leeren" | Make it a full restart including the time. |
+| A10 | "Sie" leftovers | The e-mail banner and other site-wide texts still say "Sie"; the user area says "du". |
 
-#### 1. 🔧 Close the production gaps (A1–A6)
-Change the SMTP password, check `do_not_check_in`, run the two live-DB scripts, and turn on CSP. Nothing else here protects real users' data as directly.
-- **Effort:** S (mostly owner work), CSP S–M.
+---
 
-#### 2. ✨ Hints and mistake checking for logicals and linelogs ⚙
-Nonograms have "Tipp" and "Prüfen". Logicals now have a solver (`shared/puzzles/logicalSolver.js`), so the same can be built for them. Linelogs need a server endpoint, because the browser has no solution.
-- **Effort:** M. The most visible player-facing gain left from the solver work.
-- **Good moment** to split `LogicalDisplay.vue` (A9).
+## Part B – The next 10 big improvements
 
-#### 3. ✨ Finish the creator workflow — ✅ done 2026-11-22 (see the table below)
-- An "Bearbeiten" link on your own puzzles (profile and puzzle page); today the edit pages are reachable only by URL.
-- A "Meine Rätsel" list with drafts stored on the server instead of localStorage.
-- An Admin review step before a new puzzle goes public (a `status` column on `Puzzles`, an Admin queue).
-- **Effort:** M.
+Ranked by how much they add and what the existing code makes cheap. **For:** 🧩 players · 🛠 admin. **Effort:** S / M / L / XL.
 
-#### 4. ✨ Daily puzzle leaderboard, streaks and achievements
-The daily puzzle exists. Add a daily leaderboard, a streak counter and achievements (first 10x10, 50 solved, first colour nonogram, …).
-- **Effort:** M. Strongest lever for return visits.
+### For players
 
-#### 5. ✨ Better leaderboards
-Weight solves by difficulty, add weekly and monthly boards, and best-time boards per puzzle (`PuzzleSolves.bestSeconds` is already stored).
-- **Effort:** S–M.
+#### B1. 🧩 Interactive tutorials and a "Rätselpfad" for newcomers — M
+Today a new player lands on an empty grid and the rules are text. Build a short tutorial per type (5×5 nonogram, tiny linelog, 3×3 logical) where the board itself teaches: it highlights a clue, waits for the right move, then explains why. The step texts come straight from the existing `assist` engine (`nextDeduction`, nonogram "Tipp"), so every tutorial step is a real deduction, not hand-written. After the tutorial, a curated path of ~10 puzzles per type with rising difficulty, each unlocking the next, with a badge at the end ("Absolvent").
+- **Why cool:** turns visitors into players. The hint engine already does the hard part.
+- **Builds on:** `POST /puzzles/:id/assist`, achievements (`shared/achievements.js`), curated lists (new `Collections` table, also used by B3).
 
-#### 6. ✨ Automatic difficulty for all puzzles ⚙
-The editors suggest a difficulty; the server does not. Compute it on save from the solver result and run it once over existing puzzles (a migration), so difficulty is consistent across authors.
-- **Effort:** S–M. Makes 5 fairer.
+#### B1b. 🧩 Story mode — L (owner idea 2026-12-05, not started)
+A story told through puzzles: chapters of puzzles played in a fixed order, each solve unlocks the next puzzle and the next piece of story (text, an illustration, a map of Logivilia that fills in). Unlocks along the way: new chapters, avatars, header colours, titles and the next puzzle type. Mixes all three types; later chapters use the techniques taught in the tutorials (B1), so the tutorial paths are its first chapter. Progress per account (guests in localStorage, uploaded on login like drafts).
+- **Why cool:** gives the site a heart and a reason to play in order, not only browse.
+- **Builds on:** B1 paths and their unlock logic, achievements and titles, `shared/userSettings.json` avatars/colours.
 
-#### 8. ✅ Production observability (done 2026-11-22)
-Log file `logs/app.log` (with crashes and 5xx requests) readable via admin-only `GET /api/admin/logs`, public `GET /api/health`, final error handler, `npm run backup` and a backup/restore routine. See [OPERATIONS.md](OPERATIONS.md). Still to do by the owner: schedule the Plesk Backup-Manager and add an uptime monitor.
+#### B2. 🧩 Share card after a solve ("Wordle moment") — S–M
+After a solve: a "Teilen" button that creates a picture card (puzzle thumbnail as an empty grid, time, ★ difficulty, streak, "ohne Tipps ✓") and uses `navigator.share` on phones / copies a link on desktop. Every puzzle link gets proper Open Graph tags with a server-rendered preview image (`GET /og/puzzle/:id.png`, drawn from `PuzzleThumb` data, never the solution), so links in WhatsApp/Signal/Mastodon look good. A "Kannst du mich schlagen?" link opens the puzzle with the sender's time as the target to beat.
+- **Why cool:** free growth: every solve is an invitation.
+- **Builds on:** `PuzzleThumb.vue`, best times, the daily puzzle.
 
-#### 10. 🏗 Dependency upkeep
-Keep Node ≥ 22 on Plesk for `vue-i18n` 11; move to Sequelize 7 once it is stable and drop the `uuid` override in `package.json`. Small bit: logical "Raster leeren" as a full restart with the time.
-- **Effort:** S.
+#### B3. 🧩 Weekly tournament with server-timed runs — L
+A "Wochenturnier": every Monday 5 new puzzles (one per type plus two hard ones), one attempt each, with a live leaderboard until Sunday night and a podium with gold/silver/bronze trophies on the public profile. Times are **measured by the server** (signed start token on open, check on solve, small tolerance for latency, pause not allowed), which also fixes today's weakness that browser times can be faked (see Part C, best-time boards). Season ranking over 4 weeks, with a "Saisonsieger" title.
+- **Why cool:** a reason to come back every week and the first leaderboard that can be trusted.
+- **Builds on:** `utils/bestTimes.js`, follow digest scheduler (`followMails.js` `start()`), achievements, titles.
+
+#### B4. 🧩 Live duel: race a friend on the same puzzle — L
+"Duell starten" on a puzzle or profile creates a room link; both players see the same puzzle, a countdown, and the opponent's progress bar in real time (percent only, never their grid), plus a finish screen with both times and a rematch button. Real-time via Server-Sent Events plus small POSTs (works behind Plesk/Passenger, where WebSockets may not); rooms live in memory with a 30-minute TTL. Duel wins count for a new badge and the "Du vs." card on profiles.
+- **Why cool:** the most social thing a puzzle site can do, and nothing comparable exists for logicals.
+- **Builds on:** `progressPercent(state)` per plugin, `CompareCard.vue`, follows.
+- **Check first:** SSE through netcup's proxy (buffering must be off for the route).
+
+#### B5. 🧩 Endless mode: generated puzzles on demand — L
+"Unendlich spielen": choose type, size and difficulty, get a fresh puzzle that is guaranteed unique. Nonograms and linelogs: generate a random/motif picture, check with the solver, adjust until unique and the measured difficulty fits. Logicals later (much harder). Generated puzzles are stored only when someone solves them, so the catalogue does not fill with junk; good ones can be promoted to the catalogue by an Admin.
+- **Why cool:** the catalogue never runs out; fast players always have something new.
+- **Builds on:** the solvers, `utils/solvableCheck.js` worker pool, `scripts/imageToPuzzle.mjs`, the editors' difficulty estimate.
+
+#### B6. 🧩 Push reminders and streak protection — M
+Web Push for the PWA (opt-in in Settings › Benachrichtigungen): "Das Tagesrätsel ist da", "Deine Serie von 12 Tagen endet heute um Mitternacht", "MiraK hat ein neues Rätsel veröffentlicht", "Dein Duell wartet". One "Serienschutz" earned per 7-day streak (max 2 stored) saves a missed day automatically. VAPID keys in Plesk env, subscriptions in a `PushSubscriptions` table, sending through the existing mail-queue pattern.
+- **Why cool:** streaks only work if people are reminded; the freeze makes them fair instead of stressful.
+- **Builds on:** service worker (`registerServiceWorker.js`), streak logic, notification settings.
+
+### For the admin
+
+#### B7. 🛠 Admin cockpit with real analytics — M
+One `/admin` start page instead of separate pages: active players today/week, new accounts, solves per day per type, the review queue and open reports as counters, error rate from `logs/app.log`, and the last backup date. Per puzzle: **opened → started → solved funnel** (from `PuzzleProgress` vs `PuzzleSolves`), give-up rate, hint use and median time. A list "Problem-Rätsel" shows puzzles many players start but few finish. All from our own tables, no external tracker, so no new cookie banner text.
+- **Why cool:** you finally see what players do and which puzzles frustrate them.
+- **Builds on:** `AdminController`, `/admin/logs`, `assisted` flag on solves.
+
+#### B8. 🛠 Automatic difficulty calibration — M
+Compute a solver difficulty for every puzzle on save (A7), then calibrate it with real data: once a puzzle has ~20 solves, compare its median time and hint rate with others of the same type and size, and suggest "eigentlich ★★★★" in the cockpit (one click to accept, or turn on auto-adjust). Difficulty badges and the per-difficulty achievements become fairer at the same time.
+- **Why cool:** star ratings players can trust, without you guessing.
+- **Builds on:** B7 numbers, solver results, migration pattern for the backfill.
+
+#### B9. 🛠 Content calendar and featured puzzles — M
+A calendar view to plan the daily puzzle (today it is picked by `utils/dailyPuzzle.js`), the tournament sets (B3) and featured puzzles on the start page weeks ahead; empty days fall back to the picker. Plus a simple announcement banner ("Neue Rätselart ab Montag!") with start/end date in de + en, and the option to send it to everyone who opted in to news mail or push.
+- **Why cool:** you run the site like a magazine, not by hand each morning.
+- **Builds on:** `dailyPuzzle.js`, the home endpoint, mail queue, B6 push.
+
+#### B10. 🛠 Moderation toolkit with audit log and review assistant — M–L
+- **Comment reports** (like profile reports today), a word filter that holds suspicious comments for review, and user actions: mute comments for N days, block publishing, lock the account, each with a reason the user sees.
+- **Audit log** of every Admin action (review, edit of a published puzzle, report handled, mute) with who and when, readable in the cockpit.
+- **Review assistant** in `/admin/review`: for each submission it shows the solver report (unique ✓, steps, computed difficulty), near-duplicates of existing puzzles (same picture / same clues), and for logicals an optional draft English translation and spelling check (Claude API, only when an `ANTHROPIC_API_KEY` is set; the admin always confirms).
+- **Why cool:** as more creators join, you can keep quality high in minutes instead of hours.
+- **Builds on:** `UserReports`, `puzzleStatus.js`, `logicalTranslation.js`, solvers.
 
 ---
 
 ## Part C – Done
 
-| Item | Date | Summary |
+| Area | Date | Summary |
 |---|---|---|
-| Security fixes | 2026-11-08 | JWT secret from env, id-only tokens, no hashes in responses, auth and ownership on puzzle writes, no IDOR on solves, rate limits, no account enumeration, one password rule, CORS allowlist, field whitelists, root `.gitignore`. |
-| Bug fixes | 2026-11-08 | Comment and rating deletes, upvote counting, ranking crash, linelog save path, rating bounds. |
-| Hardening | 2026-11-14 | `helmet` (without CSP), random seed passwords, seed refuses production, separate rate-limit budgets. |
-| Content Security Policy (A6) | 2026-11-21 | `helmet` CSP with an allowlist in `backend/createApp.js` (unpkg, jsdelivr, Font Awesome, same-origin images and workers); `CSP_REPORT_ONLY=1` only logs. MDI stylesheet now linked from jsdelivr (the old CDN redirects there). |
-| Last hotlinked image (A7) | 2026-11-21 | The pixabay Weimar photo ships under `frontend/public/images/logicals/pixabay/` (Pixabay Content License allows self-hosting); seeds updated, migration `20261121-03` rewrites the live row. |
-| Dependency audit (A8) | 2026-11-21 | `npm audit` clean: npm `overrides` pin Sequelize's `uuid` to ^11.1.1 (Sequelize 6.37.8 is the newest stable; it only calls v1/v4, so the advisory never applied) and nodemon's `minimatch` to ^11.0.1. |
-| LogicalDisplay split (A9) | 2026-11-21 | Moved to `puzzles/logical/`: `LogicalDisplay` (state, save/restore, history, notepad) uses `LogicalIntro`, `LogicalCluesPanel`, `LogicGrid` and `LogicalSolutionTable`; grid geometry, painting and table sync are pure functions in `shared/puzzles/logicalGrid.js` with tests. |
-| Solver checks off the request thread (A10) | 2026-11-21 | `backend/utils/solvableCheck.js`: pool of up to 2 `worker_threads` for `checkSolvable`, 10 s safety timeout (`PUZZLE_TOO_COMPLEX`), at most 20 waiting checks (`RATE_LIMITED`). |
-| Leftover logging (A11) | 2026-11-21 | `console.log` calls removed from `frontend/src`, plus a dead upvote stub in `CommentSystem.vue`. |
-| English version (9) | 2026-11-21 | `en.json` complete (one hardcoded reply placeholder moved in); Impressum/Datenschutz were already bilingual. E-mails in de/en by the UI locale (`Accept-Language` from `Api.js`, texts in `backend/utils/mails.js`). The 54 seed Logikrätsel have English texts (`seed/logicalTranslations.en.json`, drafted by machine translation) as `data.translations.en`, added by migration `20261121-04`. The browser shows the translation and maps answers and saved games back to the German values (`shared/puzzles/logicalTranslation.js`). Translated names come from the new `names` column, and editing the German text drops a translation. Nonogram/linelog names stay German. |
-| Shareable overview filters (7) | 2026-11-21 | Search, filters, sort and page live in the overview URL (`frontend/src/puzzles/listQuery.mjs`); puzzle links carry the filters, and `GET /puzzles/:id/next` takes the list's filters and sort, so "next puzzle" continues in that list (ID order without them). |
-| Creator workflow (3) | 2026-11-22 | `Puzzles.status` (`published` / `pending` / `rejected`) and `reviewNote`, migration `20261122-01`; rules in `backend/utils/puzzleStatus.js`. Creators' new puzzles are pending (Admins publish directly); only published puzzles appear in lists, home, "next", profile counts, ratings and comments, and others get 404 (author and Admins can open and test them; solves are not recorded). Admin queue at `/admin/review` (`GET /admin/review`, `POST /admin/puzzles/:id/review`, a note is required to send back); editing a rejected puzzle resubmits it; published puzzles are locked for their author (`PUZZLE_LOCKED`, only Admins edit them). E-mails (`backend/utils/reviewMails.js`, German): every Admin on a submission or resubmission, the author on approval or rejection (with the note). `/datenschutz` describes drafts, review and these mails. Editor drafts on the server (`PuzzleDrafts`, `/drafts`, autosave via `frontend/src/puzzles/engine/useDraft.js`, `?draft=<id>` in the URL; guests keep localStorage, an old local draft is uploaded once). "Meine Rätsel" at `/my-puzzles` and on the own profile; "Bearbeiten" on the puzzle page for author and Admins. Account deletion also removes drafts and never-published puzzles; the export includes both. |
-| One puzzle model (B1) | 2026-11-14 | `Puzzles`, `PuzzleRatings`, `PuzzleSolves`, comments by `PuzzleId`; old links redirect via `legacyId`; rankings counted in SQL. |
-| Plugin interface (B2) | 2026-11-14 | `shared/puzzles/<type>.js` used by backend and frontend; one `/puzzle/:id` page; shared grid engine with Pointer Events, zoom, undo/redo. |
-| No solutions in the browser (B3) | 2026-11-14 | Server sends clues, verifies every solve; public `check` endpoint. |
-| Database layer (B4) | 2026-11-14 | Umzug migrations only, run on start; MySQL everywhere; `docker-compose.yml`. |
-| Repo and tooling (B5) | 2026-11-21 | npm workspaces with one lockfile, Oruga only, lazy routes, shared TypeScript types, API error codes translated with `vue-i18n` (no `v-html`), legacy folders and dead assets removed. |
-| Solver validation (B6) | 2026-11-15 | Nonogram, linelog and logical solvers; saves with several solutions are rejected; ambiguous seed puzzles fixed by migrations. Logical editor checks uniqueness live. |
-| Difficulty suggestion (B7, partly) | 2026-11-15 | Editors suggest a difficulty from the solver (see B-6 for the rest). |
-| Nonogram hints (B8, partly) | 2026-11-15 | "Tipp" with explanation and "Prüfen" (see B-2 for the rest). |
-| Editors (B9, partly) | 2026-11-15 | Nonogram, linelog and logical editors with live uniqueness check, image import, test play, localStorage drafts (see B-3 for the rest). |
-| Autosave, resume, timer (B10) | 2026-11-21 | Progress per puzzle, synced to the server for logged-in players; personal best times. |
-| Daily puzzle (B11, partly) | 2026-11-21 | Daily puzzle on the start page (see B-4 for the rest). |
-| Mobile and offline (B13) | 2026-11-21 | Pinch-zoom, tap-to-cycle, responsive layouts, PWA with offline play and queued solves. |
-| Finding puzzles (B14) | 2026-11-21 | Filters, sorting and pagination in SQL; "next unsolved puzzle" (see B-7 for the rest). |
-| Tests, CI, GDPR (B15) | 2026-11-14 | Backend tests (188 on 2026-11-21) and Playwright e2e; CI with lint, typecheck, SQLite and MySQL tests, build, audit; Dependabot; e-mail verification, data export, account deletion, `/datenschutz`; 52 of 53 logical images self-hosted. |
+| Security and bugs | 2026-11-08 – 11-21 | JWT from env, ownership checks, rate limits, no account enumeration, CORS allowlist, `helmet` with CSP, seed safety, `npm audit` clean; comment/rating/ranking bugs fixed. |
+| One puzzle model + plugins | 2026-11-14 | `Puzzles` table for all types, shared plugins in `shared/puzzles/`, one puzzle page, no solutions in the browser, migrations only (Umzug), MySQL everywhere. |
+| Solvers and editors | 2026-11-15 – 11-22 | Solvers for all three types in a worker pool, uniqueness checks, editors with image import and test play, difficulty suggestion. |
+| Play experience | 2026-11-21 | Autosave and resume, timer and best times, pinch-zoom, PWA with offline play, filters/sort in the URL, "next puzzle" in the same list. |
+| Hints and checking | 2026-11-15, 12-05 | "Tipp" and "Prüfen" for all three types via `POST /puzzles/:id/assist`; using help marks a game `assisted` (solve counts, time does not). |
+| Creator workflow | 2026-11-22 | Server drafts, "Meine Rätsel", Admin review queue with mails, published puzzles locked for authors. |
+| English version | 2026-11-21 | Full `en.json`, e-mails in de/en, 54 seed logicals translated. |
+| Observability | 2026-11-22 | `logs/app.log`, `GET /api/admin/logs`, `GET /api/health`, `npm run backup` ([OPERATIONS.md](OPERATIONS.md)). |
+| User area | 2026-11-28 | Overview, statistics, achievements (15 badges × 3 tiers, XP, levels, titles), settings with dark mode and devices, public profile with follow, compare and reports ([USER_AREA_PLAN.md](USER_AREA_PLAN.md)). |
+| Leaderboards | 2026-12-05 | Best-time boards per puzzle (all time / today) and the daily leaderboard on the start page. Times are still measured in the browser (fixed by B3). |
+| Tooling | 2026-11-14 – 11-21 | npm workspaces, shared TS types, lint, typecheck, backend tests on SQLite and MySQL, Playwright e2e, Dependabot. |

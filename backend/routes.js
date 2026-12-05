@@ -33,6 +33,9 @@ const accountLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 10 });
 // The check endpoint answers "is this grid correct?", so it is limited to
 // keep it from being used to brute-force small puzzles.
 const checkLimiter = rateLimit({ windowMs: 60 * 1000, max: 30 });
+// "Tipp" and "Prüfen" for linelogs and logicals run a solver on the server
+// and reveal parts of the solution, so they get their own small budget.
+const assistLimiter = rateLimit({ windowMs: 60 * 1000, max: 20 });
 // The boards save at most every few seconds; this only stops runaway clients.
 const progressLimiter = rateLimit({ windowMs: 60 * 1000, max: 120 });
 // Editors autosave drafts a few seconds after each change.
@@ -238,6 +241,9 @@ module.exports = () => {
     PuzzleController.legacy);
   router.get('/puzzles/:puzzleId',
     PuzzleController.show);
+  // Best-time board of a puzzle (login optional: adds the viewer's place).
+  router.get('/puzzles/:puzzleId/times',
+    PuzzleController.times);
   // Next puzzle of the same type the player has not solved (login optional).
   router.get('/puzzles/:puzzleId/next',
     PuzzleController.next);
@@ -252,6 +258,10 @@ module.exports = () => {
   router.post('/puzzles/:puzzleId/check',
     checkLimiter,
     PuzzleController.check);
+  // "Tipp" / "Prüfen" for types whose solution the browser does not have.
+  router.post('/puzzles/:puzzleId/assist',
+    assistLimiter,
+    PuzzleController.assist);
   // The body must contain the answer, which is verified before the solve
   // is recorded.
   router.post('/puzzles/:puzzleId/solve',

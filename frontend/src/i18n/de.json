@@ -1,5 +1,9 @@
 {
   "errors": {
+    "ASSIST_INVALID": "Der Spielstand passt nicht zu diesem Rätsel. Lade die Seite neu.",
+    "ASSIST_UNAVAILABLE": "Für diese Rätselart gibt es hier keine Hilfe vom Server.",
+    "ASSIST_FAILED": "Die Hilfe konnte gerade nicht berechnet werden. Versuche es gleich noch einmal.",
+    "TIMES_FETCH_FAILED": "Die Bestzeiten konnten nicht geladen werden.",
     "INTERNAL_ERROR": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
     "FORBIDDEN": "Sie haben keinen Zugang zu dieser Ressource.",
     "RATE_LIMITED": "Zu viele Anfragen. Bitte versuchen Sie es später erneut.",
@@ -214,7 +218,22 @@
     "medium": "mittel",
     "hard": "schwer"
   },
+  "times": {
+    "title": "Bestzeiten",
+    "dailyTag": "Rätsel des Tages",
+    "period": "Zeitraum",
+    "periods": {
+      "today": "Heute",
+      "all": "Gesamt"
+    },
+    "empty": "Noch keine Zeiten. Löse es als Erste oder Erster!",
+    "emptyToday": "Heute hat es noch niemand gelöst.",
+    "own": "Dein Platz: {rank} · {time}",
+    "ownHidden": "(Nur für dich sichtbar: du erscheinst nicht in Bestenlisten.)",
+    "note": "Es zählt jeweils die schnellste Lösung ohne Tipp und Prüfen."
+  },
   "home": {
+    "fastestToday": "Heute am schnellsten",
     "kicker": "Kostenlose Logikrätsel – mit täglich wechselndem Rätsel des Tages",
     "titleBefore": "Zeit für Ihre ",
     "titleHighlight": "geistige Fitness",
@@ -366,6 +385,7 @@
     "privacyLink": "Einstellungen"
   },
   "puzzle": {
+    "solvedWithHelp": "Mit Tipp oder Prüfen gelöst: Das Rätsel zählt als gelöst, die Zeit aber nicht für die Bestzeiten.",
     "loginToRate": "Bitte loggen Sie sich ein, um das Rätsel zu bewerten.",
     "solvedNow": "Gratulation! Sie haben dieses Rätsel gelöst!",
     "alreadySolved": "Sie haben dieses Rätsel bereits gelöst.",
@@ -383,6 +403,14 @@
     "allSolved": "Du hast alle Rätsel dieser Art gelöst!"
   },
   "linelog": {
+    "hintTitle": "Zeigt eine Verbindung der Lösung",
+    "checkTitle": "Markiert Pfade, die nicht zum Bild passen",
+    "pathHint": "Diese Verbindung ({n} Felder) gehört zur Lösung (gestrichelt). Klicke darauf, um sie einzuzeichnen.",
+    "wrongPaths": "{n} Pfad passt nicht zum Bild (rot umrandet). | {n} Pfade passen nicht zum Bild (rot umrandet).",
+    "allConnected": "Alle Zahlen sind verbunden.",
+    "hintUnavailable": "Für dieses Rätsel gibt es gerade keinen Tipp.",
+    "hintBlocked": "Ein fertiger Pfad liegt im Weg. Nimm ihn zuerst weg.",
+    "helpHint": "ein Klick auf die gestrichelte Verbindung zeichnet sie ein",
     "progress": "{done}/{total} verbunden",
     "progressTitle": "Verbundene Zahlenpaare",
     "help": "Von einer Zahl zur gleichen Zahl ziehen: der Pfad ist so viele Felder lang wie die Zahl (beide Zahlen mitgezählt) · zurückziehen nimmt Felder weg · Klick in einen Pfad kürzt ihn dort · Rechtsklick löscht einen Pfad",
@@ -399,6 +427,16 @@
     }
   },
   "logical": {
+    "hintTitle": "Zeigt den nächsten Schritt und aus welchem Hinweis er folgt",
+    "checkTitle": "Markiert falsche Einträge im Raster und in der Tabelle",
+    "hintClue": "Aus Hinweis {clue} folgt ein Feld (gelb umrandet). | Aus Hinweis {clue} folgen {n} Felder (gelb umrandet).",
+    "hintGrid": "Ein Feld folgt schon aus deinen Markierungen (gelb umrandet). | {n} Felder folgen schon aus deinen Markierungen (gelb umrandet).",
+    "hintCombined": "Das gelb umrandete Feld folgt aus mehreren Hinweisen zusammen. | Die gelb umrandeten Felder folgen aus mehreren Hinweisen zusammen.",
+    "hintContradiction": "Nimm an, das gelb umrandete Paar gehörte zusammen: Dann ließen sich nicht alle Hinweise erfüllen. Es ist also ein Kreuz. | Nimm an, die gelb umrandeten Paare gehörten zusammen: Dann ließen sich nicht alle Hinweise erfüllen.",
+    "hintReveal": "Ein Paar aus der Lösung (gelb umrandet). | {n} Paare aus der Lösung (gelb umrandet).",
+    "gridComplete": "Im Raster ist alles markiert.",
+    "wrongMarks": "{n} Markierung im Raster ist falsch (rot). | {n} Markierungen im Raster sind falsch (rot).",
+    "wrongAnswers": "{n} Antwort in der Tabelle ist falsch. | {n} Antworten in der Tabelle sind falsch.",
     "check": "Überprüfen",
     "fillAll": "Bitte zuerst alle Felder ausfüllen.",
     "solved": "Gratulation, das Rätsel ist gelöst!",

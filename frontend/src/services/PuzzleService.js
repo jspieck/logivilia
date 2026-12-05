@@ -87,6 +87,17 @@ export default {
   check (puzzleId, answer) {
     return Api().post(`puzzles/${puzzleId}/check`, { answer });
   },
+  // "Tipp" (kind 'hint') or "Prüfen" (kind 'check') for linelogs and
+  // logicals, worked out on the server (shared/puzzles/linelogPlay.js,
+  // logicalPlay.js). state: what the board sends; works for guests.
+  assist (puzzleId, kind, state) {
+    return Api().post(`puzzles/${puzzleId}/assist`, { kind, state });
+  },
+  // Best-time board: period 'all' | 'today' ->
+  // { period, daily, entries: [{ rank, id, username, avatar, seconds }], total, me }
+  times (puzzleId, period = 'all') {
+    return Api().get(`puzzles/${puzzleId}/times`, { params: { period } });
+  },
   // Records a solve (and the time in seconds, optional) for the logged-in
   // user; 400 SOLUTION_INCORRECT if wrong.
   // -> { solved, firstSolve, bestSeconds, newBest }

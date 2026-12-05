@@ -14,6 +14,15 @@
       </div>
 
       <div class="tool-group">
+        <button class="tool labelled" :title="t('linelog.hintTitle')" :disabled="assisting" @click="askHint">
+          <ion-icon name="bulb-outline"></ion-icon><span>{{ t('nonogram.hint') }}</span>
+        </button>
+        <button class="tool labelled" :title="t('linelog.checkTitle')" :disabled="assisting" @click="askCheck">
+          <ion-icon name="checkmark-done-outline"></ion-icon><span>{{ t('nonogram.check') }}</span>
+        </button>
+      </div>
+
+      <div class="tool-group">
         <button class="tool" :title="t('nonogram.zoomOut')" @click="zoom.zoomOut"><ion-icon name="remove-outline"></ion-icon></button>
         <button class="tool" :title="t('nonogram.zoomIn')" @click="zoom.zoomIn"><ion-icon name="add-outline"></ion-icon></button>
         <button class="tool labelled" :title="expanded ? t('nonogram.closeExpandedTitle') : t('nonogram.expandTitle')"
@@ -63,9 +72,16 @@
           <path :d="gridLines.thick" class="grid-thick" />
 
           <!-- Paths: a thin dark outline under each, so light colours show on white -->
-          <g v-for="(path, k) in shownPaths" :key="`p${k}`" class="path" :class="{ complete: isComplete(path) }">
-            <path :d="pathD(path.cells)" class="path-outline" :stroke-width="strokeWidth + 2" />
+          <g v-for="(path, k) in shownPaths" :key="`p${k}`" class="path" :class="{ complete: isComplete(path), wrong: wrongPaths.has(k) }">
+            <path :d="pathD(path.cells)" class="path-outline" :stroke-width="strokeWidth + (wrongPaths.has(k) ? 6 : 2)" />
             <path :d="pathD(path.cells)" :stroke="colourOf(path.color)" :stroke-width="strokeWidth" />
+          </g>
+
+          <!-- "Tipp": a path of the solution, dashed; a click on it draws it -->
+          <g v-if="hint" class="hint-path">
+            <rect v-for="([x, y], j) in hint.cells" :key="`hf${j}`" class="hint-frame"
+                  :x="x * cell + 2" :y="y * cell + 2" :width="cell - 4" :height="cell - 4" />
+            <path :d="pathD(hint.cells)" :stroke="colourOf(hint.color)" :stroke-width="strokeWidth" />
           </g>
 
           <!-- Numbers that the current path could end on -->
@@ -90,7 +106,7 @@
     </div>
 
     <p v-if="solved" class="solved-time">{{ t('nonogram.solvedIn', { time: formatTime(elapsed) }) }}</p>
-    <p v-else class="help">{{ t('linelog.help') }}</p>
+    <p v-else class="help">{{ t('linelog.help') }}<template v-if="hint"> · {{ t('linelog.helpHint') }}</template></p>
   </div>
 </template>
 
@@ -120,6 +136,8 @@ import { useZoom } from '../engine/useZoom'
 import { usePinchZoom } from '../engine/usePinchZoom'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
 import { textColorFor } from '../engine/colors'
+import PuzzleService from '@/services/PuzzleService'
+import { apiErrorMessage } from '@/i18n'
 
 const props = defineProps({
   puzzle: { type: Object, required: true },
@@ -171,6 +189,15 @@ const hover = ref(null)
 const message = ref(null)
 // Großansicht: the board covers the whole window, sized to fit both ways.
 const expanded = ref(false)
+// "Tipp" / "Prüfen" (asked from the server, which has the solution):
+// hint = { color (UI), cells } drawn dashed; wrongPaths = indexes into
+// `paths` of paths that don't fit the picture. Both go away with the next
+// change. `assisted`: help was used, so the time does not count for the
+// best-time boards (saved with the game; "Neu starten" clears it).
+const hint = ref(null)
+const wrongPaths = ref(new Set())
+const assisting = ref(false)
+const assisted = ref(false)
 
 const same = (a, b) => a[0] === b[0] && a[1] === b[1]
 const lastOf = path => path.cells[path.cells.length - 1]
@@ -277,7 +304,7 @@ function save () {
   // Nothing to keep yet (also after "Neu starten").
   if (!started.value) return
   saveProgress('linelog', props.puzzle.id, {
-    w: width.value, h: height.value, paths: paths.value, elapsed: elapsed.value
+    w: width.value, h: height.value, paths: paths.value, elapsed: elapsed.value, assisted: assisted.value
   })
 }
 
@@ -311,7 +338,7 @@ const allConnected = () => connectedPairs.value === totalPairs.value
 
 async function checkSolved () {
   if (solved.value || !allConnected()) return
-  const result = await props.submit(answer(), { seconds: elapsed.value })
+  const result = await props.submit(answer(), { seconds: elapsed.value, assisted: assisted.value })
   if (result === true) finish()
   else if (result === 'offline') message.value = { kind: 'info', text: t('puzzle.offlineCheckLater') }
   else message.value = { kind: 'error', text: t('linelog.errors.wrongSolution') }
@@ -339,6 +366,8 @@ function reset () {
   const saved = load()
   paths.value = saved ? saved.paths : []
   elapsed.value = saved ? saved.elapsed || 0 : 0
+  assisted.value = Boolean(saved && saved.assisted)
+  clearAssist()
   started.value = Boolean(saved)
   current.value = null
   solved.value = false
@@ -356,17 +385,91 @@ const canonical = list => list.map(path => {
 
 const undo = () => {
   const previous = history.undo()
-  if (previous) { message.value = null; paths.value = JSON.parse(previous); save() }
+  if (previous) { message.value = null; clearAssist(); paths.value = JSON.parse(previous); save() }
 }
 const redo = () => {
   const next = history.redo()
-  if (next) { message.value = null; paths.value = JSON.parse(next); save(); checkSolved() }
+  if (next) { message.value = null; clearAssist(); paths.value = JSON.parse(next); save(); checkSolved() }
+}
+
+// ---------------------------------------------------------------------------
+// "Tipp" and "Prüfen" (POST /puzzles/:id/assist, shared/puzzles/linelogPlay.js)
+// ---------------------------------------------------------------------------
+
+function clearAssist () {
+  hint.value = null
+  wrongPaths.value = new Set()
+}
+
+// Paths in the stored colour encoding (colour k = UI index k - 1).
+const assistState = () => ({ paths: paths.value.map(path => ({ color: path.color + 1, cells: path.cells })) })
+
+async function assist (kind) {
+  if (assisting.value || solved.value) return null
+  assisting.value = true
+  clearAssist()
+  try {
+    const { data } = await PuzzleService.assist(props.puzzle.id, kind, assistState())
+    assisted.value = true
+    started.value = true
+    save()
+    return data
+  } catch (error) {
+    message.value = { kind: 'error', text: apiErrorMessage(error) }
+    return null
+  } finally {
+    assisting.value = false
+  }
+}
+
+function showWrong (indexes) {
+  wrongPaths.value = new Set(indexes)
+  message.value = { kind: 'error', text: t('linelog.wrongPaths', { n: indexes.length }, indexes.length) }
+}
+
+async function askHint () {
+  const result = await assist('hint')
+  if (!result) return
+  if (result.kind === 'error') showWrong(result.paths)
+  else if (result.kind === 'path') {
+    hint.value = { color: result.color - 1, cells: result.cells }
+    message.value = { kind: 'info', text: t('linelog.pathHint', { n: result.cells.length }) }
+  } else if (result.kind === 'solved') message.value = { kind: 'info', text: t('linelog.allConnected') }
+  else message.value = { kind: 'info', text: t('linelog.hintUnavailable') }
+}
+
+async function askCheck () {
+  const result = await assist('check')
+  if (!result) return
+  if (result.wrong.length) showWrong(result.wrong)
+  else message.value = { kind: 'success', text: t('nonogram.allCorrect') }
+}
+
+const onHint = (x, y) => hint.value && hint.value.cells.some(c => c[0] === x && c[1] === y)
+
+// A click on the dashed hint path draws it; loose paths in its way give way.
+function applyHint () {
+  const { color, cells } = hint.value
+  const taken = new Set(cells.map(c => c.join(',')))
+  const kept = paths.value.filter(path => isComplete(path) || !path.cells.some(c => taken.has(c.join(','))))
+  if (kept.some(path => path.cells.some(c => taken.has(c.join(','))))) {
+    message.value = { kind: 'error', text: t('linelog.hintBlocked') }
+    return
+  }
+  paths.value = [...kept, { color, length: cells.length, cells: cells.map(c => [...c]) }]
+  clearAssist()
+  message.value = null
+  history.push(JSON.stringify(paths.value))
+  started.value = true
+  save()
+  checkSolved()
 }
 
 function restart () {
   if (started.value && !window.confirm(t('nonogram.restartConfirm'))) return
   clearProgress('linelog', props.puzzle.id)
   reset()
+  assisted.value = false
   message.value = null
 }
 
@@ -384,6 +487,11 @@ const removePath = k => { paths.value = paths.value.filter((_, i) => i !== k) }
 
 function startDrag ({ x, y }, event) {
   message.value = null
+  if (event.button !== 2 && onHint(x, y) && (ownerAt(x, y) === -1 || !isComplete(paths.value[ownerAt(x, y)]))) {
+    applyHint()
+    return
+  }
+  clearAssist()
   before = paths.value
   const k = ownerAt(x, y)
   if (event.button === 2) {
@@ -465,6 +573,8 @@ function moveDrag (pos) {
 }
 
 function endDrag () {
+  // A press that drew the hint path started no drag.
+  if (before === null) return
   const path = current.value
   current.value = null
   if (path && path.cells.length > 1) paths.value = [...paths.value, path]
@@ -489,7 +599,7 @@ const pointer = useGridPointer({
   onEnd: endDrag,
   onCancel () {
     current.value = null
-    paths.value = before
+    if (before !== null) paths.value = before
     before = null
   }
 })
@@ -648,5 +758,26 @@ onBeforeUnmount(() => {
 }
 
 .drag-count rect.full { fill: #16a34a; }
+
+.path.wrong .path-outline { stroke: var(--error); opacity: 0.85; }
+
+.hint-path {
+  pointer-events: none;
+
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2 7;
+    opacity: 0.9;
+  }
+
+  .hint-frame {
+    fill: none;
+    stroke: var(--hint);
+    stroke-width: 2;
+    rx: 3;
+  }
+}
 .board-bg { fill: var(--board-bg); }
 </style>

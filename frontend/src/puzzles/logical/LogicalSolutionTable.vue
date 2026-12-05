@@ -1,6 +1,7 @@
 <script setup>
 // The player's answer: one row per value of the first category, a select
 // per other category. Answers are keyed "i_j" (row i, category j + 1).
+// `wrong`: keys of answers "Prüfen" found wrong (outlined red).
 
 import { useI18n } from 'vue-i18n'
 import MySelect from '@/components/MySelect.vue'
@@ -8,7 +9,8 @@ import MySelect from '@/components/MySelect.vue'
 const { t } = useI18n()
 defineProps({
   attributes: { type: Array, required: true },
-  solved: { type: Boolean, default: false }
+  solved: { type: Boolean, default: false },
+  wrong: { type: Set, default: () => new Set() }
 })
 const inputs = defineModel({ type: Object, required: true })
 </script>
@@ -26,7 +28,7 @@ const inputs = defineModel({ type: Object, required: true })
         <tbody>
           <tr v-for="(v, i) in attributes[0].values" :key="i">
             <th scope="row">{{ v }}</th>
-            <td v-for="(attr, j) in attributes.slice(1)" :key="j" :data-title="attr.name">
+            <td v-for="(attr, j) in attributes.slice(1)" :key="j" :data-title="attr.name" :class="{ wrong: wrong.has(i + '_' + j) }">
               <MySelect
                 :options="attr.values"
                 :is-disabled="solved"
@@ -69,6 +71,12 @@ const inputs = defineModel({ type: Object, required: true })
     background: var(--lv-surface-3, #f3f4f6);
     color: var(--lv-heading, #262664);
     font-weight: 600;
+  }
+
+  td.wrong :deep(select),
+  td.wrong :deep(.select select) {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.25);
   }
 
   tbody th {

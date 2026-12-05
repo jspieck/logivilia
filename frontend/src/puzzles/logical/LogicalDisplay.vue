@@ -18,7 +18,7 @@ import LogicGrid from './LogicGrid.vue'
 import LogicalSolutionTable from './LogicalSolutionTable.vue'
 import CluePad from './CluePad.vue'
 import { emptyPad } from './cluePad'
-import { gridGeometry, emptyGrid, emptyInputs, syncTable, isGrid } from '@shared/puzzles/logicalGrid.js'
+import { gridGeometry, emptyGrid, emptyInputs, syncTable, isGrid, EMPTY } from '@shared/puzzles/logicalGrid.js'
 
 const { t } = useI18n()
 const props = defineProps({
@@ -29,7 +29,9 @@ const props = defineProps({
 })
 
 // 'progress': the player changed something worth saving (see saveState).
-const emit = defineEmits(['solution-check', 'solution-update', 'progress'])
+// 'assist' (kind, { grid, table }): "Tipp" / "Prüfen" pressed; LogicalBoard
+// asks the server and hands the answer to showAssist.
+const emit = defineEmits(['solution-check', 'solution-update', 'progress', 'assist'])
 
 const tableVisible = ref(true)
 const attrInputs = ref({})
@@ -114,6 +116,74 @@ onBeforeUnmount(() => {
   document.body.style.overflow = ''
 })
 
+// --- "Tipp" and "Prüfen" ----------------------------------------------------
+// Results of POST /puzzles/:id/assist (shared/puzzles/logicalPlay.js). The
+// hint cells stay until the player has set them; mistakes go with the next
+// change.
+const hint = ref([])
+const mistakes = ref([])
+const wrongAnswers = ref(new Set())
+const assistMessage = ref(null)
+const assisting = ref(false)
+const hintCells = computed(() => hint.value.filter(c => grid.value[geo.value.idx(c.x, c.y)] !== c.value))
+watch(hintCells, (cells, before) => {
+  if (!cells.length && before.length) assistMessage.value = null
+})
+
+const clearAssist = () => {
+  hint.value = []
+  mistakes.value = []
+  wrongAnswers.value = new Set()
+  assistMessage.value = null
+}
+
+const askAssist = (kind) => {
+  if (assisting.value) return
+  clearAssist()
+  // The table without its label column, one row per value of category 0.
+  const table = submittedTable().map(row => row.slice(1).map(cell => (cell === '' || cell === undefined ? null : cell)))
+  assisting.value = true
+  emit('assist', kind, { grid: [...grid.value], table })
+}
+
+const HINT_KEYS = {
+  clue: 'logical.hintClue',
+  grid: 'logical.hintGrid',
+  combined: 'logical.hintCombined',
+  contradiction: 'logical.hintContradiction',
+  reveal: 'logical.hintReveal'
+}
+
+// The server's answer (null: the request failed, `error` says why).
+const showAssist = (kind, result, error = null) => {
+  assisting.value = false
+  if (!result) {
+    assistMessage.value = { kind: 'error', text: error || t('nonogram.checkUnavailable') }
+    return
+  }
+  if (kind === 'check') {
+    mistakes.value = result.cells
+    wrongAnswers.value = new Set(result.answers)
+    const parts = []
+    if (result.cells.length) parts.push(t('logical.wrongMarks', { n: result.cells.length }, result.cells.length))
+    if (result.answers.length) parts.push(t('logical.wrongAnswers', { n: result.answers.length }, result.answers.length))
+    assistMessage.value = parts.length
+      ? { kind: 'error', text: parts.join(' ') }
+      : { kind: 'success', text: t('nonogram.allCorrect') }
+    return
+  }
+  if (result.kind === 'error') {
+    mistakes.value = result.cells
+    assistMessage.value = { kind: 'error', text: t('logical.wrongMarks', { n: result.cells.length }, result.cells.length) }
+  } else if (HINT_KEYS[result.kind]) {
+    hint.value = result.cells.filter(c => grid.value[geo.value.idx(c.x, c.y)] === EMPTY)
+    const n = hint.value.length
+    assistMessage.value = { kind: 'info', text: t(HINT_KEYS[result.kind], { n, clue: (result.clue ?? 0) + 1 }, n) }
+  } else {
+    assistMessage.value = { kind: 'info', text: t('logical.gridComplete') }
+  }
+}
+
 // --- State ---------------------------------------------------------------
 const reset = () => {
   grid.value = emptyGrid(geo.value)
@@ -136,21 +206,31 @@ watch([grid, attrInputs], () => {
 const onStroke = ({ before, after }) => {
   attrInputs.value = syncTable(before, after, geo.value, attributes.value, attrInputs.value)
   history.push(after)
+  mistakes.value = []
+  if (!hintCells.value.length) assistMessage.value = null
 }
 
 const undo = () => {
   const state = history.undo()
-  if (state) grid.value = state
+  if (state) { grid.value = state; clearAssist() }
 }
 const redo = () => {
   const state = history.redo()
-  if (state) grid.value = state
+  if (state) { grid.value = state; clearAssist() }
 }
 const restart = () => {
   if (!window.confirm(t('logical.restartConfirm'))) return
   grid.value = emptyGrid(geo.value)
   history.push(grid.value)
+  clearAssist()
 }
+
+// A changed answer is no longer "wrong".
+watch(attrInputs, (now, before) => {
+  if (!wrongAnswers.value.size) return
+  const next = new Set([...wrongAnswers.value].filter(key => now[key] === before[key]))
+  if (next.size !== wrongAnswers.value.size) wrongAnswers.value = next
+})
 
 const onKey = (event) => {
   if (props.solved || !tableVisible.value) return
@@ -228,7 +308,7 @@ const checkSolution = () => {
   emit('solution-check', isTableComplete(table), table)
 }
 
-defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState })
+defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState, showAssist })
 </script>
 
 <template>
@@ -264,6 +344,12 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState 
           :coloured="hasRelations"
           :can-undo="history.canUndo.value"
           :can-redo="history.canRedo.value"
+          :hint-cells="hintCells"
+          :mistake-cells="mistakes"
+          :message="assistMessage"
+          :assisting="assisting"
+          @hint="askAssist('hint')"
+          @check="askAssist('check')"
           @stroke="onStroke"
           @undo="undo"
           @redo="redo"
@@ -313,7 +399,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState 
       </template>
     </section>
 
-    <LogicalSolutionTable v-model="attrInputs" :attributes="attributes" :solved="solved" />
+    <LogicalSolutionTable v-model="attrInputs" :attributes="attributes" :solved="solved" :wrong="wrongAnswers" />
   </div>
 </template>
 

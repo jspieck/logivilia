@@ -60,6 +60,7 @@
             {{ t('puzzle.bestTime', { time: formatTime(bestSeconds) }) }}
             <strong v-if="newBest" class="new-best">{{ t('puzzle.newBest') }}</strong>
           </div>
+          <p v-if="solvedNow && helped" class="helped">{{ t('puzzle.solvedWithHelp') }}</p>
           <div v-if="solvedNow || alreadySolved" class="next-puzzle">
             <router-link v-if="nextId" :to="{ path: `/puzzle/${nextId}`, query: listQuery }" class="button is-primary">
               {{ store.isUserLoggedIn ? t('puzzle.nextUnsolved') : t('puzzle.nextPuzzle') }}
@@ -68,6 +69,8 @@
             <p v-else-if="nextId === null && store.isUserLoggedIn" class="all-solved">{{ t('puzzle.allSolved') }}</p>
           </div>
         </div>
+
+        <PuzzleTimes v-if="isPublished" :puzzle-id="puzzle.id" :refresh="timesRefresh" />
       </div>
 
       <CommentSystem v-if="isPublished" :puzzleId="puzzle.id" />
@@ -93,6 +96,7 @@ import UserService from '@/services/UserService'
 import CommentSystem from '@/components/CommentSystem.vue'
 import DifficultyIndicator from '@/components/DifficultyIndicator.vue'
 import StarRating from '@/components/StarRating.vue'
+import PuzzleTimes from './PuzzleTimes.vue'
 import { getPuzzleType, editPath } from './index'
 import { readListQuery, listContext, toApiParams } from './listQuery'
 import { settingsOf } from '@/settings/account'
@@ -114,6 +118,10 @@ const solvedNow = ref(false)
 // Personal best time in seconds (server for logged-in players, else local).
 const bestSeconds = ref(null)
 const newBest = ref(false)
+// The last answer was given after "Tipp" or "Prüfen": no time was recorded.
+const helped = ref(false)
+// Bumped after a solve, so the best-time board reloads.
+const timesRefresh = ref(0)
 // Set when a solve sent offline for this puzzle got its answer from the
 // server: { solved }. The board then finishes (or says it was wrong).
 const offlineResult = ref(null)
@@ -194,20 +202,24 @@ const load = async (id) => {
   await loadUserState()
 }
 
-// Passed to the board: submit(answer, { seconds, verified }). Logged-in
+// Passed to the board: submit(answer, { seconds, verified, assisted }). Logged-in
 // players record the solve and time (the server checks the answer first;
 // solving again may set a new best time); guests only ask whether the answer
 // is correct and keep their best time locally. `verified`: the board already
-// knows the answer is right (nonogram: the clues prove it).
+// knows the answer is right (nonogram: the clues prove it). `assisted`: the
+// player used "Tipp" or "Prüfen", so no time is sent or kept (the solve
+// itself counts; best-time boards stay fair).
 //
 // Returns true (solved), false (wrong) or 'offline': no connection, the
 // answer is kept and checked when the connection is back (see
 // engine/pendingSolves.js; the board hears the outcome via offlineResult).
 // A verified solve counts as solved right away, offline too.
 let inFlight = false
-const submit = async (answer, { seconds, verified = false } = {}) => {
+const submit = async (answer, { seconds: played, verified = false, assisted = false } = {}) => {
   if (inFlight) return false
   inFlight = true
+  helped.value = assisted
+  const seconds = assisted ? null : played
   const id = puzzle.value.id
   try {
     return await send(id, answer, seconds)
@@ -249,6 +261,7 @@ async function send (id, answer, seconds) {
       alreadySolved.value = true
       bestSeconds.value = result.bestSeconds ?? null
       newBest.value = result.newBest === true
+      timesRefresh.value++
       forgetPuzzle(id)
       return true
     }
@@ -275,6 +288,7 @@ const stopSyncListener = onSolveSynced(({ entry, solved, result }) => {
     if (entry.userId !== null) alreadySolved.value = true
     bestSeconds.value = result?.bestSeconds ?? bestSeconds.value
     newBest.value = result?.newBest === true
+    timesRefresh.value++
   }
   offlineResult.value = { solved }
 })
@@ -440,6 +454,12 @@ onUnmounted(() => flushAll())
     .all-solved {
       color: var(--lv-success-text, #2e7d32);
     }
+  }
+
+  .helped {
+    margin: 6px 0 0;
+    color: var(--lv-muted, #666666);
+    font-size: 14px;
   }
 
   .best-time {

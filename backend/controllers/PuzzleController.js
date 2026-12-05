@@ -11,6 +11,8 @@ const { sendError } = require('../utils/apiError');
 const solvableCheck = require('../utils/solvableCheck');
 const { STATUS, canView, canEdit, isLocked, initialStatus, statusAfterEdit } = require('../utils/puzzleStatus');
 const { notifyAdminsOfSubmission } = require('../utils/reviewMails');
+const { bestTimes, todayStart } = require('../utils/bestTimes');
+const { dailyPuzzleId } = require('../utils/dailyPuzzle');
 // Data fields whose text data.translations repeats in other languages.
 const TRANSLATED_FIELDS = ['description', 'question', 'clues', 'attributes'];
 // Largest saved game accepted (JSON); a 100x100 nonogram needs about 40 KB.
@@ -468,6 +470,65 @@ module.exports = {
     } catch (err) {
       console.error(err);
       sendError(res, 500, 'PUZZLE_FETCH_FAILED');
+    }
+  },
+
+  // GET /puzzles/:puzzleId/times?period=all|today - the best-time board:
+  // { period, daily, entries: [{ rank, id, username, avatar, seconds }],
+  //   total, me: { rank, seconds, hidden } | null }. `daily`: this is
+  // today's puzzle of the day. 'today' counts solves first made today
+  // (German time). Unpublished puzzles have no board (solves aren't recorded).
+  async times (req, res) {
+    try {
+      const puzzle = await findPuzzle(req, res);
+      if (!puzzle) {
+        return;
+      }
+      const period = req.query.period === 'today' ? 'today' : 'all';
+      const viewerId = await optionalUserId(req);
+      const [board, dailyId] = await Promise.all([
+        puzzle.status === STATUS.PUBLISHED
+          ? bestTimes(puzzle.id, { from: period === 'today' ? todayStart() : null, viewerId })
+          : { entries: [], total: 0, me: null },
+        dailyPuzzleId()
+      ]);
+      res.send({ period, daily: dailyId === puzzle.id, ...board });
+    } catch (err) {
+      console.error(err);
+      sendError(res, 500, 'TIMES_FETCH_FAILED');
+    }
+  },
+
+  // POST /puzzles/:puzzleId/assist - { kind: 'check' | 'hint', state }.
+  // Player help that needs the solution (linelog, logical: the plugin's
+  // `assist`, run in a solver worker). Anyone may ask; nothing is recorded.
+  // 400 ASSIST_INVALID: unknown kind, or a state that does not fit the
+  // puzzle; 400 ASSIST_UNAVAILABLE: the type has no server help (nonograms
+  // work it out in the browser).
+  async assist (req, res) {
+    const kind = req.body && req.body.kind;
+    if (kind !== 'check' && kind !== 'hint') {
+      return sendError(res, 400, 'ASSIST_INVALID');
+    }
+    try {
+      const puzzle = await findPuzzle(req, res);
+      if (!puzzle) {
+        return;
+      }
+      if (!getPlugin(puzzle.type).assist) {
+        return sendError(res, 400, 'ASSIST_UNAVAILABLE');
+      }
+      const result = await solvableCheck.assist(puzzle.type, puzzleData(puzzle), kind, req.body.state);
+      if (!result) {
+        return sendError(res, 400, 'ASSIST_INVALID');
+      }
+      res.send(result);
+    } catch (err) {
+      if (err instanceof solvableCheck.QueueFullError) {
+        return sendError(res, 429, 'RATE_LIMITED');
+      }
+      console.error(err);
+      sendError(res, 500, 'ASSIST_FAILED');
     }
   },
 

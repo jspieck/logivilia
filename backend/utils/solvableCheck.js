@@ -1,10 +1,12 @@
-// Runs a plugin's checkSolvable in worker threads (audit A10). The solvers
-// may take up to 3 s per save; on the request thread that would stall every
-// other request for that long.
+// Runs a plugin's checkSolvable in worker threads (audit A10), and the
+// player hints of `assist` (linelog and logical: they run the solvers too).
+// The solvers may take up to 3 s per save; on the request thread that would
+// stall every other request for that long.
 //
 // - A small pool of long-lived workers (they load the shared plugins once).
 // - A safety timeout: a worker that does not answer in time is terminated
-//   and replaced, and the save gets PUZZLE_TOO_COMPLEX.
+//   and replaced, and the save gets PUZZLE_TOO_COMPLEX (a hint:
+//   { kind: 'unavailable' }).
 // - A queue limit: when too many checks wait, new ones get RATE_LIMITED
 //   instead of piling up.
 
@@ -18,7 +20,7 @@ const TIMEOUT_MS = 10000;
 const MAX_QUEUE = 20;
 
 /** @typedef {{ code: string, params?: object } | null} CheckResult */
-/** @typedef {{ type: string, data: object, resolve: (r: CheckResult) => void, reject: (e: Error) => void }} Job */
+/** @typedef {{ message: object, timeoutResult: any, resolve: (r: any) => void, reject: (e: Error) => void }} Job */
 
 /** @type {{ worker: Worker, job: Job | null, timer: NodeJS.Timeout | null }[]} */
 const slots = [];
@@ -77,12 +79,12 @@ function pump () {
       const stuck = slot.worker;
       slot.job = null;
       slot.timer = null;
-      job.resolve({ code: 'PUZZLE_TOO_COMPLEX' });
+      job.resolve(job.timeoutResult);
       startWorker(slot);
       stuck.terminate();
       pump();
     }, TIMEOUT_MS);
-    slot.worker.postMessage({ id: nextId++, type: job.type, data: job.data });
+    slot.worker.postMessage({ id: nextId++, ...job.message });
   }
 }
 
@@ -102,14 +104,31 @@ function ensurePool () {
  * @returns {Promise<CheckResult>}
  */
 function checkSolvable (type, data) {
+  return enqueue({ task: 'checkSolvable', type, data }, { code: 'PUZZLE_TOO_COMPLEX' });
+}
+
+/**
+ * Resolves with the plugin's assist result (see shared/index.d.ts), null if
+ * the state does not fit the puzzle, or { kind: 'unavailable' } on timeout.
+ * Rejects with QueueFullError when too many jobs are waiting.
+ * @param {string} type
+ * @param {object} data
+ * @param {'check' | 'hint'} kind
+ * @param {unknown} state
+ */
+function assist (type, data, kind, state) {
+  return enqueue({ task: 'assist', type, data, kind, state }, { kind: 'unavailable' });
+}
+
+function enqueue (message, timeoutResult) {
   ensurePool();
   if (queue.length >= MAX_QUEUE) {
-    return Promise.reject(new QueueFullError('too many solvable checks waiting'));
+    return Promise.reject(new QueueFullError('too many solver jobs waiting'));
   }
   return new Promise((resolve, reject) => {
-    queue.push({ type, data, resolve, reject });
+    queue.push({ message, timeoutResult, resolve, reject });
     pump();
   });
 }
 
-module.exports = { checkSolvable, QueueFullError, TIMEOUT_MS, MAX_QUEUE };
+module.exports = { checkSolvable, assist, QueueFullError, TIMEOUT_MS, MAX_QUEUE };

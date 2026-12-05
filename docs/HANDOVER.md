@@ -221,6 +221,7 @@ The **stored** encoding is `0 = empty, k = colour k`, drawn with `colors[k - 1]`
 2. The board decides when the player is done: nonograms when every line matches its clues (with the same shared `lineMatches` the server uses), linelogs when every number is connected by a path of the right length, logicals when the player clicks "Überprüfen" with every field filled.
 3. Logged-in players who have not solved it yet then call `POST /api/puzzles/:id/solve` with `{ answer }`. The server checks it with the plugin's `validate` and adds a `PuzzleSolves` row. A wrong answer gets `400 SOLUTION_INCORRECT`.
 4. Guests, and players who solved the puzzle before, call `POST /api/puzzles/:id/check` with the same body instead. It answers `{ solved: true | false }`, records nothing, needs no login, and is limited to 30 requests per minute per IP.
+5. If the player used "Tipp" or "Prüfen" (any type), the board marks the game `assisted` (saved with it) and `PuzzlePage` sends no time: the solve counts, but neither the personal best nor the best-time boards change.
 
 ### API overview
 
@@ -234,6 +235,8 @@ All routes are in [`backend/routes.js`](../backend/routes.js), under the `/api` 
 | Admin | `GET /admin/reports`, `POST /admin/reports/:id/handled` (plus the review routes) | Admin |
 | Puzzles | `GET /puzzles?type=`, `GET /puzzles/:id`, `GET /puzzles/legacy/:type/:legacyId`, `POST /puzzles`, `PUT /puzzles/:id` | POST/PUT: login, PUT: owner or Admin |
 | Answers | `POST /puzzles/:id/check` (anyone, rate-limited), `POST /puzzles/:id/solve` (login, verified) | see left |
+| Player help | `POST /puzzles/:id/assist` (`{ kind: 'hint' \| 'check', state }`: "Tipp"/"Prüfen" for linelogs and logicals, worked out in the solver workers; nonograms do it in the browser) | none; 20/min per IP |
+| Best times | `GET /puzzles/:id/times?period=all\|today` (top 10, the viewer's place, `daily` flag) | none (login adds `me`) |
 | Ratings | `GET` / `PUT` / `DELETE /puzzles/:id/rating` | login; rating 1–5 |
 | Comments | `GET /puzzles/:id/comments`, `POST /puzzles/:id/comments`, `DELETE /comments/:commentId` | POST/DELETE: login, delete own only |
 | Upvotes | `GET /commentupvote`, `POST` / `DELETE /commentupvote/:commentId` | login |

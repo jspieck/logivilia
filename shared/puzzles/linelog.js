@@ -5,11 +5,36 @@
 
 import { isGrid, isIntegerGrid, toNumberGrid, isPositiveInt } from './grid.js';
 import { solveLinelog } from './linelogSolver.js';
+import { readPaths, wrongPaths, nextPathHint } from './linelogPlay.js';
 
 const MAX_SIZE = 100;
 
 // Time the uniqueness check may take when a puzzle is saved (request thread).
 const SOLVABLE_CHECK_MILLIS = 3000;
+
+// Hints need one path layout of the solution. Finding it takes up to a few
+// seconds on big puzzles, so the last layouts are kept (per process; the
+// server runs this in its worker threads, which live as long as it does).
+const LAYOUT_MILLIS = 4000;
+const LAYOUT_CACHE_SIZE = 30;
+/** @type {Map<string, number[][][] | null>} */
+const layouts = new Map();
+
+function layoutOf (data, solution) {
+  const key = JSON.stringify([data.information, solution]);
+  const cached = layouts.get(key);
+  if (cached !== undefined) {
+    layouts.delete(key);
+    layouts.set(key, cached);
+    return cached;
+  }
+  const result = solveLinelog(linelog.computeClues(data), { target: solution, layoutOnly: true, maxMillis: LAYOUT_MILLIS });
+  const layout = result.status === 'unique' && result.paths ? result.paths : null;
+  layouts.set(key, layout);
+  const oldest = layouts.keys().next().value;
+  if (layouts.size > LAYOUT_CACHE_SIZE && oldest !== undefined) layouts.delete(oldest);
+  return layout;
+}
 
 // Colour of every numbered cell (stored encoding), 0 elsewhere.
 function informationColors (data) {
@@ -74,6 +99,25 @@ const linelog = {
     }
     const submitted = toNumberGrid(/** @type {unknown[][]} */ (answer));
     return solution.every((row, y) => row.every((cell, x) => cell === submitted[y][x]));
+  },
+
+  // Player help (POST /puzzles/:id/assist): kind 'check' -> { wrong: path
+  // indexes }; kind 'hint' -> nextPathHint (linelogPlay.js), or
+  // { kind: 'unavailable' } if no layout was found in time.
+  // `state`: { paths: [{ color (stored encoding), cells }] }. Null if the
+  // state does not fit the puzzle.
+  assist (data, kind, state) {
+    const width = Number(data.width);
+    const height = Number(data.height);
+    const paths = readPaths(state, width, height);
+    if (!paths) return null;
+    const solution = toNumberGrid(Array.isArray(data.solution) ? data.solution : []);
+    if (kind === 'check') return { kind: 'check', wrong: wrongPaths(solution, paths) };
+    const wrong = wrongPaths(solution, paths);
+    if (wrong.length) return { kind: 'error', paths: wrong };
+    const layout = layoutOf(data, solution);
+    if (!layout) return { kind: 'unavailable' };
+    return nextPathHint({ information: data.information, solution, layout }, paths);
   },
 
   // The numbers must lead to exactly one picture, the stored one.

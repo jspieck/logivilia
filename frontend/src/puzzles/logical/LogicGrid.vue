@@ -8,6 +8,8 @@
 // 'stroke' with the grid before and after (for the history and the answer
 // table). Tool, auto-cross and hover stay here; LogicalDisplay keeps this
 // component alive while the grid is hidden, so they survive that too.
+// "Tipp" and "Prüfen" are asked by LogicalDisplay (emits 'hint' / 'check');
+// it passes back the cells to show. A press on a hint cell sets its mark.
 
 import { ref, computed, watch, nextTick, onMounted, onActivated } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -25,9 +27,15 @@ const props = defineProps({
   // Colour the category names (when the puzzle has relation chips).
   coloured: { type: Boolean, default: false },
   canUndo: { type: Boolean, default: false },
-  canRedo: { type: Boolean, default: false }
+  canRedo: { type: Boolean, default: false },
+  // "Tipp": [{ x, y, value: YES | NO }] still to set; "Prüfen": [{ x, y }].
+  hintCells: { type: Array, default: () => [] },
+  mistakeCells: { type: Array, default: () => [] },
+  // { kind: 'info' | 'error' | 'success', text } or null
+  message: { type: Object, default: null },
+  assisting: { type: Boolean, default: false }
 })
-const emit = defineEmits(['update:grid', 'stroke', 'undo', 'redo', 'restart'])
+const emit = defineEmits(['update:grid', 'stroke', 'undo', 'redo', 'restart', 'hint', 'check'])
 
 const tool = ref(YES)
 const autoCross = ref(true)
@@ -113,6 +121,12 @@ const gridInput = {
     }
     before = [...props.grid]
     start = cell
+    const hinted = event.button !== 2 && props.hintCells.find(c => c.x === cell.x && c.y === cell.y)
+    if (hinted) {
+      paint = hinted.value
+      paintTo(cell)
+      return
+    }
     const wanted = event.button === 2 ? NO : tool.value
     // Clicking a cell that already shows the tool's mark takes it back.
     paint = wanted !== EMPTY && before[geo.value.idx(cell.x, cell.y)] === wanted ? EMPTY : wanted
@@ -242,11 +256,21 @@ const tools = computed(() => [
           <ion-icon name="refresh-outline"></ion-icon>
         </button>
       </div>
+      <div class="tool-group">
+        <button class="tool labelled" :title="t('logical.hintTitle')" :disabled="assisting" @click="emit('hint')">
+          <ion-icon name="bulb-outline"></ion-icon><span>{{ t('nonogram.hint') }}</span>
+        </button>
+        <button class="tool labelled" :title="t('logical.checkTitle')" :disabled="assisting" @click="emit('check')">
+          <ion-icon name="checkmark-done-outline"></ion-icon><span>{{ t('nonogram.check') }}</span>
+        </button>
+      </div>
       <label class="tool-group auto-cross" :title="t('logical.autoCrossTitle')">
         <input v-model="autoCross" type="checkbox" />
         <span>{{ t('logical.autoCross') }}</span>
       </label>
     </div>
+
+    <p v-if="!solved && message" class="board-message" :class="message.kind" role="status">{{ message.text }}</p>
 
     <div class="grid-area">
       <svg class="logic-grid" :width="svgWidth" :height="svgHeight">
@@ -334,6 +358,17 @@ const tools = computed(() => [
                 <path v-else class="no-cross" :d="crossPath" />
               </g>
             </template>
+          </g>
+
+          <!-- "Tipp" cells (preview of the mark) and "Prüfen" mistakes -->
+          <g class="assist">
+            <g v-for="c in hintCells" :key="`h${c.x}-${c.y}`" :transform="`translate(${c.x * cellSize}, ${c.y * cellSize})`">
+              <circle v-if="c.value === YES" class="hint-preview" :cx="cellSize / 2" :cy="cellSize / 2" :r="cellSize * 0.24" />
+              <path v-else class="hint-preview no-cross" :d="crossPath" />
+              <rect class="hint-frame" x="2" y="2" :width="cellSize - 4" :height="cellSize - 4" />
+            </g>
+            <rect v-for="c in mistakeCells" :key="`w${c.x}-${c.y}`" class="mistake-frame"
+                  :x="c.x * cellSize + 1.5" :y="c.y * cellSize + 1.5" :width="cellSize - 3" :height="cellSize - 3" />
           </g>
 
           <path class="grid-thin" :d="thinPath" />
@@ -487,6 +522,15 @@ const tools = computed(() => [
   stroke-width: 2;
   stroke-linecap: round;
   fill: none;
+}
+
+.assist {
+  pointer-events: none;
+
+  .hint-preview { fill: var(--accent); opacity: 0.4; }
+  .hint-preview.no-cross { fill: none; stroke: var(--cross); opacity: 0.55; }
+  .hint-frame { fill: none; stroke: #f59e0b; stroke-width: 2; rx: 3; }
+  .mistake-frame { fill: rgba(220, 38, 38, 0.12); stroke: #dc2626; stroke-width: 2; rx: 3; }
 }
 
 .input-surface {

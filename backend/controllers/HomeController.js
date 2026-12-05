@@ -9,53 +9,13 @@ const { PUZZLE_TYPES } = require('../puzzles');
 const { puzzleData, nameTranslations } = require('../utils/puzzleView');
 const { sendError } = require('../utils/apiError');
 const { STATUS } = require('../utils/puzzleStatus');
+const { pickDaily, dateKey } = require('../utils/dailyPuzzle');
+const { bestTimes, todayStart } = require('../utils/bestTimes');
 
 const POPULAR_COUNT = 4;
 const TOP_PLAYERS = 3;
-// The puzzle of the day should be doable in a break.
-const DAILY_MAX_DIFFICULTY = 3;
-const TIME_ZONE = 'Europe/Berlin';
-
-/** Today's date in Germany as YYYY-MM-DD (the day changes at local midnight). */
-function dateKey (now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(now);
-}
-
-/** Small stable string hash (FNV-1a), so every server picks the same puzzle. */
-function hash (text) {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h;
-}
-
-/**
- * The puzzle of the day for `key` (YYYY-MM-DD) out of `puzzles` (any order).
- * The type rotates daily (nonogram, linelog, logical, ...). Within a type the
- * puzzles are shuffled into a fixed order (by a hash of their id) and each of
- * that type's days takes the next one, so no puzzle comes back before every
- * other one has had its day. New puzzles slot into the order; nobody has to
- * schedule anything.
- */
-function pickDaily (puzzles, key) {
-  const dayNumber = Math.floor(Date.parse(`${key}T00:00:00Z`) / 86400000);
-  const round = Math.floor(dayNumber / PUZZLE_TYPES.length);
-  for (let offset = 0; offset < PUZZLE_TYPES.length; offset++) {
-    const type = PUZZLE_TYPES[(dayNumber + offset) % PUZZLE_TYPES.length];
-    const candidates = puzzles
-      .filter(p => p.type === type && (p.difficulty == null || p.difficulty <= DAILY_MAX_DIFFICULTY))
-      .map(p => ({ p, order: hash(`${type}:${p.id}`) }))
-      .sort((a, b) => a.order - b.order || a.p.id - b.p.id)
-      .map(entry => entry.p);
-    if (candidates.length) {
-      return candidates[round % candidates.length];
-    }
-  }
-  return null;
-}
-
+// Fastest solvers of the puzzle of the day shown on its card.
+const DAILY_LEADERS = 3;
 /** Name, type and size of a puzzle, for lists and cards. */
 function summary (puzzle) {
   const data = puzzleData(puzzle);
@@ -149,7 +109,10 @@ module.exports = {
         const solvedLast24h = await PuzzleSolve.count({
           where: { PuzzleId: dailyPuzzle.id, createdAt: { [Op.gte]: new Date(Date.now() - 24 * 3600 * 1000) } }
         });
-        daily = { ...summary(dailyPuzzle), date: key, solvedLast24h };
+        // Today's fastest first solves (times shown only if not set with
+        // Tipp / Prüfen, see PuzzlePage); the full board is on the puzzle page.
+        const today = await bestTimes(dailyPuzzle.id, { from: todayStart(), limit: DAILY_LEADERS });
+        daily = { ...summary(dailyPuzzle), date: key, solvedLast24h, leaders: today.entries };
       }
 
       const [counts, popular, players] = await Promise.all([countsPerType(), popularIds(), topPlayers()]);

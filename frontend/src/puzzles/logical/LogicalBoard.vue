@@ -8,6 +8,7 @@
       :elapsed="timerShown ? elapsed : null"
       @solution-check="check"
       @progress="onProgress"
+      @assist="assist"
     />
     <div class="check-solution">
       <button class="button is-primary" :disabled="checking || solved" @click="display.checkSolution()">{{ t('logical.check') }}</button>
@@ -35,6 +36,8 @@ import LogicalDisplay from './LogicalDisplay.vue'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
 import { localizeLogical } from '@shared/puzzles/logicalTranslation.js'
 import { mapSavedState, mapTable } from './localizeState'
+import PuzzleService from '@/services/PuzzleService'
+import { apiErrorMessage } from '@/i18n'
 
 const props = defineProps({
   puzzle: { type: Object, required: true },
@@ -55,6 +58,9 @@ const elapsed = ref(0)
 const timerShown = computed(() => showTimer(useMainStore()))
 const started = ref(false)
 const restored = ref(false)
+// "Tipp" or "Prüfen" was used: the time then does not count for the
+// best-time boards (PuzzlePage). Saved with the game.
+const assisted = ref(false)
 
 function save () {
   if (solved.value) {
@@ -62,7 +68,9 @@ function save () {
     return
   }
   if (!started.value || !display.value) return
-  saveProgress('logical', props.puzzle.id, { ...mapSavedState(display.value.saveState(), view.value.toCanonical), elapsed: elapsed.value })
+  saveProgress('logical', props.puzzle.id, {
+    ...mapSavedState(display.value.saveState(), view.value.toCanonical), elapsed: elapsed.value, assisted: assisted.value
+  })
 }
 
 // Saving on every change would write on each mouse move of a drag; once a
@@ -82,6 +90,7 @@ function restore () {
   const saved = readProgress('logical', props.puzzle.id)
   const ok = Boolean(saved) && display.value.restoreState(mapSavedState(saved, view.value.fromCanonical))
   elapsed.value = ok ? Number(saved.elapsed) || 0 : 0
+  assisted.value = ok && Boolean(saved.assisted)
   started.value = ok
   restored.value = ok
 }
@@ -107,12 +116,28 @@ const check = async (isComplete, table) => {
   }
   checking.value = true
   try {
-    const result = await props.submit(mapTable(table, view.value.toCanonical), { seconds: elapsed.value })
+    const result = await props.submit(mapTable(table, view.value.toCanonical), { seconds: elapsed.value, assisted: assisted.value })
     if (result === true) finish()
     else if (result === 'offline') message.value = t('puzzle.offlineCheckLater')
     else message.value = t('logical.mistakes')
   } finally {
     checking.value = false
+  }
+}
+
+// "Tipp" / "Prüfen" from LogicalDisplay. The server knows the German values,
+// so the table is mapped (the grid holds indexes only).
+async function assist (kind, state) {
+  const table = state.table.map(row => row.map((cell, j) =>
+    (cell == null ? null : view.value.toCanonical(j + 1, cell))))
+  try {
+    const { data } = await PuzzleService.assist(props.puzzle.id, kind, { grid: state.grid, table })
+    assisted.value = true
+    started.value = true
+    save()
+    display.value?.showAssist(kind, data)
+  } catch (error) {
+    display.value?.showAssist(kind, null, apiErrorMessage(error))
   }
 }
 
