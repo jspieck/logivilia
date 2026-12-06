@@ -6,18 +6,19 @@
     </header>
 
     <div class="path-cards">
-      <article v-for="path in paths" :key="path.type" class="path-card" :style="{ '--type': TYPE_COLORS[path.type].main, '--type-soft': TYPE_COLORS[path.type].soft, '--type-text': TYPE_COLORS[path.type].text }">
-        <div class="path-card-top">
-          <span class="type-pill">{{ t(`nav.${path.type}`) }}</span>
-          <span v-if="path.lessons.length" class="count">{{ t('tutorial.progress', { done: path.done, total: path.lessons.length }) }}</span>
-        </div>
-        <TutorialText tag="h2" :text="path.title" />
-        <TutorialText class="summary" :text="path.summary" />
-        <div v-if="path.lessons.length" class="bar" role="progressbar" :aria-valuenow="path.done" aria-valuemin="0" :aria-valuemax="path.lessons.length">
-          <span :style="{ width: `${100 * path.done / path.lessons.length}%` }"></span>
-        </div>
-        <div class="path-card-actions">
-          <router-link v-if="path.lessons.length" class="button is-primary type-button" :to="`/lernen/${path.type}`">
+      <article v-for="path in paths" :key="path.type" class="path-card" :style="typeStyle(path.type)">
+        <router-link class="sheet" :to="`/lernen/${path.type}`" tabindex="-1" aria-hidden="true">
+          <PathPreview :type="path.type" :label="t(`nav.${path.type}`)" />
+        </router-link>
+        <div class="path-card-body">
+          <TutorialText tag="h2" :text="path.title" />
+          <TutorialText class="summary" :text="path.summary" />
+          <div v-if="path.lessons.length" class="progress-row">
+            <CellProgress :states="path.states" :label="progressText(path)" size="sm" />
+            <span class="count">{{ progressText(path) }}</span>
+          </div>
+          <router-link v-if="path.lessons.length" class="button type-button"
+                       :class="{ 'is-outlined': !path.inProgress }" :to="`/lernen/${path.type}`">
             {{ path.done === 0 ? t('tutorial.start') : path.done >= path.lessons.length ? t('tutorial.repeat') : t('tutorial.continue') }}
           </router-link>
           <span v-else class="soon">{{ t('tutorial.soon') }}</span>
@@ -28,12 +29,15 @@
 </template>
 
 <script setup>
-// /lernen: one card per puzzle type with the player's progress.
+// /lernen: one card per puzzle type, with a small half-solved grid of the
+// type and the progress as a row of cells (CellProgress).
 import { computed, ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { TYPE_COLORS } from '@/puzzles/typeColors'
 import TutorialText from './TutorialText.vue'
-import { TUTORIAL_TYPES, loadTutorial, loadTutorialProgress, isLessonDone, doneLessons } from './index.js'
+import CellProgress from './CellProgress.vue'
+import PathPreview from './PathPreview.vue'
+import { TUTORIAL_TYPES, loadTutorial, loadTutorialProgress, lessonStates, doneLessons } from './index.js'
 
 const { t } = useI18n()
 const contents = ref([])
@@ -42,14 +46,19 @@ onMounted(async () => {
   [contents.value] = await Promise.all([Promise.all(TUTORIAL_TYPES.map(loadTutorial)), loadTutorialProgress()])
 })
 
+const typeStyle = type => ({ '--type': TYPE_COLORS[type].main, '--type-soft': TYPE_COLORS[type].soft, '--type-text': TYPE_COLORS[type].text })
+
 const paths = computed(() => {
   // Recount when progress changes.
   void doneLessons.value
-  return contents.value.map(content => ({
-    ...content,
-    done: content.lessons.filter(lesson => isLessonDone(lesson.key)).length
-  }))
+  return contents.value.map(content => {
+    const states = lessonStates(content.lessons)
+    const done = states.filter(state => state === 'done').length
+    return { ...content, states, done, inProgress: done > 0 && done < content.lessons.length }
+  })
 })
+
+const progressText = path => t('tutorial.progress', { done: path.done, total: path.lessons.length })
 </script>
 
 <style scoped lang="scss" src="./tutorial.scss"></style>

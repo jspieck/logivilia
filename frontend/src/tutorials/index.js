@@ -148,6 +148,15 @@ export const isLessonDone = key => Boolean(doneLessons.value[key])
 export const isLessonOpen = (lessons, index) =>
   index === 0 || (index > 0 && index < lessons.length && isLessonDone(lessons[index - 1].key))
 
+/**
+ * Cell states of a path for CellProgress: 'done', 'current' (the lesson to
+ * play next, or `currentIndex` when given) or 'todo'.
+ */
+export function lessonStates (lessons, currentIndex = null) {
+  const next = currentIndex ?? (lessons.every(lesson => isLessonDone(lesson.key)) ? -1 : nextLessonIndex(lessons))
+  return lessons.map((lesson, i) => (isLessonDone(lesson.key) ? 'done' : i === next ? 'current' : 'todo'))
+}
+
 /** Index of the lesson to continue with (first not done; last when all are). */
 export function nextLessonIndex (lessons) {
   const index = lessons.findIndex(lesson => !isLessonDone(lesson.key))

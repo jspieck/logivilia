@@ -7,14 +7,16 @@
     <div v-else-if="lesson && puzzle" class="lesson-layout">
       <aside class="lesson-panel">
         <div class="lesson-meta">
-          <span class="type-pill">{{ t('tutorial.lessonOf', { n: number, total: lessons.length }) }}</span>
-          <TutorialText tag="span" class="technique" :text="lesson.technique" />
+          <CellProgress :states="cellStates" :label="t('tutorial.lessonOf', { n: number, total: lessons.length })" size="sm" />
+          <span>{{ t('tutorial.lessonOf', { n: number, total: lessons.length }) }} · {{ localized(lesson.technique, locale) }}</span>
         </div>
         <TutorialText tag="h1" :text="lesson.title" />
-        <TutorialText v-for="(paragraph, i) in lesson.intro" :key="i" :text="paragraph" />
-        <div v-if="lesson.tip" class="tip-box">
-          <strong>{{ t('tutorial.tip') }}</strong>
-          <TutorialText :text="lesson.tip" />
+        <div class="lesson-text">
+          <TutorialText v-for="(paragraph, i) in lesson.intro" :key="i" :text="paragraph" />
+          <div v-if="lesson.tip" class="tip-box">
+            <strong>{{ t('tutorial.tip') }}</strong>
+            <TutorialText :text="lesson.tip" />
+          </div>
         </div>
 
         <section v-if="!solved && steps.length" class="step-box" aria-live="polite">
@@ -34,7 +36,7 @@
         <section v-if="solved" class="outro-box" aria-live="polite">
           <h2>{{ t('tutorial.solved') }}</h2>
           <TutorialText :text="lesson.outro" />
-          <p v-if="badgeTier" class="badge-note">🎓 {{ t('tutorial.badge', { tier: t(`userArea.achievements.tiers.${['bronze', 'silver', 'gold'][badgeTier - 1]}`) }) }}</p>
+          <p v-if="badgeTier" class="badge-note"><ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon> {{ t('tutorial.badge', { tier: t(`userArea.achievements.tiers.${['bronze', 'silver', 'gold'][badgeTier - 1]}`) }) }}</p>
           <p v-else-if="!store.isUserLoggedIn" class="guest-note">
             {{ t('tutorial.guestNote') }}
             <router-link :to="{ path: '/login', query: { redirect: route.fullPath } }">{{ t('tutorial.login') }}</router-link>
@@ -78,7 +80,8 @@ import { getPuzzleType } from '@/puzzles'
 import { clearProgress, readProgress } from '@/puzzles/engine/progress'
 import { TYPE_COLORS } from '@/puzzles/typeColors'
 import TutorialText from './TutorialText.vue'
-import { TUTORIAL_KEY, loadTutorial, loadTutorialProgress, isTutorialType, isLessonOpen, markLessonDone, lessonPath, localized } from './index.js'
+import CellProgress from './CellProgress.vue'
+import { TUTORIAL_KEY, loadTutorial, loadTutorialProgress, isTutorialType, isLessonOpen, markLessonDone, lessonPath, localized, lessonStates, doneLessons } from './index.js'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -102,6 +105,10 @@ const lesson = computed(() => lessons.value[number.value - 1] ?? null)
 const steps = computed(() => lesson.value?.steps ?? [])
 const step = computed(() => steps.value[stepIndex.value] ?? null)
 const puzzleType = computed(() => getPuzzleType(type.value))
+const cellStates = computed(() => {
+  void doneLessons.value
+  return lessonStates(lessons.value, number.value - 1)
+})
 const typeStyle = computed(() => TYPE_COLORS[type.value]
   ? { '--type': TYPE_COLORS[type.value].main, '--type-soft': TYPE_COLORS[type.value].soft, '--type-text': TYPE_COLORS[type.value].text }
   : {})

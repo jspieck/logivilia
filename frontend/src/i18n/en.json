@@ -1634,7 +1634,7 @@
       "open": "Open",
       "locked": "Locked"
     },
-    "tip": "Remember:",
+    "tip": "Remember",
     "step": "Step {n} of {total}",
     "back": "Back",
     "next": "Next",
@@ -1650,6 +1650,7 @@
     "missing": "The puzzle for this lesson is still missing.",
     "badge": "\"Graduate\" badge reached: {tier}!",
     "guestNote": "Log in to keep your progress in your account and earn the \"Graduate\" badge.",
-    "login": "Log in"
+    "login": "Log in",
+    "allDone": "All lessons done"
   }
 }

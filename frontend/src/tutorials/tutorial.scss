@@ -1,91 +1,101 @@
 // Shared by the /lernen pages (scoped in each). Colours use the site tokens
 // (styles/dark.scss) with the light value as fallback; --type, --type-soft and
-// --type-text come from puzzles/typeColors.js.
+// --type-text come from puzzles/typeColors.js. Spacing is on a 4px grid; the
+// type colour marks progress (CellProgress) and the one main button, nothing
+// else.
 
 .tutorial-page {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1120px;
   margin: 0 auto;
-  padding: 1.5rem 1rem 3rem;
+  padding: 24px 16px 48px;
   color: var(--lv-text, #363636);
 }
 
 .back-link {
   display: inline-block;
-  margin-bottom: 1rem;
+  margin-bottom: 16px;
   color: var(--lv-muted, #6b6b8a);
-  font-size: 0.95rem;
+  font-size: 15px;
+
+  &:hover {
+    color: var(--lv-heading, #262664);
+  }
 }
 
 .tutorial-hero {
-  margin-bottom: 1.75rem;
+  margin-bottom: 32px;
 
   h1 {
-    font-size: 2rem;
-    font-weight: 700;
+    margin: 0 0 8px;
+    font-size: 32px;
+    font-weight: 600;
+    line-height: 1.2;
     color: var(--lv-heading, #262664);
-    margin: 0.25rem 0 0.5rem;
   }
 
   p {
-    max-width: 46rem;
+    max-width: 720px;
+    font-size: 18px;
     color: var(--lv-text-soft, #4a4a68);
-    font-size: 1.1rem;
   }
 }
 
-.type-pill {
-  display: inline-block;
-  padding: 0.15rem 0.65rem;
-  border-radius: 999px;
-  background: var(--type, #7957d5);
-  color: var(--type-text, #ffffff);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.technique {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  background: var(--type-soft, #efeafc);
-  color: var(--lv-heading, #262664);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
 .type-button {
-  background: var(--type, #7957d5) !important;
-  color: var(--type-text, #ffffff) !important;
-  border-color: transparent !important;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
+
+  &:not(.is-outlined) {
+    background: var(--type, #7957d5) !important;
+    color: var(--type-text, #ffffff) !important;
+    border-color: transparent !important;
+  }
+
+  &.is-outlined {
+    background: transparent !important;
+    color: var(--lv-heading, #262664) !important;
+    border: 1px solid var(--type, #7957d5) !important;
+
+    &:hover {
+      background: var(--type-soft, #efeafc) !important;
+    }
+  }
 }
 
 .soon {
   color: var(--lv-muted, #6b6b8a);
-  font-style: italic;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 // /lernen ---------------------------------------------------------------
 
 .path-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
 }
 
 .path-card {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  padding: 1.25rem;
-  border-radius: 14px;
+  overflow: hidden;
+  border-radius: 16px;
   background: var(--lv-surface, #ffffff);
   border: 1px solid var(--lv-border, #e4e4ef);
-  border-top: 6px solid var(--type, #7957d5);
 
   h2 {
-    font-size: 1.35rem;
-    font-weight: 700;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
     color: var(--lv-heading, #262664);
   }
 
@@ -95,53 +105,70 @@
   }
 }
 
-.path-card-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+// The exercise-book page with the type's half-solved grid.
+.sheet {
+  display: block;
+  height: 160px;
+  padding: 16px 0;
+  background: var(--lv-surface-2, #f6f6fa);
+  border-bottom: 1px solid var(--lv-border, #e4e4ef);
+}
 
-  .count {
-    font-size: 0.85rem;
-    color: var(--lv-muted, #6b6b8a);
+.path-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 24px 24px;
+
+  .button {
+    align-self: flex-start;
+    margin-top: 4px;
   }
 }
 
-.bar {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--type-soft, #efeafc);
-  overflow: hidden;
+.progress-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 
-  span {
-    display: block;
-    height: 100%;
-    background: var(--type, #7957d5);
-    transition: width 0.3s;
+  .count {
+    font-size: 14px;
+    color: var(--lv-muted, #6b6b8a);
+    font-variant-numeric: tabular-nums;
   }
 }
 
 // /lernen/:type -----------------------------------------------------------
 
+.path-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+  align-items: start;
+}
+
 .trail {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-width: 40rem;
 }
 
 .trail-step {
   position: relative;
   display: flex;
-  gap: 1rem;
-  padding-bottom: 1rem;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 8px;
 
-  // The line between the dots
+  // The line between the cells
   &:not(:last-child)::before {
     content: '';
     position: absolute;
-    left: 19px;
+    left: 15px;
     top: 40px;
-    bottom: 0;
+    bottom: -4px;
     width: 2px;
     background: var(--lv-border, #e4e4ef);
   }
@@ -151,81 +178,120 @@
   }
 }
 
-.trail-dot {
+.trail-cell {
   flex: none;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  font-weight: 700;
-  background: var(--lv-surface-2, #f3f3f8);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--lv-muted, #6b6b8a);
-  border: 2px solid var(--lv-border, #e4e4ef);
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border-strong, #cfcfe0);
+
+  ion-icon {
+    font-size: 18px;
+  }
 
   .is-done & {
     background: var(--type, #7957d5);
-    color: var(--type-text, #ffffff);
     border-color: var(--type, #7957d5);
+    color: var(--type-text, #ffffff);
+  }
+
+  .is-current & {
+    border: 2px solid var(--type, #7957d5);
+    color: var(--lv-heading, #262664);
+  }
+
+  .is-locked & {
+    background: var(--lv-surface-2, #f6f6fa);
+    border-style: dashed;
+  }
+}
+
+.trail-row {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  color: inherit;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+
+  &[href]:hover {
+    background: var(--lv-surface, #ffffff);
+    border-color: var(--lv-border, #e4e4ef);
   }
 
   .is-current & {
     background: var(--lv-surface, #ffffff);
-    color: var(--lv-heading, #262664);
-    border-color: var(--type, #7957d5);
-    box-shadow: 0 0 0 4px var(--type-soft, #efeafc);
-  }
-
-  .is-locked & {
-    font-size: 0.9rem;
-  }
-}
-
-.trail-card {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.2rem 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 12px;
-  background: var(--lv-surface, #ffffff);
-  border: 1px solid var(--lv-border, #e4e4ef);
-  color: inherit;
-
-  .is-current & {
     border-color: var(--type, #7957d5);
   }
 
-  .is-locked & {
-    opacity: 0.55;
-  }
-
-  &[href]:hover {
-    border-color: var(--type, #7957d5);
-  }
-
-  .trail-number {
-    font-size: 0.8rem;
+  .trail-meta {
+    font-size: 13px;
     color: var(--lv-muted, #6b6b8a);
-  }
-
-  .trail-state {
-    grid-row: 1;
-    grid-column: 2;
-    font-size: 0.8rem;
-    color: var(--lv-muted, #6b6b8a);
-    text-align: right;
   }
 
   .trail-title {
-    grid-column: 1 / -1;
+    font-size: 17px;
+    font-weight: 600;
     color: var(--lv-heading, #262664);
-    font-size: 1.05rem;
   }
 
-  .technique {
-    justify-self: start;
+  .is-locked & .trail-title {
+    color: var(--lv-muted, #6b6b8a);
+    font-weight: 500;
   }
+}
+
+.next-card {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #e4e4ef);
+
+  h2 {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--lv-heading, #262664);
+  }
+
+  .button {
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+}
+
+.next-count {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--lv-muted, #6b6b8a);
+  font-variant-numeric: tabular-nums;
+}
+
+.next-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lv-text-soft, #4a4a68);
+}
+
+.next-intro {
+  color: var(--lv-text-soft, #4a4a68);
 }
 
 // /lernen/:type/:n --------------------------------------------------------
@@ -237,68 +303,102 @@
 .lesson-layout {
   display: grid;
   grid-template-columns: minmax(280px, 360px) 1fr;
-  gap: 1.5rem;
+  gap: 24px;
   align-items: start;
 }
 
+// On desktop the panel never gets taller than the window, and the current
+// step stays at its bottom while the text above scrolls.
 .lesson-panel {
   position: sticky;
-  top: 1rem;
+  top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.25rem;
-  border-radius: 14px;
+  gap: 12px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 20px 20px 0;
+  border-radius: 16px;
   background: var(--lv-surface, #ffffff);
   border: 1px solid var(--lv-border, #e4e4ef);
-  border-top: 6px solid var(--type, #7957d5);
 
   h1 {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
     color: var(--lv-heading, #262664);
+  }
+
+  > :last-child {
+    margin-bottom: 20px;
   }
 }
 
 .lesson-meta {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--lv-muted, #6b6b8a);
+}
+
+.lesson-text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .tip-box {
-  padding: 0.75rem 1rem;
-  border-radius: 10px;
-  background: var(--lv-warning-soft, #fdf3dc);
-  color: var(--lv-warning-text, #5c4400);
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--lv-surface-2, #f6f6fa);
+  border-left: 3px solid var(--type, #7957d5);
+
+  strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--lv-heading, #262664);
+  }
 }
 
 .step-box,
 .outro-box {
-  padding: 1rem;
+  padding: 16px;
   border-radius: 12px;
   background: var(--type-soft, #efeafc);
   color: var(--lv-heading, #262664);
 
   h2 {
-    font-size: 1.2rem;
-    font-weight: 700;
-    margin-bottom: 0.4rem;
+    margin-bottom: 4px;
+    font-size: 20px;
+    font-weight: 600;
   }
 }
 
+.step-box {
+  position: sticky;
+  bottom: 0;
+  margin-bottom: 20px;
+  border: 1px solid var(--lv-border, #e4e4ef);
+  box-shadow: 0 -8px 16px var(--lv-surface, #ffffff);
+}
+
 .badge-note {
-  margin-top: 0.6rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 10px;
-  background: var(--lv-warning-soft, #fdf3dc);
-  color: var(--lv-warning-text, #5c4400);
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-weight: 600;
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+  }
 }
 
 .guest-note {
-  margin-top: 0.6rem;
-  font-size: 0.9rem;
+  margin-top: 12px;
+  font-size: 14px;
   color: var(--lv-text-soft, #4a4a68);
 
   a {
@@ -308,26 +408,28 @@
 }
 
 .step-count {
-  font-size: 0.8rem;
+  margin-bottom: 4px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 0.3rem;
   color: var(--lv-muted, #6b6b8a);
+  font-variant-numeric: tabular-nums;
 }
 
 .step-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  gap: 8px;
+  margin-top: 12px;
+
+  .button {
+    border-radius: 8px;
+  }
 }
 
 .step-wait,
 .step-free {
-  font-size: 0.9rem;
-  font-style: italic;
+  font-size: 14px;
   color: var(--lv-text-soft, #4a4a68);
 }
 
@@ -337,9 +439,13 @@
   border: 0;
   background: none;
   color: var(--lv-muted, #6b6b8a);
-  font-size: 0.9rem;
+  font-size: 14px;
   text-decoration: underline;
   cursor: pointer;
+
+  &:hover {
+    color: var(--lv-heading, #262664);
+  }
 }
 
 .lesson-board {
@@ -351,30 +457,44 @@
 }
 
 @media (max-width: 900px) {
+  .path-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  // The next lesson comes first on phones.
+  .next-card {
+    position: static;
+    order: -1;
+  }
+
   .lesson-layout {
     grid-template-columns: 1fr;
     // Room for the step bar below
-    padding-bottom: 9rem;
+    padding-bottom: 144px;
+  }
+
+  .lesson-panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
   }
 
   // The current step stays in view at the bottom while the board is played.
   .step-box {
     position: fixed;
-    left: 0.5rem;
-    right: 0.5rem;
-    bottom: 0.5rem;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
     z-index: 30;
     max-height: 40vh;
+    margin-bottom: 0;
     overflow-y: auto;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
-    border: 1px solid var(--type, #7957d5);
-  }
-
-  .lesson-panel {
-    position: static;
+    border-color: var(--type, #7957d5);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   }
 
   .tutorial-hero h1 {
-    font-size: 1.6rem;
+    font-size: 28px;
   }
 }

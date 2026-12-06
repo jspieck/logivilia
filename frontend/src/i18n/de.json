@@ -1634,7 +1634,7 @@
       "open": "Offen",
       "locked": "Gesperrt"
     },
-    "tip": "Merke:",
+    "tip": "Merke",
     "step": "Schritt {n} von {total}",
     "back": "Zurück",
     "next": "Weiter",
@@ -1650,6 +1650,7 @@
     "missing": "Das Rätsel zu dieser Lektion fehlt noch.",
     "badge": "Abzeichen „Absolvent“ erreicht: {tier}!",
     "guestNote": "Melde dich an, damit dein Fortschritt im Konto gespeichert wird und du das Abzeichen „Absolvent“ bekommst.",
-    "login": "Anmelden"
+    "login": "Anmelden",
+    "allDone": "Alle Lektionen geschafft"
   }
 }
