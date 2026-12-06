@@ -11,13 +11,20 @@
           <span>{{ t('tutorial.lessonOf', { n: number, total: lessons.length }) }} · {{ localized(lesson.technique, locale) }}</span>
         </div>
         <TutorialText tag="h1" :text="lesson.title" />
-        <div class="lesson-text">
-          <TutorialText v-for="(paragraph, i) in lesson.intro" :key="i" :text="paragraph" />
-          <div v-if="lesson.tip" class="tip-box">
-            <strong>{{ t('tutorial.tip') }}</strong>
-            <TutorialText :text="lesson.tip" />
+
+        <!-- While playing: only the steps (done ones as a short trail). A
+             lesson without steps shows its explanation instead. -->
+        <template v-if="!solved">
+          <ol v-if="steps.length && stepIndex > 0" class="steps-done">
+            <li v-for="(done, i) in steps.slice(0, stepIndex)" :key="i">
+              <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
+              <TutorialText tag="span" :text="done.text" />
+            </li>
+          </ol>
+          <div v-if="!steps.length" class="lesson-text">
+            <TutorialText v-for="(paragraph, i) in lesson.intro" :key="i" :text="paragraph" />
           </div>
-        </div>
+        </template>
 
         <section v-if="!solved && steps.length" class="step-box" aria-live="polite">
           <template v-if="step">
@@ -33,24 +40,37 @@
         </section>
         <p v-else-if="!solved" class="step-free">{{ t('tutorial.solveAlone') }}</p>
 
-        <section v-if="solved" class="outro-box" aria-live="polite">
-          <h2>{{ t('tutorial.solved') }}</h2>
-          <TutorialText :text="lesson.outro" />
-          <p v-if="badgeTier" class="badge-note"><ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon> {{ t('tutorial.badge', { tier: t(`userArea.achievements.tiers.${['bronze', 'silver', 'gold'][badgeTier - 1]}`) }) }}</p>
-          <p v-else-if="!store.isUserLoggedIn" class="guest-note">
-            {{ t('tutorial.guestNote') }}
-            <router-link :to="{ path: '/login', query: { redirect: route.fullPath } }">{{ t('tutorial.login') }}</router-link>
-          </p>
-          <div class="step-actions">
-            <router-link v-if="number < lessons.length" class="button is-primary type-button" :to="lessonPath(type, number + 1)">
-              {{ t('tutorial.nextLesson') }}
-            </router-link>
-            <router-link v-else class="button is-primary type-button" :to="`/lernen/${type}`">
-              {{ t('tutorial.pathDone') }}
-            </router-link>
-            <button class="button" type="button" @click="restart">{{ t('tutorial.again') }}</button>
-          </div>
-        </section>
+        <!-- After solving: what the lesson taught, then on to the next one. -->
+        <template v-if="solved">
+          <section class="outro-box" aria-live="polite">
+            <h2>{{ t('tutorial.solved') }}</h2>
+            <TutorialText :text="lesson.outro" />
+            <p v-if="badgeTier" class="badge-note"><ion-icon name="ribbon-outline" aria-hidden="true"></ion-icon> {{ t('tutorial.badge', { tier: t(`userArea.achievements.tiers.${['bronze', 'silver', 'gold'][badgeTier - 1]}`) }) }}</p>
+            <p v-else-if="!store.isUserLoggedIn" class="guest-note">
+              {{ t('tutorial.guestNote') }}
+              <router-link :to="{ path: '/login', query: { redirect: route.fullPath } }">{{ t('tutorial.login') }}</router-link>
+            </p>
+            <div class="step-actions">
+              <router-link v-if="number < lessons.length" class="button is-primary type-button" :to="lessonPath(type, number + 1)">
+                {{ t('tutorial.nextLesson') }}
+              </router-link>
+              <router-link v-else class="button is-primary type-button" :to="`/lernen/${type}`">
+                {{ t('tutorial.pathDone') }}
+              </router-link>
+              <button class="button" type="button" @click="restart">{{ t('tutorial.again') }}</button>
+            </div>
+          </section>
+          <section class="lesson-summary">
+            <h2>{{ t('tutorial.summary') }}</h2>
+            <template v-if="steps.length">
+              <TutorialText v-for="(paragraph, i) in lesson.intro" :key="i" :text="paragraph" />
+            </template>
+            <div v-if="lesson.tip" class="tip-box">
+              <strong>{{ t('tutorial.tip') }}</strong>
+              <TutorialText :text="lesson.tip" />
+            </div>
+          </section>
+        </template>
         <button v-else class="restart-link" type="button" @click="restart">{{ t('tutorial.restart') }}</button>
       </aside>
 
@@ -64,8 +84,9 @@
 </template>
 
 <script setup>
-// /lernen/:type/:n: one lesson. The panel explains the technique and walks
-// through the steps; the board is the type's normal board, which reads the
+// /lernen/:type/:n: one lesson. The panel walks through the steps (a lesson
+// without steps shows its explanation) and sums the technique up once the
+// puzzle is solved; the board is the type's normal board, which reads the
 // step's highlight and reports its state through useTutorial() (./index.js).
 // Solving sends the answer to POST /tutorials/:key/solve: logged in, that
 // finishes the lesson on the account and may reach a tier of the "Absolvent"

@@ -1635,6 +1635,7 @@
       "locked": "Gesperrt"
     },
     "tip": "Merke",
+    "summary": "Zusammenfassung",
     "step": "Schritt {n} von {total}",
     "back": "Zurück",
     "next": "Weiter",

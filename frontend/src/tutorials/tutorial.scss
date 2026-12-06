@@ -162,13 +162,13 @@
   gap: 16px;
   padding-bottom: 8px;
 
-  // The line between the cells
+  // The line from this circle's centre to the next one's, behind both
   &:not(:last-child)::before {
     content: '';
     position: absolute;
     left: 15px;
-    top: 40px;
-    bottom: -4px;
+    top: 28px;
+    bottom: -28px;
     width: 2px;
     background: var(--lv-border, #e4e4ef);
   }
@@ -182,9 +182,11 @@
   flex: none;
   display: grid;
   place-items: center;
+  position: relative;
+  z-index: 1;
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: 50%;
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -209,7 +211,7 @@
 
   .is-locked & {
     background: var(--lv-surface-2, #f6f6fa);
-    border-style: dashed;
+    border-color: var(--lv-border, #e4e4ef);
   }
 }
 
@@ -348,9 +350,44 @@
   gap: 12px;
 }
 
+.steps-done {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--lv-muted, #6b6b8a);
+
+  li {
+    display: flex;
+    gap: 8px;
+  }
+
+  ion-icon {
+    flex: none;
+    margin-top: 3px;
+    font-size: 16px;
+    color: var(--type, #7957d5);
+  }
+}
+
+.lesson-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--lv-heading, #262664);
+  }
+}
+
 .tip-box {
   padding: 12px 16px;
-  border-radius: 8px;
   background: var(--lv-surface-2, #f6f6fa);
   border-left: 3px solid var(--type, #7957d5);
 

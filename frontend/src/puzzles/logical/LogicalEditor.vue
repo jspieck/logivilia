@@ -932,7 +932,6 @@ textarea.input {
   padding: 3px 4px 3px 8px;
   border-left: 3px solid #93b4f5;
   background: #f6f8fc;
-  border-radius: 4px;
 
   &.incomplete { border-left-color: var(--lv-border-strong, #d1d5db); background: var(--lv-surface-2, #f9fafb); }
   &.broken { border-left-color: #dc2626; background: var(--lv-danger-soft, #fef2f2); }

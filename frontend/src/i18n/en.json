@@ -1635,6 +1635,7 @@
       "locked": "Locked"
     },
     "tip": "Remember",
+    "summary": "Summary",
     "step": "Step {n} of {total}",
     "back": "Back",
     "next": "Next",
