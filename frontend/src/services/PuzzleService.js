@@ -25,6 +25,23 @@ export default {
     const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== null && v !== undefined && v !== ''));
     return Api().get(`puzzles/${puzzleId}/next`, { params: clean });
   },
+  // Tutorial path of a type ("Lernen"): { type, lessons: [{ key, id, name, difficulty }] }
+  tutorialPath (type) {
+    return Api().get(`tutorials/${type}`);
+  },
+  // Checks a lesson's answer; logged in, it also finishes the lesson on the
+  // account: { solved, recorded, newTiers: [{ key, tier }] }
+  tutorialSolve (key, answer) {
+    return Api().post(`tutorials/${key}/solve`, { answer });
+  },
+  // Finished lessons of the logged-in player: { done: { [key]: ISO date } }
+  myTutorials () {
+    return Api().get('users/me/tutorials');
+  },
+  // Uploads lessons finished as a guest: { done, newTiers }
+  importTutorials (keys) {
+    return Api().post('users/me/tutorials', { keys });
+  },
   show (puzzleId) {
     return Api().get(`puzzles/${puzzleId}`);
   },

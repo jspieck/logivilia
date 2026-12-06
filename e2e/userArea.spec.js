@@ -75,7 +75,7 @@ test('owner: every tab and settings section of a new player, desktop and phone',
 
   await tabs.getByRole('link', { name: 'Erfolge' }).click();
   await loaded(page);
-  await expect(page.getByText('0 von 42 erreicht')).toBeVisible();
+  await expect(page.getByText('0 von 48 erreicht')).toBeVisible();
   await expect(page.getByText('Angeheftet: 0 von 3')).toBeVisible();
 
   await tabs.getByRole('link', { name: 'Meine Rätsel' }).click();

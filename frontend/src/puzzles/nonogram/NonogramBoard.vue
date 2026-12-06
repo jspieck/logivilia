@@ -120,6 +120,10 @@
           <!-- Hint line -->
           <rect v-if="hintLine" class="hint-line" v-bind="hintLine" />
 
+          <!-- Lesson: lines to look at (tutorials only) -->
+          <rect v-for="band in lessonBands" :key="`lb${band.key}`" class="lesson-band"
+                :x="band.x" :y="band.y" :width="band.width" :height="band.height" />
+
           <!-- Cells -->
           <template v-for="c in paintedCells" :key="c.i">
             <rect v-if="c.value > 0" :x="c.x * cell" :y="c.y * cell" :width="cell" :height="cell" :fill="colourOf(c.value)" />
@@ -145,6 +149,19 @@
             <path :d="gridLines.thin" class="grid-thin" />
             <path :d="gridLines.thick" class="grid-thick" />
           </template>
+
+          <!-- Lesson: outlines of the lines, cells to look at, fill or mark -->
+          <g v-if="lesson" class="lesson-marks">
+            <rect v-for="band in lessonBands" :key="`lo${band.key}`" class="lesson-line"
+                  :x="band.x + 1" :y="band.y + 1" :width="band.width - 2" :height="band.height - 2" />
+            <g v-for="c in lessonCells" :key="`lc${c.x}-${c.y}`" :class="['lesson-cell', c.kind]"
+               :transform="`translate(${c.x * cell}, ${c.y * cell})`">
+              <rect v-if="c.kind === 'fill'" :x="cell * 0.22" :y="cell * 0.22" :width="cell * 0.56" :height="cell * 0.56"
+                    :fill="colourOf(c.value)" class="lesson-preview" />
+              <circle v-else-if="c.kind === 'dot'" :cx="cell / 2" :cy="cell / 2" :r="Math.max(cell * 0.11, 1.5)" class="lesson-preview" />
+              <rect x="2" y="2" :width="cell - 4" :height="cell - 4" rx="2" class="lesson-frame" />
+            </g>
+          </g>
 
           <!-- Drag length -->
           <g v-if="dragCount > 1" class="drag-count" :transform="`translate(${dragLabel.x}, ${dragLabel.y})`">
@@ -194,6 +211,7 @@ import { usePinchZoom } from '../engine/usePinchZoom'
 import { useTouchScreen, useStoredFlag } from '../engine/useTouch'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
 import { textColorFor } from '../engine/colors'
+import { useTutorial } from '@/tutorials/index.js'
 
 const props = defineProps({
   puzzle: { type: Object, required: true },
@@ -281,7 +299,8 @@ const lineClass = (axis, index) => {
     hovered,
     complete: status?.complete,
     error: status?.error,
-    hinted
+    hinted,
+    lesson: lessonLines.value[axis].has(index)
   }
 }
 
@@ -335,6 +354,39 @@ const hintLine = computed(() => {
 const hintCells = computed(() => (hint.value?.cells || [])
   .filter(c => state.value[c.y * width.value + c.x] !== c.value))
 const hintAt = pos => hintCells.value.find(c => c.x === pos.x && c.y === pos.y)
+
+// ---------------------------------------------------------------------------
+// Lessons (/lernen, ../../tutorials/nonogram.js): only inside a lesson is
+// `tutorial` set. Draws the step's highlight ({ rows, columns, cells, fill,
+// dots }) in the type colour and reports { width, height, cells } after every
+// change of the grid.
+// ---------------------------------------------------------------------------
+
+const tutorial = useTutorial()
+const lesson = computed(() => (tutorial && !solved.value ? tutorial.highlight : null))
+const lessonLines = computed(() => ({
+  row: new Set(lesson.value?.rows || []),
+  column: new Set(lesson.value?.columns || [])
+}))
+const lessonBands = computed(() => [
+  ...[...lessonLines.value.row].map(y => ({ key: `r${y}`, x: 0, y: y * cell.value, width: width.value * cell.value, height: cell.value })),
+  ...[...lessonLines.value.column].map(x => ({ key: `c${x}`, x: x * cell.value, y: 0, width: cell.value, height: height.value * cell.value }))
+])
+// Cells still to do (fill / dot) and cells to look at; done ones disappear.
+const lessonCells = computed(() => {
+  const h = lesson.value
+  if (!h) return []
+  const valueAt = (x, y) => state.value[y * width.value + x]
+  return [
+    ...(h.cells || []).map(([x, y]) => ({ x, y, kind: 'look' })),
+    ...(h.fill || []).map(([x, y, value = 1]) => ({ x, y, value, kind: 'fill' })),
+    ...(h.dots || []).map(([x, y]) => ({ x, y, value: DOT, kind: 'dot' }))
+  ].filter(c => c.kind === 'look' || valueAt(c.x, c.y) !== c.value)
+})
+
+function reportTutorial () {
+  tutorial?.report({ width: width.value, height: height.value, cells: [...state.value] })
+}
 
 // ---------------------------------------------------------------------------
 // Progress: localStorage per puzzle, mirrored to the server for logged-in
@@ -403,6 +455,7 @@ function reset () {
   clearFeedback()
   history.reset(state.value)
   if (saved) message.value = { kind: 'info', text: t('common.restored') }
+  reportTutorial()
 }
 watch(() => props.puzzle, () => { reset(); fitToScreen() }, { immediate: true })
 
@@ -412,16 +465,17 @@ function commit (next) {
   history.push(next)
   started.value = true
   save()
+  reportTutorial()
   checkSolved()
 }
 
 const undo = () => {
   const previous = history.undo()
-  if (previous) { clearFeedback(); state.value = previous; save() }
+  if (previous) { clearFeedback(); state.value = previous; save(); reportTutorial() }
 }
 const redo = () => {
   const next = history.redo()
-  if (next) { clearFeedback(); state.value = next; save(); checkSolved() }
+  if (next) { clearFeedback(); state.value = next; save(); reportTutorial(); checkSolved() }
 }
 
 function restart () {
@@ -631,7 +685,8 @@ function fitToScreen () {
     // Room for toolbar, message line and help text.
     size = Math.min(size, Math.floor((window.innerHeight - 190) / rows))
   }
-  zoom.setCellSize(Math.min(Math.max(size, 14), expanded.value ? 64 : 34))
+  // Lessons start with tiny grids; they may grow a bit more there.
+  zoom.setCellSize(Math.min(Math.max(size, 14), expanded.value ? 64 : tutorial ? 44 : 34))
 }
 
 const onResize = () => { if (expanded.value) fitToScreen() }
@@ -698,6 +753,7 @@ onBeforeUnmount(() => {
   &.complete { fill: var(--clue-complete); }
   &.hinted { fill: var(--clue-hinted); }
   &.error { fill: var(--clue-error); }
+  &.lesson { fill: var(--type-soft, #efeafc); }
 }
 
 .clue {
@@ -757,6 +813,25 @@ onBeforeUnmount(() => {
 
   rect { fill: rgba(220, 38, 38, 0.18); }
   path { stroke: var(--error); stroke-width: 2; }
+}
+
+// Lessons: the type colour (--type, set by the lesson page) for lines and
+// cells the current step points at.
+.lesson-band { fill: var(--type, #7957d5); opacity: 0.1; pointer-events: none; }
+.lesson-marks { pointer-events: none; }
+.lesson-line { fill: none; stroke: var(--type, #7957d5); stroke-width: 2; }
+.lesson-frame { fill: none; stroke: var(--type, #7957d5); stroke-width: 2.5; }
+.lesson-cell.look .lesson-frame { stroke-dasharray: 4 3; }
+.lesson-cell.dot .lesson-preview { fill: var(--type, #7957d5); }
+.lesson-preview { opacity: 0.4; }
+.lesson-cell.fill .lesson-frame, .lesson-cell.dot .lesson-frame { animation: lesson-pulse 1.4s ease-in-out infinite; }
+
+@keyframes lesson-pulse {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-cell .lesson-frame { animation: none; }
 }
 
 .board-bg { fill: var(--board-bg); }

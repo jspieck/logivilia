@@ -38,9 +38,9 @@ test('achievements: Erfolge tab, pinning, header and overview', async ({ page, r
     if (!localStorage.getItem('theme')) localStorage.setItem('theme', 'light');
   }, { token, user, isUserLoggedIn: true });
 
-  // Erfolge: Triathlon Bronze, 1 of 45 tiers.
+  // Erfolge: Triathlon Bronze, 1 of 48 tiers.
   await page.goto(`/user/${user.id}/erfolge`);
-  await expect(page.getByText('1 von 45 erreicht')).toBeVisible();
+  await expect(page.getByText('1 von 48 erreicht')).toBeVisible();
   const triathlon = page.locator('[data-badge="tri"]');
   await expect(triathlon.locator('.ua-tier-pill')).toHaveText('Bronze');
   // 40 XP for the tier + 3 × 5 XP for the solves.
@@ -59,8 +59,8 @@ test('achievements: Erfolge tab, pinning, header and overview', async ({ page, r
   await expect(page.locator('.showcase').getByRole('img', { name: 'Triathlon' })).toBeVisible();
 
   // Category filter.
-  await page.getByRole('button', { name: 'Tempo' }).click();
-  await expect(page.locator('[data-badge]')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Schwierigkeit' }).click();
+  await expect(page.locator('[data-badge]')).toHaveCount(4);
   await expect(triathlon).toHaveCount(0);
 
   // Übersicht: the new tier in the feed and a "Nächster Erfolg" card.

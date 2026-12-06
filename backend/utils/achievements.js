@@ -1,5 +1,5 @@
 // Achievements, XP and levels (user area Phase 4, docs/USER_AREA_PLAN.md).
-// The rules (15 badges × 3 tiers, XP, level curve) are in
+// The rules (16 badges × 3 tiers, XP, level curve) are in
 // shared/achievements.js; this file measures a user's numbers, stores newly
 // reached tiers in UserAchievements and answers the Erfolge tab.
 //
@@ -8,6 +8,7 @@
 //   after a review       – the author, when the puzzle was published ('creator')
 //   after a rating       – the rater ('community') and the author ('creator')
 //   after an upvote      – the comment's author ('community')
+//   after a tutorial lesson – the player ('learn')
 // and by backfill() for everyone (migration 20261128-02,
 // scripts/backfillAchievements.js). Tiers are only added, never removed.
 //
@@ -19,7 +20,7 @@
 // own solves of own puzzles, ratings of own puzzles and own upvotes do not.
 
 const { Op } = require('sequelize');
-const { User, Puzzle, PuzzleSolve, PuzzleRating, Comment, CommentUpvote, UserAchievement, sequelize } = require('../models');
+const { User, Puzzle, PuzzleSolve, PuzzleRating, Comment, CommentUpvote, UserAchievement, TutorialProgress, sequelize } = require('../models');
 const { STATUS } = require('./puzzleStatus');
 const { berlinDay, dayNumber } = require('./userStats');
 
@@ -39,7 +40,8 @@ function loaded () {
 const GROUPS = {
   play: ['solved', 'longestStreak', 'solveDays', 'easySolved', 'mediumSolved', 'hardSolved', 'difficultySteps', 'triDays', 'largestNonogram', 'logical5Solved'],
   creator: ['published', 'audience', 'starPuzzles'],
-  community: ['ratings', 'upvotes']
+  community: ['ratings', 'upvotes'],
+  learn: ['tutorialPaths']
 };
 const ALL_GROUPS = Object.keys(GROUPS);
 
@@ -218,7 +220,37 @@ async function measureCommunity (userId, goalsOf) {
   };
 }
 
-const MEASURE = { play: measurePlay, creator: measureCreator, community: measureCommunity };
+/**
+ * Finished tutorial paths: a path counts once every lesson of its type (the
+ * keys in backend/tutorials/<type>.json) is done; its date is the last one.
+ * @param {{ lessonKey: string, doneAt: Date }[]} done
+ * @param {Record<string, string[]>} pathKeys type → lesson keys
+ */
+function learnMetrics (done, pathKeys, goalsOf) {
+  const doneAt = new Map(done.map(d => [d.lessonKey, new Date(d.doneAt)]));
+  const finished = [];
+  for (const keys of Object.values(pathKeys)) {
+    if (!keys.length || !keys.every(key => doneAt.has(key))) continue;
+    finished.push(new Date(Math.max(...keys.map(key => doneAt.get(key).getTime()))));
+  }
+  finished.sort((a, b) => a - b);
+  return { tutorialPaths: countMetric(finished, goalsOf.tutorialPaths) };
+}
+
+async function measureLearn (userId, goalsOf) {
+  const { tutorialKeys } = require('./tutorials');
+  let done = [];
+  try {
+    done = await TutorialProgress.findAll({ attributes: ['lessonKey', 'doneAt'], where: { UserId: userId }, raw: true });
+  } catch (err) {
+    // Older migrations (20261128-02, 20261129-02) backfill before
+    // migration 20261206-01 has created the table.
+    if (!/no such table|doesn't exist/i.test(String(err && err.message))) throw err;
+  }
+  return learnMetrics(done, tutorialKeys(), goalsOf);
+}
+
+const MEASURE = { play: measurePlay, creator: measureCreator, community: measureCommunity, learn: measureLearn };
 
 /** The user's metrics for the given groups: metric → { value, dates }. */
 async function measure (userId, groups = ALL_GROUPS) {
@@ -252,7 +284,7 @@ function newTiers (userId, metrics, existing, now = new Date()) {
 /**
  * Measures the user and stores newly reached tiers.
  * @param {number} userId
- * @param {('play'|'creator'|'community')[]} [groups]
+ * @param {('play'|'creator'|'community'|'learn')[]} [groups]
  * @returns {Promise<{ key: string, tier: number, reachedAt: Date }[]>} the new tiers
  */
 async function award (userId, groups = ALL_GROUPS) {
@@ -274,7 +306,7 @@ async function award (userId, groups = ALL_GROUPS) {
 /**
  * award() for several users, never throwing: achievements must not break
  * the solve, rating, review or upvote that triggered them.
- * @param {[number | null | undefined, ('play'|'creator'|'community')[]][]} targets
+ * @param {[number | null | undefined, ('play'|'creator'|'community'|'learn')[]][]} targets
  */
 async function awardSafely (targets) {
   try {
@@ -441,5 +473,6 @@ module.exports = {
   recentTiers,
   // Exported for tests.
   playMetrics,
+  learnMetrics,
   newTiers
 };

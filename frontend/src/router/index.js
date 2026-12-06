@@ -179,6 +179,22 @@ const routes = [
     name: 'Admin Review',
     component: () => import('@/components/AdminReview.vue'),
   },
+  // Tutorials ("Lernen"): all paths, one path, one lesson (n from 1).
+  {
+    path: '/lernen',
+    name: 'Tutorials',
+    component: () => import('@/tutorials/TutorialHome.vue')
+  },
+  {
+    path: '/lernen/:type',
+    name: 'TutorialPath',
+    component: () => import('@/tutorials/TutorialPath.vue')
+  },
+  {
+    path: '/lernen/:type/:n',
+    name: 'TutorialLesson',
+    component: () => import('@/tutorials/TutorialLesson.vue')
+  },
   {
     path: '/leaderboard',
     name: 'leaderboard',

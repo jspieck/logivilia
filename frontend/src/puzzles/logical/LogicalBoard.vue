@@ -11,7 +11,7 @@
       @assist="assist"
     />
     <div class="check-solution">
-      <button class="button is-primary" :disabled="checking || solved" @click="display.checkSolution()">{{ t('logical.check') }}</button>
+      <button class="button is-primary" :class="{ 'tutorial-hot': tutorialCheck }" :disabled="checking || solved" @click="display.checkSolution()">{{ t('logical.check') }}</button>
       <img v-if="solved" class="success-icon" src="@/assets/haken.png" width="40" height="40" alt="" />
       <h4 class="solution-message">{{ message }}</h4>
     </div>
@@ -38,6 +38,7 @@ import { localizeLogical } from '@shared/puzzles/logicalTranslation.js'
 import { mapSavedState, mapTable } from './localizeState'
 import PuzzleService from '@/services/PuzzleService'
 import { apiErrorMessage } from '@/i18n'
+import { useTutorial } from '@/tutorials/index.js'
 
 const props = defineProps({
   puzzle: { type: Object, required: true },
@@ -48,6 +49,10 @@ const props = defineProps({
 const emit = defineEmits(['solved'])
 
 const { t, locale } = useI18n()
+// In a lesson, a step may point at the check button (LogicalDisplay draws
+// the rest of the highlight).
+const tutorial = useTutorial()
+const tutorialCheck = computed(() => Boolean(tutorial?.highlight?.check))
 const view = computed(() => localizeLogical(props.puzzle, locale.value))
 const display = ref(null)
 const solved = ref(false)
@@ -180,6 +185,10 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 15px;
   margin-top: 20px;
+
+  .tutorial-hot {
+    box-shadow: 0 0 0 3px var(--lv-surface, #ffffff), 0 0 0 6px var(--type, #262664);
+  }
 
   .success-icon {
     margin: 0 10px;

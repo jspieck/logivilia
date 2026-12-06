@@ -11,7 +11,7 @@
   "favoriteTypes": ["nonogram", "logical", "linelog"],
   "themes": ["system", "light", "dark"],
   "locales": ["de", "en"],
-  "titles": ["puzzlePro", "tireless", "oldHand", "warmUp", "brainAthlete", "toughNut", "summitClimber", "allRounder", "bigPicture", "logicMaster", "puzzlesmith", "crowdFavourite", "starChef", "headCritic", "adviser"],
+  "titles": ["puzzlePro", "tireless", "oldHand", "warmUp", "brainAthlete", "toughNut", "summitClimber", "allRounder", "bigPicture", "logicMaster", "learnPro", "puzzlesmith", "crowdFavourite", "starChef", "headCritic", "adviser"],
   "bioMax": 500,
   "cityMax": 100,
   "pinnedMax": 3,

@@ -8,7 +8,10 @@ const ADMIN_ROLE = 'Admin';
 const STATUS = Object.freeze({
   PUBLISHED: 'published',
   PENDING: 'pending',
-  REJECTED: 'rejected'
+  REJECTED: 'rejected',
+  // Part of a tutorial path ("Lernen", utils/tutorials.js): everyone may open
+  // and play it, but it is never listed and solving it records nothing.
+  TUTORIAL: 'tutorial'
 });
 
 const isAdmin = user => !!user && user.role === ADMIN_ROLE;
@@ -17,7 +20,7 @@ const isOwner = (puzzle, user) => !!user && puzzle.UserId != null && puzzle.User
 
 /** May `user` (or a guest, null) see `puzzle`? */
 function canView (puzzle, user) {
-  return puzzle.status === STATUS.PUBLISHED || isOwner(puzzle, user) || isAdmin(user);
+  return puzzle.status === STATUS.PUBLISHED || puzzle.status === STATUS.TUTORIAL || isOwner(puzzle, user) || isAdmin(user);
 }
 
 /** May `user` see the solution of `puzzle` (and, unless locked, change it)? */

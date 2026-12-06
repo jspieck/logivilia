@@ -62,6 +62,9 @@
           Reached tiers are kept even if the numbers change later. Your level is visible to everyone on your public profile,
           as is a title if you choose one under <strong>Settings › Profile</strong>, and the up to three achievements you pin to the
           <strong>showcase</strong> (Achievements tab). How rare a tier is, we only show as a share of all players, without names.</li>
+        <li><strong>Learning paths:</strong> when you are logged in, we store which lessons under <strong>Learn</strong> you finished and when,
+          so your progress follows you to other devices and counts for the "Graduate" achievement. Lessons you finished before logging in
+          are kept in your browser and added to your account when you log in. Without an account, progress stays in your browser only.</li>
         <li><strong>Public profile, following and reports:</strong> everyone can see your public profile with your published puzzles
           (with solves and ratings by other players), your latest comments, your showcase and – unless you switch it off under
           <strong>Settings › Privacy</strong> – your recently solved puzzles, your ranks and, for logged-in players, a comparison of their
@@ -96,8 +99,8 @@
         logged in, under <strong>Settings › My data</strong>:
       </p>
       <ul>
-        <li><strong>Download data:</strong> all data stored for your account, including your settings, signed-in devices, achievements, whom you follow, who follows you and the profiles you reported, as a JSON file.</li>
-        <li><strong>Delete account:</strong> immediately deletes your account with solved puzzles, ratings, comments, upvotes, achievements,
+        <li><strong>Download data:</strong> all data stored for your account, including your settings, signed-in devices, achievements, finished lessons, whom you follow, who follows you and the profiles you reported, as a JSON file.</li>
+        <li><strong>Delete account:</strong> immediately deletes your account with solved puzzles, ratings, comments, upvotes, achievements, finished lessons,
           follows (both ways), reports made by you or about you, drafts, signed-in devices and puzzles that were not published yet.
           Puzzles you have published remain available to other players, but are no longer linked to your account.</li>
       </ul>
@@ -168,6 +171,9 @@
           Erreichte Stufen bleiben erhalten, auch wenn sich die Zahlen später ändern. Ihr Level ist auf Ihrem öffentlichen Profil für alle sichtbar,
           ebenso ein Titel, wenn Sie unter <strong>Einstellungen › Profil</strong> einen wählen, und die bis zu drei Erfolge, die Sie in der
           <strong>Vitrine</strong> anheften (Reiter Erfolge). Wie selten eine Stufe ist, zeigen wir nur als Anteil aller Spieler, ohne Namen.</li>
+        <li><strong>Lernpfade:</strong> Wenn Sie angemeldet sind, speichern wir, welche Lektionen unter <strong>Lernen</strong> Sie wann abgeschlossen haben,
+          damit Ihr Fortschritt auf anderen Geräten weitergeht und für den Erfolg „Absolvent“ zählt. Lektionen, die Sie vor der Anmeldung abgeschlossen haben,
+          liegen in Ihrem Browser und werden bei der Anmeldung in Ihr Konto übernommen. Ohne Konto bleibt der Fortschritt nur in Ihrem Browser.</li>
         <li><strong>Öffentliches Profil, Folgen und Meldungen:</strong> Ihr öffentliches Profil kann jeder sehen, mit Ihren veröffentlichten Rätseln
           (samt Lösungen und Bewertungen durch andere), Ihren neuesten Kommentaren, Ihrer Vitrine und – sofern Sie es unter
           <strong>Einstellungen › Privatsphäre</strong> nicht abschalten – Ihren zuletzt gelösten Rätseln, Ihren Rangplätzen und für angemeldete
@@ -204,8 +210,8 @@
         angemeldet sind, unter <strong>Einstellungen › Meine Daten</strong>:
       </p>
       <ul>
-        <li><strong>Daten herunterladen:</strong> alle zu Ihrem Konto gespeicherten Daten, auch Ihre Einstellungen, angemeldeten Geräte, Erfolge, wem Sie folgen, wer Ihnen folgt und welche Profile Sie gemeldet haben, als JSON-Datei.</li>
-        <li><strong>Konto löschen:</strong> löscht Ihr Konto mit gelösten Rätseln, Bewertungen, Kommentaren, Upvotes, Erfolgen,
+        <li><strong>Daten herunterladen:</strong> alle zu Ihrem Konto gespeicherten Daten, auch Ihre Einstellungen, angemeldeten Geräte, Erfolge, abgeschlossene Lektionen, wem Sie folgen, wer Ihnen folgt und welche Profile Sie gemeldet haben, als JSON-Datei.</li>
+        <li><strong>Konto löschen:</strong> löscht Ihr Konto mit gelösten Rätseln, Bewertungen, Kommentaren, Upvotes, Erfolgen, abgeschlossenen Lektionen,
           Follows (in beide Richtungen), Meldungen von Ihnen und über Sie, Entwürfen, angemeldeten Geräten und noch nicht veröffentlichten Rätseln sofort.
           Von Ihnen veröffentlichte Rätsel bleiben für andere Spieler erhalten, aber ohne Verbindung zu Ihrem Konto.</li>
       </ul>

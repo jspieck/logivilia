@@ -10,13 +10,15 @@ const { t } = useI18n()
 defineProps({
   attributes: { type: Array, required: true },
   solved: { type: Boolean, default: false },
-  wrong: { type: Set, default: () => new Set() }
+  wrong: { type: Set, default: () => new Set() },
+  // In a lesson: the current step is about the answer table.
+  highlighted: { type: Boolean, default: false }
 })
 const inputs = defineModel({ type: Object, required: true })
 </script>
 
 <template>
-  <section class="solution-section">
+  <section class="solution-section" :class="{ 'tutorial-hot': highlighted }">
     <h3>{{ t('logical.solution') }}</h3>
     <div class="solution-table">
       <table class="data-table">
@@ -44,6 +46,14 @@ const inputs = defineModel({ type: Object, required: true })
 
 <style lang="scss" scoped>
 @import './logical.scss';
+
+// A lesson step points at the table (--type: the lesson's type colour).
+.solution-section.tutorial-hot {
+  padding: 10px;
+  margin: -10px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--type, #262664);
+}
 
 .solution-table {
   overflow-x: auto;

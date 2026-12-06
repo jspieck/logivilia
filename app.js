@@ -35,6 +35,11 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log('Database connected successfully');
     await migrateOrRefuse();
+    // Tutorial puzzles from backend/tutorials/*.json (utils/tutorials.js).
+    const tutorials = await require('./backend/utils/tutorials').syncTutorials();
+    if (tutorials.created || tutorials.updated) {
+      console.log(`Tutorial puzzles: ${tutorials.created} created, ${tutorials.updated} updated`);
+    }
     // Weekly e-mail to followers about new puzzles (checks hourly).
     require('./backend/utils/followMails').start();
 

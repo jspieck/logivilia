@@ -4,6 +4,7 @@
     "ASSIST_UNAVAILABLE": "There is no server help for this puzzle type.",
     "ASSIST_FAILED": "The help could not be worked out just now. Please try again in a moment.",
     "TIMES_FETCH_FAILED": "The best times could not be loaded.",
+    "TUTORIALS_FETCH_FAILED": "The lessons could not be loaded.",
     "INTERNAL_ERROR": "An unexpected error occurred. Please try again later.",
     "FORBIDDEN": "You do not have access to this resource.",
     "RATE_LIMITED": "Too many requests. Please try again later.",
@@ -109,7 +110,8 @@
     "themeToggle": "Light or dark",
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
-    "sessionEnded": "You were signed out on this device."
+    "sessionEnded": "You were signed out on this device.",
+    "learn": "Learn"
   },
   "banner": {
     "verify": "Please confirm your e-mail address using the link we sent you. Until then you cannot comment or publish puzzles.",
@@ -359,10 +361,23 @@
     "intro": "Who has solved the most puzzles?",
     "typeLabel": "Puzzle type",
     "periodLabel": "Period",
-    "period": { "all": "All time", "month": "This month", "week": "This week" },
-    "periodHint": { "all": "Since the start.", "month": "This month.", "week": "Since Monday." },
+    "period": {
+      "all": "All time",
+      "month": "This month",
+      "week": "This week"
+    },
+    "periodHint": {
+      "all": "Since the start.",
+      "month": "This month.",
+      "week": "Since Monday."
+    },
     "topTitle": "Top 10 · {type}",
-    "col": { "rank": "Rank", "player": "Player", "trend": "Trend", "solved": "Solved" },
+    "col": {
+      "rank": "Rank",
+      "player": "Player",
+      "trend": "Trend",
+      "solved": "Solved"
+    },
     "trendNew": "new",
     "trendUp": "Up {n} places since last week | Up {n} place since last week | Up {n} places since last week",
     "trendDown": "Down {n} places since last week | Down {n} place since last week | Down {n} places since last week",
@@ -1173,6 +1188,13 @@
           "unit": "solved",
           "left": "{n} more puzzles | {n} more puzzle | {n} more puzzles"
         },
+        "graduate": {
+          "name": "Graduate",
+          "desc": "Finish learning paths under \"Learn\"",
+          "goal": "{n} paths | {n} path | {n} paths",
+          "unit": "paths",
+          "left": "{n} paths to go | {n} path to go | {n} paths to go"
+        },
         "author": {
           "name": "Puzzle Author",
           "desc": "Publish your own puzzles",
@@ -1220,6 +1242,7 @@
         "allRounder": "All-Rounder",
         "bigPicture": "Big Picture",
         "logicMaster": "Logic Master",
+        "learnPro": "Learning pro",
         "puzzlesmith": "Puzzlesmith",
         "crowdFavourite": "Crowd Favourite",
         "starChef": "Star Chef",
@@ -1593,5 +1616,40 @@
       "solved": "Solved",
       "leaderboard": "Leaderboard"
     }
+  },
+  "tutorial": {
+    "title": "Learn",
+    "lead": "Every puzzle type has its own path: ten lessons that get harder step by step. Each one teaches a new solving technique, right on the puzzle.",
+    "progress": "{done} of {total} lessons",
+    "start": "Start path",
+    "continue": "Keep learning",
+    "repeat": "Repeat",
+    "soon": "The lessons are coming soon.",
+    "allPaths": "All paths",
+    "lessonNumber": "Lesson {n}",
+    "lessonOf": "Lesson {n} of {total}",
+    "state": {
+      "done": "Done",
+      "current": "Up next",
+      "open": "Open",
+      "locked": "Locked"
+    },
+    "tip": "Remember:",
+    "step": "Step {n} of {total}",
+    "back": "Back",
+    "next": "Next",
+    "waiting": "Make the move on the board …",
+    "freePlay": "Well done! Now it's your turn: solve the rest with what you've learned.",
+    "solveAlone": "You solve this lesson on your own. If you get stuck, \"Hint\" helps.",
+    "solved": "Solved!",
+    "nextLesson": "Next lesson",
+    "pathDone": "Path complete",
+    "again": "Once more",
+    "restart": "Restart lesson",
+    "loading": "Loading lesson …",
+    "missing": "The puzzle for this lesson is still missing.",
+    "badge": "\"Graduate\" badge reached: {tier}!",
+    "guestNote": "Log in to keep your progress in your account and earn the \"Graduate\" badge.",
+    "login": "Log in"
   }
 }

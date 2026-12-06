@@ -69,7 +69,7 @@ logivilia/
 ├── docker-compose.yml     # Local MySQL 8.4 for development
 ├── shared/                # Used by backend and frontend
 │   ├── errorCodes.json    # API error codes
-│   ├── achievements.js    # The 14 achievements, thresholds, XP and level curve
+│   ├── achievements.js    # The 16 achievements, thresholds, XP and level curve
 │   ├── userSettings.json  # Avatars, colours, titles, privacy/preference/notification defaults
 │   ├── index.d.ts         # Types, incl. the PuzzleTypePlugin interface
 │   └── puzzles/           # One plugin per puzzle type: data fields, checks, clues, validation
@@ -232,6 +232,7 @@ All routes are in [`backend/routes.js`](../backend/routes.js), under the `/api` 
 | Auth | `POST /register`, `/login`, `/forgot`, `/reset/:token` | none; rate-limited |
 | Users | `GET /users/:id` (public profile; what it contains follows the privacy flags, `?view=public` gives the owner the visitor view), `PATCH /users/:id` (own profile and settings, validated), `GET /users/:id/solved?type=`, `GET /users/:id/export`, `DELETE /users/:id` | PATCH/export/delete: login, own user only |
 | User area | `GET /users/me`, `/users/me/data`, `/users/me/dashboard`, `/users/me/following`, `/users/me/sessions` (+ `DELETE`), `POST /users/me/password`, `POST|DELETE /users/me/email`; `GET /users/:id/stats`, `/solves`, `/achievements`, `/compare`, `/followers`; `POST|DELETE /users/:id/follow`, `POST /users/:id/report`; `GET /my/puzzles`, `/my/feedback`, `/my/puzzles/:id/stats` | login; who sees what is decided in `utils/userPrivacy.js` |
+| Tutorials ("Lernen") | `GET /tutorials/:type` (lessons with puzzle IDs), `POST /tutorials/:key/solve` (checks the answer; logged in, finishes the lesson and may award "Absolvent"), `GET|POST /users/me/tutorials` (own finished lessons; upload of a guest's lessons) | solve: none (login optional); `/users/me/tutorials`: login |
 | Admin | `GET /admin/reports`, `POST /admin/reports/:id/handled` (plus the review routes) | Admin |
 | Puzzles | `GET /puzzles?type=`, `GET /puzzles/:id`, `GET /puzzles/legacy/:type/:legacyId`, `POST /puzzles`, `PUT /puzzles/:id` | POST/PUT: login, PUT: owner or Admin |
 | Answers | `POST /puzzles/:id/check` (anyone, rate-limited), `POST /puzzles/:id/solve` (login, verified) | see left |
@@ -314,6 +315,8 @@ The schema comes only from `backend/migrations/`, run by Umzug (`backend/migrato
 | `20261128-01-user-settings` | User settings columns (`avatar`, `headerColor`, `titleKey`, `favoriteType`, JSON `privacy`/`preferences`/`notifications`, `pendingEmail`, `passwordChangedAt`, `sessionsRevokedAt`), table `UserSessions`, `Puzzles.commentMailAt`. |
 | `20261128-02-achievements` | Table `UserAchievements`, `Users.pinnedAchievements`, then a backfill of every user's tiers. |
 | `20261128-03-follows-reports` | Tables `UserFollows` and `UserReports`, `Users.followDigestAt`, `Puzzles.publishedAt` (filled from `date`/`createdAt` for published puzzles). |
+| `20261205-01-tutorials` | `Puzzles.tutorialKey`; the tutorial puzzles themselves come from `backend/tutorials/*.json`, synced on every start (`utils/tutorials.js`). |
+| `20261206-01-tutorial-progress` | Table `TutorialProgresses` (finished lessons per user; counts for the "Absolvent" badge). |
 
 **Deploying the 2026-11-14 version to the live database:**
 

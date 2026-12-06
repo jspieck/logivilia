@@ -77,6 +77,12 @@
             <path :d="pathD(path.cells)" :stroke="colourOf(path.color)" :stroke-width="strokeWidth" />
           </g>
 
+          <!-- Lesson route to draw (under the numbers, see lesson-marks below) -->
+          <g v-if="lessonMarks && lessonMarks.path.length > 1" class="lesson-marks">
+            <path :d="pathD(lessonMarks.path)" class="lesson-path-halo" />
+            <path :d="pathD(lessonMarks.path)" class="lesson-path" />
+          </g>
+
           <!-- "Tipp": a path of the solution, dashed; a click on it draws it -->
           <g v-if="hint" class="hint-path">
             <rect v-for="([x, y], j) in hint.cells" :key="`hf${j}`" class="hint-frame"
@@ -94,6 +100,18 @@
             <circle :cx="cell / 2" :cy="cell / 2" :r="cell * 0.4" :fill="colourOf(c.color)" />
             <text :x="cell / 2" :y="cell / 2 + 1" :fill="textColourOf(c.color)"
                   :style="{ fontSize: `${c.n > 9 ? cell * 0.42 : cell * 0.52}px` }">{{ c.n }}</text>
+          </g>
+
+          <!-- Lesson highlight (tutorials only, see frontend/src/tutorials/linelog.js) -->
+          <g v-if="lessonMarks" class="lesson-marks">
+            <g v-for="([x, y], j) in lessonMarks.blocked" :key="`lb${j}`" class="lesson-blocked">
+              <rect :x="x * cell + 2" :y="y * cell + 2" :width="cell - 4" :height="cell - 4" />
+              <path :d="`M${x * cell + cell * 0.25} ${y * cell + cell * 0.25} L${x * cell + cell * 0.75} ${y * cell + cell * 0.75} M${x * cell + cell * 0.75} ${y * cell + cell * 0.25} L${x * cell + cell * 0.25} ${y * cell + cell * 0.75}`" />
+            </g>
+            <template v-for="([x, y], j) in lessonMarks.cells" :key="`lc${j}`">
+              <rect class="lesson-cell-halo" :x="x * cell + 1.5" :y="y * cell + 1.5" :width="cell - 3" :height="cell - 3" />
+              <rect class="lesson-cell" :x="x * cell + 1.5" :y="y * cell + 1.5" :width="cell - 3" :height="cell - 3" />
+            </template>
           </g>
 
           <!-- Length of the path being drawn -->
@@ -138,6 +156,7 @@ import { readProgress, saveProgress, clearProgress, formatTime } from '../engine
 import { textColorFor } from '../engine/colors'
 import PuzzleService from '@/services/PuzzleService'
 import { apiErrorMessage } from '@/i18n'
+import { useTutorial } from '@/tutorials/index.js'
 
 const props = defineProps({
   puzzle: { type: Object, required: true },
@@ -228,6 +247,35 @@ const connected = computed(() => {
   return set
 })
 const connectedPairs = computed(() => paths.value.filter(isComplete).length)
+
+// ---------------------------------------------------------------------------
+// Lessons (/lernen): the step's highlight and the reported state are
+// documented in frontend/src/tutorials/linelog.js. Null outside a lesson.
+// ---------------------------------------------------------------------------
+
+const tutorial = useTutorial()
+const onGrid = c => Array.isArray(c) && c[0] >= 0 && c[1] >= 0 && c[0] < width.value && c[1] < height.value
+const lessonMarks = computed(() => {
+  const mark = tutorial?.highlight
+  if (!mark) return null
+  const list = value => (Array.isArray(value) ? value.filter(onGrid) : [])
+  return { cells: list(mark.cells), path: list(mark.path), blocked: list(mark.blocked) }
+})
+const reportToLesson = () => {
+  if (!tutorial) return
+  tutorial.report({
+    width: width.value,
+    height: height.value,
+    total: totalPairs.value,
+    paths: paths.value.map(path => ({
+      color: path.color + 1,
+      length: path.length,
+      cells: path.cells.map(([x, y]) => [x, y]),
+      complete: isComplete(path)
+    }))
+  })
+}
+if (tutorial) watch(paths, reportToLesson, { deep: true, immediate: true })
 
 // Numbers the path being drawn can still reach with exactly its remaining length.
 const candidates = computed(() => {
@@ -780,4 +828,23 @@ onBeforeUnmount(() => {
   }
 }
 .board-bg { fill: var(--board-bg); }
+
+// Lesson highlight: the type colour (set by the lesson page) over a dark
+// halo, so it shows on white and on the dark theme's grey board alike.
+.lesson-marks {
+  pointer-events: none;
+
+  rect { fill: none; rx: 4; }
+  .lesson-cell-halo { stroke: var(--type-text, #262664); stroke-width: 6; }
+  .lesson-cell { stroke: var(--type, #f2b544); stroke-width: 3; }
+
+  path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .lesson-path-halo { stroke: var(--type-text, #262664); stroke-width: 7; opacity: 0.55; }
+  .lesson-path { stroke: var(--type, #f2b544); stroke-width: 4; stroke-dasharray: 7 6; }
+
+  .lesson-blocked {
+    rect { fill: rgba(38, 38, 100, 0.12); stroke: var(--type, #f2b544); stroke-width: 2; stroke-dasharray: 4 3; }
+    path { stroke: var(--type-text, #262664); stroke-width: 3; }
+  }
+}
 </style>

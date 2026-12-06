@@ -4,6 +4,7 @@
     "ASSIST_UNAVAILABLE": "Für diese Rätselart gibt es hier keine Hilfe vom Server.",
     "ASSIST_FAILED": "Die Hilfe konnte gerade nicht berechnet werden. Versuche es gleich noch einmal.",
     "TIMES_FETCH_FAILED": "Die Bestzeiten konnten nicht geladen werden.",
+    "TUTORIALS_FETCH_FAILED": "Die Lektionen konnten nicht geladen werden.",
     "INTERNAL_ERROR": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
     "FORBIDDEN": "Sie haben keinen Zugang zu dieser Ressource.",
     "RATE_LIMITED": "Zu viele Anfragen. Bitte versuchen Sie es später erneut.",
@@ -109,7 +110,8 @@
     "themeToggle": "Hell oder dunkel",
     "themeLight": "Helle Darstellung",
     "themeDark": "Dunkle Darstellung",
-    "sessionEnded": "Du wurdest auf diesem Gerät abgemeldet."
+    "sessionEnded": "Du wurdest auf diesem Gerät abgemeldet.",
+    "learn": "Lernen"
   },
   "banner": {
     "verify": "Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen geschickt haben. Erst dann können Sie kommentieren und Rätsel veröffentlichen.",
@@ -359,10 +361,23 @@
     "intro": "Wer hat die meisten Rätsel gelöst?",
     "typeLabel": "Rätselart",
     "periodLabel": "Zeitraum",
-    "period": { "all": "Gesamt", "month": "Diesen Monat", "week": "Diese Woche" },
-    "periodHint": { "all": "Seit Beginn.", "month": "In diesem Monat.", "week": "Seit Montag." },
+    "period": {
+      "all": "Gesamt",
+      "month": "Diesen Monat",
+      "week": "Diese Woche"
+    },
+    "periodHint": {
+      "all": "Seit Beginn.",
+      "month": "In diesem Monat.",
+      "week": "Seit Montag."
+    },
     "topTitle": "Top 10 · {type}",
-    "col": { "rank": "Platz", "player": "Spieler", "trend": "Trend", "solved": "Gelöst" },
+    "col": {
+      "rank": "Platz",
+      "player": "Spieler",
+      "trend": "Trend",
+      "solved": "Gelöst"
+    },
     "trendNew": "neu",
     "trendUp": "{n} Plätze hoch seit letzter Woche | {n} Platz hoch seit letzter Woche | {n} Plätze hoch seit letzter Woche",
     "trendDown": "{n} Plätze runter seit letzter Woche | {n} Platz runter seit letzter Woche | {n} Plätze runter seit letzter Woche",
@@ -1173,6 +1188,13 @@
           "unit": "gelöst",
           "left": "noch {n} Rätsel"
         },
+        "graduate": {
+          "name": "Absolvent",
+          "desc": "Lernpfade unter „Lernen“ abschließen",
+          "goal": "{n} Pfade | {n} Pfad | {n} Pfade",
+          "unit": "Pfade",
+          "left": "noch {n} Pfade | noch {n} Pfad | noch {n} Pfade"
+        },
         "author": {
           "name": "Rätselautor",
           "desc": "Eigene Rätsel veröffentlichen",
@@ -1220,6 +1242,7 @@
         "allRounder": "Allrounder",
         "bigPicture": "Bildermeister",
         "logicMaster": "Logik-Meister",
+        "learnPro": "Lernprofi",
         "puzzlesmith": "Rätselschmied",
         "crowdFavourite": "Publikumsliebling",
         "starChef": "Sternekoch",
@@ -1593,5 +1616,40 @@
       "solved": "Gelöst",
       "leaderboard": "Bestenliste"
     }
+  },
+  "tutorial": {
+    "title": "Lernen",
+    "lead": "Jede Rätselart hat ihren eigenen Pfad: zehn Lektionen, die Schritt für Schritt schwerer werden. In jeder lernst du eine neue Lösungstechnik – direkt am Rätsel.",
+    "progress": "{done} von {total} Lektionen",
+    "start": "Pfad starten",
+    "continue": "Weiterlernen",
+    "repeat": "Wiederholen",
+    "soon": "Die Lektionen kommen bald.",
+    "allPaths": "Alle Lernpfade",
+    "lessonNumber": "Lektion {n}",
+    "lessonOf": "Lektion {n} von {total}",
+    "state": {
+      "done": "Geschafft",
+      "current": "Als Nächstes",
+      "open": "Offen",
+      "locked": "Gesperrt"
+    },
+    "tip": "Merke:",
+    "step": "Schritt {n} von {total}",
+    "back": "Zurück",
+    "next": "Weiter",
+    "waiting": "Mach den Zug auf dem Spielfeld …",
+    "freePlay": "Gut gemacht! Jetzt du: Löse den Rest mit dem, was du gelernt hast.",
+    "solveAlone": "Diese Lektion löst du allein. Wenn du nicht weiterkommst, hilft dir „Tipp“.",
+    "solved": "Gelöst!",
+    "nextLesson": "Nächste Lektion",
+    "pathDone": "Pfad abgeschlossen",
+    "again": "Noch einmal",
+    "restart": "Lektion neu starten",
+    "loading": "Lektion wird geladen …",
+    "missing": "Das Rätsel zu dieser Lektion fehlt noch.",
+    "badge": "Abzeichen „Absolvent“ erreicht: {tier}!",
+    "guestNote": "Melde dich an, damit dein Fortschritt im Konto gespeichert wird und du das Abzeichen „Absolvent“ bekommst.",
+    "login": "Anmelden"
   }
 }

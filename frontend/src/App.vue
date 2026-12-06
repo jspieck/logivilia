@@ -50,6 +50,9 @@
                     </router-link>
                   </div>
                 </div>
+                <router-link class="navbar-item" :to="{ path: '/lernen' }">
+                  {{ t('nav.learn') }}
+                </router-link>
                 <router-link class="navbar-item" :to="{ path: '/leaderboard' }">
                   {{ t('nav.leaderboard') }}
                 </router-link>

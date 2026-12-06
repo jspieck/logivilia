@@ -1,0 +1,380 @@
+// Shared by the /lernen pages (scoped in each). Colours use the site tokens
+// (styles/dark.scss) with the light value as fallback; --type, --type-soft and
+// --type-text come from puzzles/typeColors.js.
+
+.tutorial-page {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  color: var(--lv-text, #363636);
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--lv-muted, #6b6b8a);
+  font-size: 0.95rem;
+}
+
+.tutorial-hero {
+  margin-bottom: 1.75rem;
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--lv-heading, #262664);
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  p {
+    max-width: 46rem;
+    color: var(--lv-text-soft, #4a4a68);
+    font-size: 1.1rem;
+  }
+}
+
+.type-pill {
+  display: inline-block;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--type, #7957d5);
+  color: var(--type-text, #ffffff);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.technique {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--type-soft, #efeafc);
+  color: var(--lv-heading, #262664);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.type-button {
+  background: var(--type, #7957d5) !important;
+  color: var(--type-text, #ffffff) !important;
+  border-color: transparent !important;
+}
+
+.soon {
+  color: var(--lv-muted, #6b6b8a);
+  font-style: italic;
+}
+
+// /lernen ---------------------------------------------------------------
+
+.path-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.path-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #e4e4ef);
+  border-top: 6px solid var(--type, #7957d5);
+
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--lv-heading, #262664);
+  }
+
+  .summary {
+    flex: 1;
+    color: var(--lv-text-soft, #4a4a68);
+  }
+}
+
+.path-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .count {
+    font-size: 0.85rem;
+    color: var(--lv-muted, #6b6b8a);
+  }
+}
+
+.bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--type-soft, #efeafc);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--type, #7957d5);
+    transition: width 0.3s;
+  }
+}
+
+// /lernen/:type -----------------------------------------------------------
+
+.trail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 40rem;
+}
+
+.trail-step {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1rem;
+
+  // The line between the dots
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: 0;
+    width: 2px;
+    background: var(--lv-border, #e4e4ef);
+  }
+
+  &.is-done:not(:last-child)::before {
+    background: var(--type, #7957d5);
+  }
+}
+
+.trail-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-weight: 700;
+  background: var(--lv-surface-2, #f3f3f8);
+  color: var(--lv-muted, #6b6b8a);
+  border: 2px solid var(--lv-border, #e4e4ef);
+
+  .is-done & {
+    background: var(--type, #7957d5);
+    color: var(--type-text, #ffffff);
+    border-color: var(--type, #7957d5);
+  }
+
+  .is-current & {
+    background: var(--lv-surface, #ffffff);
+    color: var(--lv-heading, #262664);
+    border-color: var(--type, #7957d5);
+    box-shadow: 0 0 0 4px var(--type-soft, #efeafc);
+  }
+
+  .is-locked & {
+    font-size: 0.9rem;
+  }
+}
+
+.trail-card {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #e4e4ef);
+  color: inherit;
+
+  .is-current & {
+    border-color: var(--type, #7957d5);
+  }
+
+  .is-locked & {
+    opacity: 0.55;
+  }
+
+  &[href]:hover {
+    border-color: var(--type, #7957d5);
+  }
+
+  .trail-number {
+    font-size: 0.8rem;
+    color: var(--lv-muted, #6b6b8a);
+  }
+
+  .trail-state {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 0.8rem;
+    color: var(--lv-muted, #6b6b8a);
+    text-align: right;
+  }
+
+  .trail-title {
+    grid-column: 1 / -1;
+    color: var(--lv-heading, #262664);
+    font-size: 1.05rem;
+  }
+
+  .technique {
+    justify-self: start;
+  }
+}
+
+// /lernen/:type/:n --------------------------------------------------------
+
+.lesson-page {
+  max-width: 1400px;
+}
+
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.lesson-panel {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #e4e4ef);
+  border-top: 6px solid var(--type, #7957d5);
+
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--lv-heading, #262664);
+  }
+}
+
+.lesson-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tip-box {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--lv-warning-soft, #fdf3dc);
+  color: var(--lv-warning-text, #5c4400);
+}
+
+.step-box,
+.outro-box {
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--type-soft, #efeafc);
+  color: var(--lv-heading, #262664);
+
+  h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+}
+
+.badge-note {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--lv-warning-soft, #fdf3dc);
+  color: var(--lv-warning-text, #5c4400);
+  font-weight: 700;
+}
+
+.guest-note {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--lv-text-soft, #4a4a68);
+
+  a {
+    font-weight: 600;
+    text-decoration: underline;
+  }
+}
+
+.step-count {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.3rem;
+  color: var(--lv-muted, #6b6b8a);
+}
+
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.step-wait,
+.step-free {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--lv-text-soft, #4a4a68);
+}
+
+.restart-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lv-muted, #6b6b8a);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lesson-board {
+  min-width: 0;
+}
+
+.loading {
+  color: var(--lv-muted, #6b6b8a);
+}
+
+@media (max-width: 900px) {
+  .lesson-layout {
+    grid-template-columns: 1fr;
+    // Room for the step bar below
+    padding-bottom: 9rem;
+  }
+
+  // The current step stays in view at the bottom while the board is played.
+  .step-box {
+    position: fixed;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 30;
+    max-height: 40vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+    border: 1px solid var(--type, #7957d5);
+  }
+
+  .lesson-panel {
+    position: static;
+  }
+
+  .tutorial-hero h1 {
+    font-size: 1.6rem;
+  }
+}

@@ -51,6 +51,8 @@ export const ACHIEVEMENTS = [
   { key: 'big', category: 'variety', metric: 'largestNonogram', goals: [15, 20, 25], xp: [30, 100, 250], title: 'bigPicture' },
   // Solved ★★★★★ logic puzzles.
   { key: 'master', category: 'variety', metric: 'logical5Solved', goals: [1, 10, 25], xp: [50, 150, 400], title: 'logicMaster' },
+  // Tutorial paths ("Lernen") finished: every lesson of a type done.
+  { key: 'graduate', category: 'variety', metric: 'tutorialPaths', goals: [1, 2, 3], xp: [30, 60, 120], title: 'learnPro' },
   // Own puzzles that passed the review.
   { key: 'author', category: 'creator', metric: 'published', goals: [1, 10, 25], xp: [100, 250, 500], title: 'puzzlesmith' },
   // Solves of own puzzles by other players.

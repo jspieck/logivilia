@@ -29,8 +29,9 @@ module.exports = (sequelize, DataTypes) => {
     // { [locale]: name } copied from data.translations, so the overview can
     // show translated names without loading `data`. Null when untranslated.
     names: DataTypes.JSON,
-    // 'published' (public), 'pending' (waits for an Admin's review) or
-    // 'rejected' (sent back to the author with reviewNote). Only the author
+    // 'published' (public), 'pending' (waits for an Admin's review),
+    // 'rejected' (sent back to the author with reviewNote) or 'tutorial'
+    // (part of a tutorial path: open to everyone, never listed). Only the author
     // and Admins see puzzles that are not published (utils/puzzleStatus.js).
     status: {
       type: DataTypes.STRING(20),
@@ -42,7 +43,10 @@ module.exports = (sequelize, DataTypes) => {
     commentMailAt: DataTypes.DATE,
     // When the puzzle became public (first time status = 'published'); the
     // weekly follow e-mail lists puzzles by this. Migration 20261128-03.
-    publishedAt: DataTypes.DATE
+    publishedAt: DataTypes.DATE,
+    // Key of a tutorial puzzle (e.g. 'nonogram-03', status 'tutorial'), from
+    // backend/tutorials/<type>.json via utils/tutorials.js. Null otherwise.
+    tutorialKey: DataTypes.STRING(40)
   }, {
     hooks: {
       // Not run by bulkCreate (no individualHooks), so the copy-legacy

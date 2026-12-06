@@ -1,0 +1,1755 @@
+[
+  {
+    "key": "logical-01",
+    "name": "Drei Haustiere",
+    "difficulty": 1,
+    "data": {
+      "description": "Anna, Ben und Clara haben jeweils ein Haustier: einen Hund, eine Katze oder einen Fisch. Jedes Tier gehört genau einem Kind.",
+      "question": "Welches Kind hat welches Haustier?",
+      "clues": [
+        "Anna hat den Hund.",
+        "Clara hat keine Katze."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Anna",
+            "Ben",
+            "Clara"
+          ]
+        },
+        {
+          "name": "Haustier",
+          "values": [
+            "Hund",
+            "Katze",
+            "Fisch"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Anna",
+          "Hund"
+        ],
+        [
+          "Ben",
+          "Katze"
+        ],
+        [
+          "Clara",
+          "Fisch"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "same",
+          "a": {
+            "attr": 0,
+            "value": "Anna"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Hund"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Clara"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Katze"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "Three pets",
+          "description": "Anna, Ben and Clara each have one pet: a dog, a cat or a fish. Every pet belongs to exactly one child.",
+          "question": "Which child has which pet?",
+          "clues": [
+            "Anna has the dog.",
+            "Clara does not have the cat."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Anna",
+                "Ben",
+                "Clara"
+              ]
+            },
+            {
+              "name": "Pet",
+              "values": [
+                "dog",
+                "cat",
+                "fish"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-02",
+    "name": "Eis für alle",
+    "difficulty": 1,
+    "data": {
+      "description": "Mia, Tom, Lea und Finn stehen an der Eisdiele. Jedes Kind nimmt eine andere Sorte: Erdbeere, Vanille, Schoko oder Zitrone.",
+      "question": "Wer isst welches Eis?",
+      "clues": [
+        "Mia nimmt Erdbeere.",
+        "Das Vanilleeis ist für Tom.",
+        "Finn mag keine Schokolade."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Mia",
+            "Tom",
+            "Lea",
+            "Finn"
+          ]
+        },
+        {
+          "name": "Eis",
+          "values": [
+            "Erdbeere",
+            "Vanille",
+            "Schoko",
+            "Zitrone"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Mia",
+          "Erdbeere"
+        ],
+        [
+          "Tom",
+          "Vanille"
+        ],
+        [
+          "Lea",
+          "Schoko"
+        ],
+        [
+          "Finn",
+          "Zitrone"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "same",
+          "a": {
+            "attr": 0,
+            "value": "Mia"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Erdbeere"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "same",
+          "a": {
+            "attr": 0,
+            "value": "Tom"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Vanille"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Finn"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Schoko"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "Ice cream for everyone",
+          "description": "Mia, Tom, Lea and Finn are at the ice cream parlour. Each child picks a different flavour: strawberry, vanilla, chocolate or lemon.",
+          "question": "Who eats which ice cream?",
+          "clues": [
+            "Mia picks strawberry.",
+            "The vanilla ice cream is for Tom.",
+            "Finn does not like chocolate."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Mia",
+                "Tom",
+                "Lea",
+                "Finn"
+              ]
+            },
+            {
+              "name": "Ice cream",
+              "values": [
+                "strawberry",
+                "vanilla",
+                "chocolate",
+                "lemon"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-03",
+    "name": "Fütterung im Zoo",
+    "difficulty": 1,
+    "data": {
+      "description": "Im Zoo ist Fütterungszeit. Der Affe, der Bär, die Giraffe und das Zebra bekommen jeweils ein anderes Futter: Bananen, Fisch, Blätter oder Heu.",
+      "question": "Welches Tier bekommt welches Futter?",
+      "clues": [
+        "Der Bär frisst weder Bananen noch Heu.",
+        "Die Giraffe mag keinen Fisch, kein Heu und keine Bananen.",
+        "Die Bananen sind nicht für das Zebra."
+      ],
+      "attributes": [
+        {
+          "name": "Tier",
+          "values": [
+            "Affe",
+            "Bär",
+            "Giraffe",
+            "Zebra"
+          ]
+        },
+        {
+          "name": "Futter",
+          "values": [
+            "Bananen",
+            "Fisch",
+            "Blätter",
+            "Heu"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Affe",
+          "Bananen"
+        ],
+        [
+          "Bär",
+          "Fisch"
+        ],
+        [
+          "Giraffe",
+          "Blätter"
+        ],
+        [
+          "Zebra",
+          "Heu"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Bär"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Bananen"
+          }
+        },
+        {
+          "clue": 0,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Bär"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Heu"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Giraffe"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Fisch"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Giraffe"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Heu"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Giraffe"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Bananen"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Zebra"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Bananen"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "Feeding time at the zoo",
+          "description": "It is feeding time at the zoo. The monkey, the bear, the giraffe and the zebra each get a different food: bananas, fish, leaves or hay.",
+          "question": "Which animal gets which food?",
+          "clues": [
+            "The bear eats neither bananas nor hay.",
+            "The giraffe does not like fish, hay or bananas.",
+            "The bananas are not for the zebra."
+          ],
+          "attributes": [
+            {
+              "name": "Animal",
+              "values": [
+                "monkey",
+                "bear",
+                "giraffe",
+                "zebra"
+              ]
+            },
+            {
+              "name": "Food",
+              "values": [
+                "bananas",
+                "fish",
+                "leaves",
+                "hay"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-04",
+    "name": "Tiere und Fahrräder",
+    "difficulty": 2,
+    "data": {
+      "description": "Lena, Max und Sophie haben jeweils ein Haustier (Hund, Katze oder Hase) und ein Fahrrad in einer anderen Farbe (rot, blau oder grün).",
+      "question": "Welches Kind hat welches Tier und welches Fahrrad?",
+      "clues": [
+        "Lena hat den Hund.",
+        "Das Kind mit dem Hund fährt das rote Fahrrad.",
+        "Max fährt das blaue Fahrrad.",
+        "Das blaue Fahrrad gehört nicht dem Kind mit dem Hasen."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Lena",
+            "Max",
+            "Sophie"
+          ]
+        },
+        {
+          "name": "Haustier",
+          "values": [
+            "Hund",
+            "Katze",
+            "Hase"
+          ]
+        },
+        {
+          "name": "Fahrrad",
+          "values": [
+            "rot",
+            "blau",
+            "grün"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Lena",
+          "Hund",
+          "rot"
+        ],
+        [
+          "Max",
+          "Katze",
+          "blau"
+        ],
+        [
+          "Sophie",
+          "Hase",
+          "grün"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "same",
+          "a": {
+            "attr": 0,
+            "value": "Lena"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Hund"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "same",
+          "a": {
+            "attr": 1,
+            "value": "Hund"
+          },
+          "b": {
+            "attr": 2,
+            "value": "rot"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "same",
+          "a": {
+            "attr": 0,
+            "value": "Max"
+          },
+          "b": {
+            "attr": 2,
+            "value": "blau"
+          }
+        },
+        {
+          "clue": 3,
+          "type": "notSame",
+          "a": {
+            "attr": 2,
+            "value": "blau"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Hase"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "Pets and bikes",
+          "description": "Lena, Max and Sophie each have a pet (dog, cat or rabbit) and a bike in a different colour (red, blue or green).",
+          "question": "Which child has which pet and which bike?",
+          "clues": [
+            "Lena has the dog.",
+            "The child with the dog rides the red bike.",
+            "Max rides the blue bike.",
+            "The blue bike does not belong to the child with the rabbit."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Lena",
+                "Max",
+                "Sophie"
+              ]
+            },
+            {
+              "name": "Pet",
+              "values": [
+                "dog",
+                "cat",
+                "rabbit"
+              ]
+            },
+            {
+              "name": "Bike",
+              "values": [
+                "red",
+                "blue",
+                "green"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-05",
+    "name": "Die Musikschule",
+    "difficulty": 2,
+    "data": {
+      "description": "Jonas, Emma, Paul und Mila lernen in der Musikschule jeweils ein Instrument: Gitarre, Klavier, Trommel oder Flöte. In der Pause isst jedes Kind ein anderes Brot: mit Käse, Wurst, Marmelade oder Gurke.",
+      "question": "Wer spielt welches Instrument und isst welches Brot?",
+      "clues": [
+        "Das Kind mit der Trommel isst das Marmeladenbrot.",
+        "Jonas isst das Käsebrot.",
+        "Mila isst keine Marmelade. Sie spielt weder Gitarre noch Klavier.",
+        "Emma isst weder Gurke noch Marmelade.",
+        "Wer Wurst isst, spielt nicht Gitarre."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Jonas",
+            "Emma",
+            "Paul",
+            "Mila"
+          ]
+        },
+        {
+          "name": "Instrument",
+          "values": [
+            "Gitarre",
+            "Klavier",
+            "Trommel",
+            "Flöte"
+          ]
+        },
+        {
+          "name": "Brot",
+          "values": [
+            "Käse",
+            "Wurst",
+            "Marmelade",
+            "Gurke"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Jonas",
+          "Gitarre",
+          "Käse"
+        ],
+        [
+          "Emma",
+          "Klavier",
+          "Wurst"
+        ],
+        [
+          "Paul",
+          "Trommel",
+          "Marmelade"
+        ],
+        [
+          "Mila",
+          "Flöte",
+          "Gurke"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "same",
+          "a": {
+            "attr": 1,
+            "value": "Trommel"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Marmelade"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "same",
+          "a": {
+            "attr": 0,
+            "value": "Jonas"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Käse"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Mila"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Marmelade"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Mila"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Gitarre"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Mila"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Klavier"
+          }
+        },
+        {
+          "clue": 3,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Emma"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Gurke"
+          }
+        },
+        {
+          "clue": 3,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Emma"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Marmelade"
+          }
+        },
+        {
+          "clue": 4,
+          "type": "notSame",
+          "a": {
+            "attr": 2,
+            "value": "Wurst"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Gitarre"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "The music school",
+          "description": "Jonas, Emma, Paul and Mila each learn an instrument at the music school: guitar, piano, drum or flute. At break time each child eats a different sandwich: with cheese, sausage, jam or cucumber.",
+          "question": "Who plays which instrument and eats which sandwich?",
+          "clues": [
+            "The child with the drum eats the jam sandwich.",
+            "Jonas eats the cheese sandwich.",
+            "Mila does not eat jam. She plays neither guitar nor piano.",
+            "Emma eats neither cucumber nor jam.",
+            "Whoever eats sausage does not play the guitar."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Jonas",
+                "Emma",
+                "Paul",
+                "Mila"
+              ]
+            },
+            {
+              "name": "Instrument",
+              "values": [
+                "guitar",
+                "piano",
+                "drum",
+                "flute"
+              ]
+            },
+            {
+              "name": "Sandwich",
+              "values": [
+                "cheese",
+                "sausage",
+                "jam",
+                "cucumber"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-06",
+    "name": "Wer ist älter?",
+    "difficulty": 3,
+    "data": {
+      "description": "Ida, Ole, Pia und Tim sind 7, 8, 9 und 10 Jahre alt – jedes Kind ist anders alt. Auf dem Schulhof hat jedes ein anderes Lieblingsspiel: Fangen, Verstecken, Seilspringen oder Murmeln.",
+      "question": "Wie alt ist jedes Kind, und was spielt es am liebsten?",
+      "clues": [
+        "Pia ist älter als Ida.",
+        "Ida ist älter als Tim.",
+        "Tim ist älter als Ole.",
+        "Das Kind, das Murmeln spielt, ist 9 Jahre alt.",
+        "Wer am liebsten Fangen spielt, ist jünger als das Kind, das Seil springt.",
+        "Pia springt nicht Seil."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Ida",
+            "Ole",
+            "Pia",
+            "Tim"
+          ]
+        },
+        {
+          "name": "Alter",
+          "values": [
+            "7",
+            "8",
+            "9",
+            "10"
+          ],
+          "ordered": "numeric"
+        },
+        {
+          "name": "Spiel",
+          "values": [
+            "Fangen",
+            "Verstecken",
+            "Seilspringen",
+            "Murmeln"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Ida",
+          "9",
+          "Murmeln"
+        ],
+        [
+          "Ole",
+          "7",
+          "Fangen"
+        ],
+        [
+          "Pia",
+          "10",
+          "Verstecken"
+        ],
+        [
+          "Tim",
+          "8",
+          "Seilspringen"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "after",
+          "a": {
+            "attr": 0,
+            "value": "Pia"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Ida"
+          },
+          "by": 1
+        },
+        {
+          "clue": 1,
+          "type": "after",
+          "a": {
+            "attr": 0,
+            "value": "Ida"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Tim"
+          },
+          "by": 1
+        },
+        {
+          "clue": 2,
+          "type": "after",
+          "a": {
+            "attr": 0,
+            "value": "Tim"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Ole"
+          },
+          "by": 1
+        },
+        {
+          "clue": 3,
+          "type": "same",
+          "a": {
+            "attr": 2,
+            "value": "Murmeln"
+          },
+          "b": {
+            "attr": 1,
+            "value": "9"
+          }
+        },
+        {
+          "clue": 4,
+          "type": "before",
+          "a": {
+            "attr": 2,
+            "value": "Fangen"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Seilspringen"
+          },
+          "by": 1
+        },
+        {
+          "clue": 5,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Pia"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Seilspringen"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "Who is older?",
+          "description": "Ida, Ole, Pia and Tim are 7, 8, 9 and 10 years old – each child has a different age. In the schoolyard each has a different favourite game: tag, hide and seek, skipping or marbles.",
+          "question": "How old is each child, and what do they like to play?",
+          "clues": [
+            "Pia is older than Ida.",
+            "Ida is older than Tim.",
+            "Tim is older than Ole.",
+            "The child who plays marbles is 9 years old.",
+            "The child who likes tag best is younger than the child who goes skipping.",
+            "Pia does not go skipping."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Ida",
+                "Ole",
+                "Pia",
+                "Tim"
+              ]
+            },
+            {
+              "name": "Age",
+              "values": [
+                "7",
+                "8",
+                "9",
+                "10"
+              ]
+            },
+            {
+              "name": "Game",
+              "values": [
+                "tag",
+                "hide and seek",
+                "skipping",
+                "marbles"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-07",
+    "name": "Ausflug am Wochenende",
+    "difficulty": 3,
+    "data": {
+      "description": "Nele, Leo, Ella und Ben machen am Wochenende jeweils einen Ausflug: in den Zoo, ins Museum, ins Schwimmbad oder ins Kino. Jedes Kind kommt anders dorthin: mit dem Bus, mit dem Rad, mit dem Zug oder zu Fuß.",
+      "question": "Wer fährt wohin, und wie?",
+      "clues": [
+        "Ben geht entweder ins Kino, oder er fährt mit dem Zug.",
+        "Ben fährt nicht mit dem Zug.",
+        "Nele fährt entweder mit dem Bus, oder sie geht ins Kino.",
+        "Wer ins Museum geht, fährt mit dem Rad.",
+        "Ella geht nicht ins Kino und fährt nicht mit dem Rad.",
+        "Ella fährt entweder mit dem Zug, oder sie geht in den Zoo."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Nele",
+            "Leo",
+            "Ella",
+            "Ben"
+          ]
+        },
+        {
+          "name": "Ziel",
+          "values": [
+            "Zoo",
+            "Museum",
+            "Schwimmbad",
+            "Kino"
+          ]
+        },
+        {
+          "name": "Weg",
+          "values": [
+            "Bus",
+            "Rad",
+            "Zug",
+            "zu Fuß"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Nele",
+          "Zoo",
+          "Bus"
+        ],
+        [
+          "Leo",
+          "Museum",
+          "Rad"
+        ],
+        [
+          "Ella",
+          "Schwimmbad",
+          "Zug"
+        ],
+        [
+          "Ben",
+          "Kino",
+          "zu Fuß"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "eitherOr",
+          "a": {
+            "attr": 0,
+            "value": "Ben"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Kino"
+          },
+          "c": {
+            "attr": 2,
+            "value": "Zug"
+          }
+        },
+        {
+          "clue": 1,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Ben"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Zug"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "eitherOr",
+          "a": {
+            "attr": 0,
+            "value": "Nele"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Bus"
+          },
+          "c": {
+            "attr": 1,
+            "value": "Kino"
+          }
+        },
+        {
+          "clue": 3,
+          "type": "same",
+          "a": {
+            "attr": 1,
+            "value": "Museum"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Rad"
+          }
+        },
+        {
+          "clue": 4,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Ella"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Kino"
+          }
+        },
+        {
+          "clue": 4,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Ella"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Rad"
+          }
+        },
+        {
+          "clue": 5,
+          "type": "eitherOr",
+          "a": {
+            "attr": 0,
+            "value": "Ella"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Zug"
+          },
+          "c": {
+            "attr": 1,
+            "value": "Zoo"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "A weekend trip",
+          "description": "Nele, Leo, Ella and Ben each go on a trip at the weekend: to the zoo, the museum, the swimming pool or the cinema. Each child gets there differently: by bus, by bike, by train or on foot.",
+          "question": "Who goes where, and how?",
+          "clues": [
+            "Either Ben goes to the cinema, or he takes the train.",
+            "Ben does not take the train.",
+            "Either Nele takes the bus, or she goes to the cinema.",
+            "Whoever goes to the museum rides a bike.",
+            "Ella does not go to the cinema and does not ride a bike.",
+            "Either Ella takes the train, or she goes to the zoo."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Nele",
+                "Leo",
+                "Ella",
+                "Ben"
+              ]
+            },
+            {
+              "name": "Trip",
+              "values": [
+                "zoo",
+                "museum",
+                "pool",
+                "cinema"
+              ]
+            },
+            {
+              "name": "Travel",
+              "values": [
+                "bus",
+                "bike",
+                "train",
+                "on foot"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-08",
+    "name": "Der Flohmarkt",
+    "difficulty": 3,
+    "data": {
+      "description": "Lotta, Henri, Frida und Karl verkaufen auf dem Flohmarkt je eine Sache: ein Buch, einen Ball, eine Puppe oder einen Kreisel. Die Preise sind 1 €, 2 €, 3 € und 4 € – jede Sache kostet etwas anderes.",
+      "question": "Wer verkauft was, und zu welchem Preis?",
+      "clues": [
+        "Das Buch kostet 2 € mehr als der Ball.",
+        "Karls Sache kostet 1 € mehr als Henris.",
+        "Die Puppe kostet 4 €.",
+        "Henri verkauft den Ball.",
+        "Frida verkauft nicht die Puppe."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Lotta",
+            "Henri",
+            "Frida",
+            "Karl"
+          ]
+        },
+        {
+          "name": "Sache",
+          "values": [
+            "Buch",
+            "Ball",
+            "Puppe",
+            "Kreisel"
+          ]
+        },
+        {
+          "name": "Preis",
+          "values": [
+            "1 €",
+            "2 €",
+            "3 €",
+            "4 €"
+          ],
+          "ordered": "numeric"
+        }
+      ],
+      "solution": [
+        [
+          "Lotta",
+          "Puppe",
+          "4 €"
+        ],
+        [
+          "Henri",
+          "Ball",
+          "1 €"
+        ],
+        [
+          "Frida",
+          "Buch",
+          "3 €"
+        ],
+        [
+          "Karl",
+          "Kreisel",
+          "2 €"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "differsBy",
+          "a": {
+            "attr": 1,
+            "value": "Buch"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Ball"
+          },
+          "by": 2,
+          "offset": 2
+        },
+        {
+          "clue": 1,
+          "type": "differsBy",
+          "a": {
+            "attr": 0,
+            "value": "Karl"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Henri"
+          },
+          "by": 2,
+          "offset": 1
+        },
+        {
+          "clue": 2,
+          "type": "same",
+          "a": {
+            "attr": 1,
+            "value": "Puppe"
+          },
+          "b": {
+            "attr": 2,
+            "value": "4 €"
+          }
+        },
+        {
+          "clue": 3,
+          "type": "same",
+          "a": {
+            "attr": 0,
+            "value": "Henri"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Ball"
+          }
+        },
+        {
+          "clue": 4,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Frida"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Puppe"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "The flea market",
+          "description": "Lotta, Henri, Frida and Karl each sell one thing at the flea market: a book, a ball, a doll or a spinning top. The prices are €1, €2, €3 and €4 – each thing costs something different.",
+          "question": "Who sells what, and at what price?",
+          "clues": [
+            "The book costs €2 more than the ball.",
+            "Karl's item costs €1 more than Henri's.",
+            "The doll costs €4.",
+            "Henri sells the ball.",
+            "Frida does not sell the doll."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Lotta",
+                "Henri",
+                "Frida",
+                "Karl"
+              ]
+            },
+            {
+              "name": "Item",
+              "values": [
+                "book",
+                "ball",
+                "doll",
+                "spinning top"
+              ]
+            },
+            {
+              "name": "Price",
+              "values": [
+                "€1",
+                "€2",
+                "€3",
+                "€4"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-09",
+    "name": "Der Kuchenbasar",
+    "difficulty": 4,
+    "data": {
+      "description": "Beim Schulfest gibt es einen Kuchenbasar. Greta, Hugo, Ina und Kai bringen je einen Kuchen – Apfelkuchen, Bienenstich, Marmorkuchen oder Muffins – und kommen zu verschiedenen Zeiten: um 14, 15, 16 und 17 Uhr.",
+      "question": "Wer bringt welchen Kuchen, und wann?",
+      "clues": [
+        "Die Muffins kommen früher an als Kai.",
+        "Kai kommt nicht um 16 Uhr.",
+        "Greta kommt später als der Marmorkuchen.",
+        "Kai kommt früher als Ina.",
+        "Der Apfelkuchen kommt nicht um 16 Uhr.",
+        "Greta und Kai kommen direkt nacheinander an (eine Stunde auseinander)."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Greta",
+            "Hugo",
+            "Ina",
+            "Kai"
+          ]
+        },
+        {
+          "name": "Kuchen",
+          "values": [
+            "Apfelkuchen",
+            "Bienenstich",
+            "Marmorkuchen",
+            "Muffins"
+          ]
+        },
+        {
+          "name": "Uhrzeit",
+          "values": [
+            "14 Uhr",
+            "15 Uhr",
+            "16 Uhr",
+            "17 Uhr"
+          ],
+          "ordered": "numeric"
+        }
+      ],
+      "solution": [
+        [
+          "Greta",
+          "Bienenstich",
+          "16 Uhr"
+        ],
+        [
+          "Hugo",
+          "Muffins",
+          "14 Uhr"
+        ],
+        [
+          "Ina",
+          "Apfelkuchen",
+          "17 Uhr"
+        ],
+        [
+          "Kai",
+          "Marmorkuchen",
+          "15 Uhr"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "before",
+          "a": {
+            "attr": 1,
+            "value": "Muffins"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Kai"
+          },
+          "by": 2
+        },
+        {
+          "clue": 1,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Kai"
+          },
+          "b": {
+            "attr": 2,
+            "value": "16 Uhr"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "after",
+          "a": {
+            "attr": 0,
+            "value": "Greta"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Marmorkuchen"
+          },
+          "by": 2
+        },
+        {
+          "clue": 3,
+          "type": "before",
+          "a": {
+            "attr": 0,
+            "value": "Kai"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Ina"
+          },
+          "by": 2
+        },
+        {
+          "clue": 4,
+          "type": "notSame",
+          "a": {
+            "attr": 1,
+            "value": "Apfelkuchen"
+          },
+          "b": {
+            "attr": 2,
+            "value": "16 Uhr"
+          }
+        },
+        {
+          "clue": 5,
+          "type": "nextTo",
+          "a": {
+            "attr": 0,
+            "value": "Greta"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Kai"
+          },
+          "by": 2
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "The bake sale",
+          "description": "There is a bake sale at the school fair. Greta, Hugo, Ina and Kai each bring a cake – apple pie, bee sting cake, marble cake or muffins – and arrive at different times: at 2, 3, 4 and 5 pm.",
+          "question": "Who brings which cake, and when?",
+          "clues": [
+            "The muffins arrive earlier than Kai.",
+            "Kai does not arrive at 4 pm.",
+            "Greta arrives later than the marble cake.",
+            "Kai arrives earlier than Ina.",
+            "The apple pie does not arrive at 4 pm.",
+            "Greta and Kai arrive one right after the other (an hour apart)."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Greta",
+                "Hugo",
+                "Ina",
+                "Kai"
+              ]
+            },
+            {
+              "name": "Cake",
+              "values": [
+                "apple pie",
+                "bee sting cake",
+                "marble cake",
+                "muffins"
+              ]
+            },
+            {
+              "name": "Time",
+              "values": [
+                "2 pm",
+                "3 pm",
+                "4 pm",
+                "5 pm"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "key": "logical-10",
+    "name": "Das Sportfest",
+    "difficulty": 5,
+    "data": {
+      "description": "Beim Sportfest treten Anton, Bea, Carl und Dora an. Jedes Kind macht eine andere Disziplin (Sprint, Weitsprung, Hochsprung oder Ballwurf), hat eine andere Startnummer (1 bis 4) und trägt ein anderes Trikot (rot, gelb, grün oder blau).",
+      "question": "Wer macht was, mit welcher Nummer und in welchem Trikot?",
+      "clues": [
+        "Dora hat eine höhere Startnummer als das Kind im blauen Trikot.",
+        "Dora hat eine niedrigere Startnummer als Bea.",
+        "Das Kind im grünen Trikot macht entweder den Ballwurf, oder es hat die Startnummer 2.",
+        "Das Kind im roten Trikot läuft entweder den Sprint, oder es hat die Startnummer 2.",
+        "Die Startnummer des Kindes im grünen Trikot ist um 2 kleiner als Doras.",
+        "Anton trägt kein grünes Trikot.",
+        "Wer Weitsprung macht, trägt entweder Gelb, oder hat die Startnummer 4."
+      ],
+      "attributes": [
+        {
+          "name": "Kind",
+          "values": [
+            "Anton",
+            "Bea",
+            "Carl",
+            "Dora"
+          ]
+        },
+        {
+          "name": "Disziplin",
+          "values": [
+            "Sprint",
+            "Weitsprung",
+            "Hochsprung",
+            "Ballwurf"
+          ]
+        },
+        {
+          "name": "Startnummer",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "ordered": "numeric"
+        },
+        {
+          "name": "Trikot",
+          "values": [
+            "rot",
+            "gelb",
+            "grün",
+            "blau"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Anton",
+          "Hochsprung",
+          "2",
+          "blau"
+        ],
+        [
+          "Bea",
+          "Sprint",
+          "4",
+          "rot"
+        ],
+        [
+          "Carl",
+          "Ballwurf",
+          "1",
+          "grün"
+        ],
+        [
+          "Dora",
+          "Weitsprung",
+          "3",
+          "gelb"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "after",
+          "a": {
+            "attr": 0,
+            "value": "Dora"
+          },
+          "b": {
+            "attr": 3,
+            "value": "blau"
+          },
+          "by": 2
+        },
+        {
+          "clue": 1,
+          "type": "before",
+          "a": {
+            "attr": 0,
+            "value": "Dora"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Bea"
+          },
+          "by": 2
+        },
+        {
+          "clue": 2,
+          "type": "eitherOr",
+          "a": {
+            "attr": 3,
+            "value": "grün"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Ballwurf"
+          },
+          "c": {
+            "attr": 2,
+            "value": "2"
+          }
+        },
+        {
+          "clue": 3,
+          "type": "eitherOr",
+          "a": {
+            "attr": 3,
+            "value": "rot"
+          },
+          "b": {
+            "attr": 1,
+            "value": "Sprint"
+          },
+          "c": {
+            "attr": 2,
+            "value": "2"
+          }
+        },
+        {
+          "clue": 4,
+          "type": "differsBy",
+          "a": {
+            "attr": 3,
+            "value": "grün"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Dora"
+          },
+          "by": 2,
+          "offset": -2
+        },
+        {
+          "clue": 5,
+          "type": "notSame",
+          "a": {
+            "attr": 0,
+            "value": "Anton"
+          },
+          "b": {
+            "attr": 3,
+            "value": "grün"
+          }
+        },
+        {
+          "clue": 6,
+          "type": "eitherOr",
+          "a": {
+            "attr": 1,
+            "value": "Weitsprung"
+          },
+          "b": {
+            "attr": 3,
+            "value": "gelb"
+          },
+          "c": {
+            "attr": 2,
+            "value": "4"
+          }
+        }
+      ],
+      "translations": {
+        "en": {
+          "name": "Sports day",
+          "description": "Anton, Bea, Carl and Dora take part in sports day. Each child does a different event (sprint, long jump, high jump or ball throw), has a different start number (1 to 4) and wears a different shirt (red, yellow, green or blue).",
+          "question": "Who does what, with which number and in which shirt?",
+          "clues": [
+            "Dora has a higher start number than the child in the blue shirt.",
+            "Dora has a lower start number than Bea.",
+            "The child in the green shirt either does the ball throw or has start number 2.",
+            "The child in the red shirt either runs the sprint or has start number 2.",
+            "The start number of the child in the green shirt is 2 lower than Dora's.",
+            "Anton does not wear the green shirt.",
+            "Whoever does the long jump either wears yellow or has start number 4."
+          ],
+          "attributes": [
+            {
+              "name": "Child",
+              "values": [
+                "Anton",
+                "Bea",
+                "Carl",
+                "Dora"
+              ]
+            },
+            {
+              "name": "Event",
+              "values": [
+                "sprint",
+                "long jump",
+                "high jump",
+                "ball throw"
+              ]
+            },
+            {
+              "name": "Start number",
+              "values": [
+                "1",
+                "2",
+                "3",
+                "4"
+              ]
+            },
+            {
+              "name": "Shirt",
+              "values": [
+                "red",
+                "yellow",
+                "green",
+                "blue"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+]

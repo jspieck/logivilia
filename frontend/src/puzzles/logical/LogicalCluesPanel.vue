@@ -13,7 +13,9 @@ const props = defineProps({
   attributes: { type: Array, required: true },
   doneClues: { type: Set, required: true },
   // Map: clue index -> relations (see LogicalDisplay).
-  relationsByClue: { type: Map, required: true }
+  relationsByClue: { type: Map, required: true },
+  // In a lesson: indexes of the clues the current step is about.
+  tutorialClues: { type: Array, default: () => [] }
 })
 const emit = defineEmits(['toggle-clue', 'focus-clue'])
 const showRelations = defineModel('showRelations', { type: Boolean, default: false })
@@ -42,7 +44,7 @@ const chipStyle = (attrIndex) => {
           v-for="(clue, i) in clues"
           :key="`clue${i}`"
           class="clue"
-          :class="{ done: doneClues.has(i) }"
+          :class="{ done: doneClues.has(i), 'tutorial-hot': tutorialClues.includes(i) }"
           :title="t('logical.clueDoneTitle')"
           @click="emit('toggle-clue', i)"
           @mouseenter="emit('focus-clue', i)"
@@ -146,6 +148,14 @@ const chipStyle = (attrIndex) => {
     color: var(--lv-accent-text, #3730a3);
     font-size: 12px;
     font-weight: 700;
+  }
+
+  // A lesson step points at this clue (--type: the lesson's type colour).
+  &.tutorial-hot {
+    background: var(--type-soft, #e8e8f3);
+    box-shadow: inset 0 0 0 2px var(--type, #262664);
+
+    .clue-number { background: var(--type, #262664); color: var(--type-text, #ffffff); }
   }
 
   &.done {

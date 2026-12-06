@@ -81,6 +81,9 @@ async function seed () {
     await CommentUpvote.create(upvote);
   }
 
+  // Tutorial puzzles (utils/tutorials.js); the server also syncs them on start.
+  report.tutorials = await require('../utils/tutorials').syncTutorials();
+
   console.log('Seed complete:', JSON.stringify(report));
   if (!process.env.SEED_PASSWORD) {
     console.log('Seed user passwords (shown only now):');

@@ -57,8 +57,8 @@ before(async () => {
 after(() => sequelize.close());
 
 describe('rules', () => {
-  test('15 badges with three rising (or, for times, falling) goals and XP', () => {
-    assert.equal(rules.ACHIEVEMENTS.length, 15);
+  test('16 badges with three rising (or, for times, falling) goals and XP', () => {
+    assert.equal(rules.ACHIEVEMENTS.length, 16);
     for (const a of rules.ACHIEVEMENTS) {
       assert.equal(a.goals.length, 3, a.key);
       assert.ok(a.lowerIsBetter ? a.goals[0] > a.goals[2] : a.goals[0] < a.goals[2], a.key);
@@ -275,13 +275,13 @@ describe('endpoints and settings', () => {
 
   test('GET achievements: owner only, with level, badges, rarity', async () => {
     const res = await api().get(`/api/users/${owner.id}/achievements`).set('Authorization', owner.auth).expect(200);
-    assert.equal(res.body.badges.length, 15);
+    assert.equal(res.body.badges.length, 16);
     const hard = res.body.badges.find(b => b.key === 'hard');
     assert.equal(hard.tier, 1);
     assert.equal(hard.value, 5);
     assert.ok(hard.reachedAt[0] && !hard.reachedAt[1] && !hard.reachedAt[2]);
     assert.equal(res.body.earned, 1);
-    assert.equal(res.body.total, 45);
+    assert.equal(res.body.total, 48);
     // 40 XP from Harte Nuss and 5 × 5 for the solves.
     assert.equal(res.body.level.xp, 65);
     assert.equal(res.body.level.fromSolves, 25);

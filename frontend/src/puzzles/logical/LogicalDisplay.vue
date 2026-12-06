@@ -19,6 +19,8 @@ import LogicalSolutionTable from './LogicalSolutionTable.vue'
 import CluePad from './CluePad.vue'
 import { emptyPad } from './cluePad'
 import { gridGeometry, emptyGrid, emptyInputs, syncTable, isGrid, EMPTY } from '@shared/puzzles/logicalGrid.js'
+import { useTutorial } from '@/tutorials/index.js'
+import { tutorialState } from './tutorialHighlight'
 
 const { t } = useI18n()
 const props = defineProps({
@@ -38,6 +40,10 @@ const attrInputs = ref({})
 const doneClues = ref(new Set())
 const grid = ref([])
 const history = useHistory()
+// In a lesson ("Lernen"): the step's highlight is drawn, and every change is
+// reported (state shape: ./tutorialHighlight.js). Null outside lessons.
+const tutorial = useTutorial()
+const tutorialHighlight = computed(() => tutorial?.highlight ?? null)
 
 const attributes = computed(() => props.logical.attributes || [])
 const n = computed(() => attributes.value.length)
@@ -91,7 +97,8 @@ const toggleClue = (i) => {
 }
 
 // --- Notepad (CluePad): value cards and clues on one free board ----------
-const padVisible = ref(true)
+// Lessons start with the notepad folded away (the toggle shows it).
+const padVisible = ref(!tutorial)
 const pad = ref(emptyPad())
 const clearPad = () => {
   if (!window.confirm(t('logical.padClearConfirm'))) return
@@ -200,6 +207,12 @@ watch(() => props.logical, (value) => {
 watch([grid, attrInputs], () => {
   emit('solution-update', { gridState: grid.value, attrInputs: attrInputs.value })
 }, { deep: true })
+
+if (tutorial) {
+  watch([grid, attrInputs], () => {
+    tutorial.report(tutorialState(geo.value, grid.value, attrInputs.value, attributes.value))
+  }, { deep: true })
+}
 
 // A finished stroke in the grid: one undo step, and "yes" marks in the top
 // block row fill the answer table.
@@ -321,6 +334,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState,
       :attributes="attributes"
       :done-clues="doneClues"
       :relations-by-clue="relationsByClue"
+      :tutorial-clues="tutorialHighlight?.clues || []"
       @toggle-clue="toggleClue"
       @focus-clue="focusClue = $event"
     />
@@ -348,6 +362,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState,
           :mistake-cells="mistakes"
           :message="assistMessage"
           :assisting="assisting"
+          :tutorial-highlight="tutorialHighlight"
           @hint="askAssist('hint')"
           @check="askAssist('check')"
           @stroke="onStroke"
@@ -399,7 +414,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState,
       </template>
     </section>
 
-    <LogicalSolutionTable v-model="attrInputs" :attributes="attributes" :solved="solved" :wrong="wrongAnswers" />
+    <LogicalSolutionTable v-model="attrInputs" :attributes="attributes" :solved="solved" :wrong="wrongAnswers" :highlighted="Boolean(tutorialHighlight?.table)" />
   </div>
 </template>
 

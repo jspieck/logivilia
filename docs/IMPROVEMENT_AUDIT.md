@@ -36,7 +36,8 @@ Ranked by how much they add and what the existing code makes cheap. **For:** �
 
 ### For players
 
-#### B1. 🧩 Interactive tutorials and a "Rätselpfad" for newcomers — M
+#### B1. 🧩 Interactive tutorials and a "Rätselpfad" for newcomers — ✅ paths done 2026-12-05
+`/lernen` → `/lernen/:type` → `/lernen/:type/:n`: 10 lessons per type (nonogram 3×3 → 15×15, linelog heart → 10×10 house, logical 3×3 → 4 categories with a contradiction step); 1–4 guided, 5–7 partly, 8–10 alone with "Tipp". Progress is on the account (guests: in the browser, uploaded at login), and finished paths earn the "Absolvent" badge (Bronze/Silber/Gold = 1/2/3 paths, Gold unlocks the title "Lernprofi"). See Part C.
 Today a new player lands on an empty grid and the rules are text. Build a short tutorial per type (5×5 nonogram, tiny linelog, 3×3 logical) where the board itself teaches: it highlights a clue, waits for the right move, then explains why. The step texts come straight from the existing `assist` engine (`nextDeduction`, nonogram "Tipp"), so every tutorial step is a real deduction, not hand-written. After the tutorial, a curated path of ~10 puzzles per type with rising difficulty, each unlocking the next, with a badge at the end ("Absolvent").
 - **Why cool:** turns visitors into players. The hint engine already does the hard part.
 - **Builds on:** `POST /puzzles/:id/assist`, achievements (`shared/achievements.js`), curated lists (new `Collections` table, also used by B3).
@@ -111,5 +112,6 @@ A calendar view to plan the daily puzzle (today it is picked by `utils/dailyPuzz
 | English version | 2026-11-21 | Full `en.json`, e-mails in de/en, 54 seed logicals translated. |
 | Observability | 2026-11-22 | `logs/app.log`, `GET /api/admin/logs`, `GET /api/health`, `npm run backup` ([OPERATIONS.md](OPERATIONS.md)). |
 | User area | 2026-11-28 | Overview, statistics, achievements (15 badges × 3 tiers, XP, levels, titles), settings with dark mode and devices, public profile with follow, compare and reports ([USER_AREA_PLAN.md](USER_AREA_PLAN.md)). |
+| Tutorials "Lernen" (B1) | 2026-12-05 | Puzzles in `backend/tutorials/<type>.json`, synced on start by `utils/tutorials.js` as status `tutorial` (open to all, never listed, solves not recorded), `GET /tutorials/:type`, migration `20261205-01`. Lessons in `frontend/src/tutorials/<type>.js` (format and board contract in `index.js`); the boards draw `highlight` and `report` their state only inside a lesson. Finished lessons in `TutorialProgresses` (migration `20261206-01`, `POST /tutorials/:key/solve` checks the answer first, `GET|POST /users/me/tutorials`); guests keep them in localStorage until they log in. Badge `graduate` ("Absolvent", group `learn` in `utils/achievements.js`), in export, deletion and `/datenschutz`. The step reached stays in localStorage; on phones the step box stays at the bottom. Tests `tutorials`, `tutorialNonogram`, `tutorialLinelog`, `tutorialLogical` check uniqueness and that each lesson's technique is enough. |
 | Leaderboards | 2026-12-05 | Best-time boards per puzzle (all time / today) and the daily leaderboard on the start page. Times are still measured in the browser (fixed by B3). |
 | Tooling | 2026-11-14 – 11-21 | npm workspaces, shared TS types, lint, typecheck, backend tests on SQLite and MySQL, Playwright e2e, Dependabot. |

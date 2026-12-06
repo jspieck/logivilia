@@ -16,6 +16,7 @@ import { useI18n } from 'vue-i18n'
 import { useGridPointer } from '../engine/useGridPointer'
 import { categoryColor } from './categoryColors'
 import { EMPTY, NO, YES, gridGeometry, paintRect } from '@shared/puzzles/logicalGrid.js'
+import { pairCell, pairBlock } from './tutorialHighlight'
 
 const { t } = useI18n()
 const props = defineProps({
@@ -33,7 +34,9 @@ const props = defineProps({
   mistakeCells: { type: Array, default: () => [] },
   // { kind: 'info' | 'error' | 'success', text } or null
   message: { type: Object, default: null },
-  assisting: { type: Boolean, default: false }
+  assisting: { type: Boolean, default: false },
+  // In a lesson: the current step's highlight (shape: ./tutorialHighlight.js).
+  tutorialHighlight: { type: Object, default: null }
 })
 const emit = defineEmits(['update:grid', 'stroke', 'undo', 'redo', 'restart', 'hint', 'check'])
 
@@ -80,6 +83,33 @@ const hotLines = (cellAttr) => {
 }
 const hotColumns = computed(() => hotLines(colAttr))
 const hotRows = computed(() => hotLines(rowAttr))
+
+// --- Lesson highlight ("Lernen") ------------------------------------------
+const tutorialCells = computed(() => (props.tutorialHighlight?.cells || [])
+  .map(([a, va, b, vb]) => pairCell(geo.value, a, va, b, vb))
+  .filter(Boolean))
+const tutorialBlocks = computed(() => (props.tutorialHighlight?.blocks || [])
+  .map(([a, b]) => pairBlock(geo.value, a, b))
+  .filter(Boolean))
+// Grid lines of single values: a column where the value heads one, a row
+// where it labels one (category 0 and the lower block rows).
+const lineOf = (attr, v) => {
+  const out = []
+  if (attr >= 1 && attr < n.value) out.push({ x: (attr - 1) * m.value + v })
+  for (let r = 0; r < blocks.value; r++) {
+    if (rowAttr(r) === attr) out.push({ y: r * m.value + v })
+  }
+  return out
+}
+const tutorialLines = computed(() => (props.tutorialHighlight?.values || []).flatMap(([attr, v]) => lineOf(attr, v)))
+// Value labels to emphasise: those of the highlighted lines and cells.
+const tutorialLabels = computed(() => {
+  const cols = new Set()
+  const rows = new Set()
+  for (const line of tutorialLines.value) line.x !== undefined ? cols.add(line.x) : rows.add(line.y)
+  for (const cell of tutorialCells.value) { cols.add(cell.x); rows.add(cell.y) }
+  return { cols, rows }
+})
 
 // --- Label measurement -------------------------------------------------
 const NAME_BAND = 22
@@ -301,7 +331,7 @@ const tools = computed(() => [
               :key="`cval${c}_${j}`"
               ref="topLabelRefs"
               class="top-label"
-              :class="{ highlight: hover && hover.x === c * m + j, 'clue-hot': isHotValue(colAttr(c), val) }"
+              :class="{ highlight: hover && hover.x === c * m + j, 'clue-hot': isHotValue(colAttr(c), val), 'tutorial-label': tutorialLabels.cols.has(c * m + j) }"
               :style="isHotValue(colAttr(c), val) ? { fill: categoryColor(colAttr(c)).fg } : null"
               :transform="`translate(${padLeft + (c * m + j) * cellSize + cellSize / 2}, ${padTop - LABEL_GAP}) rotate(-90)`"
             >{{ val }}</text>
@@ -312,7 +342,7 @@ const tools = computed(() => [
               :key="`rval${r}_${j}`"
               ref="leftLabelRefs"
               class="left-label"
-              :class="{ highlight: hover && hover.y === r * m + j, 'clue-hot': isHotValue(rowAttr(r), val) }"
+              :class="{ highlight: hover && hover.y === r * m + j, 'clue-hot': isHotValue(rowAttr(r), val), 'tutorial-label': tutorialLabels.rows.has(r * m + j) }"
               :style="isHotValue(rowAttr(r), val) ? { fill: categoryColor(rowAttr(r)).fg } : null"
               :x="padLeft - LABEL_GAP"
               :y="padTop + (r * m + j) * cellSize + cellSize / 2"
@@ -339,6 +369,18 @@ const tools = computed(() => [
           <g v-if="hotValues.size" class="clue-lines">
             <rect v-for="y in hotRows" :key="`hr${y}`" :x="0" :y="y * cellSize" :width="rowLength(y) * cellSize" :height="cellSize" />
             <rect v-for="x in hotColumns" :key="`hc${x}`" :x="x * cellSize" :y="0" :width="cellSize" :height="colLength(x) * cellSize" />
+          </g>
+
+          <!-- Lesson highlight: blocks, value lines, cells -->
+          <g v-if="tutorialHighlight" class="tutorial-marks">
+            <rect v-for="(b, k) in tutorialBlocks" :key="`tb${k}`" class="tutorial-block"
+                  :x="b.bx * blockPx" :y="b.by * blockPx" :width="blockPx" :height="blockPx" />
+            <template v-for="(line, k) in tutorialLines" :key="`tl${k}`">
+              <rect v-if="line.x !== undefined" class="tutorial-line" :x="line.x * cellSize" :y="0" :width="cellSize" :height="colLength(line.x) * cellSize" />
+              <rect v-else class="tutorial-line" :x="0" :y="line.y * cellSize" :width="rowLength(line.y) * cellSize" :height="cellSize" />
+            </template>
+            <rect v-for="(c, k) in tutorialCells" :key="`tc${k}`" class="tutorial-cell"
+                  :x="c.x * cellSize" :y="c.y * cellSize" :width="cellSize" :height="cellSize" />
           </g>
 
           <!-- Hover crosshair -->
@@ -373,6 +415,14 @@ const tools = computed(() => [
 
           <path class="grid-thin" :d="thinPath" />
           <path class="grid-thick" :d="thickPath" />
+
+          <!-- Lesson highlight frames, above the grid lines -->
+          <g v-if="tutorialHighlight" class="tutorial-frames">
+            <rect v-for="(b, k) in tutorialBlocks" :key="`tbf${k}`" class="tutorial-block-frame"
+                  :x="b.bx * blockPx + 1.5" :y="b.by * blockPx + 1.5" :width="blockPx - 3" :height="blockPx - 3" />
+            <rect v-for="(c, k) in tutorialCells" :key="`tcf${k}`" class="tutorial-cell-frame"
+                  :x="c.x * cellSize + 2" :y="c.y * cellSize + 2" :width="cellSize - 4" :height="cellSize - 4" />
+          </g>
 
           <!-- Input surface -->
           <rect
@@ -498,6 +548,41 @@ const tools = computed(() => [
 .top-label.clue-hot,
 .left-label.clue-hot {
   font-weight: 700;
+}
+
+.top-label.tutorial-label,
+.left-label.tutorial-label {
+  fill: var(--type, #262664);
+  font-weight: 700;
+}
+
+// Lesson highlight in the lesson's type colour (--type, set by the lesson
+// page for light and dark mode).
+.tutorial-marks,
+.tutorial-frames {
+  pointer-events: none;
+}
+
+.tutorial-block { fill: var(--type, #262664); fill-opacity: 0.07; }
+.tutorial-line { fill: var(--type, #262664); fill-opacity: 0.16; }
+.tutorial-cell { fill: var(--type, #262664); fill-opacity: 0.22; }
+
+.tutorial-block-frame,
+.tutorial-cell-frame {
+  fill: none;
+  stroke: var(--type, #262664);
+  rx: 3;
+}
+
+.tutorial-block-frame { stroke-width: 3; stroke-dasharray: 6 4; }
+.tutorial-cell-frame { stroke-width: 2.5; animation: tutorial-pulse 1.4s ease-in-out infinite; }
+
+@keyframes tutorial-pulse {
+  50% { stroke-opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutorial-cell-frame { animation: none; }
 }
 
 .hover-lines rect {

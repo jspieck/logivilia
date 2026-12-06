@@ -182,7 +182,10 @@ async function profileDemo (author, players, ago) {
   await UserReport.create({ UserId: players[3].id, ReporterId: mira.id, reason: 'bio', text: 'Nur Werbung für eine andere Seite.' });
 }
 
-fixtures().then(() => {
+// Tutorial puzzles get IDs after every fixture, so fixture IDs stay fixed.
+const syncTutorials = () => require('../backend/utils/tutorials').syncTutorials({ strict: true });
+
+fixtures().then(syncTutorials).then(() => {
   const app = createApp();
   app.use(express.static(DIST));
   app.get('*', (req, res) => res.sendFile(path.join(DIST, 'index.html')));

@@ -2,6 +2,7 @@ const express = require('express');
 const AuthenticationController = require('./controllers/AuthenticationController');
 const AuthenticationControllerPolicy = require('./policies/AuthenticationControllerPolicy');
 const PuzzleController = require('./controllers/PuzzleController');
+const TutorialController = require('./controllers/TutorialController');
 const UserController = require('./controllers/UserController');
 const CommentController = require('./controllers/CommentController');
 const CommentUpvoteController = require('./controllers/CommentUpvoteController');
@@ -152,6 +153,14 @@ module.exports = () => {
   router.delete('/users/me/sessions/:sessionId',
     isAuthenticated,
     AccountController.revokeSession);
+  // Tutorial progress on the account ("Lernen"); guests upload theirs once.
+  router.get('/users/me/tutorials',
+    isAuthenticated,
+    TutorialController.mine);
+  router.post('/users/me/tutorials',
+    progressLimiter,
+    isAuthenticated,
+    TutorialController.importDone);
   router.get('/users/me/following',
     isAuthenticated,
     ProfileController.following);
@@ -237,6 +246,13 @@ module.exports = () => {
     isAuthenticated,
     isVerified,
     PuzzleController.post);
+  // Tutorial paths ("Lernen"): the lessons of one type with their puzzle IDs.
+  router.get('/tutorials/:type',
+    TutorialController.path);
+  // Checks a lesson's answer; logged in, it also finishes the lesson.
+  router.post('/tutorials/:key/solve',
+    checkLimiter,
+    TutorialController.solve);
   router.get('/puzzles/legacy/:type/:legacyId',
     PuzzleController.legacy);
   router.get('/puzzles/:puzzleId',
