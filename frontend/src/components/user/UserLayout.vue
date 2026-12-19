@@ -56,7 +56,7 @@ const { t } = useI18n()
 const route = useRoute()
 const store = useMainStore()
 
-const emptyCounts = () => ({ logical: 0, nonogram: 0, linelog: 0 })
+const emptyCounts = () => ({ logical: 0, nonogram: 0, linelog: 0, blocklog: 0 })
 const user = ref({ username: '', stats: { solved: emptyCounts(), created: emptyCounts() } })
 const loading = ref(true)
 const error = ref('')

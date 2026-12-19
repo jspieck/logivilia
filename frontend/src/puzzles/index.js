@@ -28,6 +28,11 @@ const ui = {
     legacyPath: '/linelogSolve/:id',
     showHeader: true
   },
+  blocklog: {
+    board: () => import('./blocklog/BlocklogBoard.vue'),
+    overviewPath: '/blocklog-overview',
+    showHeader: true
+  },
   logical: {
     board: () => import('./logical/LogicalBoard.vue'),
     overviewPath: '/logical-overview',

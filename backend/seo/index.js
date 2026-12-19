@@ -40,7 +40,7 @@ const SHELL_PATHS = [
 
 // Paths that are app screens, not content: never indexed.
 const DISALLOW = ['/api/', '/login', '/register', '/forgot', '/reset/', '/verify/', '/admin/', '/my-puzzles',
-  '/nonogram-create', '/linelog-create', '/logical-create', '/app-shell', '/user/*/'];
+  '/nonogram-create', '/linelog-create', '/logical-create', '/blocklog-create', '/app-shell', '/user/*/'];
 
 /** Reads the shell from the first path that exists; re-read when the file changes. */
 function shellLoader (paths) {

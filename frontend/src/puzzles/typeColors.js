@@ -8,13 +8,15 @@ import { activeTheme } from '@/settings/theme'
 const LIGHT = {
   logical: { main: '#262664', soft: '#e8e8f3', text: '#ffffff' },
   nonogram: { main: '#7957d5', soft: '#efeafc', text: '#ffffff' },
-  linelog: { main: '#f2b544', soft: '#fdf3dc', text: '#262664' }
+  linelog: { main: '#f2b544', soft: '#fdf3dc', text: '#262664' },
+  blocklog: { main: '#2a9d8f', soft: '#e3f4f2', text: '#ffffff' }
 }
 
 const DARK = {
   logical: { main: '#8f93e8', soft: '#262650', text: '#121226' },
   nonogram: { main: '#9c80ea', soft: '#2f2a5c', text: '#121226' },
-  linelog: { main: '#f2b544', soft: '#3b3016', text: '#262664' }
+  linelog: { main: '#f2b544', soft: '#3b3016', text: '#262664' },
+  blocklog: { main: '#4cc3b5', soft: '#173a36', text: '#121226' }
 }
 
 const current = type => (activeTheme.value === 'dark' ? DARK : LIGHT)[type]

@@ -12,7 +12,7 @@ const { mailText } = require('./mails');
 const { sendMail } = require('./mailer');
 const { ADMIN_ROLE } = require('./puzzleStatus');
 const { localeOf, settingsOf } = require('./userSettings');
-const TYPE_NAMES = { nonogram: 'Nonogramm', logical: 'Logikrätsel', linelog: 'Linelog' };
+const TYPE_NAMES = { nonogram: 'Nonogramm', logical: 'Logikrätsel', linelog: 'Linelog', blocklog: 'Blocklog' };
 
 const puzzleName = puzzle => puzzle.name || `#${puzzle.id}`;
 

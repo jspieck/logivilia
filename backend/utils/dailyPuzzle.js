@@ -27,7 +27,8 @@ function hash (text) {
 
 /**
  * The puzzle of the day for `key` (YYYY-MM-DD) out of `puzzles` (any order).
- * The type rotates daily (nonogram, linelog, logical, ...). Within a type the
+ * The type rotates daily (nonogram, linelog, logical, ...), over the types
+ * that have a puzzle to offer (so a new, still empty type changes nothing). Within a type the
  * puzzles are shuffled into a fixed order (by a hash of their id) and each of
  * that type's days takes the next one, so no puzzle comes back before every
  * other one has had its day. New puzzles slot into the order; nobody has to
@@ -35,19 +36,17 @@ function hash (text) {
  */
 function pickDaily (puzzles, key) {
   const dayNumber = Math.floor(Date.parse(`${key}T00:00:00Z`) / 86400000);
-  const round = Math.floor(dayNumber / PUZZLE_TYPES.length);
-  for (let offset = 0; offset < PUZZLE_TYPES.length; offset++) {
-    const type = PUZZLE_TYPES[(dayNumber + offset) % PUZZLE_TYPES.length];
-    const candidates = puzzles
+  const byType = PUZZLE_TYPES
+    .map(type => puzzles
       .filter(p => p.type === type && (p.difficulty == null || p.difficulty <= DAILY_MAX_DIFFICULTY))
       .map(p => ({ p, order: hash(`${type}:${p.id}`) }))
       .sort((a, b) => a.order - b.order || a.p.id - b.p.id)
-      .map(entry => entry.p);
-    if (candidates.length) {
-      return candidates[round % candidates.length];
-    }
-  }
-  return null;
+      .map(entry => entry.p))
+    .filter(candidates => candidates.length);
+  if (!byType.length) return null;
+  const round = Math.floor(dayNumber / byType.length);
+  const candidates = byType[dayNumber % byType.length];
+  return candidates[round % candidates.length];
 }
 
 /** ID of today's puzzle of the day (published puzzles only), or null. */

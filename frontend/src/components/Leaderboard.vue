@@ -15,7 +15,7 @@ const { t } = useI18n()
 const store = useMainStore()
 
 // Tab order on the page: the most played type first.
-const TYPES = ['nonogram', 'logical', 'linelog'].filter(type => PUZZLE_TYPES.includes(type))
+const TYPES = ['nonogram', 'logical', 'linelog', 'blocklog'].filter(type => PUZZLE_TYPES.includes(type))
 const PERIODS = ['all', 'month', 'week']
 
 const type = ref(TYPES[0])

@@ -81,7 +81,7 @@
           <option v-for="r in [2, 3, 4]" :key="r" :value="r">{{ t('overview.atLeastStars', { n: r }) }}</option>
         </select>
       </label>
-      <label v-if="showSize" class="filter">
+      <label v-if="hasMosaics" class="filter">
         <span>{{ t('mosaic.tag') }}</span>
         <select v-model="filters.mosaic">
           <option value="">{{ t('overview.any') }}</option>
@@ -349,6 +349,8 @@ const props = defineProps({
   title: { type: String, required: true },
   showSize: { type: Boolean, default: false }
 })
+// Only nonograms and linelogs can be mosaics (shared/puzzles/tiles.js).
+const hasMosaics = computed(() => props.type === 'nonogram' || props.type === 'linelog')
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -479,7 +481,7 @@ const filterGroups = computed(() => [
     : []),
   { key: 'difficulty', label: t('overview.difficulty'), cols: 6, options: [anyOption(), ...DIFFICULTIES.map(d => ({ value: d, label: String(d) }))] },
   { key: 'rating', label: t('overview.rating'), cols: 4, options: [anyOption(), ...RATINGS.map(r => ({ value: r, label: t('overview.atLeastStarsShort', { n: r }) }))] },
-  ...(props.showSize
+  ...(hasMosaics.value
     ? [{ key: 'mosaic', label: t('mosaic.tag'), cols: 3, options: [anyOption(), ...MOSAICS.map(m => ({ value: m, label: t(`overview.mosaic.${m}`) }))] }]
     : [])
 ])

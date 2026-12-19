@@ -355,7 +355,7 @@ describe('solving', () => {
     assert.deepEqual(all.body.sort(), [nonogram.id, linelog.id, logical.id].sort());
 
     const profile = await api().get(`/api/users/${alice.user.id}`);
-    assert.deepEqual(profile.body.stats.solved, { nonogram: 1, linelog: 1, logical: 1 });
+    assert.deepEqual(profile.body.stats.solved, { nonogram: 1, linelog: 1, logical: 1, blocklog: 0 });
     assert.ok(profile.body.stats.created.nonogram >= 1);
   });
 

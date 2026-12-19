@@ -36,6 +36,9 @@ const { backfillNames } = require('../migrations/20261121-04-logical-translation
 const motifPuzzles = require('./motifPuzzles.json');
 const nonograms = [...require('./nonograms.json'), ...motifPuzzles.nonogram];
 const linelogs = [...require('./linelogs.json'), ...motifPuzzles.linelog];
+// Blocklogs never had an old table: added directly (scripts/makeBlocklogs.mjs builds the file).
+const blocklogs = require('./blocklogs.json');
+const { toPuzzleRow } = require('../utils/legacyPuzzles');
 const users = require('./users.json');
 const logicalRatings = require('./logicalRatings.json');
 const nonogramRatings = require('./nonogramRatings.json');
@@ -70,6 +73,15 @@ async function seed () {
     ratings: { nonogram: nonogramRatings, linelog: linelogRatings, logical: logicalRatings },
     users: createdUsers
   });
+
+  const admin = createdUsers.find(user => user.role === 'Admin');
+  // individualHooks: the model fills the list columns and publishedAt.
+  await db.Puzzle.bulkCreate(blocklogs.map(row => ({
+    ...toPuzzleRow('blocklog', row, null),
+    date: row.date,
+    UserId: admin ? admin.id : null
+  })), { individualHooks: true });
+  report.puzzles.blocklog = blocklogs.length;
 
   // bulkCreate skips the model hook that fills `names`.
   await backfillNames(sequelize.getQueryInterface());

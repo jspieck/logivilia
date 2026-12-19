@@ -14,7 +14,7 @@ const { PUZZLE_TYPES, isPuzzleType } = require('../puzzles');
 const { publicPuzzle } = require('../utils/puzzleView');
 const { STATUS } = require('../utils/puzzleStatus');
 
-const TYPE_PATH = { nonogram: '/nonogram-overview', linelog: '/linelog-overview', logical: '/logical-overview' };
+const TYPE_PATH = { nonogram: '/nonogram-overview', linelog: '/linelog-overview', logical: '/logical-overview', blocklog: '/blocklog-overview' };
 
 /** Locale of the request: ?lang=de|en, else German. */
 function localeOf (req) {
@@ -261,7 +261,7 @@ async function puzzlePage (req, origin, id) {
     ? ' · ' + (profilePath ? `<a href="${esc(ctx.link(profilePath))}">${esc(t.by(authorName))}</a>` : esc(t.by(authorName)))
     : '';
   const clues = type === 'nonogram' ? nonogramClues(ctx, view)
-    : type === 'linelog' ? linelogClues(ctx, view)
+    : type === 'linelog' || type === 'blocklog' ? linelogClues(ctx, view)
       : logicalClues(ctx, view);
   const body = [
     crumbs.html,

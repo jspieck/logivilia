@@ -63,7 +63,7 @@
             <figcaption><strong>{{ i + 1 }}</strong> {{ puzzleName(p) }}</figcaption>
             <template v-if="booklet.solutions[p.id]">
               <PrintNonogram v-if="p.type === 'nonogram'" :puzzle="p" :solution="booklet.solutions[p.id]" :max-width="80" :max-height="62" :max-cell="4" />
-              <PrintLinelog v-else-if="p.type === 'linelog'" :puzzle="p" :solution="booklet.solutions[p.id]" :max-width="80" :max-height="62" :max-cell="5" />
+              <PrintLinelog v-else-if="p.type === 'linelog' || p.type === 'blocklog'" :puzzle="p" :solution="booklet.solutions[p.id]" :max-width="80" :max-height="62" :max-cell="5" />
               <PrintLogical v-else-if="p.type === 'logical'" :puzzle="p" :solution="booklet.solutions[p.id]" />
             </template>
           </figure>

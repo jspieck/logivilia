@@ -106,6 +106,7 @@
     "nonogram": "Nonogram",
     "logical": "Logic puzzles",
     "linelog": "Linelog",
+    "blocklog": "Blocklog",
     "leaderboard": "Leaderboard",
     "solve": "Solve",
     "create": "Create",
@@ -136,6 +137,7 @@
   "overview": {
     "nonogramTitle": "Nonograms",
     "linelogTitle": "Linelogs",
+    "blocklogTitle": "Blocklogs",
     "logicalTitle": "Logic puzzles",
     "search": "Search by name …",
     "name": "Name",
@@ -245,6 +247,7 @@
   "puzzleTypes": {
     "nonogram": "Nonogram",
     "linelog": "Linelog",
+    "blocklog": "Blocklog",
     "logical": "Logic puzzle"
   },
   "puzzleRules": {
@@ -303,6 +306,7 @@
     "fullLeaderboard": "Full leaderboard",
     "nonogramTagline": "Reveal pictures from numbers",
     "linelogTagline": "Connect matching numbers",
+    "blocklogTagline": "Rectangles by numbers",
     "logicalTagline": "Combine the clues"
   },
   "common": {
@@ -484,6 +488,24 @@
       "combinedLength": "Wrong length of the combined path",
       "wrongSolution": "All numbers are connected, but the solution is not correct.",
       "taken": "This number is already connected"
+    }
+  },
+  "blocklog": {
+    "hintTitle": "Shows one rectangle of the solution",
+    "checkTitle": "Marks rectangles that are not part of the solution",
+    "rectHint": "This rectangle ({n} cells) is part of the solution (dashed). Click it to draw it.",
+    "wrongRects": "{n} rectangle is not part of the solution (outlined red). | {n} rectangles are not part of the solution (outlined red).",
+    "allPlaced": "Every rectangle is in place.",
+    "hintUnavailable": "No hint is available for this puzzle right now.",
+    "helpHint": "clicking the dashed rectangle draws it",
+    "progress": "{done}/{total} rectangles",
+    "progressTitle": "Finished rectangles",
+    "help": "Drag to draw a rectangle: exactly one number inside, as many cells as the number · a new rectangle replaces those it covers · click or right-click a rectangle to delete it",
+    "errors": {
+      "noNumber": "No number in this rectangle",
+      "twoNumbers": "More than one number in this rectangle",
+      "wrongArea": "{area} cells, the number says {n}",
+      "wrongSolution": "Every rectangle is in place, but the solution is not correct."
     }
   },
   "logical": {
@@ -688,6 +710,30 @@
     "locked": "This puzzle is published and can no longer be edited. Please contact an admin for changes.",
     "backToEditor": "Back to the editor"
   },
+  "blocklogEditor": {
+    "titleCreate": "Create a blocklog",
+    "titleEdit": "Edit blocklog",
+    "help": "Paint the picture: left click with the chosen colour, right click erases. Then “Generate numbers” cuts it into blocks. Keys: P pen, L line, R rectangle, F fill, 0–9 colour.",
+    "generateTitle": "Generate numbers",
+    "generateText": "Cuts the picture into rectangles and puts a number in each: its area. The numbers can be solved without guessing. Changing the picture means new numbers.",
+    "maxArea": "Largest block (cells)",
+    "generate": "Generate numbers",
+    "generating": "Generating …",
+    "regenerate": "Reroll",
+    "regenerateTitle": "Make a different cut into blocks",
+    "clearNumbers": "Clear numbers",
+    "generateFailed": "Generating failed.",
+    "layoutNotFound": "The blocks of this puzzle could not be found; generate the numbers again.",
+    "stats": "{blocks} blocks · {ones} ones · largest number {max}",
+    "pictureOnly": "Show the picture only",
+    "needNumbers": "Generate the numbers first.",
+    "status": {
+      "empty": "Still empty: paint a picture or import one.",
+      "generating": "Generating the numbers …",
+      "noNumbers": "No numbers yet. “Generate numbers” makes some.",
+      "ready": "Unique and solvable without guessing."
+    }
+  },
   "linelogEditor": {
     "titleCreate": "Create a linelog",
     "titleEdit": "Edit linelog",
@@ -870,7 +916,8 @@
     "type": {
       "nonogram": "Nonogram",
       "logical": "Logic puzzle",
-      "linelog": "Linelog"
+      "linelog": "Linelog",
+      "blocklog": "Blocklog"
     },
     "lockedHint": "Published – changes only through an admin."
   },
@@ -1264,7 +1311,8 @@
         "logical-easy": "Logic puzzle ★–★★",
         "logical-medium": "Logic puzzle ★★★–★★★★",
         "logical-hard": "Logic puzzle ★★★★★",
-        "linelog": "Linelog (all sizes)"
+        "linelog": "Linelog (all sizes)",
+        "blocklog": "Blocklog (all sizes)"
       },
       "ranks": {
         "title": "Leaderboard",
@@ -1698,7 +1746,8 @@
     "typePlural": {
       "logical": "Logic puzzles",
       "nonogram": "Nonograms",
-      "linelog": "Linelogs"
+      "linelog": "Linelogs",
+      "blocklog": "Blocklogs"
     },
     "creator": {
       "subtitle": "How your puzzles are doing and what is left to do",
@@ -1928,6 +1977,7 @@
     "rules": {
       "nonogram": "The numbers at the edge tell how many cells in a row or column are filled one after another, in the order given. Two blocks of the same colour have at least one empty cell between them.",
       "linelog": "Join each pair of equal numbers of the same colour with a line that covers as many cells as the number says (both numbers included). Lines run horizontally and vertically, never cross and never pass over other numbers. A 1 is already done.",
+      "blocklog": "Split the whole grid into rectangles. Each rectangle holds exactly one number and has as many cells as the number says. Colour each rectangle in the colour of its number. A 1 is already done.",
       "logical": "Each value belongs to exactly one value of every other category. Mark Yes (●) and No (✕) in the grid and write the result into the table."
     },
     "number": "No. {n}"

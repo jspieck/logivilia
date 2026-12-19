@@ -18,7 +18,8 @@ before(async () => {
   plugins = {
     nonogram: puzzles.getPlugin('nonogram'),
     linelog: puzzles.getPlugin('linelog'),
-    logical: puzzles.getPlugin('logical')
+    logical: puzzles.getPlugin('logical'),
+    blocklog: puzzles.getPlugin('blocklog')
   };
 });
 

@@ -138,6 +138,57 @@ export const RULES = {
     }
   },
 
+  blocklog: {
+    goal: {
+      de: 'Teile das Gitter in Rechtecke. Wenn alle liegen, ergeben ihre Farben ein Bild.',
+      en: 'Split the grid into rectangles. Once all are in place, their colours make a picture.'
+    },
+    rules: [
+      {
+        de: 'Das **ganze Gitter** wird in Rechtecke geteilt. Jedes Kästchen gehört zu genau einem Rechteck.',
+        en: 'The **whole grid** is split into rectangles. Every cell belongs to exactly one rectangle.'
+      },
+      {
+        de: 'In jedem Rechteck steht **genau eine Zahl**. Sie sagt, wie viele Kästchen das Rechteck hat: Eine 6 kann 1×6, 2×3, 3×2 oder 6×1 groß sein.',
+        en: 'Each rectangle holds **exactly one number**. It says how many cells the rectangle has: a 6 can be 1×6, 2×3, 3×2 or 6×1.'
+      },
+      {
+        de: 'Jedes Rechteck bekommt die **Farbe seiner Zahl**. Eine **1** ist schon ein fertiges Rechteck aus einem Kästchen.',
+        en: 'Each rectangle takes the **colour of its number**. A **1** is already a finished rectangle of one cell.'
+      },
+      {
+        de: 'Es gibt nur **eine Lösung**, und man findet sie ohne Raten.',
+        en: 'There is only **one solution**, and you can find it without guessing.'
+      }
+    ],
+    controls: [
+      {
+        de: '**Zieh** von einer Ecke zur gegenüberliegenden, um ein Rechteck zu zeichnen. Beim Ziehen siehst du seine Größe; grün heißt: passt zur Zahl darin.',
+        en: '**Drag** from one corner to the opposite one to draw a rectangle. While dragging you see its size; green means it fits the number inside.'
+      },
+      {
+        de: 'Ein neues Rechteck ersetzt die, die es überdeckt. Ein **Klick** oder **Rechtsklick** auf ein Rechteck löscht es. Am Handy geht alles genauso mit dem Finger.',
+        en: 'A new rectangle replaces those it covers. A **click** or **right-click** on a rectangle deletes it. On a phone it all works the same with your finger.'
+      },
+      {
+        de: 'Passt ein Rechteck nicht zu seiner Zahl, bleibt es gestrichelt und ungefärbt.',
+        en: 'A rectangle that does not fit its number stays dashed and uncoloured.'
+      }
+    ],
+    helpers: [
+      {
+        de: '**Tipp** zeigt ein Rechteck aus der Lösung gestrichelt; ein Klick darauf zeichnet es ein. **Prüfen** umrandet Rechtecke rot, die nicht zur Lösung gehören.',
+        en: '**Hint** shows one rectangle of the solution, dashed; click it to draw it. **Check** outlines rectangles in red that are not part of the solution.'
+      },
+      undo,
+      assisted
+    ],
+    strategy: {
+      de: 'Ein guter Anfang: Zahlen in Ecken und an Rändern haben wenig Platz. Und ein Kästchen, das nur eine einzige Zahl erreichen kann, gehört zu ihr.',
+      en: 'A good start: numbers in corners and along edges have little room. And a cell that only one number can reach belongs to that number.'
+    }
+  },
+
   logical: {
     goal: {
       de: 'Finde heraus, was zusammengehört: Aus den Hinweisen folgt, welcher Wert jeder Kategorie zu welchem gehört.',

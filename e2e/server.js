@@ -63,6 +63,9 @@ async function fixtures () {
         await Puzzle.create({ ...toPuzzleRow(type, row, null), UserId: null });
       }
     }
+    for (const row of require('../backend/seed/blocklogs.json')) {
+      await Puzzle.create({ ...toPuzzleRow('blocklog', row, null), UserId: null });
+    }
   }
 }
 

@@ -96,7 +96,7 @@ function streakFromDays (days, today) {
 const CATEGORIES = [
   'nonogram-small', 'nonogram-medium', 'nonogram-large',
   'logical-easy', 'logical-medium', 'logical-hard',
-  'linelog'
+  'linelog', 'blocklog'
 ];
 
 /**
@@ -120,6 +120,7 @@ function recordCategory (puzzle) {
     return 'logical-hard';
   }
   if (puzzle.type === 'linelog') return 'linelog';
+  if (puzzle.type === 'blocklog') return 'blocklog';
   return null;
 }
 

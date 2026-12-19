@@ -106,6 +106,7 @@
     "nonogram": "Nonogramm",
     "logical": "Logikrätsel",
     "linelog": "Linelog",
+    "blocklog": "Blocklog",
     "leaderboard": "Bestenliste",
     "solve": "Lösen",
     "create": "Erstellen",
@@ -136,6 +137,7 @@
   "overview": {
     "nonogramTitle": "Nonogramm Auswahl",
     "linelogTitle": "Linelog Auswahl",
+    "blocklogTitle": "Blocklog Auswahl",
     "logicalTitle": "Logikrätsel Auswahl",
     "search": "Nach Namen suchen …",
     "name": "Name",
@@ -245,6 +247,7 @@
   "puzzleTypes": {
     "nonogram": "Nonogramm",
     "linelog": "Linelog",
+    "blocklog": "Blocklog",
     "logical": "Logikrätsel"
   },
   "puzzleRules": {
@@ -303,6 +306,7 @@
     "fullLeaderboard": "Ganze Bestenliste",
     "nonogramTagline": "Bilder aus Zahlen aufdecken",
     "linelogTagline": "Gleiche Zahlen verbinden",
+    "blocklogTagline": "Rechtecke nach Zahlen",
     "logicalTagline": "Hinweise kombinieren"
   },
   "common": {
@@ -484,6 +488,24 @@
       "combinedLength": "Falsche Länge des kombinierten Pfads",
       "wrongSolution": "Alle Zahlen sind verbunden, aber die Lösung stimmt nicht.",
       "taken": "Diese Zahl ist schon verbunden"
+    }
+  },
+  "blocklog": {
+    "hintTitle": "Zeigt ein Rechteck der Lösung",
+    "checkTitle": "Markiert Rechtecke, die nicht zur Lösung gehören",
+    "rectHint": "Dieses Rechteck ({n} Felder) gehört zur Lösung (gestrichelt). Klicke darauf, um es einzuzeichnen.",
+    "wrongRects": "{n} Rechteck gehört nicht zur Lösung (rot umrandet). | {n} Rechtecke gehören nicht zur Lösung (rot umrandet).",
+    "allPlaced": "Alle Rechtecke liegen.",
+    "hintUnavailable": "Für dieses Rätsel gibt es gerade keinen Tipp.",
+    "helpHint": "ein Klick auf das gestrichelte Rechteck zeichnet es ein",
+    "progress": "{done}/{total} Rechtecke",
+    "progressTitle": "Fertige Rechtecke",
+    "help": "Ziehen zeichnet ein Rechteck: genau eine Zahl darin, so viele Felder wie die Zahl · ein neues Rechteck ersetzt die, die es überdeckt · Klick oder Rechtsklick auf ein Rechteck löscht es",
+    "errors": {
+      "noNumber": "Keine Zahl in diesem Rechteck",
+      "twoNumbers": "Mehr als eine Zahl in diesem Rechteck",
+      "wrongArea": "{area} Felder, die Zahl sagt {n}",
+      "wrongSolution": "Alle Rechtecke liegen, aber die Lösung stimmt nicht."
     }
   },
   "logical": {
@@ -688,6 +710,30 @@
     "locked": "Dieses Rätsel ist veröffentlicht und kann nicht mehr bearbeitet werden. Für Änderungen wende dich bitte an einen Admin.",
     "backToEditor": "Zurück zum Editor"
   },
+  "blocklogEditor": {
+    "titleCreate": "Blocklog erstellen",
+    "titleEdit": "Blocklog bearbeiten",
+    "help": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach teilt „Zahlen erzeugen“ es in Blöcke. Tasten: P Stift, L Linie, R Rechteck, F Füllen, 0–9 Farbe.",
+    "generateTitle": "Zahlen erzeugen",
+    "generateText": "Teilt das Bild in Rechtecke und setzt in jedes eine Zahl: seine Fläche. Die Zahlen lassen sich ohne Raten lösen. Änderst du danach das Bild, braucht es neue Zahlen.",
+    "maxArea": "Größter Block (Felder)",
+    "generate": "Zahlen erzeugen",
+    "generating": "Erzeuge …",
+    "regenerate": "Neu würfeln",
+    "regenerateTitle": "Eine andere Aufteilung in Blöcke erzeugen",
+    "clearNumbers": "Zahlen löschen",
+    "generateFailed": "Das Erzeugen ist fehlgeschlagen.",
+    "layoutNotFound": "Die Blöcke dieses Rätsels ließen sich nicht finden; erzeuge die Zahlen neu.",
+    "stats": "{blocks} Blöcke · {ones} Einsen · größte Zahl {max}",
+    "pictureOnly": "Nur das Bild zeigen",
+    "needNumbers": "Lass erst die Zahlen erzeugen.",
+    "status": {
+      "empty": "Noch leer: male ein Bild oder importiere eines.",
+      "generating": "Die Zahlen werden erzeugt …",
+      "noNumbers": "Noch keine Zahlen. „Zahlen erzeugen“ macht welche.",
+      "ready": "Eindeutig und ohne Raten lösbar."
+    }
+  },
   "linelogEditor": {
     "titleCreate": "Linelog erstellen",
     "titleEdit": "Linelog bearbeiten",
@@ -870,7 +916,8 @@
     "type": {
       "nonogram": "Nonogramm",
       "logical": "Logikrätsel",
-      "linelog": "Linelog"
+      "linelog": "Linelog",
+      "blocklog": "Blocklog"
     },
     "lockedHint": "Veröffentlicht – Änderungen nur noch über einen Admin."
   },
@@ -1264,7 +1311,8 @@
         "logical-easy": "Logikrätsel ★–★★",
         "logical-medium": "Logikrätsel ★★★–★★★★",
         "logical-hard": "Logikrätsel ★★★★★",
-        "linelog": "Linelog (alle Größen)"
+        "linelog": "Linelog (alle Größen)",
+        "blocklog": "Blocklog (alle Größen)"
       },
       "ranks": {
         "title": "Bestenliste",
@@ -1698,7 +1746,8 @@
     "typePlural": {
       "logical": "Logikrätsel",
       "nonogram": "Nonogramme",
-      "linelog": "Linelogs"
+      "linelog": "Linelogs",
+      "blocklog": "Blocklogs"
     },
     "creator": {
       "subtitle": "Wie deine Rätsel ankommen und was du noch erledigen musst",
@@ -1928,6 +1977,7 @@
     "rules": {
       "nonogram": "Die Zahlen am Rand sagen, wie viele Kästchen einer Reihe oder Spalte hintereinander gefüllt sind, in der angegebenen Reihenfolge. Zwischen zwei Blöcken derselben Farbe bleibt mindestens ein Kästchen frei.",
       "linelog": "Verbinde je zwei gleiche Zahlen derselben Farbe mit einer Linie, die so viele Kästchen bedeckt, wie die Zahl sagt (beide Zahlen mitgezählt). Linien laufen waagerecht und senkrecht, kreuzen sich nicht und laufen nicht über andere Zahlen. Eine 1 ist schon fertig.",
+      "blocklog": "Teile das ganze Gitter in Rechtecke. In jedem Rechteck steht genau eine Zahl, und das Rechteck hat so viele Kästchen, wie die Zahl sagt. Male jedes Rechteck in der Farbe seiner Zahl aus. Eine 1 ist schon fertig.",
       "logical": "Zu jedem Wert gehört genau ein Wert jeder anderen Kategorie. Markiere im Hilfsgitter Ja (●) und Nein (✕) und trage das Ergebnis in die Tabelle ein."
     },
     "number": "Nr. {n}"

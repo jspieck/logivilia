@@ -38,7 +38,7 @@ async function selectAll (table, existing) {
 
 async function readLegacy (existing) {
   const legacy = { puzzles: {}, ratings: {}, users: [], comments: [] };
-  for (const type of puzzles.PUZZLE_TYPES) {
+  for (const type of Object.keys(LEGACY)) {
     legacy.puzzles[type] = await selectAll(LEGACY[type].table, existing);
     legacy.ratings[type] = await selectAll(LEGACY[type].ratingTable, existing);
   }
@@ -48,7 +48,7 @@ async function readLegacy (existing) {
   return legacy;
 }
 
-const hasLegacyTables = existing => puzzles.PUZZLE_TYPES.some(type => existing.has(LEGACY[type].table));
+const hasLegacyTables = existing => Object.keys(LEGACY).some(type => existing.has(LEGACY[type].table));
 
 async function puzzlesAlreadyCopied (existing) {
   if (!existing.has('Puzzles')) {
@@ -60,7 +60,7 @@ async function puzzlesAlreadyCopied (existing) {
 
 function report (legacy) {
   console.log('Found in the old tables:');
-  for (const type of puzzles.PUZZLE_TYPES) {
+  for (const type of Object.keys(LEGACY)) {
     const plugin = puzzles.getPlugin(type);
     const rows = legacy.puzzles[type];
     const problems = rows
@@ -76,7 +76,7 @@ function report (legacy) {
       console.log(`    ! #${id} "${name}": ${problem}`);
     }
   }
-  const solveCount = legacy.users.reduce((sum, user) => sum + puzzles.PUZZLE_TYPES
+  const solveCount = legacy.users.reduce((sum, user) => sum + Object.keys(LEGACY)
     .map(type => parseJson(user[LEGACY[type].solvedField]))
     .reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0), 0);
   console.log(`  ${legacy.users.length} users with ${solveCount} solve entries`);

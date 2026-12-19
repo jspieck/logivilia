@@ -33,7 +33,7 @@ after(() => sequelize.close());
 
 test('home sends counts, a puzzle of the day and summaries without solutions', async () => {
   const res = await request(app).get('/api/home').expect(200);
-  assert.deepEqual(res.body.counts, { nonogram: 3, linelog: 3, logical: 3 });
+  assert.deepEqual(res.body.counts, { nonogram: 3, linelog: 3, logical: 3, blocklog: 0 });
   assert.ok(res.body.daily, 'puzzle of the day');
   assert.match(res.body.daily.date, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(res.body.daily.solvedLast24h, 0);

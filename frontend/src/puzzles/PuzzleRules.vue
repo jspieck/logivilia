@@ -52,7 +52,7 @@
 
       <footer class="rules-foot">
         <button type="button" class="button" @click="close">{{ t('puzzleRules.close') }}</button>
-        <router-link class="button learn-link" :to="`/lernen/${type}`" @click="close">
+        <router-link v-if="hasTutorial" class="button learn-link" :to="`/lernen/${type}`" @click="close">
           <ion-icon name="school-outline" aria-hidden="true"></ion-icon>
           <span>{{ t('puzzleRules.learn') }}</span>
         </router-link>
@@ -69,6 +69,7 @@ import { useI18n } from 'vue-i18n'
 import TutorialText from '@/tutorials/TutorialText.vue'
 import { TYPE_COLORS } from './typeColors'
 import { RULES, MOSAIC_NOTE } from './rules'
+import { TUTORIAL_TYPES } from '@/tutorials/index.js'
 
 const props = defineProps({
   type: { type: String, required: true },
@@ -79,6 +80,8 @@ const { t } = useI18n()
 const dialog = ref(null)
 const titleId = `rules-title-${Math.random().toString(36).slice(2, 8)}`
 
+// Blocklogs have no learning path yet.
+const hasTutorial = computed(() => TUTORIAL_TYPES.includes(props.type))
 const rules = computed(() => RULES[props.type])
 const typeStyle = computed(() => TYPE_COLORS[props.type]
   ? { '--type': TYPE_COLORS[props.type].main, '--type-soft': TYPE_COLORS[props.type].soft, '--type-text': TYPE_COLORS[props.type].text }

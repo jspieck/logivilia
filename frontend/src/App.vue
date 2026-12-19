@@ -45,7 +45,7 @@
                     <router-link class="navbar-item" :to="menu.overview">
                       {{ t('nav.solve') }}
                     </router-link>
-                    <router-link class="navbar-item" :to="menu.create">
+                    <router-link v-if="menu.create" class="navbar-item" :to="menu.create">
                       {{ t('nav.create') }}
                     </router-link>
                   </div>
@@ -141,7 +141,7 @@
         </div>
         <div class="bodyContainer">
           <router-view v-slot="{ Component }">
-            <keep-alive :include="['LinelogOverview', 'NonogramOverview', 'LogicalOverview']">
+            <keep-alive :include="['LinelogOverview', 'NonogramOverview', 'LogicalOverview', 'BlocklogOverview']">
               <component :is="Component" />
             </keep-alive>
           </router-view>
@@ -202,7 +202,8 @@ const suppressed = ref(null)
 const dropdowns = [
   { key: 'nonogram', label: 'nav.nonogram', overview: '/nonogram-overview', create: '/nonogram-create' },
   { key: 'logical', label: 'nav.logical', overview: '/logical-overview', create: '/logical-create' },
-  { key: 'linelog', label: 'nav.linelog', overview: '/linelog-overview', create: '/linelog-create' }
+  { key: 'linelog', label: 'nav.linelog', overview: '/linelog-overview', create: '/linelog-create' },
+  { key: 'blocklog', label: 'nav.blocklog', overview: '/blocklog-overview', create: '/blocklog-create' }
 ]
 
 const onNavClick = (event) => {

@@ -28,8 +28,8 @@ const WEEK_MS = 7 * 24 * HOUR_MS;
 const MAX_ITEMS = 20;
 
 const TYPE_NAMES = {
-  de: { logical: 'Logikrätsel', nonogram: 'Nonogramm', linelog: 'Linelog' },
-  en: { logical: 'logic puzzle', nonogram: 'nonogram', linelog: 'linelog' }
+  de: { logical: 'Logikrätsel', nonogram: 'Nonogramm', linelog: 'Linelog', blocklog: 'Blocklog' },
+  en: { logical: 'logic puzzle', nonogram: 'nonogram', linelog: 'linelog', blocklog: 'blocklog' }
 };
 
 /** The last Monday 08:00 (German time) at or before `now`. */

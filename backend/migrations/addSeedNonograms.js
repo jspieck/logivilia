@@ -22,7 +22,14 @@ function seedRows (names) {
 }
 
 async function addSeedNonograms (qi, names) {
-  const rows = seedRows(names);
+  return addSeedPuzzles(qi, 'nonogram', seedRows(names));
+}
+
+// The same for any type: `rows` in the seed file shape (name, date, data fields).
+// `extraColumns(puzzle)` adds columns that newer migrations introduced (bulk
+// inserts skip the model hooks that would fill them).
+async function addSeedPuzzles (qi, type, rows, extraColumns = () => ({})) {
+  const names = rows.map(row => row.name);
   const { sequelize } = qi;
   const q = name => qi.quoteIdentifier(name);
   const select = (sql, replacements = []) =>
@@ -33,7 +40,7 @@ async function addSeedNonograms (qi, names) {
     return 0;
   }
   const existing = new Set((await select(
-    `SELECT ${q('name')} FROM ${q('Puzzles')} WHERE ${q('type')} = 'nonogram' AND ${q('name')} IN (?)`, [names]
+    `SELECT ${q('name')} FROM ${q('Puzzles')} WHERE ${q('type')} = ? AND ${q('name')} IN (?)`, [type, names]
   )).map(row => row.name));
   // Very old databases have no role column; then the puzzles get no owner.
   const userColumns = await qi.describeTable('Users');
@@ -43,9 +50,10 @@ async function addSeedNonograms (qi, names) {
 
   const now = new Date();
   const inserts = rows.filter(row => !existing.has(row.name)).map(row => {
-    const puzzle = toPuzzleRow('nonogram', row, null);
+    const puzzle = toPuzzleRow(type, row, null);
     return {
       ...puzzle,
+      ...extraColumns(puzzle),
       data: JSON.stringify(puzzle.data),
       date: row.date ? new Date(row.date) : now,
       UserId: admin ? admin.id : null,
@@ -61,15 +69,15 @@ async function addSeedNonograms (qi, names) {
 
 // Removes the added puzzles again, but only ones nobody has solved, rated or
 // commented on yet (those stay, so no player data is lost).
-async function removeSeedNonograms (qi, names) {
+async function removeSeedNonograms (qi, names, type = 'nonogram') {
   const { sequelize } = qi;
   const q = name => qi.quoteIdentifier(name);
   const unused = table => `${q('id')} NOT IN (SELECT ${q('PuzzleId')} FROM ${q(table)} WHERE ${q('PuzzleId')} IS NOT NULL)`;
   await sequelize.query(
-    `DELETE FROM ${q('Puzzles')} WHERE ${q('type')} = 'nonogram' AND ${q('legacyId')} IS NULL AND ${q('name')} IN (?)` +
+    `DELETE FROM ${q('Puzzles')} WHERE ${q('type')} = ? AND ${q('legacyId')} IS NULL AND ${q('name')} IN (?)` +
     ` AND ${unused('PuzzleSolves')} AND ${unused('PuzzleRatings')} AND ${unused('Comments')}`,
-    { replacements: [names] }
+    { replacements: [type, names] }
   );
 }
 
-module.exports = { addSeedNonograms, removeSeedNonograms, seedRows };
+module.exports = { addSeedNonograms, addSeedPuzzles, removeSeedNonograms, seedRows };

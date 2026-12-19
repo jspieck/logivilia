@@ -28,7 +28,7 @@ export interface ApiError {
 // rowClues, ... }`. The stored solution never leaves the server.
 // ---------------------------------------------------------------------------
 
-export type PuzzleType = 'logical' | 'nonogram' | 'linelog';
+export type PuzzleType = 'logical' | 'nonogram' | 'linelog' | 'blocklog';
 
 /** 1 (easy) to 5 (very hard). Older data stores it as a string. */
 export type Difficulty = number | string;
@@ -140,6 +140,15 @@ export interface PuzzleData {
     /** Mosaic: tiles of this size; no path crosses a tile border (puzzles/tiles.js). */
     tiles?: TileSize | null;
   };
+  blocklog: {
+    width: number | string;
+    height: number | string;
+    numColor?: number | string;
+    colors: string[];
+    /** One number per rectangle (its area, in cells), 0 elsewhere. */
+    information: number[][];
+    solution: ColorGrid;
+  };
   logical: {
     description: string;
     question: string;
@@ -180,6 +189,10 @@ export interface PublicPuzzleData {
     /** Colour of every numbered cell (stored encoding), 0 elsewhere. */
     informationColors: ColorGrid;
   };
+  blocklog: Omit<PuzzleData['blocklog'], 'solution'> & {
+    /** Colour of every numbered cell (stored encoding), 0 elsewhere. */
+    informationColors: ColorGrid;
+  };
   logical: Omit<PuzzleData['logical'], 'solution' | 'rules'> & {
     /** The plain rules shown as relations under the clues (logical.js publicRelations). */
     relations?: LogicalRule[];
@@ -191,6 +204,7 @@ export interface PuzzleAnswer {
   /** A colour grid in the stored encoding. */
   nonogram: ColorGrid;
   linelog: ColorGrid;
+  blocklog: ColorGrid;
   /** The filled table, same shape as the solution. */
   logical: string[][];
 }
@@ -205,6 +219,7 @@ export type PublicPuzzle<T extends PuzzleType = PuzzleType> = PuzzleBase & { typ
 export type PublicNonogram = PublicPuzzle<'nonogram'>;
 export type PublicLinelog = PublicPuzzle<'linelog'>;
 export type PublicLogical = PublicPuzzle<'logical'>;
+export type PublicBlocklog = PublicPuzzle<'blocklog'>;
 
 /**
  * What `POST /puzzles` and `PUT /puzzles/:id` accept: the common columns

@@ -301,6 +301,7 @@ function categoryName (puzzle) {
     const d = puzzle.difficulty || 0
     return t(`userArea.stats.categories.logical-${d <= 2 ? 'easy' : d <= 4 ? 'medium' : 'hard'}`)
   }
+  if (puzzle.type === 'blocklog') return t('userArea.stats.categories.blocklog')
   return t('userArea.stats.categories.linelog')
 }
 

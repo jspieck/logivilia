@@ -43,6 +43,17 @@ const texts = {
           'Sind alle Zahlen richtig verbunden, ergeben die gefärbten Felder ein Bild.'
         ]
       },
+      blocklog: {
+        plural: 'Blocklogs',
+        heading: 'Blocklogs online spielen',
+        title: 'Blocklogs online spielen – kostenlos | Logivilia',
+        description: 'Blocklogs kostenlos im Browser lösen: das Gitter in Rechtecke teilen, deren Fläche die Zahl darin ist, bis ein Bild entsteht. Ohne Anmeldung.',
+        rules: [
+          'Ein Blocklog ist ein Gitter mit Zahlen. Das ganze Gitter wird in Rechtecke geteilt; in jedem Rechteck steht genau eine Zahl, und sie sagt, wie viele Felder das Rechteck hat.',
+          'Jedes Rechteck bekommt die Farbe seiner Zahl. Eine 1 ist schon ein fertiges Rechteck aus einem Feld.',
+          'Liegen alle Rechtecke richtig, ergeben ihre Farben ein Bild.'
+        ]
+      },
       logical: {
         plural: 'Logikrätsel',
         heading: 'Logikrätsel online lösen',
@@ -123,6 +134,17 @@ const texts = {
           'A linelog is a grid with numbers. Each pair of equal numbers of the same colour is joined by a path exactly as many cells long as the number, counting both end cells.',
           'Paths run horizontally and vertically, never diagonally, and never cross or share a cell.',
           'Once every number is connected correctly, the coloured cells form a picture.'
+        ]
+      },
+      blocklog: {
+        plural: 'Blocklogs',
+        heading: 'Play blocklogs online',
+        title: 'Play blocklogs online – free | Logivilia',
+        description: 'Solve blocklogs for free in your browser: split the grid into rectangles whose area is the number inside, until a picture appears. No sign-up.',
+        rules: [
+          'A blocklog is a grid with numbers. The whole grid is split into rectangles; each rectangle holds exactly one number, which tells how many cells it has.',
+          'Each rectangle takes the colour of its number. A 1 is already a finished rectangle of one cell.',
+          'Once every rectangle is in place, their colours form a picture.'
         ]
       },
       logical: {

@@ -14,9 +14,10 @@
 import nonogram from './nonogram.js';
 import linelog from './linelog.js';
 import logical from './logical.js';
+import blocklog from './blocklog.js';
 
 /** @type {Record<import('../index').PuzzleType, import('../index').PuzzleTypePlugin<any>>} */
-export const plugins = { nonogram, linelog, logical };
+export const plugins = { nonogram, linelog, logical, blocklog };
 
 /** @type {import('../index').PuzzleType[]} */
 export const PUZZLE_TYPES = /** @type {any} */ (Object.keys(plugins));

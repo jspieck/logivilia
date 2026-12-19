@@ -1,0 +1,164 @@
+[
+  {
+    "name": "Frisch glasiert",
+    "palette": { "d": "#C68642", "p": "#F48FB1", "y": "#FFD54F", "b": "#4FC3F7" },
+    "rows": [
+      "....dddd....",
+      "..ddppppdd..",
+      ".dpypppbppd.",
+      ".dpppppppyd.",
+      "dpbpp..ppppd",
+      "dppp....pbpd",
+      "dpyp....pppd",
+      "dpppp..pyppd",
+      ".dpbppppppd.",
+      ".dddppppddd.",
+      "..dddddddd..",
+      "....dddd...."
+    ]
+  },
+  {
+    "name": "Ein Stück Italien",
+    "palette": { "c": "#D7A35B", "y": "#FFD54F", "r": "#D84315" },
+    "rows": [
+      "cccccccccccc",
+      "cccccccccccc",
+      "yyyyyyyyyyyy",
+      ".yrryyyyrry.",
+      ".yrryyyyrry.",
+      "..yyyrryyy..",
+      "..yyyrryyy..",
+      "...yyyyyy...",
+      "...yrryyy...",
+      "....yrry....",
+      "....yyyy....",
+      ".....yy....."
+    ]
+  },
+  {
+    "name": "Sommerscheibe",
+    "palette": { "r": "#EF5350", "k": "#212121", "w": "#C5E1A5", "g": "#2E7D32" },
+    "rows": [
+      "rrrrrrrrrrrrrr",
+      "wrrkrrrrrrkrrw",
+      "gwrrrrkrrrrrwg",
+      ".gwrkrrrrkrwg.",
+      ".ggwrrrrrrwgg.",
+      "..ggwwwwwwgg..",
+      "...gggggggg...",
+      ".....gggg....."
+    ]
+  },
+  {
+    "name": "Funkelstein",
+    "palette": { "l": "#B3E5FC", "m": "#4FC3F7", "n": "#0277BD" },
+    "rows": [
+      "...llmmmnn...",
+      "..lllmmmnnn..",
+      ".llllmmmnnnn.",
+      "lllllmmmnnnnn",
+      ".llllmmmnnnn.",
+      "..lllmmmnnn..",
+      "...llmmmnn...",
+      "....lmmmn....",
+      ".....mmm.....",
+      "......m......"
+    ]
+  },
+  {
+    "name": "Passt genau",
+    "palette": { "o": "#FB8C00" },
+    "rows": [
+      "....oo......",
+      "...oooo.....",
+      "oooooooooo..",
+      "oooooooooo..",
+      "oooooooooo..",
+      "..ooooooooo.",
+      "..oooooooooo",
+      "..oooooooooo",
+      "..ooooooooo.",
+      "oooooooooo..",
+      "oooooooooo..",
+      "oooooooooo.."
+    ]
+  },
+  {
+    "name": "Licht ins Dunkel",
+    "palette": { "k": "#424242", "r": "#E53935", "h": "#9E9E9E", "y": "#FFF59D" },
+    "rows": [
+      "...........yyyy",
+      ".........hyyyyy",
+      "kkkkkkkkhhyyyyy",
+      "kkrkkkkkhhyyyyy",
+      "kkkkkkkkhhyyyyy",
+      "kkkkkkkkhhyyyyy",
+      ".........hyyyyy",
+      "...........yyyy"
+    ]
+  },
+  {
+    "name": "Reisefertig",
+    "palette": { "k": "#5D4037", "b": "#8D6E63", "s": "#3E2723", "y": "#FFC107" },
+    "rows": [
+      "....kkkk....",
+      "....k..k....",
+      "bbbbbbbbbbbb",
+      "bbsbbbbbbsbb",
+      "bbsbbyybbsbb",
+      "bbsbbbbbbsbb",
+      "bbsbbbbbbsbb",
+      "bbsbbbbbbsbb",
+      "bbbbbbbbbbbb",
+      ".k........k."
+    ]
+  },
+  {
+    "name": "Nagelprobe",
+    "palette": { "g": "#607D8B", "w": "#A1887F", "h": "#4E342E" },
+    "rows": [
+      "ggggggggg...",
+      "gggggggggggg",
+      "ggggggggg...",
+      "...ww.......",
+      "...ww.......",
+      "...ww.......",
+      "...ww.......",
+      "...ww.......",
+      "...ww.......",
+      "...hh.......",
+      "...hh.......",
+      "...hh.......",
+      "...hh......."
+    ]
+  },
+  {
+    "name": "Kombiniere",
+    "palette": { "m": "#BDBDBD", "b": "#6D4C41", "s": "#3E2723" },
+    "rows": [
+      "...m..........",
+      "..m...........",
+      "...m..........",
+      ".bbbb.........",
+      ".bbbb.........",
+      ".bbbbsssssssss",
+      ".bbbb.........",
+      "..bb.........."
+    ]
+  },
+  {
+    "name": "Frühstück fertig",
+    "palette": { "c": "#D7A35B", "t": "#B0BEC5", "r": "#E53935", "k": "#37474F" },
+    "rows": [
+      "..cc..cc....",
+      "..cc..cc....",
+      "ttccttcctt..",
+      "tttttttttt..",
+      "ttttttttttrr",
+      "tttttttttt..",
+      "tkkkkkkkkt..",
+      "tttttttttt..",
+      ".k......k..."
+    ]
+  }
+]

@@ -172,7 +172,7 @@ import { clock, decimal, integer, relativeTime, stars } from './format'
 import CommentItem from './CommentItem.vue'
 import RatingBreakdown from './RatingBreakdown.vue'
 
-const NEW_ORDER = ['logical', 'nonogram', 'linelog']
+const NEW_ORDER = ['logical', 'nonogram', 'linelog', 'blocklog']
 const FILTERS = ['all', 'published', 'pending', 'rejected', 'draft']
 const SORTS = ['solves', 'rating', 'newest', 'comments']
 

@@ -27,7 +27,7 @@
 
     <div class="print-sheet-body">
       <PrintNonogram v-if="puzzle.type === 'nonogram'" :puzzle="puzzle" :max-height="gridHeight" />
-      <PrintLinelog v-else-if="puzzle.type === 'linelog'" :puzzle="puzzle" :max-height="gridHeight" />
+      <PrintLinelog v-else-if="puzzle.type === 'linelog' || puzzle.type === 'blocklog'" :puzzle="puzzle" :max-height="gridHeight" />
       <PrintLogical v-else-if="puzzle.type === 'logical'" :puzzle="puzzle" />
     </div>
   </article>

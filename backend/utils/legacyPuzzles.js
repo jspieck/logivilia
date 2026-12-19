@@ -5,7 +5,7 @@
 // Used by scripts/migrateToPuzzles.js (live database) and by the seed
 // (seed/*.json still has the old shape), so both go through the same code.
 
-const { getPlugin, PUZZLE_TYPES } = require('../puzzles');
+const { getPlugin } = require('../puzzles');
 
 /** Where each type's data lived before the generic model. */
 const LEGACY = {
@@ -13,6 +13,9 @@ const LEGACY = {
   linelog: { table: 'Linelogs', ratingTable: 'LinelogRatings', ratingKey: 'LinelogId', solvedField: 'solvedLinelogs' },
   logical: { table: 'Logicals', ratingTable: 'LogicalRatings', ratingKey: 'LogicalId', solvedField: 'solvedLogicals' }
 };
+
+// Only the types that had their own tables (newer types never did).
+const PUZZLE_TYPES = Object.keys(LEGACY);
 
 function parseJson (value) {
   if (typeof value !== 'string') {

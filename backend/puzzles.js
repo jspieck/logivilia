@@ -10,7 +10,7 @@
 // Known synchronously, so modules can use it at require time. Checked against
 // the registry once it has loaded.
 /** @type {import('@logivilia/shared').PuzzleType[]} */
-const PUZZLE_TYPES = ['nonogram', 'linelog', 'logical'];
+const PUZZLE_TYPES = ['nonogram', 'linelog', 'logical', 'blocklog'];
 
 /** @type {typeof import('../shared/puzzles/index.js') | null} */
 let registry = null;

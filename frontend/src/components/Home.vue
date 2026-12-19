@@ -59,7 +59,7 @@
     </router-link>
   </section>
 
-  <!-- The three puzzle types -->
+  <!-- The puzzle types -->
   <section class="puzzle-types">
     <router-link v-for="type in types" :key="type.key" :to="type.overview" class="type-card">
       <div class="type-head">
@@ -116,6 +116,7 @@ import { recentPuzzle } from '@/puzzles/recentPuzzle'
 import { formatTime } from '@/puzzles/engine/progress'
 import nonoExample from '@/assets/nonoExample.png'
 import linelogExample from '@/assets/linelogExample.png'
+import blocklogExample from '@/assets/blocklogExample.svg'
 
 // Bigger puzzles are drawn at most this many cells wide in the daily card.
 const MAX_PREVIEW_CELLS = 15
@@ -123,6 +124,7 @@ const MAX_PREVIEW_CELLS = 15
 const types = [
   { key: 'nonogram', title: 'overview.nonogramTitle', tagline: 'home.nonogramTagline', icon: 'apps-outline', overview: '/nonogram-overview', image: nonoExample },
   { key: 'linelog', title: 'overview.linelogTitle', tagline: 'home.linelogTagline', icon: 'git-network-outline', overview: '/linelog-overview', image: linelogExample },
+  { key: 'blocklog', title: 'overview.blocklogTitle', tagline: 'home.blocklogTagline', icon: 'tablet-landscape-outline', overview: '/blocklog-overview', image: blocklogExample },
   { key: 'logical', title: 'overview.logicalTitle', tagline: 'home.logicalTagline', icon: 'grid-outline', overview: '/logical-overview', image: null }
 ]
 

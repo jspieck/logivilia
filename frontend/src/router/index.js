@@ -154,6 +154,22 @@ const routes = [
     component: () => import('@/puzzles/linelog/LinelogEditor.vue'),
   },
   {
+    path: '/blocklog-overview',
+    name: 'Blocklog Overview',
+    component: () => import('@/components/BlocklogOverview.vue'),
+  },
+  {
+    path: '/blocklog-create',
+    name: 'Blocklog Create',
+    component: () => import('@/puzzles/blocklog/BlocklogEditor.vue'),
+  },
+  {
+    // Edit one of your own blocklogs (or any, as Admin)
+    path: '/blocklog-create/:id',
+    name: 'Blocklog Edit',
+    component: () => import('@/puzzles/blocklog/BlocklogEditor.vue'),
+  },
+  {
     // Every puzzle type; the page picks the board from the puzzle's type.
     path: '/puzzle/:id',
     name: 'Puzzle',
