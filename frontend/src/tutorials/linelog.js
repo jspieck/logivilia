@@ -74,8 +74,21 @@ export default {
       steps: [
         {
           text: {
-            de: 'Die markierten **Einsen** brauchen keinen Partner. Ihr Kästchen wird einfach rot – du musst nichts tun.',
-            en: 'The marked **ones** need no partner. Their cell simply turns red – nothing to do.'
+            de: 'Schau dir zuerst das Feld an. Jede Zahl ist das **Ende einer Linie**, und zwei gleiche Zahlen gehören zusammen – zum Beispiel die beiden markierten **3**. Zwischen ihnen soll eine Linie entstehen, die genau 3 Kästchen bedeckt: die beiden Dreien und ein Kästchen dazwischen.',
+            en: 'First take a look at the board. Every number is **one end of a line**, and two equal numbers belong together – for example the two marked **3s**. A line is to join them that covers exactly 3 cells: both threes and one cell between them.'
+          },
+          highlight: { cells: [[2, 1], [2, 3]] }
+        },
+        {
+          text: {
+            de: 'Jedes Kästchen, über das eine Linie läuft, wird in der Farbe ihrer Zahlen gefärbt – hier rot. Alles ohne Linie bleibt weiß. Sind alle Linien richtig gezogen, ist das Bild fertig.',
+            en: 'Every cell a line runs over is coloured in the colour of its numbers – red here. Everything without a line stays white. Once all lines are drawn correctly, the picture is done.'
+          }
+        },
+        {
+          text: {
+            de: 'Eine **1** ist die kürzeste Linie: nur ein Kästchen, Anfang und Ende zugleich. Darum braucht sie keinen Partner und ist von Anfang an fertig – die markierten Einsen sind schon rot, du musst nichts tun.',
+            en: 'A **1** is the shortest line: a single cell, start and end at once. So it needs no partner and is done from the start – the marked ones are already red, nothing to do.'
           },
           highlight: { cells: [[0, 1], [4, 1], [1, 2], [3, 2]] }
         },

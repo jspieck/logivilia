@@ -247,6 +247,19 @@
     "linelog": "Linelog",
     "logical": "Logikrätsel"
   },
+  "puzzleRules": {
+    "button": "Spielregeln",
+    "buttonTitle": "Spielregeln und Lernpfad",
+    "title": "Spielregeln: {type}",
+    "goal": "Worum es geht",
+    "rules": "Die Regeln",
+    "controls": "So spielst du",
+    "helpers": "Hilfen",
+    "strategy": "Erster Kniff",
+    "learn": "Zum Lernpfad",
+    "learnLead": "Im Lernpfad lernst du in zehn kurzen Lektionen die wichtigsten Techniken – direkt an kleinen Rätseln.",
+    "close": "Schließen"
+  },
   "difficulty": {
     "easy": "leicht",
     "medium": "mittel",
@@ -580,7 +593,7 @@
     "expand": "Großansicht",
     "time": "Spielzeit",
     "solvedIn": "Gelöst in {time}",
-    "help": "Linksklick: Feld füllen · Rechtsklick: Punkt (sicher leer) · nochmal klicken: zurücknehmen · ziehen füllt eine Reihe",
+    "help": "Linksklick: Feld füllen · Rechtsklick: Punkt (sicher leer) · nochmal klicken: zurücknehmen · ziehen füllt eine Reihe oder ein Rechteck",
     "helpClueMulti": "Klick auf eine Zahl wählt ihre Farbe, Rechtsklick streicht sie ab",
     "helpClue": "Klick auf eine Zahl streicht sie ab",
     "helpHint": "ein Klick in ein Tipp-Feld setzt die vorgeschlagene Farbe",
@@ -598,7 +611,7 @@
     "tapCycle": "Tippen wechselt",
     "tapCycleTitle": "Jedes Tippen wechselt die Zelle: Farbe → Punkt → leer",
     "helpTouch": "Tippen oder ziehen: Zelle füllen · erneut tippen: zurücknehmen · Punkt wählen, um leere Zellen zu markieren · zwei Finger: zoomen und verschieben",
-    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf die Linie · zwei Finger: zoomen und verschieben",
+    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf Reihe oder Rechteck · zwei Finger: zoomen und verschieben",
     "gridSize": "Größe des Gitters (Breite × Höhe)",
     "sizeValue": "{width} × {height}"
   },
@@ -1881,6 +1894,7 @@
     "step": "Schritt {n} von {total}",
     "back": "Zurück",
     "next": "Weiter",
+    "startSteps": "Los geht’s",
     "waiting": "Mach den Zug auf dem Spielfeld …",
     "freePlay": "Gut gemacht! Jetzt du: Löse den Rest mit dem, was du gelernt hast.",
     "solveAlone": "Diese Lektion löst du allein. Wenn du nicht weiterkommst, hilft dir „Tipp“.",

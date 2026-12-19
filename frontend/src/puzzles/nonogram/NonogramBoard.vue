@@ -125,10 +125,12 @@
           <rect v-for="band in lessonBands" :key="`lb${band.key}`" class="lesson-band"
                 :x="band.x" :y="band.y" :width="band.width" :height="band.height" />
 
-          <!-- Cells -->
+          <!-- Cells; while dragging, the cells the drag would change are drawn faded -->
           <template v-for="c in paintedCells" :key="c.i">
-            <rect v-if="c.value > 0" :x="c.x * cell" :y="c.y * cell" :width="cell" :height="cell" :fill="colourOf(c.value)" />
-            <circle v-else-if="!solved" :cx="c.x * cell + cell / 2" :cy="c.y * cell + cell / 2" :r="Math.max(cell * 0.11, 1.5)" class="dot" :style="dotStyle" />
+            <rect v-if="c.value > 0" :x="c.x * cell" :y="c.y * cell" :width="cell" :height="cell" :fill="colourOf(c.value)"
+                  :class="{ pending: c.pending }" />
+            <circle v-else-if="!solved" :cx="c.x * cell + cell / 2" :cy="c.y * cell + cell / 2" :r="Math.max(cell * 0.11, 1.5)" class="dot"
+                    :class="{ pending: c.pending }" :style="dotStyle" />
           </template>
 
           <!-- Hint cells and mistakes -->
@@ -165,9 +167,9 @@
           </g>
 
           <!-- Drag length -->
-          <g v-if="dragCount > 1" class="drag-count" :transform="`translate(${dragLabel.x}, ${dragLabel.y})`">
-            <rect x="-14" y="-11" width="28" height="22" rx="11" />
-            <text>{{ dragCount }}</text>
+          <g v-if="dragText" class="drag-count" :transform="`translate(${dragLabel.x}, ${dragLabel.y})`">
+            <rect :x="-dragLabelWidth / 2" y="-11" :width="dragLabelWidth" height="22" rx="11" />
+            <text>{{ dragText }}</text>
           </g>
         </svg>
       </svg>
@@ -190,8 +192,10 @@
 // count as empty for "solved", so dots are optional.
 //
 // Left button sets the selected colour, right button a dot; pressing a cell
-// that already has that value clears it instead. A drag stays on its row or
-// column and only fills unknown cells, so it never destroys work. Clues of a
+// that already has that value clears it instead. A drag covers the rectangle
+// from the pressed cell to the pointer (a row or column when dragged
+// straight), is shown faded until the button is released, and only fills
+// unknown cells, so it never destroys work. Clues of a
 // line are crossed off when they are certainly placed, and turn red when the
 // line can no longer match. "Tipp" and "Prüfen" use the shared solver.
 // Progress and time are saved per puzzle (localStorage, and the server for
@@ -203,7 +207,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   UNKNOWN, DOT, lineStatus, rowOf, columnOf, nextHint, solutionFromClues,
-  wrongCells, dragLine, dragAction, applyDrag
+  wrongCells, dragRect, dragAction, applyDrag
 } from '@shared/puzzles/nonogramPlay.js'
 import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
@@ -250,6 +254,8 @@ const palette = computed(() => [
 const selected = ref(1)
 
 const state = ref([])
+// The grid a running drag would leave; only committed on release.
+const pending = ref(null)
 const solved = ref(false)
 
 // Clue areas; gone once solved, so the picture stands on its own.
@@ -313,10 +319,20 @@ const lineClass = (axis, index) => {
 // Drawing helpers
 // ---------------------------------------------------------------------------
 
+// During a drag, cells it would change carry `pending`: the new value, or
+// the old one when the drag clears it.
 const paintedCells = computed(() => {
   const cells = []
+  const next = pending.value
   state.value.forEach((value, i) => {
-    if (value !== UNKNOWN) cells.push({ i, value, x: i % width.value, y: Math.floor(i / width.value) })
+    const x = i % width.value
+    const y = Math.floor(i / width.value)
+    const shown = next ? next[i] : value
+    if (shown !== value) {
+      cells.push({ i, value: shown === UNKNOWN ? value : shown, x, y, pending: true })
+    } else if (value !== UNKNOWN) {
+      cells.push({ i, value, x, y })
+    }
   })
   return cells
 })
@@ -547,8 +563,16 @@ function checkMistakes () {
 let dragStart = null
 let before = null
 let action = null
-const dragCount = ref(0)
+// "7" for a line, "3 × 4" for a rectangle; empty for a single cell.
+const dragText = ref('')
+const dragLabelWidth = computed(() => Math.max(28, dragText.value.length * 8 + 12))
 const dragLabel = ref({ x: 0, y: 0 })
+
+function endDrag () {
+  pending.value = null
+  dragText.value = ''
+  dragStart = null
+}
 
 const pointer = useGridPointer({
   cellSize: cell,
@@ -584,17 +608,11 @@ const pointer = useGridPointer({
     drag(pos)
   },
   onEnd () {
-    const next = state.value
-    state.value = before
-    dragCount.value = 0
-    dragStart = null
-    commit(next)
+    const next = pending.value
+    endDrag()
+    if (next) commit(next)
   },
-  onCancel () {
-    state.value = before
-    dragCount.value = 0
-    dragStart = null
-  }
+  onCancel: endDrag
 })
 
 // Phones and tablets: an optional mode where each tap steps a cell through
@@ -619,11 +637,12 @@ const pinch = usePinchZoom({
 })
 
 function drag (pos) {
-  const cells = dragLine(dragStart, pos)
-  state.value = applyDrag(before, width.value, cells, action)
-  dragCount.value = cells.length
-  const end = cells[cells.length - 1]
-  dragLabel.value = { x: end.x * cell.value + cell.value / 2, y: Math.max(end.y * cell.value - 12, 12) }
+  const cells = dragRect(dragStart, pos)
+  pending.value = applyDrag(before, width.value, cells, action)
+  const w = Math.abs(pos.x - dragStart.x) + 1
+  const h = Math.abs(pos.y - dragStart.y) + 1
+  dragText.value = w > 1 && h > 1 ? `${w} × ${h}` : cells.length > 1 ? String(cells.length) : ''
+  dragLabel.value = { x: pos.x * cell.value + cell.value / 2, y: Math.max(pos.y * cell.value - 12, 12) }
 }
 
 const cellAt = (event) => {
@@ -841,6 +860,8 @@ onBeforeUnmount(() => {
 
 .board-bg { fill: var(--board-bg); }
 .dot { fill: #4b5563; pointer-events: none; }
+// Not applied yet: the running drag would set (or clear) these cells.
+.pending { opacity: 0.4; }
 
 // Coloured clue blocks get a hairline so black ones show on the dark clues.
 [data-theme='dark'] .clue rect { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; }

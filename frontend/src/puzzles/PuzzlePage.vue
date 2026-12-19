@@ -31,6 +31,7 @@
         </h1>
         <div class="puzzle-header-side">
           <DifficultyIndicator :difficulty="puzzle.difficulty" :maxDifficulty="5" />
+          <PuzzleRules :type="puzzle.type" :mosaic="mosaic" />
           <router-link v-if="!mosaic" :to="printPath" class="button is-small print-link no-print" :title="t('print.title')">
             <ion-icon name="print-outline" aria-hidden="true"></ion-icon>
             <span>{{ t('print.action') }}</span>
@@ -38,6 +39,7 @@
         </div>
       </div>
       <div v-else class="puzzle-actions no-print">
+        <PuzzleRules :type="puzzle.type" :mosaic="mosaic" />
         <router-link :to="printPath" class="button is-small print-link" :title="t('print.title')">
           <ion-icon name="print-outline" aria-hidden="true"></ion-icon>
           <span>{{ t('print.action') }}</span>
@@ -112,6 +114,7 @@ import CommentSystem from '@/components/CommentSystem.vue'
 import DifficultyIndicator from '@/components/DifficultyIndicator.vue'
 import StarRating from '@/components/StarRating.vue'
 import PuzzleTimes from './PuzzleTimes.vue'
+import PuzzleRules from './PuzzleRules.vue'
 import { getPuzzleType, editPath, boardFor, isMosaic } from './index'
 import { readListQuery, listContext, toApiParams } from './listQuery'
 import { settingsOf } from '@/settings/account'
@@ -455,6 +458,7 @@ onUnmounted(() => flushAll())
 .puzzle-actions {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
   margin-bottom: 10px;
 }
 

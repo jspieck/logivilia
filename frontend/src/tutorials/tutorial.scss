@@ -373,6 +373,14 @@
   }
 }
 
+.intro-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .step-actions { margin-top: 2px; }
+}
+
 .lesson-summary {
   display: flex;
   flex-direction: column;

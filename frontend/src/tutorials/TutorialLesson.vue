@@ -12,10 +12,23 @@
         </div>
         <TutorialText tag="h1" :text="lesson.title" />
 
-        <!-- While playing: only the steps (done ones as a short trail). A
-             lesson without steps shows its explanation instead. -->
+        <!-- While playing: first the explanation (with a button into the
+             steps), then only the steps (done ones as a short trail). A
+             lesson without steps keeps its explanation in view. -->
         <template v-if="!solved">
-          <ol v-if="steps.length && stepIndex > 0" class="steps-done">
+          <section v-if="introOpen" class="intro-box">
+            <div class="lesson-text">
+              <TutorialText v-for="(paragraph, i) in lesson.intro" :key="i" :text="paragraph" />
+            </div>
+            <div v-if="lesson.tip" class="tip-box">
+              <strong>{{ t('tutorial.tip') }}</strong>
+              <TutorialText :text="lesson.tip" />
+            </div>
+            <div class="step-actions">
+              <button class="button is-primary type-button" type="button" @click="introOpen = false">{{ t('tutorial.startSteps') }}</button>
+            </div>
+          </section>
+          <ol v-else-if="steps.length && stepIndex > 0" class="steps-done">
             <li v-for="(done, i) in steps.slice(0, stepIndex)" :key="i">
               <ion-icon name="checkmark-outline" aria-hidden="true"></ion-icon>
               <TutorialText tag="span" :text="done.text" />
@@ -26,12 +39,12 @@
           </div>
         </template>
 
-        <section v-if="!solved && steps.length" class="step-box" aria-live="polite">
+        <section v-if="!solved && steps.length && !introOpen" class="step-box" aria-live="polite">
           <template v-if="step">
             <div class="step-count">{{ t('tutorial.step', { n: stepIndex + 1, total: steps.length }) }}</div>
             <TutorialText :text="step.text" />
             <div class="step-actions">
-              <button v-if="stepIndex > 0" class="button is-small" type="button" @click="back">{{ t('tutorial.back') }}</button>
+              <button class="button is-small" type="button" @click="back">{{ t('tutorial.back') }}</button>
               <button v-if="!step.until" class="button is-small is-primary type-button" type="button" @click="advance">{{ t('tutorial.next') }}</button>
               <span v-else class="step-wait">{{ t('tutorial.waiting') }}</span>
             </div>
@@ -114,6 +127,9 @@ const puzzle = ref(null)
 const error = ref('')
 const solved = ref(false)
 const stepIndex = ref(0)
+// The lesson's explanation is shown before its first step (lessons with
+// steps); "Zurück" on step 1 opens it again.
+const introOpen = ref(false)
 const boardKey = ref(0)
 const boardShown = ref(true)
 // Tier of the "Absolvent" badge this lesson reached (1-3), or 0.
@@ -164,12 +180,15 @@ async function load () {
     // Before the board mounts, so its first report starts from the saved step.
     puzzle.value = loaded
     restoreStep()
+    introOpen.value = steps.value.length > 0 && stepIndex.value === 0
   } catch (err) {
     error.value = apiErrorMessage(err)
   }
 }
 
 watch(() => [route.params.type, route.params.n], load, { immediate: true })
+// A move made while the explanation is open may already finish a step.
+watch(stepIndex, index => { if (index > 0) introOpen.value = false })
 
 // The step reached is kept per lesson (localStorage), so a reload continues
 // where the saved game is; restart and solving forget it.
@@ -220,13 +239,14 @@ function advance () {
 }
 
 function back () {
-  if (stepIndex.value > 0) stepIndex.value--
+  if (stepIndex.value === 0) introOpen.value = true
+  else stepIndex.value--
   saveStep()
 }
 
 // Given to the board (useTutorial()).
 const tutorial = reactive({
-  highlight: computed(() => (solved.value ? null : step.value?.highlight ?? null)),
+  highlight: computed(() => (solved.value || introOpen.value ? null : step.value?.highlight ?? null)),
   report (state) {
     lastState = state
     // A move may finish several steps at once (e.g. a whole row at a time).
@@ -269,6 +289,7 @@ async function restart () {
   forgetStep()
   solved.value = false
   stepIndex.value = 0
+  introOpen.value = steps.value.length > 0
   lastState = null
   boardKey.value++
   boardShown.value = true

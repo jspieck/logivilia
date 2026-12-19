@@ -196,6 +196,22 @@ export function dragLine (start, end) {
 }
 
 /**
+ * Cells of the rectangle spanned by `start` and `end` (both included), the
+ * start cell first. A straight drag gives a single row or column.
+ * @param {{x: number, y: number}} start
+ * @param {{x: number, y: number}} end
+ */
+export function dragRect (start, end) {
+  const stepX = end.x >= start.x ? 1 : -1;
+  const stepY = end.y >= start.y ? 1 : -1;
+  const cells = [];
+  for (let y = start.y; y !== end.y + stepY; y += stepY) {
+    for (let x = start.x; x !== end.x + stepX; x += stepX) cells.push({ x, y });
+  }
+  return cells;
+}
+
+/**
  * What a press on a cell does, decided once per drag:
  * pressing with a value the cell already has clears (to unknown) every
  * dragged cell with that value; otherwise it sets the value on the pressed
