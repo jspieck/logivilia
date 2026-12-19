@@ -1,0 +1,251 @@
+// Printing (audit B6).
+//
+// 1. The print pages (/puzzle/:id/drucken, /raetselhefte/:slug): A4 sheets,
+//    shown on screen as paper on a grey desk, printed one per page.
+// 2. Every other page: without navigation, footer, banners, buttons and board
+//    toolbars, on white, in light colours even in dark mode (settings/theme.js
+//    also switches to the light theme while printing). On a puzzle page,
+//    Ctrl+P opens the print view instead (PuzzlePage.vue).
+//
+// Classes: .print-view wraps a print page, .print-toolbar is its screen-only
+// bar, .print-sheet is one A4 page. Anything with .no-print never prints.
+
+$navy: #262664;
+$purple: #7957d5;
+
+.print-view {
+  width: 100%;
+  padding: 16px 0 40px;
+  background: var(--lv-surface-2, #eeeef3);
+  border-radius: 8px;
+}
+
+.print-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  max-width: 210mm;
+  margin: 0 auto 16px;
+  padding: 0 4px;
+
+  .print-hint {
+    flex: 1 1 240px;
+    margin: 0;
+    color: var(--lv-muted, #666666);
+    font-size: 14px;
+  }
+
+  .button { display: inline-flex; align-items: center; gap: 6px; }
+}
+
+.print-sheet {
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 10mm;
+  padding: 12mm;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 2px 14px rgba(20, 20, 60, 0.18);
+  font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+
+  h2, h3 { color: $navy; }
+}
+
+.print-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8mm;
+  padding-bottom: 3mm;
+  margin-bottom: 3mm;
+  border-bottom: 0.6mm solid $navy;
+
+  h2 {
+    margin: 0.5mm 0 1mm;
+    font-size: 20pt;
+    line-height: 1.15;
+    font-weight: 700;
+  }
+}
+
+.print-sheet-kicker {
+  display: flex;
+  gap: 1.5mm;
+  margin: 0;
+  color: $purple;
+  font-size: 9.5pt;
+  font-weight: 600;
+}
+
+.print-sheet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1mm 5mm;
+  margin: 0;
+  color: #444455;
+  font-size: 9.5pt;
+}
+
+.print-sheet-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+
+  i {
+    display: inline-block;
+    width: 2.6mm;
+    height: 2.6mm;
+    border: 0.3mm solid $navy;
+    border-radius: 50%;
+  }
+
+  i:first-child { margin-left: 1mm; }
+  i.on { background: $navy; }
+}
+
+.print-sheet-qr {
+  flex: 0 0 24mm;
+  text-align: center;
+
+  p {
+    margin: 1mm 0 0;
+    font-size: 7pt;
+    line-height: 1.25;
+    color: #444455;
+    word-break: break-all;
+  }
+}
+
+.print-sheet-rules {
+  margin: 0 0 2mm;
+  color: #444455;
+  font-size: 9pt;
+  line-height: 1.35;
+
+  &.is-colour { color: #7a4d00; }
+}
+
+.print-sheet-body {
+  display: flex;
+  justify-content: center;
+  margin-top: 4mm;
+
+  > * { max-width: 100%; }
+}
+
+.print-grid {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+// Small screens: the sheet shrinks to the screen instead of scrolling sideways.
+@media screen and (max-width: 840px) {
+  .print-view { padding: 8px 0 24px; }
+
+  .print-sheet {
+    width: calc(100% - 16px);
+    min-height: 0;
+    padding: 16px 12px;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  // Light colours, even when the site is shown dark.
+  html, html[data-theme='dark'] {
+    color-scheme: light;
+    --lv-bg: #ffffff;
+    --lv-surface: #ffffff;
+    --lv-surface-2: #ffffff;
+    --lv-surface-3: #f4f4f7;
+    --lv-surface-hover: #f4f4f7;
+    --lv-text: #222222;
+    --lv-text-soft: #444444;
+    --lv-heading: #{$navy};
+    --lv-muted: #555555;
+    --lv-border: #d8d8e0;
+    --lv-border-soft: #e6e6ec;
+    --lv-border-strong: #b8b8c4;
+    --lv-chrome: #ffffff;
+    background: #ffffff !important;
+    color: #222222;
+  }
+
+  body, #app, #mainContainer, .body, .bodyContainer {
+    background: #ffffff !important;
+  }
+
+  // Site chrome and anything interactive.
+  .header,
+  .logFooter,
+  .verify-banner,
+  .cookie-consent,
+  .no-print,
+  .print-toolbar,
+  .button,
+  .o-btn,
+  .comment-area,
+  .rating-section,
+  .times-section,
+  .next-puzzle,
+  .owner-bar,
+  .o-notification,
+  .puzzle-body .toolbar,
+  .puzzle-body .help,
+  .puzzle-body .hint-text,
+  .puzzle-body .pad-help,
+  .puzzle-body .pad-head-tools,
+  .puzzle-body .card-tools {
+    display: none !important;
+  }
+
+  .bodyContainer {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  // Cards print flat; colours of boards and charts print as shown.
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .puzzle-body,
+  .overviewPage {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  h1, h2, h3, h4 { break-after: avoid; }
+  table, figure, img, svg, tr { break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+
+  // The print pages: one sheet per page, the page margins are the sheet's.
+  .print-view {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
+
+  .print-sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    break-after: page;
+
+    &:last-child { break-after: auto; }
+  }
+}

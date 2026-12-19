@@ -65,7 +65,20 @@ module.exports = (sequelize, DataTypes) => {
     pinnedAchievements: DataTypes.JSON,
     // Last weekly "new puzzles of people you follow" e-mail
     // (utils/followMails.js); migration 20261128-03.
-    followDigestAt: DataTypes.DATE
+    followDigestAt: DataTypes.DATE,
+    // Moderation (migration 20261213-01, utils/moderation.js), each with a
+    // reason the user sees: no comments until mutedUntil, no new or
+    // resubmitted puzzles while publishBlocked, no login once lockedAt.
+    mutedUntil: DataTypes.DATE,
+    muteReason: DataTypes.TEXT,
+    publishBlocked: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
+    },
+    publishBlockReason: DataTypes.TEXT,
+    lockedAt: DataTypes.DATE,
+    lockReason: DataTypes.TEXT
   }, {
     hooks: {
       beforeSave: hashPassword,

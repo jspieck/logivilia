@@ -44,6 +44,15 @@ function paint () {
   if (meta) meta.setAttribute('content', theme === 'dark' ? DARK_BAR : NAVY)
 }
 
+// Paper is white: print in the light theme, then return to the chosen one.
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeprint', () => {
+    activeTheme.value = 'light'
+    document.documentElement.setAttribute('data-theme', 'light')
+  })
+  window.addEventListener('afterprint', paint)
+}
+
 /** Sets and remembers the choice in this browser. */
 export function setTheme (pref) {
   if (!OPTIONS.themes.includes(pref)) return

@@ -45,6 +45,11 @@ export function saveProgress (type, id, data) {
   schedule(type, id, entry)
 }
 
+/** Writes a game to localStorage only, as it is (savedAt kept): mosaics restore their tiles' games with it. */
+export function restoreProgress (type, id, data) {
+  writeLocal(type, id, data)
+}
+
 /** Forgets the game: the player restarted or solved the puzzle. */
 export function clearProgress (type, id) {
   try { localStorage.removeItem(key(type, id)) } catch { /* ignore */ }

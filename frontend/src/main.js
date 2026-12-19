@@ -1,7 +1,8 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-import pinia from './store/store'
+import pinia, { useMainStore } from './store/store'
+import { startAuthSync } from './store/authSync'
 import i18n from './i18n'
 // Bulma is used only as a CSS base (layout, typography, .button, .tag, ...).
 // All interactive components come from Oruga.
@@ -14,6 +15,7 @@ import '@/styles/searchbar.css'
 import '@/styles/app.css'
 // Dark mode tokens and overrides; after every other global style.
 import '@/styles/dark.scss'
+import '@/styles/print.scss'
 import '@/settings/theme'
 import StarRating from '@/components/StarRating.vue'
 import { registerServiceWorker } from './registerServiceWorker'
@@ -32,5 +34,8 @@ app.use(Autocomplete)
 app.component('StarRating', StarRating)
 
 app.mount('#app')
+
+// Log in and out in every open tab at once (the login lives per tab).
+startAuthSync(useMainStore(pinia))
 
 registerServiceWorker()

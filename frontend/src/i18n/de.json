@@ -5,6 +5,8 @@
     "ASSIST_FAILED": "Die Hilfe konnte gerade nicht berechnet werden. Versuche es gleich noch einmal.",
     "TIMES_FETCH_FAILED": "Die Bestzeiten konnten nicht geladen werden.",
     "TUTORIALS_FETCH_FAILED": "Die Lektionen konnten nicht geladen werden.",
+    "STORY_NOT_FOUND": "Diesen Fall gibt es nicht.",
+    "STORY_FAILED": "Der Fall konnte nicht geladen oder gespeichert werden.",
     "INTERNAL_ERROR": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
     "FORBIDDEN": "Sie haben keinen Zugang zu dieser Ressource.",
     "RATE_LIMITED": "Zu viele Anfragen. Bitte versuchen Sie es später erneut.",
@@ -58,9 +60,9 @@
     "COMPARE_SELF": "Du kannst dich nicht mit dir selbst vergleichen.",
     "FOLLOW_SELF": "Du kannst dir nicht selbst folgen.",
     "FOLLOW_FAILED": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
-    "REPORT_SELF": "Du kannst dein eigenes Profil nicht melden.",
+    "REPORT_SELF": "Du kannst dich nicht selbst melden.",
     "REPORT_INVALID": "Bitte wähle einen Grund (Beschreibung höchstens 500 Zeichen).",
-    "REPORT_EXISTS": "Du hast dieses Profil schon gemeldet. Das Team kümmert sich darum.",
+    "REPORT_EXISTS": "Du hast das schon gemeldet. Das Team kümmert sich darum.",
     "REPORT_FAILED": "Die Meldung konnte nicht gesendet werden.",
     "REPORT_NOT_FOUND": "Die Meldung wurde nicht gefunden.",
     "USER_DELETE_FAILED": "Das Konto konnte nicht gelöscht werden.",
@@ -77,7 +79,16 @@
     "AUTH_EMAIL_UNCHANGED": "Das ist schon deine E-Mail-Adresse.",
     "SESSION_NOT_FOUND": "Dieses Gerät ist nicht mehr angemeldet.",
     "VALIDATION_SETTING": "Eine Angabe ist ungültig ({field}).",
-    "USER_UPDATE_FAILED": "Die Änderung konnte nicht gespeichert werden."
+    "USER_UPDATE_FAILED": "Die Änderung konnte nicht gespeichert werden.",
+    "COMMENT_NOT_FOUND": "Der Kommentar wurde nicht gefunden.",
+    "COMMENT_MUTED": "Du kannst bis {until} keine Kommentare schreiben. Grund: {reason}",
+    "PUBLISH_BLOCKED": "Du kannst im Moment keine Rätsel einreichen. Grund: {reason}",
+    "ACCOUNT_LOCKED": "Dieses Konto ist gesperrt. Grund: {reason}",
+    "SANCTION_INVALID": "Bitte gib einen Grund an (höchstens 500 Zeichen), beim Stummschalten dazu 1 bis 365 Tage.",
+    "FILTER_WORD_INVALID": "Ein Filterwort ist ein einzelnes Wort mit höchstens 60 Zeichen, auf Wunsch mit * am Ende.",
+    "MODERATION_FAILED": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "BOOKLET_NOT_FOUND": "Dieses Rätselheft gibt es nicht.",
+    "BOOKLET_FETCH_FAILED": "Die Rätselhefte konnten nicht geladen werden."
   },
   "clientErrors": {
     "NETWORK": "Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Internetverbindung.",
@@ -111,7 +122,8 @@
     "themeLight": "Helle Darstellung",
     "themeDark": "Dunkle Darstellung",
     "sessionEnded": "Du wurdest auf diesem Gerät abgemeldet.",
-    "learn": "Lernen"
+    "learn": "Lernen",
+    "booklets": "Rätselhefte"
   },
   "banner": {
     "verify": "Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen geschickt haben. Erst dann können Sie kommentieren und Rätsel veröffentlichen.",
@@ -174,6 +186,11 @@
       "mostColors": "Meiste Farben zuerst",
       "bestRated": "Beste Bewertung zuerst",
       "unsolvedFirst": "Ungelöste zuerst"
+    },
+    "mosaic": {
+      "only": "Nur Mosaike",
+      "none": "Ohne Mosaike",
+      "title": "Bild aus mehreren Teilen, die einzeln gelöst werden"
     }
   },
   "table": {
@@ -208,7 +225,22 @@
       "days": "Vor über {n} Tagen",
       "year": "Vor über einem Jahr",
       "years": "Vor über {n} Jahren"
-    }
+    },
+    "report": "Melden",
+    "reportTitle": "Kommentar melden",
+    "reportReason": "Grund",
+    "reportReasons": {
+      "rude": "Beleidigend oder unfreundlich",
+      "spam": "Spam oder Werbung",
+      "spoiler": "Verrät die Lösung",
+      "other": "Etwas anderes"
+    },
+    "reportText": "Was ist los? (optional)",
+    "reportSend": "Meldung senden",
+    "reportCancel": "Abbrechen",
+    "reported": "Danke. Ein Admin sieht sich das an.",
+    "held": "Dein Kommentar wird noch geprüft. Er erscheint, sobald ein Admin ihn freigibt.",
+    "muted": "Du kannst bis {until} keine Kommentare schreiben. Grund: {reason}"
   },
   "puzzleTypes": {
     "nonogram": "Nonogramm",
@@ -322,7 +354,7 @@
   },
   "forgot": {
     "instruction": "Geben Sie die E-Mail-Adresse Ihres Accounts ein, damit wir Ihnen eine E-Mail zusenden können, welche einen Link zum Zurücksetzen Ihres Passworts enthält.",
-    "placeholder": "ihre@email.de",
+    "placeholder": "ihre{'@'}email.de",
     "submit": "Zurücksetzen",
     "registerHere": "Hier registrieren"
   },
@@ -395,7 +427,7 @@
       "play": "Nächstes Rätsel lösen",
       "login": "Melde dich an, um deinen eigenen Platz zu sehen."
     },
-    "others": "Alle Rätselarten",
+    "others": "Weitere Rätselarten",
     "privacy": "Gezählt werden gelöste Rätsel. Du willst nicht auftauchen? In den {link} kannst du dich ausblenden – deinen Platz siehst du trotzdem.",
     "privacyLink": "Einstellungen"
   },
@@ -566,7 +598,9 @@
     "tapCycle": "Tippen wechselt",
     "tapCycleTitle": "Jedes Tippen wechselt die Zelle: Farbe → Punkt → leer",
     "helpTouch": "Tippen oder ziehen: Zelle füllen · erneut tippen: zurücknehmen · Punkt wählen, um leere Zellen zu markieren · zwei Finger: zoomen und verschieben",
-    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf die Linie · zwei Finger: zoomen und verschieben"
+    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf die Linie · zwei Finger: zoomen und verschieben",
+    "gridSize": "Größe des Gitters (Breite × Höhe)",
+    "sizeValue": "{width} × {height}"
   },
   "editor": {
     "titleEdit": "Nonogramm bearbeiten",
@@ -638,7 +672,8 @@
       "local": "Entwurf in diesem Browser gespeichert. Melde dich an, um ihn auf allen Geräten zu haben.",
       "error": "Entwurf konnte nicht auf dem Server gespeichert werden; er ist vorerst in diesem Browser gesichert."
     },
-    "locked": "Dieses Rätsel ist veröffentlicht und kann nicht mehr bearbeitet werden. Für Änderungen wende dich bitte an einen Admin."
+    "locked": "Dieses Rätsel ist veröffentlicht und kann nicht mehr bearbeitet werden. Für Änderungen wende dich bitte an einen Admin.",
+    "backToEditor": "Zurück zum Editor"
   },
   "linelogEditor": {
     "titleCreate": "Linelog erstellen",
@@ -859,6 +894,212 @@
       "bio": "Über mich:",
       "markHandled": "Als erledigt markieren",
       "done": "Meldung zu {name} ist erledigt."
+    },
+    "tabs": {
+      "label": "Bereiche",
+      "puzzles": "Rätsel",
+      "reports": "Meldungen",
+      "users": "Nutzer",
+      "filter": "Wortfilter",
+      "audit": "Protokoll"
+    },
+    "assistant": {
+      "show": "Prüfhilfe anzeigen",
+      "hide": "Prüfhilfe ausblenden",
+      "loading": "Löser läuft …",
+      "solver": "Löser",
+      "status": {
+        "unique": "Eindeutig lösbar",
+        "ambiguous": "Nicht eindeutig: es gibt mehrere Lösungen",
+        "none": "Keine Lösung",
+        "too-complex": "Zu aufwendig für den Löser",
+        "no-rules": "Keine formalen Regeln, Eindeutigkeit nicht prüfbar",
+        "partial-rules": "Regeln für {covered} von {clues} Hinweisen, Eindeutigkeit nicht prüfbar",
+        "invalid": "Daten ungültig"
+      },
+      "technique": {
+        "line": "nur Zeilenlogik",
+        "elimination": "nur Ausschluss",
+        "logic": "ohne Raten",
+        "contradiction": "mit Widerspruchsproben",
+        "search": "nur mit Raten"
+      },
+      "steps": "{n} Schritte",
+      "guesses": "{n}-mal geraten",
+      "millis": "{n} ms",
+      "difficulty": "Geschätzte Schwierigkeit",
+      "authorDifficulty": "Angabe des Autors",
+      "noEstimate": "keine Schätzung",
+      "duplicates": "Ähnliche Rätsel",
+      "noDuplicates": "Keine ähnlichen Rätsel gefunden.",
+      "kind": {
+        "samePicture": "gleiches Bild",
+        "mirroredPicture": "gespiegeltes Bild",
+        "similarPicture": "{pct} % gleiches Bild",
+        "sameClues": "gleiche Hinweise",
+        "similarClues": "{pct} % ähnliche Hinweise"
+      },
+      "puzzleStatus": {
+        "published": "veröffentlicht",
+        "pending": "wartet auf Freigabe",
+        "rejected": "zurückgeschickt",
+        "tutorial": "Tutorial",
+        "story": "Fall"
+      },
+      "texts": "Texte",
+      "translation": "Übersetzung ({locale})",
+      "trState": {
+        "missing": "fehlt",
+        "incomplete": "unvollständig, es fehlt: {fields}",
+        "stale": "passt nicht mehr zum Rätsel",
+        "complete": "vollständig"
+      },
+      "trFields": {
+        "name": "Titel",
+        "description": "Beschreibung",
+        "question": "Frage",
+        "clues": "Hinweise",
+        "attributes": "Kategorien"
+      },
+      "untranslated": "Ein Hinweis ist noch auf Deutsch. | {n} Hinweise sind noch auf Deutsch.",
+      "noIssues": "Keine Tipp- oder Formfehler gefunden.",
+      "issues": "Auffälligkeiten",
+      "issue": {
+        "outerSpace": "Leerzeichen am Anfang oder Ende",
+        "doubleSpace": "doppeltes Leerzeichen",
+        "spaceBeforePunctuation": "Leerzeichen vor einem Satzzeichen",
+        "doubledWord": "Wort doppelt: „{detail}“",
+        "missingSpaceAfterPunctuation": "Leerzeichen nach einem Satzzeichen fehlt",
+        "unbalanced": "nicht geschlossen: {detail}",
+        "noFinalPunctuation": "kein Satzzeichen am Ende",
+        "lowercaseStart": "beginnt kleingeschrieben",
+        "repeatedClue": "gleich wie Hinweis {detail}",
+        "repeatedValue": "ein Wert kommt doppelt vor"
+      },
+      "field": {
+        "name": "Titel",
+        "description": "Beschreibung",
+        "question": "Frage",
+        "clue": "Hinweis {n}",
+        "attribute": "Kategorie {n}",
+        "value": "Kategorie {n}, Wert {m}"
+      },
+      "spellcheck": "Rechtschreibung: Klick in einen Text, dann unterstreicht dein Browser unbekannte Wörter. Änderungen hier werden nicht gespeichert."
+    },
+    "comments": {
+      "title": "Gemeldete Kommentare",
+      "empty": "Keine offenen Kommentarmeldungen.",
+      "emptyHandled": "Noch keine erledigten Kommentarmeldungen.",
+      "on": "zu {puzzle}",
+      "deletedComment": "Kommentar ist schon gelöscht.",
+      "keep": "Behalten",
+      "delete": "Kommentar löschen",
+      "resolution": {
+        "keep": "behalten",
+        "delete": "gelöscht"
+      },
+      "kept": "Der Kommentar bleibt.",
+      "deleted": "Der Kommentar ist gelöscht.",
+      "heldTitle": "Zurückgehaltene Kommentare",
+      "heldIntro": "Diese Kommentare enthalten ein Filterwort. Nur Admins sehen sie.",
+      "heldEmpty": "Keine zurückgehaltenen Kommentare.",
+      "words": "Filterwort: {words}",
+      "release": "Freigeben",
+      "released": "Der Kommentar ist freigegeben.",
+      "author": "Maßnahmen für {name}"
+    },
+    "users": {
+      "search": "Benutzername suchen",
+      "searchButton": "Suchen",
+      "active": "Nutzer mit laufenden Maßnahmen",
+      "results": "Suchergebnis",
+      "none": "Gerade gibt es keine laufenden Maßnahmen.",
+      "noMatch": "Niemand gefunden.",
+      "mutedUntil": "stumm bis {date}",
+      "publishBlocked": "darf nichts einreichen",
+      "locked": "gesperrt",
+      "adminNote": "Admin: keine Maßnahmen möglich.",
+      "counts": "{comments} Kommentare · {held} zurückgehalten · {profileReports} Profilmeldungen · {commentReports} Kommentarmeldungen",
+      "kind": {
+        "mute": "Kommentare stummschalten",
+        "blockPublish": "Einreichen sperren",
+        "lock": "Konto sperren"
+      },
+      "lift": {
+        "mute": "Stummschaltung aufheben",
+        "blockPublish": "Einreichen wieder erlauben",
+        "lock": "Konto entsperren"
+      },
+      "action": "Maßnahme",
+      "days": "Tage",
+      "reason": "Grund (sieht der Nutzer)",
+      "apply": "Anwenden",
+      "confirmLock": "Konto von {name} sperren? Alle Sitzungen enden sofort.",
+      "applied": "Gespeichert.",
+      "history": "Verlauf",
+      "noHistory": "Noch keine Maßnahmen.",
+      "close": "Schließen"
+    },
+    "filter": {
+      "intro": "Kommentare mit einem dieser Wörter werden zurückgehalten, bis ein Admin sie freigibt. Es zählen ganze Wörter, Groß- und Kleinschreibung egal. Mit * am Ende zählen auch längere Wörter: „depp*“ trifft „Deppenrätsel“.",
+      "placeholder": "Neues Wort",
+      "add": "Hinzufügen",
+      "empty": "Noch keine Wörter.",
+      "remove": "{word} entfernen"
+    },
+    "audit": {
+      "intro": "Alle Admin-Aktionen, neueste zuerst.",
+      "filter": "Aktionen",
+      "all": "Alle",
+      "groups": {
+        "puzzle": "Rätsel",
+        "report": "Profilmeldungen",
+        "commentReport": "Kommentarmeldungen",
+        "comment": "Kommentare",
+        "user": "Nutzer",
+        "filter": "Wortfilter"
+      },
+      "more": "Ältere laden",
+      "empty": "Noch keine Einträge.",
+      "deletedAdmin": "gelöschter Admin",
+      "actions": {
+        "puzzle": {
+          "approve": "Rätsel freigegeben",
+          "reject": "Rätsel zurückgeschickt",
+          "edit": "Rätsel bearbeitet"
+        },
+        "report": {
+          "handle": "Profilmeldung erledigt"
+        },
+        "commentReport": {
+          "handle": "Kommentarmeldung erledigt"
+        },
+        "comment": {
+          "release": "Kommentar freigegeben",
+          "delete": "Kommentar gelöscht"
+        },
+        "user": {
+          "mute": "stummgeschaltet",
+          "unmute": "Stummschaltung aufgehoben",
+          "blockPublish": "Einreichen gesperrt",
+          "unblockPublish": "Einreichen erlaubt",
+          "lock": "Konto gesperrt",
+          "unlock": "Konto entsperrt"
+        },
+        "filter": {
+          "add": "Filterwort hinzugefügt",
+          "remove": "Filterwort entfernt"
+        }
+      },
+      "details": {
+        "note": "Hinweis: „{note}“",
+        "fields": "Felder: {fields}",
+        "reason": "Grund: „{reason}“",
+        "days": "{days} Tage",
+        "resolution": "Ergebnis: {resolution}",
+        "text": "Text: „{text}“",
+        "word": "Wort: {word}"
+      }
     }
   },
   "userArea": {
@@ -1297,7 +1538,8 @@
         "bioCount": "{count} / {max}",
         "discard": "Verwerfen",
         "save": "Profil speichern",
-        "titleHintUnlocked": "{count} Titel mit Gold-Stufen freigeschaltet"
+        "titleHintUnlocked": "{count} Titel mit Gold-Stufen freigeschaltet",
+        "unsavedConfirm": "Du hast Änderungen an deinem Profil noch nicht gespeichert. Trotzdem verlassen und die Änderungen verwerfen?"
       },
       "avatars": {
         "bear": "Bär",
@@ -1653,5 +1895,86 @@
     "guestNote": "Melde dich an, damit dein Fortschritt im Konto gespeichert wird und du das Abzeichen „Absolvent“ bekommst.",
     "login": "Anmelden",
     "allDone": "Alle Lektionen geschafft"
+  },
+  "print": {
+    "action": "Drucken",
+    "title": "Druckansicht",
+    "back": "Zurück zum Rätsel",
+    "printNow": "Drucken oder als PDF speichern",
+    "hint": "Im Druckdialog „Kopf- und Fußzeilen“ ausschalten, dann passt alles auf A4.",
+    "scan": "Online lösen",
+    "by": "von {author}",
+    "difficulty": "Schwierigkeit {n} von 5",
+    "colorHint": "Die Farben der Zahlen gehören zum Rätsel: am besten in Farbe drucken.",
+    "question": "Frage",
+    "clues": "Hinweise",
+    "grid": "Hilfsgitter",
+    "answer": "Antwort",
+    "solution": "Lösung",
+    "rules": {
+      "nonogram": "Die Zahlen am Rand sagen, wie viele Kästchen einer Reihe oder Spalte hintereinander gefüllt sind, in der angegebenen Reihenfolge. Zwischen zwei Blöcken derselben Farbe bleibt mindestens ein Kästchen frei.",
+      "linelog": "Verbinde je zwei gleiche Zahlen derselben Farbe mit einer Linie, die so viele Kästchen bedeckt, wie die Zahl sagt (beide Zahlen mitgezählt). Linien laufen waagerecht und senkrecht, kreuzen sich nicht und laufen nicht über andere Zahlen. Eine 1 ist schon fertig.",
+      "logical": "Zu jedem Wert gehört genau ein Wert jeder anderen Kategorie. Markiere im Hilfsgitter Ja (●) und Nein (✕) und trage das Ergebnis in die Tabelle ein."
+    },
+    "number": "Nr. {n}"
+  },
+  "booklets": {
+    "title": "Rätselhefte",
+    "lead": "Fertige Hefte zum Ausdrucken: 8 bis 12 Rätsel pro Heft, die Lösungen stehen hinten. Über den QR-Code bei jedem Rätsel geht es auch online weiter.",
+    "issue": "Heft {n}",
+    "puzzles": "{n} Rätsel",
+    "open": "Ansehen und drucken",
+    "colorPrint": "Farbdruck empfohlen",
+    "bw": "Schwarz-Weiß",
+    "withSolutions": "Lösungen anhängen",
+    "contents": "Inhalt",
+    "page": "S. {n}",
+    "back": "Alle Hefte",
+    "empty": "Gerade gibt es keine Hefte.",
+    "solutions": "Lösungen",
+    "difficulty": "Schwierigkeit {from}–{to}",
+    "difficultyOne": "Schwierigkeit {n}",
+    "fromSite": "Alle Rätsel gibt es auch auf logivilia.de",
+    "pages": "etwa {n} Seiten"
+  },
+  "mosaic": {
+    "tag": "Mosaik",
+    "progress": "{solved} von {total} Teilen gelöst",
+    "totalTime": "Gesamtzeit aller Teile",
+    "start": "Ersten Teil lösen",
+    "continue": "Weiter lösen",
+    "restartTitle": "Ganzes Mosaik neu starten",
+    "restartConfirm": "Alle Teile zurücksetzen? Gelöste Teile und die Zeit gehen verloren.",
+    "overview": "Übersicht des Mosaiks",
+    "help": "Klick auf einen Teil, um ihn zu lösen. Jeder Teil ist ein eigenes Rätsel, zusammen ergeben sie das Bild.",
+    "solved": "Mosaik vollständig · Gesamtzeit {time}",
+    "back": "Übersicht",
+    "tileN": "Teil {n} von {total}",
+    "position": "Spalte {column}, Zeile {row}",
+    "previous": "Vorheriger Teil",
+    "next": "Nächster Teil",
+    "lastTileSolved": "Letzter Teil gelöst. Das Bild ist fertig.",
+    "tileSolved": "Teil gelöst. Noch {left} offen.",
+    "nextOpen": "Nächster offener Teil",
+    "showPicture": "Bild ansehen",
+    "alreadySolved": "Diesen Teil hast du schon gelöst.",
+    "wrongPicture": "Das Gesamtbild stimmt nicht. Starte das Mosaik neu oder melde das Rätsel.",
+    "solvedShort": "gelöst",
+    "startedShort": "angefangen",
+    "editor": {
+      "title": "Mosaik",
+      "enable": "In Teile aufteilen",
+      "text": "Das Bild wird in Teile geschnitten, die nacheinander gelöst werden. Jeder Teil ist ein eigenes Rätsel und muss für sich eindeutig sein.",
+      "textLinelog": "Das Bild wird in Teile geschnitten, die nacheinander gelöst werden. Pfade enden an den Teilgrenzen, und jeder Teil muss für sich eindeutig sein.",
+      "tileWidth": "Teilbreite",
+      "tileHeight": "Teilhöhe",
+      "count": "{n} Teile ({columns} × {rows})",
+      "tooMany": "Höchstens {max} Teile. Wähle größere Teile.",
+      "tooFew": "Das ergibt nur einen Teil. Wähle kleinere Teile oder ein größeres Bild.",
+      "tileStatus": "{ok} von {total} Teilen eindeutig.",
+      "problemTiles": "Prüfen: Teil {list} (rot umrandet).",
+      "testText": "So sehen Spieler dein Mosaik. Nichts wird gespeichert."
+    },
+    "emptyTile": "Leerer Teil, nichts zu lösen"
   }
 }

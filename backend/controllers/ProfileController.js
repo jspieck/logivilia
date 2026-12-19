@@ -123,7 +123,7 @@ async function recentSolves (userId) {
 async function recentComments (userId) {
   const rows = await Comment.findAll({
     attributes: ['id', 'text', 'date', 'createdAt', 'PuzzleId'],
-    where: { UserId: userId },
+    where: { UserId: userId, held: false },
     include: [{ model: Puzzle, attributes: ['id', 'type', 'name', 'names', 'width', 'height', 'difficulty'], where: { status: STATUS.PUBLISHED } }],
     order: [['createdAt', 'DESC'], ['id', 'DESC']],
     limit: RECENT_COMMENTS

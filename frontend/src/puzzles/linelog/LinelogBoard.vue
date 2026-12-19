@@ -162,7 +162,10 @@ const props = defineProps({
   puzzle: { type: Object, required: true },
   submit: { type: Function, required: true },
   // { solved } once an answer given offline was checked (see PuzzlePage).
-  offlineResult: { type: Object, default: null }
+  offlineResult: { type: Object, default: null },
+  // (kind, state) => axios response: asks for "Tipp" / "Prüfen" somewhere
+  // else than /puzzles/:id/assist (a mosaic tile adds its index).
+  assistRequest: { type: Function, default: null }
 })
 const emit = defineEmits(['solved'])
 const { t } = useI18n()
@@ -457,7 +460,9 @@ async function assist (kind) {
   assisting.value = true
   clearAssist()
   try {
-    const { data } = await PuzzleService.assist(props.puzzle.id, kind, assistState())
+    const { data } = props.assistRequest
+      ? await props.assistRequest(kind, assistState())
+      : await PuzzleService.assist(props.puzzle.id, kind, assistState())
     assisted.value = true
     started.value = true
     save()

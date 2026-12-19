@@ -21,13 +21,15 @@ export const SIZES = [
 export const COLORS = [1, 2, 3, 4]
 export const DIFFICULTIES = [1, 2, 3, 4, 5]
 export const RATINGS = [2, 3, 4]
+/** Mosaics (pictures split into tiles): only those, or none of them. */
+export const MOSAICS = ['only', 'none']
 const SORT_FIELDS = ['name', 'difficulty', 'width', 'height', 'numColor', 'avgRating', 'date', 'solved']
 
 /** Filter fields of the overview ('' / false = not set). */
 // `hideSolved` (Settings › Rätsel-Einstellungen, logged-in players only)
 // makes "unsolved only" the default; the URL then says unsolved=0 to show
 // solved puzzles too.
-export const emptyFilters = ({ hideSolved = false } = {}) => ({ size: '', colors: '', difficulty: '', rating: '', author: '', unsolved: hideSolved })
+export const emptyFilters = ({ hideSolved = false } = {}) => ({ size: '', colors: '', difficulty: '', rating: '', mosaic: '', author: '', unsolved: hideSolved })
 
 function readUnsolved (value, hideSolved) {
   const v = first(value)
@@ -53,6 +55,7 @@ const oneOf = (value, allowed) => {
  */
 export function readListQuery (query = {}, { hideSolved = false } = {}) {
   const size = text(query.size)
+  const mosaic = text(query.mosaic)
   const sortField = text(query.sort)
   const page = Number(first(query.page))
   return {
@@ -62,6 +65,7 @@ export function readListQuery (query = {}, { hideSolved = false } = {}) {
       colors: oneOf(query.colors, COLORS),
       difficulty: oneOf(query.difficulty, DIFFICULTIES),
       rating: oneOf(query.rating, RATINGS),
+      mosaic: MOSAICS.includes(mosaic) ? mosaic : '',
       author: text(query.author),
       unsolved: readUnsolved(query.unsolved, hideSolved)
     },
@@ -80,7 +84,7 @@ export function readListQuery (query = {}, { hideSolved = false } = {}) {
 export function toRouteQuery ({ q, filters, sort, page }, { withPage = true, hideSolved = false } = {}) {
   const query = {}
   if (q) query.q = q
-  for (const key of ['size', 'colors', 'difficulty', 'rating', 'author']) {
+  for (const key of ['size', 'colors', 'difficulty', 'rating', 'mosaic', 'author']) {
     if (filters[key] !== '' && filters[key] != null) query[key] = String(filters[key])
   }
   if (Boolean(filters.unsolved) !== hideSolved) query.unsolved = filters.unsolved ? '1' : '0'
@@ -114,6 +118,7 @@ export function toApiParams ({ q, filters, sort }, loggedIn) {
     minDifficulty: difficulty,
     maxDifficulty: difficulty,
     minRating: filters.rating || null,
+    tiled: filters.mosaic ? (filters.mosaic === 'only' ? 1 : 0) : null,
     status: filters.unsolved && loggedIn ? 'unsolved' : null,
     sort: sort.field,
     order: sort.order

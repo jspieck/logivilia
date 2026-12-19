@@ -82,8 +82,10 @@ export function paintRect (before, geo, from, to, value, autoCross) {
 
 /**
  * Grid "yes" marks in the top block row fill the answer table: returns the
- * answers after a stroke changed the grid from `before` to `after`. A mark
- * taken back clears its answer only if the answer still is that value.
+ * answers after the grid changed from `before` to `after` (a stroke, or an
+ * undo, redo or restart). A new mark sets its answer. A mark taken back
+ * clears its answer only if the answer still is that value; if another
+ * "yes" is left in the same row of the block, that one becomes the answer.
  * @param {number[]} before
  * @param {number[]} after
  * @param {ReturnType<typeof gridGeometry>} geo
@@ -93,15 +95,25 @@ export function paintRect (before, geo, from, to, value, autoCross) {
 export function syncTable (before, after, geo, attributes, inputs) {
   const next = { ...inputs }
   for (let i = 0; i < geo.m; i++) {
-    for (let x = 0; x < geo.size; x++) {
-      const was = before[geo.idx(x, i)]
-      const now = after[geo.idx(x, i)]
-      if (was === now) continue
-      const c = Math.floor(x / geo.m)
+    for (let c = 0; c < geo.blocks; c++) {
       const key = `${i}_${c}`
-      const value = attributes[geo.colAttr(c)].values[x % geo.m]
-      if (now === YES) next[key] = value
-      else if (was === YES && next[key] === value) next[key] = null
+      const values = attributes[geo.colAttr(c)].values
+      let added = null
+      const removed = []
+      const left = []
+      for (let k = 0; k < geo.m; k++) {
+        const x = c * geo.m + k
+        const was = before[geo.idx(x, i)]
+        const now = after[geo.idx(x, i)]
+        if (now === YES) left.push(values[k])
+        if (was === now) continue
+        if (now === YES) added = values[k]
+        else if (was === YES) removed.push(values[k])
+      }
+      if (added !== null) next[key] = added
+      else if (removed.length && removed.map(String).includes(String(next[key]))) {
+        next[key] = left.length === 1 ? left[0] : null
+      }
     }
   }
   return next

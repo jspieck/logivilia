@@ -42,6 +42,12 @@ export type ColorGrid = number[][];
 /** One clue block: `[colour, length]`, colour in the stored encoding (k >= 1). */
 export type ClueBlock = [number, number];
 
+/** Size of the tiles of a mosaic puzzle (tiles on the right and bottom edge may be smaller). */
+export interface TileSize {
+  width: number;
+  height: number;
+}
+
 /** Columns every puzzle has, whatever its type. */
 export interface PuzzleBase {
   id: number;
@@ -120,6 +126,8 @@ export interface PuzzleData {
     /** Hex colours: colour k is `colors[k - 1]`; the last one is the background. */
     colors: string[];
     solution: ColorGrid;
+    /** Mosaic: the picture is cut into tiles of this size, each solved on its own (puzzles/tiles.js). */
+    tiles?: TileSize | null;
   };
   linelog: {
     width: number | string;
@@ -129,6 +137,8 @@ export interface PuzzleData {
     /** The given numbers shown to the player, 0 elsewhere. */
     information: number[][];
     solution: ColorGrid;
+    /** Mosaic: tiles of this size; no path crosses a tile border (puzzles/tiles.js). */
+    tiles?: TileSize | null;
   };
   logical: {
     description: string;
@@ -163,6 +173,8 @@ export interface PublicPuzzleData {
     rowClues: ClueBlock[][];
     /** Clues per column, left to right. */
     columnClues: ClueBlock[][];
+    /** Mosaic: the clues of each tile, row by row (rowClues and columnClues are then empty). */
+    tileClues?: { rowClues: ClueBlock[][]; columnClues: ClueBlock[][] }[];
   };
   linelog: Omit<PuzzleData['linelog'], 'solution'> & {
     /** Colour of every numbered cell (stored encoding), 0 elsewhere. */
@@ -226,7 +238,7 @@ export interface PuzzleTypePlugin<T extends PuzzleType> {
    * can take up to a few seconds). Called after `checkData` when puzzle
    * data is saved. Returns null if fine, otherwise an API error.
    */
-  checkSolvable?(data: PuzzleData[T]): ApiError | null;
+  checkSolvable?(data: PuzzleData[T], maxMillis?: number): ApiError | null;
   /** What players see: `data` without the solution, plus derived clues. */
   computeClues(data: PuzzleData[T]): PublicPuzzleData[T];
   /** True when `answer` solves the puzzle. Runs on the server. */

@@ -19,6 +19,34 @@ export const MAX_TRANSLATION_CHARS = 50000;
 
 const isStr = v => typeof v === 'string';
 
+/**
+ * Minutes after midnight of a clock time, or null: "14 Uhr", "14:30",
+ * "9.05 Uhr", "2 pm", "2:30 p.m.". Lets a numeric category of times be
+ * translated into the 12-hour clock ("14 Uhr" -> "2 pm").
+ */
+export function clockMinutes (value) {
+  const match = String(value).trim().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(uhr|h|([ap])\.?\s?m\.?)?$/i);
+  if (!match) return null;
+  let hours = Number(match[1]);
+  const minutes = match[2] ? Number(match[2]) : 0;
+  if (minutes > 59) return null;
+  const half = match[4] && match[4].toLowerCase();
+  if (half) {
+    if (hours < 1 || hours > 12) return null;
+    hours = (hours % 12) + (half === 'p' ? 12 : 0);
+  } else if (hours > 24) return null;
+  // A bare number without a unit is not a time.
+  if (!match[2] && !match[3]) return null;
+  return hours * 60 + minutes;
+}
+
+/** Do the shown and German value of a numeric category mean the same number? */
+const sameNumber = (translated, original) => {
+  if (parseNumber(translated) === parseNumber(original)) return true;
+  const a = clockMinutes(translated);
+  return a !== null && a === clockMinutes(original);
+};
+
 /** Why a data.translations value is not acceptable, or null. */
 export function translationsProblem (translations) {
   if (translations == null) return null;
@@ -62,7 +90,7 @@ function usableValues (attribute, values) {
   if (translated.every((v, i) => v === original[i])) return null;
   const mode = orderMode(attribute);
   if (mode === 'alpha') return null;
-  if (mode === 'numeric' && translated.some((v, i) => parseNumber(v) !== parseNumber(original[i]))) return null;
+  if (mode === 'numeric' && translated.some((v, i) => !sameNumber(v, original[i]))) return null;
   // Distinct where the original is (some old puzzles repeat a value).
   const distinct = new Set(original).size;
   if (new Set(translated).size !== distinct) return null;
@@ -122,7 +150,10 @@ export function localizeLogical (puzzle, locale) {
     attributes: (puzzle.attributes || []).map((attribute, i) => ({
       ...attribute,
       name: (isStr(tr.attributes?.[i]?.name) && tr.attributes[i].name.trim()) || attribute.name,
-      values: maps[i] ? maps[i].values : attribute.values
+      values: maps[i] ? maps[i].values : attribute.values,
+      // The German values, for ordering by their numbers ("2 pm" is 14 Uhr;
+      // see orderKeys in ./logicalSolver.js).
+      ...(maps[i] ? { canonicalValues: attribute.values } : {})
     }))
   };
   if (Array.isArray(puzzle.relations)) localized.relations = puzzle.relations.map(relation);

@@ -44,7 +44,7 @@ function commentsOf (ids) {
   if (!ids.length) return [];
   return Comment.findAll({
     attributes: ['id', 'PuzzleId', 'UserId', 'replyId', 'text', 'date', 'createdAt'],
-    where: { PuzzleId: ids },
+    where: { PuzzleId: ids, held: false },
     include: [{ model: User, attributes: ['id', 'username'] }],
     order: [['date', 'DESC'], ['createdAt', 'DESC'], ['id', 'DESC']]
   });

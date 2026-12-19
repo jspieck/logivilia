@@ -102,3 +102,50 @@ test('isGrid accepts only grids of the right size and values', () => {
   assert.ok(!g.isGrid([...new Array(35).fill(0), 3], geo));
   assert.ok(!g.isGrid('nope', geo));
 });
+
+// Undo, redo and restart replace the whole grid; LogicalDisplay passes the
+// grid before and after to syncTable, so the answer table follows (it kept
+// answers of taken-back marks before).
+test('undo and restart take the answers of their marks back', () => {
+  const geo = g.gridGeometry(3, 3);
+  const empty = g.emptyGrid(geo);
+  // Ann (row 0) is 8 (x 4), Ben (row 1) has the dog (x 1).
+  const one = g.paintRect(empty, geo, { x: 4, y: 0 }, { x: 4, y: 0 }, g.YES, true);
+  const two = g.paintRect(one, geo, { x: 1, y: 1 }, { x: 1, y: 1 }, g.YES, true);
+  let inputs = g.syncTable(empty, one, geo, attributes, g.emptyInputs(geo));
+  inputs = g.syncTable(one, two, geo, attributes, inputs);
+  assert.equal(inputs['0_1'], '8');
+  assert.equal(inputs['1_0'], 'dog');
+
+  // Undo the second stroke: Ben's answer goes, Ann's stays.
+  inputs = g.syncTable(two, one, geo, attributes, inputs);
+  assert.equal(inputs['1_0'], null);
+  assert.equal(inputs['0_1'], '8');
+
+  // Redo brings it back.
+  inputs = g.syncTable(one, two, geo, attributes, inputs);
+  assert.equal(inputs['1_0'], 'dog');
+
+  // Restart (an empty grid) clears every answer that came from a mark...
+  const typed = { ...inputs, '2_0': 'eel' };
+  const restarted = g.syncTable(two, empty, geo, attributes, typed);
+  assert.equal(restarted['0_1'], null);
+  assert.equal(restarted['1_0'], null);
+  // ...but keeps one typed in the table without a mark.
+  assert.equal(restarted['2_0'], 'eel');
+});
+
+test('two "yes" marks in one row of a block: taking one back keeps the other', () => {
+  const geo = g.gridGeometry(3, 3);
+  const empty = g.emptyGrid(geo);
+  // Without auto-cross, Ann gets 7 and then 9.
+  const seven = g.paintRect(empty, geo, { x: 3, y: 0 }, { x: 3, y: 0 }, g.YES, false);
+  const both = g.paintRect(seven, geo, { x: 5, y: 0 }, { x: 5, y: 0 }, g.YES, false);
+  let inputs = g.syncTable(empty, seven, geo, attributes, g.emptyInputs(geo));
+  inputs = g.syncTable(seven, both, geo, attributes, inputs);
+  assert.equal(inputs['0_1'], '9', 'the newest mark is the answer');
+
+  const back = g.paintRect(both, geo, { x: 5, y: 0 }, { x: 5, y: 0 }, g.EMPTY, false);
+  inputs = g.syncTable(both, back, geo, attributes, inputs);
+  assert.equal(inputs['0_1'], '7', 'the mark that is left takes over');
+});

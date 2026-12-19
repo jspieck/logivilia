@@ -106,6 +106,7 @@ import { useI18n } from 'vue-i18n'
 import { SETTING_OPTIONS, settingsOf } from '@/settings/account'
 import { avatarUrl } from '@/settings/avatars'
 import { useSettingsSave } from './useSettingsSave'
+import { useUnsavedChanges } from '@/composables/useUnsavedChanges'
 
 const emit = defineEmits(['saved'])
 const { t } = useI18n()
@@ -149,6 +150,8 @@ const stored = computed(() => fromUser(store.user))
 const dirty = computed(() => FIELDS.some(f => form[f] !== stored.value[f]))
 
 const reset = () => Object.assign(form, fromUser(store.user))
+// Another section, another page or closing the tab: ask first.
+useUnsavedChanges(dirty, () => t('userArea.settings.profile.unsavedConfirm'))
 watch(() => store.user, reset)
 
 async function save () {

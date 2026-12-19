@@ -1,0 +1,795 @@
+{
+  "moods": [
+    "normal",
+    "überrascht",
+    "verärgert",
+    "froh"
+  ],
+  "steps": {
+    "line": "{ who, mood, text }: eine Sprechblase, höchstens drei Sätze",
+    "card": "{ do: \"card\", card }: Hinweiskarte geht in die Fallakte (Animation)",
+    "stamp": "{ do: \"stamp\", card }: Stempel „widerlegt“ auf eine Falsche-Fährte-Karte",
+    "openAkte/closeAkte": "Fallakte auf- und zuklappen (nur im Auftakt, zum Erklären)",
+    "lupe": "eine Lupe dazu (Belohnung eines Kür-Rätsels)",
+    "kiki": "Kiki gefunden",
+    "scene": "Szene wechseln",
+    "colour": "der Bezirk bekommt seine Farbe zurück",
+    "letter": "Brief von Meister Grau zeigen",
+    "solved": "Abschlussbild"
+  },
+  "helpByState": [
+    {
+      "when": {
+        "notSolved": [
+          "r02",
+          "r03"
+        ]
+      },
+      "dialog": "ignaz_hilfe_anfang"
+    },
+    {
+      "when": {
+        "notSolved": [
+          "r11"
+        ],
+        "wendeReady": false
+      },
+      "dialog": "ignaz_hilfe_ermitteln"
+    },
+    {
+      "when": {
+        "notSolved": [
+          "r11"
+        ]
+      },
+      "dialog": "ignaz_hilfe_wende"
+    },
+    {
+      "when": {
+        "notSolved": [
+          "r12"
+        ]
+      },
+      "dialog": "ignaz_hilfe_zug"
+    },
+    {
+      "when": {},
+      "dialog": "ignaz_hilfe_akte"
+    }
+  ],
+  "dialogs": {
+    "auftakt": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Letzte Runde für heute. Um diese Zeit passiert am Bahnhof nichts, das mag ich an ihm."
+      },
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Bis eben jedenfalls. Da steht ein Koffer, ganz allein auf Gleis 1."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Der letzte Zug kam um 22:10. Wer vergisst seinen Koffer und merkt es eine halbe Stunde lang nicht?"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Aufmachen dürfen wir ihn nicht, das ist fremdes Eigentum. Also finden wir den Besitzer auf die altmodische Art."
+      },
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Der Anhänger ist abgerissen. Übrig ist nur ein großes P."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "P wie Paul, würde man meinen. Nur sitzt Paul seit zwanzig Jahren in keinem Zug mehr. Notier es trotzdem."
+      },
+      {
+        "do": "card",
+        "card": "F2"
+      },
+      {
+        "do": "openAkte"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Das ist die Fallakte. Was wir herausfinden, kommt hier hinein, eine Karte pro Spur."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Nicht jede Spur hält. Was sich als falsch herausstellt, streichen wir später durch, aber wir heben es auf."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Sieh dich in Ruhe um. Wo etwas aufleuchtet, wenn du darüberfährst, lohnt sich ein zweiter Blick."
+      },
+      {
+        "do": "closeAkte"
+      }
+    ],
+    "gleis_zug_zu": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Abgeschlossen. Der Zug steht über Nacht hier, die Lokführerin ist längst zu Hause."
+      }
+    ],
+    "gleis_lupe": [
+      {
+        "who": "ignaz",
+        "mood": "froh",
+        "text": "Eine Lupe unter der Bank. Heb sie auf, damit kannst du dir später einen Tipp leisten."
+      }
+    ],
+    "gleis_wege_zu": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Langsam. Erst das Gleis, dann der Rest."
+      }
+    ],
+    "r02_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Die Lokführerin wirft ihr Zugbuch abends in diesen Kasten. Darin steht, wer wo ein- und ausgestiegen ist."
+      }
+    ],
+    "r02_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Null. Der Zug kam leer an."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Dann kam der Koffer nicht mit dem Zug. Jemand hat ihn hergebracht und hier stehen lassen."
+      },
+      {
+        "do": "card",
+        "card": "N2"
+      }
+    ],
+    "r03_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Anfassen nicht, ansehen schon. Drei Dinge fallen auf, wenn man genau hinsieht."
+      }
+    ],
+    "r03_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Ein Zahlenschloss. Das lassen wir zu."
+      },
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Der Koffer ist trocken, die Bank daneben noch nass. Er kam also erst, als der Regen vorbei war."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Und auf die Blütenblätter ist niemand getreten. Wer die Blumen trug, kam direkt nach dem Koffer, dazwischen keiner."
+      },
+      {
+        "do": "card",
+        "card": "H2"
+      }
+    ],
+    "gleis_wege_offen": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Im Wartesaal brennt noch Licht. Und auf dem Vorplatz ist um diese Zeit mehr los, als man denkt."
+      }
+    ],
+    "r01_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "verärgert",
+        "text": "Die Klapptafel hängt schon wieder. Seit Jahren sage ich, die gehört ausgetauscht. Kriegst du sie sortiert?"
+      }
+    ],
+    "r01_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "„An 22:10, ab 5:50.“ Der Zug steht also die ganze Nacht hier."
+      },
+      {
+        "do": "card",
+        "card": "N1"
+      }
+    ],
+    "wartesaal_ankunft": [
+      {
+        "who": "oda",
+        "mood": "normal",
+        "text": "Ignaz. Ich hab vom Archiv aus Licht gesehen und dachte mir: entweder Einbrecher oder du."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Ein Koffer ohne Besitzer, Oda. Und ein Zug, aus dem niemand ausgestiegen ist."
+      },
+      {
+        "who": "oda",
+        "mood": "überrascht",
+        "text": "Das ist mehr, als hier sonst in einem ganzen Jahr passiert. Ich bleibe noch."
+      },
+      {
+        "who": "oda",
+        "mood": "normal",
+        "text": "Das Wetterbuch auf dem Pult ist verschmiert, der Stationsvorsteher hat seinen Kaffee darüber gekippt. Vielleicht kriegst du die Seite wieder lesbar."
+      }
+    ],
+    "wartesaal_automat": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "„Nachts geschlossen, 22:00 bis 5:30.“ Wer nach zehn noch eine Fahrkarte will, hat Pech."
+      }
+    ],
+    "wartesaal_lupe": [
+      {
+        "who": "oda",
+        "mood": "froh",
+        "text": "Hinter dem Fahrplan. Der hängt da seit Jahren, da sieht keiner mehr hin."
+      }
+    ],
+    "r04_nachher": [
+      {
+        "who": "oda",
+        "mood": "normal",
+        "text": "Ein Regenschirm, und darunter: Regen bis 20:45."
+      },
+      {
+        "who": "oda",
+        "mood": "normal",
+        "text": "Danach hat niemand mehr einen Schirm gebraucht. Wer einen dabeihatte, war vor allen anderen hier."
+      },
+      {
+        "do": "card",
+        "card": "H1"
+      }
+    ],
+    "r05_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Im Papierkorb liegen Schnipsel. Sieht nach einer Fahrkarte aus."
+      }
+    ],
+    "r05_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Eine einfache Fahrt nach Weidenau. Und an der Ecke klebt ein rotes Haar."
+      },
+      {
+        "who": "ignaz",
+        "mood": "verärgert",
+        "text": "Rote Haare gibt es in Logivilia nicht viele. Wollte Fenja sich heimlich davonmachen?"
+      },
+      {
+        "do": "card",
+        "card": "F1"
+      }
+    ],
+    "r06_vorher": [
+      {
+        "who": "oda",
+        "mood": "normal",
+        "text": "Das Fundbüro. Drei Regenschirme, ein Hut, ein einzelner Schlittschuh. Ganz hinten glänzt etwas."
+      }
+    ],
+    "r06_nachher": [
+      {
+        "who": "oda",
+        "mood": "froh",
+        "text": "Eine Lupe. Nimm sie mit, die vermisst hier seit Jahren keiner."
+      },
+      {
+        "do": "lupe"
+      }
+    ],
+    "vorplatz_ankunft": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Der Vorplatz. Wer zum Bahnhof will, kommt hier vorbei, und Henni sieht ihn."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Bei ihr brennt noch Licht, Fenja räumt ihren Wagen auf, und da drüben steht Paul. Für elf Uhr abends erstaunlich viel Betrieb."
+      }
+    ],
+    "vorplatz_baeckerei": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Brunos Backstube ist dunkel. Der schläft schon, um drei steht er wieder am Ofen."
+      }
+    ],
+    "vorplatz_kiki": [
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Kiki. Wie bist du in das Schaufenster gekommen?"
+      },
+      {
+        "who": "kiki",
+        "mood": "froh",
+        "text": "Miau."
+      },
+      {
+        "do": "kiki"
+      }
+    ],
+    "vorplatz_lupe": [
+      {
+        "who": "ignaz",
+        "mood": "froh",
+        "text": "Eine Lupe zwischen den Stiefmütterchen. Gute Augen hast du."
+      }
+    ],
+    "r09_vorher": [
+      {
+        "who": "henni",
+        "mood": "überrascht",
+        "text": "Ignaz? Um diese Zeit? Ich sitze noch an einer Kuckucksuhr, die nur noch krächzt."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Henni, warst du heute Abend am Bahnhof? Oder hast du jemanden gesehen?"
+      },
+      {
+        "who": "henni",
+        "mood": "normal",
+        "text": "Beides. Ich hab die Bahnhofsuhr aufgezogen, und von meiner Werkbank aus sehe ich jeden, der über den Platz geht."
+      },
+      {
+        "who": "henni",
+        "mood": "normal",
+        "text": "Wir waren zu viert: Bruno, Fenja, Paul und ich. Jeder für sich, jeder genau zu einem Glockenschlag, halb neun, neun, halb zehn und zehn."
+      },
+      {
+        "who": "henni",
+        "mood": "normal",
+        "text": "Und jeder hatte etwas in der Hand. Ein Regenschirm, eine Laterne, ein Koffer, ein Blumenstrauß."
+      },
+      {
+        "do": "card",
+        "card": "N3"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Und in welcher Reihenfolge?"
+      },
+      {
+        "who": "henni",
+        "mood": "verärgert",
+        "text": "Das ist ja das Peinliche. Ich bin Uhrmacherin, und meine Uhren hier zeigen alle etwas anderes."
+      },
+      {
+        "who": "henni",
+        "mood": "normal",
+        "text": "Hilf mir, die richtige zu finden. Wenn ich weiß, wie spät es ist, weiß ich auch wieder, wer wann da war."
+      }
+    ],
+    "r09_nachher": [
+      {
+        "who": "henni",
+        "mood": "froh",
+        "text": "Uhr C, natürlich. Die hab ich heute früh selbst gestellt."
+      },
+      {
+        "who": "henni",
+        "mood": "normal",
+        "text": "Fenja kam erst, als Bruno schon wieder weg war. Ich hab mich noch gefragt, was Bruno um die Zeit am Bahnhof will."
+      },
+      {
+        "do": "card",
+        "card": "H6"
+      }
+    ],
+    "r08_vorher": [
+      {
+        "who": "paul",
+        "mood": "normal",
+        "text": "Abend, Ignaz. Ich bin spät dran für die Nachtschicht."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Paul, am Gleis steht ein Koffer, auf dem Anhänger ein P. Ist das deiner?"
+      },
+      {
+        "who": "paul",
+        "mood": "überrascht",
+        "text": "Ich und ein Koffer? Ich war seit zwanzig Jahren nicht weiter weg als bis zum Leuchtturm."
+      },
+      {
+        "who": "paul",
+        "mood": "normal",
+        "text": "Am Bahnhof war ich trotzdem, kurz. Und seitdem knoble ich an dieser Rechnung aus Streichhölzern, ein Hölzchen liegt falsch."
+      }
+    ],
+    "r08_nachher": [
+      {
+        "who": "paul",
+        "mood": "froh",
+        "text": "Na also. Jetzt kann ich in Ruhe zum Leuchtturm."
+      },
+      {
+        "who": "paul",
+        "mood": "normal",
+        "text": "Als ich am Bahnhof ankam, ging Henni gerade. Sie war vor mir da, da bin ich sicher."
+      },
+      {
+        "do": "card",
+        "card": "H4"
+      }
+    ],
+    "fenja_ohne_f1": [
+      {
+        "who": "fenja",
+        "mood": "verärgert",
+        "text": "Polizei, um die Uhrzeit? Ich räume meinen Wagen auf, das ist nicht verboten."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Die redet nicht, solange wir nichts in der Hand haben. Sehen wir uns erst weiter um."
+      }
+    ],
+    "r10_vorher": [
+      {
+        "who": "fenja",
+        "mood": "verärgert",
+        "text": "Polizei, um die Uhrzeit? Ich räume meinen Wagen auf, das ist nicht verboten."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Im Papierkorb lag eine Fahrkarte nach Weidenau. Mit einem roten Haar dran."
+      },
+      {
+        "who": "fenja",
+        "mood": "überrascht",
+        "text": "Ihr wühlt in Papierkörben? Na schön."
+      },
+      {
+        "who": "fenja",
+        "mood": "normal",
+        "text": "Ihr bekommt eine Antwort, wenn ich eine bekomme. Wie viele Dreiecke sind in meinem Fensterbild? Die meisten liegen daneben."
+      }
+    ],
+    "r10_nachher": [
+      {
+        "who": "fenja",
+        "mood": "überrascht",
+        "text": "Zwölf. Stimmt tatsächlich."
+      },
+      {
+        "who": "fenja",
+        "mood": "normal",
+        "text": "Seht aufs Datum: 14. Juli, Sommerfest in Weidenau. Die Karte steckte seit Monaten in meiner Jacke, heute hab ich sie weggeworfen."
+      },
+      {
+        "who": "fenja",
+        "mood": "verärgert",
+        "text": "Was ich sonst am Bahnhof wollte, ist meine Sache."
+      },
+      {
+        "do": "stamp",
+        "card": "F1"
+      }
+    ],
+    "r07_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Im nassen Sand sind Spuren, alle übereinander. Wenn wir sie auseinanderkriegen, sehen wir, welche oben liegt."
+      }
+    ],
+    "r07_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Pinguinfüße, und mittendrin Bärentatzen."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Wer später kommt, tritt in die ältere Spur. Paul war also vor Bruno hier."
+      },
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Bruno. Ich dachte, der liegt um die Zeit längst im Bett."
+      },
+      {
+        "do": "card",
+        "card": "H5"
+      }
+    ],
+    "r11_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Da, im Gully. Ein nasses Stück Pappe mit einem Bindfaden dran."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Die andere Hälfte vom Kofferanhänger. Der Wind hat sie über den Platz getragen. Leg die Teile zusammen."
+      }
+    ],
+    "r11_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Reserviert. Logivilia ab 5:50 nach Weidenau, Wagen 2, Platz 12."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Das P steht für Platz, nicht für Paul. Und der Koffer ist nicht angekommen, er will weg."
+      },
+      {
+        "do": "card",
+        "card": "W"
+      },
+      {
+        "do": "stamp",
+        "card": "F2"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Wir haben die ganze Zeit falsch herum gedacht. Komm, wir sehen uns Platz 12 an."
+      }
+    ],
+    "zug_ankunft": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Ich hab einen Schlüssel für alle Wagen. Leise, auch wenn keiner da ist."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Keine Seele. Ein Zug ohne Fahrgast, ganz wörtlich."
+      }
+    ],
+    "zug_platz13": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Auf Platz 13 liegt etwas. Eins nach dem anderen, erst der Koffer."
+      }
+    ],
+    "zug_lupe": [
+      {
+        "who": "ignaz",
+        "mood": "froh",
+        "text": "Unter Sitz 7. Das ist die vierte heute, du übertreibst."
+      }
+    ],
+    "r12_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Das Reservierungsschild. Die Uhrzeit ist verwischt, aber der Zählerstand vom Drucker ist noch zu lesen."
+      }
+    ],
+    "r12_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Halb zehn. Wer den Koffer gebracht hat, war um 21:30 hier."
+      },
+      {
+        "do": "card",
+        "card": "H3"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Das dürfte reichen. Setzen wir uns an die Fallakte."
+      }
+    ],
+    "r13_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Eine Papiertüte voller Brezelkrümel. Wer packt Brezeln für eine Reise ein, die erst morgen anfängt?"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Darunter lag noch eine Lupe."
+      },
+      {
+        "do": "lupe"
+      }
+    ],
+    "r14_vorher": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Jetzt kommt der Teil, den man in Kriminalfilmen nie sieht: Karten sortieren."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Was widerlegt ist, bleibt draußen. Nur was hält, kommt in die Tabelle."
+      }
+    ],
+    "r14_nachher": [
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Bruno. Unser Bäcker hat um halb zehn einen Koffer hergebracht und ist wieder nach Hause gegangen."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Um 5:50 fährt sein Zug. Ich würde sagen, wir warten hier und sehen, ob er ihn erwischt."
+      },
+      {
+        "do": "scene",
+        "scene": "morgen"
+      }
+    ],
+    "aufloesung": [
+      {
+        "who": "bruno",
+        "mood": "überrascht",
+        "text": "Ignaz? Was machst du an meinem Koffer?"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Aufpassen. Ein Koffer, der die ganze Nacht allein auf dem Bahnsteig steht, macht mich nervös."
+      },
+      {
+        "who": "bruno",
+        "mood": "normal",
+        "text": "Hier nimmt doch keiner was weg. Und um fünf mussten die Brezeln aus dem Ofen, da war für den Weg keine Zeit mehr."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Und wohin so früh?"
+      },
+      {
+        "who": "bruno",
+        "mood": "verärgert",
+        "text": "Zum Backpreis nach Weidenau. Ich hab es niemandem erzählt. Wenn ich mit leeren Händen zurückkomme, muss es auch keiner wissen."
+      },
+      {
+        "who": "ignaz",
+        "mood": "froh",
+        "text": "Jetzt wissen es zwei. Und beide drücken dir die Daumen."
+      },
+      {
+        "who": "fenja",
+        "mood": "froh",
+        "text": "Henni meinte, hier wartet jemand auf Bruno. Die sind für dich."
+      },
+      {
+        "who": "fenja",
+        "mood": "normal",
+        "text": "Eigentlich waren sie für meinen Cousin, der gestern Abend kommen wollte. Der Zug kam ohne ihn, und wegwerfen wollte ich sie nicht."
+      },
+      {
+        "who": "bruno",
+        "mood": "froh",
+        "text": "Danke, Fenja. Hier, für alle: die erste Brezel des Tages."
+      },
+      {
+        "do": "colour"
+      },
+      {
+        "who": "bruno",
+        "mood": "überrascht",
+        "text": "Moment. Auf Platz 13 liegt ein Brief. „Für den Lehrling von Ignaz.“"
+      },
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Ein Brief? Der Zug kam doch leer an."
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Ohne Fahrgast, aber nicht ohne Post. Mach ihn auf."
+      },
+      {
+        "do": "letter",
+        "letter": "grau-1"
+      },
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Meister Grau. Den Namen hab ich lange nicht mehr gehört."
+      },
+      {
+        "who": "ignaz",
+        "mood": "froh",
+        "text": "Gute Arbeit, Lehrling. Ich fürchte, das war nicht dein letzter Fall."
+      },
+      {
+        "do": "solved"
+      }
+    ],
+    "ignaz_hilfe_anfang": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Sieh dir den Koffer an. Und das Zugbuch liegt im Kasten an der Wand."
+      }
+    ],
+    "ignaz_hilfe_ermitteln": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Oda sitzt im Wartesaal, Henni, Paul und Fenja sind auf dem Vorplatz. Irgendwer hat etwas gesehen."
+      }
+    ],
+    "ignaz_hilfe_wende": [
+      {
+        "who": "ignaz",
+        "mood": "überrascht",
+        "text": "Im Gully auf dem Vorplatz liegt etwas. Sehen wir nach."
+      }
+    ],
+    "ignaz_hilfe_zug": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Wagen 2, Platz 12. Der Zug steht auf Gleis 1."
+      }
+    ],
+    "ignaz_hilfe_akte": [
+      {
+        "who": "ignaz",
+        "mood": "normal",
+        "text": "Wir haben alles, was wir brauchen. Fallakte auf, dann lösen wir das."
+      }
+    ]
+  },
+  "letters": {
+    "grau-1": {
+      "salutation": "Lieber Lehrling,",
+      "paragraphs": [
+        "wenn du das liest, hast du deinen ersten Fall gelöst. Ich hatte gehofft, dass es jemand tut.",
+        "Man nennt mich Meister Grau. Die Rätsel in diesem Dorf stammen von mir, vom kleinsten Nonogramm bis zum Uhrwerk im Rathausturm. Seit ich fort bin, liegt ein grauer Schleier über Logivilia, und die Farbe kehrt nur dorthin zurück, wo jemand einen Fall zu Ende denkt.",
+        "Ich werde dir aus jedem Bezirk schreiben. Heb die Briefe auf. Was du suchst, steht nicht in den Zeilen, sondern auf der Rückseite.",
+        "Ordnung kommt vor Eile."
+      ],
+      "signature": "M. G.",
+      "back": {
+        "mapPiece": 1,
+        "shows": "Ein Stück einer alten, handgezeichneten Karte: ein Stück Küstenlinie mit dem Leuchtturm und eine gestrichelte Linie, die am Rand abbricht.",
+        "note": "Jeder Brief der Staffel trägt auf der Rückseite ein Kartenstück. Im Staffelfinale legt man alle Stücke zusammen (Legen und Drehen); die gestrichelten Linien führen zu Graus Versteck."
+      }
+    }
+  }
+}

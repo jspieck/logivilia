@@ -23,10 +23,33 @@
               <button v-if="commentLevel < 4 && loggedIn" type="button" class="comment-action" @click="showReply(comment.id)">
                 <ion-icon name="chatbubble-outline" aria-hidden="true"></ion-icon><span class="reply-label">{{ $t('comments.answer') }}</span>
               </button>
+              <button
+                v-if="canReport(comment)" type="button" class="comment-action"
+                :aria-expanded="String(reportOpen === comment.id)" :aria-label="$t('comments.reportTitle')"
+                :title="$t('comments.reportTitle')" @click="toggleReport(comment.id)"
+              >
+                <ion-icon name="flag-outline" aria-hidden="true"></ion-icon>
+              </button>
             </span>
           </div>
           <div class="comment-content">{{ decodeURIComponent(comment.text) }}</div>
         </div>
+        <form v-if="reportOpen === comment.id" class="report-form" @submit.prevent="sendReport(comment.id)">
+          <fieldset>
+            <legend class="report-legend">{{ $t('comments.reportTitle') }}</legend>
+            <label v-for="r in REPORT_REASONS" :key="r" class="report-reason">
+              <input v-model="reportReason" type="radio" :value="r" :name="`report-reason-${comment.id}`" />
+              {{ $t(`comments.reportReasons.${r}`) }}
+            </label>
+          </fieldset>
+          <textarea v-model="reportText" class="comment-input report-text" maxlength="500" :placeholder="$t('comments.reportText')" :aria-label="$t('comments.reportText')"></textarea>
+          <p v-if="reportError" class="report-error" role="alert">{{ reportError }}</p>
+          <div class="report-buttons">
+            <button type="submit" class="button is-small is-danger is-outlined" :disabled="reportBusy">{{ $t('comments.reportSend') }}</button>
+            <button type="button" class="button is-small" @click="toggleReport(comment.id)">{{ $t('comments.reportCancel') }}</button>
+          </div>
+        </form>
+        <p v-if="reportedIds.includes(comment.id)" class="report-done" role="status">{{ $t('comments.reported') }}</p>
         <div v-if="commentLevel < 4 && activeReply == comment.id" :id="`reply${comment.id}`" class="replyInput">
           <textarea
             :id="`comment-input-area${comment.id}`"
@@ -50,6 +73,10 @@ import { useMainStore } from '@/store/store';
 import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import CommentUpvoteService from '@/services/CommentUpvoteService';
+import CommentService from '@/services/CommentService';
+import { apiErrorMessage } from '@/i18n';
+
+const REPORT_REASONS = ['rude', 'spam', 'spoiler', 'other'];
 import { avatarUrl } from '@/settings/avatars';
 
 export default {
@@ -80,6 +107,34 @@ export default {
     const userComments = ref({});
 
     const loggedIn = computed(() => isUserLoggedIn.value);
+
+    // Reporting a comment to the Admins (not one's own).
+    const reportOpen = ref(-1);
+    const reportReason = ref('rude');
+    const reportText = ref('');
+    const reportError = ref('');
+    const reportBusy = ref(false);
+    const reportedIds = ref([]);
+    const canReport = comment => loggedIn.value && comment.UserId !== store.user?.id && !reportedIds.value.includes(comment.id);
+    const toggleReport = id => {
+      reportOpen.value = reportOpen.value === id ? -1 : id;
+      reportReason.value = 'rude';
+      reportText.value = '';
+      reportError.value = '';
+    };
+    const sendReport = async id => {
+      reportBusy.value = true;
+      reportError.value = '';
+      try {
+        await CommentService.report(id, { reason: reportReason.value, text: reportText.value.trim() || undefined });
+        reportedIds.value = [...reportedIds.value, id];
+        reportOpen.value = -1;
+      } catch (err) {
+        reportError.value = apiErrorMessage(err);
+      } finally {
+        reportBusy.value = false;
+      }
+    };
 
     const initUserState = () => {
       for (const c of getComments()) {
@@ -141,6 +196,16 @@ export default {
     };
 
     return {
+      REPORT_REASONS,
+      reportOpen,
+      reportReason,
+      reportText,
+      reportError,
+      reportBusy,
+      reportedIds,
+      canReport,
+      toggleReport,
+      sendReport,
       activeReply,
       userComments,
       loggedIn,
@@ -263,6 +328,21 @@ export default {
 }
 
 .replyInput { margin-top: 10px; }
+
+.report-form {
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--lv-border, #e6e3f2);
+  border-radius: 12px;
+  background: var(--lv-surface-2, #f4f2fb);
+}
+.report-form fieldset { border: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.report-legend { font-weight: 600; font-size: 14px; margin-bottom: 4px; width: 100%; }
+.report-reason { font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.report-text { min-height: 56px; margin-top: 8px; }
+.report-buttons { display: flex; gap: 8px; margin-top: 8px; }
+.report-error { color: var(--lv-danger-text, #b91c1c); font-size: 14px; margin-top: 6px; }
+.report-done { margin-top: 6px; font-size: 14px; color: var(--lv-success-text, #166534); }
 .replyInactive { display: none; }
 
 /* Also the main field in CommentSystem.vue. */

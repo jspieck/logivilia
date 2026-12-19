@@ -1,7 +1,7 @@
 const { Op } = require('sequelize');
 const {
   User, Puzzle, PuzzleSolve, PuzzleRating, PuzzleProgress, PuzzleDraft, Comment, CommentUpvote, UserSession, UserAchievement,
-  UserFollow, UserReport, TutorialProgress, sequelize
+  UserFollow, UserReport, CommentReport, AdminAction, TutorialProgress, StoryProgress, sequelize
 } = require('../models');
 const { PUZZLE_TYPES } = require('../puzzles');
 const { ownUser } = require('../utils/userView');
@@ -47,7 +47,7 @@ async function exportUser (user) {
   const UserId = user.id;
   const puzzleRef = { model: Puzzle, attributes: ['id', 'type', 'name'] };
   const followRef = as => ({ model: User, as, attributes: ['id', 'username'] });
-  const [solves, ratings, comments, upvotes, puzzles, progress, drafts, sessions, tiers, level, following, followers, reports, lessons] = await Promise.all([
+  const [solves, ratings, comments, upvotes, puzzles, progress, drafts, sessions, tiers, level, following, followers, reports, lessons, storyRows] = await Promise.all([
     PuzzleSolve.findAll({ where: { UserId }, include: [puzzleRef], order: [['id', 'ASC']] }),
     PuzzleRating.findAll({ where: { UserId }, include: [puzzleRef], order: [['id', 'ASC']] }),
     Comment.findAll({ where: { UserId }, order: [['id', 'ASC']] }),
@@ -65,7 +65,8 @@ async function exportUser (user) {
     UserFollow.findAll({ where: { FollowerId: UserId }, include: [followRef('Followed')], order: [['id', 'ASC']] }),
     UserFollow.findAll({ where: { FollowedId: UserId }, include: [followRef('Follower')], order: [['id', 'ASC']] }),
     UserReport.findAll({ where: { ReporterId: UserId }, order: [['id', 'ASC']] }),
-    TutorialProgress.findAll({ where: { UserId }, order: [['doneAt', 'ASC'], ['id', 'ASC']] })
+    TutorialProgress.findAll({ where: { UserId }, order: [['doneAt', 'ASC'], ['id', 'ASC']] }),
+    StoryProgress.findAll({ where: { UserId }, order: [['id', 'ASC']] })
   ]);
   const person = u => (u ? { id: u.id, username: u.username } : null);
   const puzzleOf = row => row.Puzzle
@@ -90,9 +91,11 @@ async function exportUser (user) {
     // Reached tiers (1 = Bronze, 2 = Silber, 3 = Gold) and the XP / level
     // they give; the Vitrine is account.pinnedAchievements.
     achievements: tiers.map(row => ({ key: row.key, tier: row.tier, reachedAt: row.reachedAt })),
-    level: { level: level.level, xp: level.xp, fromAchievements: level.fromTiers, fromSolves: level.fromSolves },
+    level: { level: level.level, xp: level.xp, fromAchievements: level.fromTiers, fromSolves: level.fromSolves, fromStory: level.fromStory },
     // Finished tutorial lessons ("Lernen").
     tutorialLessons: lessons.map(row => ({ lesson: row.lessonKey, doneAt: row.doneAt })),
+    // Story cases ("Fälle"): progress per case, solved date and stars.
+    storyCases: storyRows.map(row => ({ case: row.caseKey, state: row.state, solvedAt: row.solvedAt, stars: row.stars, savedAt: row.updatedAt })),
     // Whom the user follows, who follows them, and the profiles they
     // reported (reports about the user are not included: they would name
     // the reporter's reason before an Admin looked at it).
@@ -153,11 +156,22 @@ module.exports = {
         await UserSession.destroy({ where: { UserId }, transaction });
         await UserAchievement.destroy({ where: { UserId }, transaction });
         await TutorialProgress.destroy({ where: { UserId }, transaction });
+        await StoryProgress.destroy({ where: { UserId }, transaction });
         // Follows both ways, reports by and about the user. Reports an
         // Admin handled keep no link to a deleted Admin (HandledById).
         await UserFollow.destroy({ where: { [Op.or]: [{ FollowerId: UserId }, { FollowedId: UserId }] }, transaction });
         await UserReport.destroy({ where: { [Op.or]: [{ ReporterId: UserId }, { UserId }] }, transaction });
         await UserReport.update({ HandledById: null }, { where: { HandledById: UserId }, transaction });
+        // Comment reports: those by the user go; those about the user's
+        // comments stay (with their copied text) but lose the link.
+        await CommentReport.destroy({ where: { ReporterId: UserId }, transaction });
+        if (commentIds.length) {
+          await CommentReport.update({ CommentId: null }, { where: { CommentId: commentIds }, transaction });
+        }
+        await CommentReport.update({ UserId: null }, { where: { UserId }, transaction });
+        await CommentReport.update({ HandledById: null }, { where: { HandledById: UserId }, transaction });
+        // The audit log keeps an Admin's actions, without the link.
+        await AdminAction.update({ AdminId: null }, { where: { AdminId: UserId }, transaction });
         // Puzzles nobody else could see yet go with the account. Solves of
         // them are never recorded, but an Admin's saved game, rating or a
         // comment may refer to them.

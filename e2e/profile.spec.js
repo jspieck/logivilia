@@ -73,7 +73,7 @@ test('public profile: visitor view, follow, report, guest and owner preview', as
   await expect(page.getByText('Danke! Deine Meldung ist beim Team angekommen.')).toBeVisible();
   await page.getByRole('button', { name: 'Profil melden' }).click();
   await page.getByRole('button', { name: 'An das Team senden' }).click();
-  await expect(page.getByText('Du hast dieses Profil schon gemeldet.')).toBeVisible();
+  await expect(page.getByText('Du hast das schon gemeldet. Das Team kümmert sich darum.')).toBeVisible();
   await visitorContext.close();
 
   // Guest: profile without the comparison; Folgen leads to the login.

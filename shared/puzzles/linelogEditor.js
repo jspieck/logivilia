@@ -7,6 +7,7 @@
 // each path shows its length at both ends.
 
 import { solveLinelog } from './linelogSolver.js';
+import { tileLayout, sliceGrid, combineTileAnalyses, analyzeEachTile, tileIndexAt } from './tiles.js';
 
 /** Default for the longest number the generator makes. */
 export const DEFAULT_MAX_NUMBER = 12;
@@ -16,11 +17,15 @@ const sizeOf = picture => ({ height: picture.length, width: picture.length ? pic
 /**
  * Drops paths that no longer fit the picture: off the grid, over background
  * or several colours, not a chain of neighbours, or overlapping an earlier one.
+ * Mosaic (`tileSize` given): also paths that cross a tile border.
  * @param {number[][]} picture
  * @param {number[][][]} paths
+ * @param {{ width: number, height: number } | null} [tileSize]
  */
-export function cleanPaths (picture, paths) {
+export function cleanPaths (picture, paths, tileSize = null) {
   const { width, height } = sizeOf(picture);
+  /** @param {number[]} cell */
+  const tileOf = cell => (tileSize ? tileIndexAt(cell[0], cell[1], width, tileSize) : 0);
   const used = new Set();
   return paths.filter(path => {
     if (!Array.isArray(path) || path.length < 2) return false;
@@ -30,6 +35,7 @@ export function cleanPaths (picture, paths) {
     for (let i = 0; i < path.length; i++) {
       const [x, y] = path[i];
       if (!(x >= 0 && y >= 0 && x < width && y < height) || picture[y][x] !== colour) return false;
+      if (tileOf(path[i]) !== tileOf(path[0])) return false;
       if (i && Math.abs(x - path[i - 1][0]) + Math.abs(y - path[i - 1][1]) !== 1) return false;
       const key = y * width + x;
       if (used.has(key) || keys.includes(key)) return false;
@@ -237,4 +243,109 @@ export function generate (picture, paths, { maxNumber = DEFAULT_MAX_NUMBER, maxM
     if (!joined) break;
   }
   return { paths: longPaths(current), complete };
+}
+
+// ---------------------------------------------------------------------------
+// Mosaics (tiles.js): no path crosses a tile border, and every tile is
+// checked (and generated) as a puzzle of its own
+// ---------------------------------------------------------------------------
+
+/** The paths inside a tile in its own coordinates, with their indexes in `paths`. */
+function pathsInTile (paths, tile) {
+  const inside = [];
+  const indexes = [];
+  paths.forEach((path, i) => {
+    const [x, y] = path[0];
+    if (x >= tile.x && y >= tile.y && x < tile.x + tile.width && y < tile.y + tile.height) {
+      inside.push(path.map(([px, py]) => [px - tile.x, py - tile.y]));
+      indexes.push(i);
+    }
+  });
+  return { inside, indexes };
+}
+
+const toPicture = (paths, tile) => paths.map(path => path.map(([x, y]) => [x + tile.x, y + tile.y]));
+
+/**
+ * analyze() for a mosaic with tiles of `size` (paths must already respect the
+ * tile borders, see cleanPaths): like analyze(), in picture coordinates;
+ * otherPaths then holds the draft's paths with those of ambiguous tiles
+ * replaced. Plus `tiles` (each tile's status).
+ */
+export function analyzeTiles (picture, paths, size, { maxMillis = 8000 } = {}) {
+  const { width, height } = sizeOf(picture);
+  const tiles = tileLayout(width, height, size);
+  const parts = tiles.map(tile => pathsInTile(paths, tile));
+  const results = analyzeEachTile(tiles, (tile, millis) =>
+    analyze(sliceGrid(picture, tile), parts[tile.index].inside, { maxMillis: millis }), { total: maxMillis });
+  const combined = combineTileAnalyses(tiles, results, picture);
+  if (combined.status === 'unique') {
+    combined.maxNumber = Math.max(1, ...paths.map(p => p.length));
+    combined.difficulty = suggestDifficulty({
+      width: size.width, height: size.height, maxNumber: combined.maxNumber, guesses: Math.max(0, ...results.map(r => r?.guesses || 0))
+    });
+  }
+  if (combined.status === 'ambiguous') {
+    const ambiguous = new Set(combined.ambiguousTiles);
+    const otherPaths = [];
+    const conflicts = [];
+    tiles.forEach(tile => {
+      const { indexes } = parts[tile.index];
+      if (!ambiguous.has(tile.index)) {
+        indexes.forEach(i => otherPaths.push(paths[i]));
+        return;
+      }
+      const result = results[tile.index];
+      otherPaths.push(...toPicture(result.otherPaths, tile));
+      result.conflicts.forEach(k => conflicts.push(indexes[k]));
+    });
+    combined.otherPaths = otherPaths;
+    combined.conflicts = conflicts;
+  }
+  return combined;
+}
+
+/**
+ * generate() for a mosaic: each tile on its own, within a shared time
+ * budget. complete: false if time ran out somewhere.
+ */
+export function generateTiles (picture, paths, size, { maxNumber = DEFAULT_MAX_NUMBER, maxMillis = 30000, seed = 1 } = {}) {
+  const { width, height } = sizeOf(picture);
+  const tiles = tileLayout(width, height, size);
+  const started = Date.now();
+  const result = [];
+  let complete = true;
+  tiles.forEach((tile, i) => {
+    const sub = sliceGrid(picture, tile);
+    const { inside } = pathsInTile(cleanPaths(picture, paths, size), tile);
+    const left = maxMillis - (Date.now() - started);
+    // An even share of what is left, so late tiles get their turn too.
+    const millis = Math.max(150, Math.min(6000, left / (tiles.length - i)));
+    if (!sub.some(row => row.some(Boolean))) return;
+    const generated = left > 0 ? generate(sub, inside, { maxNumber, maxMillis: millis, seed: seed + i }) : { paths: inside, complete: false };
+    if (!generated.complete) complete = false;
+    result.push(...toPicture(generated.paths, tile));
+  });
+  return { paths: result, complete };
+}
+
+/**
+ * layoutFor() for a mosaic: the paths of every tile, in picture
+ * coordinates, or null if a tile's paths were not found in time.
+ */
+export function layoutForTiles (picture, information, size, { maxMillis = 8000 } = {}) {
+  const { width, height } = sizeOf(picture);
+  const tiles = tileLayout(width, height, size);
+  const started = Date.now();
+  const result = [];
+  for (const tile of tiles) {
+    const left = maxMillis - (Date.now() - started);
+    if (left <= 0) return null;
+    const sub = sliceGrid(picture, tile);
+    if (!sub.some(row => row.some(Boolean))) continue;
+    const paths = layoutFor(sub, sliceGrid(information, tile), { maxMillis: Math.min(3000, left) });
+    if (!paths) return null;
+    result.push(...toPicture(paths, tile));
+  }
+  return result;
 }

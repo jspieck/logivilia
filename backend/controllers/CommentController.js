@@ -1,7 +1,11 @@
-const {Comment, CommentUpvote, User, Puzzle} = require('../models');
+const {Comment, CommentReport, CommentUpvote, User, Puzzle} = require('../models');
 const { sendError } = require('../utils/apiError');
 const { STATUS } = require('../utils/puzzleStatus');
 const { notifyOfComment } = require('../utils/commentMails');
+const { isMuted } = require('../utils/moderation');
+const { checkComment } = require('../utils/wordFilter');
+
+const REPORT_TEXT_MAX = 500;
 
 module.exports = {
   async index (req, res) {
@@ -14,8 +18,10 @@ module.exports = {
           model: CommentUpvote,
           attributes: ['id', 'UserId']
         }],
+        // Held comments wait for an Admin (utils/wordFilter.js).
         where: {
-          PuzzleId: parseInt(req.params.puzzleId, 10) || 0
+          PuzzleId: parseInt(req.params.puzzleId, 10) || 0,
+          held: false
         },
         order: [['id', 'ASC']],
         attributes: [
@@ -38,6 +44,13 @@ module.exports = {
   async post (req, res) {
     try {
       const UserId = req.user.id;
+      // Muted by an Admin (utils/moderation.js): the user sees until when and why.
+      if (isMuted(req.user)) {
+        return sendError(res, 403, 'COMMENT_MUTED', {
+          until: new Date(req.user.mutedUntil).toISOString(),
+          reason: req.user.muteReason || null
+        });
+      }
       // Only published puzzles take comments (see utils/puzzleStatus.js).
       const puzzle = await Puzzle.findByPk(parseInt(req.params.puzzleId, 10), { attributes: ['id', 'status', 'name', 'UserId', 'commentMailAt'] });
       if (!puzzle || puzzle.status !== STATUS.PUBLISHED) {
@@ -57,10 +70,15 @@ module.exports = {
         UserId,
         date
       };
-      const comment = await Comment.create(commentObj);
+      // A comment with a filter word is saved but held for an Admin; its
+      // e-mails go out once it is released.
+      const filtered = await checkComment(text);
+      const comment = await Comment.create({ ...commentObj, held: filtered.length > 0 });
       res.send(comment);
       // After answering: e-mails never delay or fail the request.
-      notifyOfComment(comment, puzzle, req.user);
+      if (!comment.held) {
+        notifyOfComment(comment, puzzle, req.user);
+      }
     } catch (err) {
       console.log(err);
       sendError(res, 500, 'COMMENT_CREATE_FAILED');
@@ -86,4 +104,44 @@ module.exports = {
       sendError(res, 500, 'COMMENT_DELETE_FAILED');
     }
   },
+
+  // POST /comments/:commentId/report - { reason: 'rude'|'spam'|'spoiler'|'other',
+  // text? }. One open report per reporter and comment (409 REPORT_EXISTS).
+  async report (req, res) {
+    try {
+      const id = Number(req.params.commentId);
+      const comment = Number.isInteger(id) && id > 0 && await Comment.findByPk(id, {
+        attributes: ['id', 'text', 'UserId', 'PuzzleId', 'held']
+      });
+      if (!comment || comment.held) {
+        return sendError(res, 404, 'COMMENT_NOT_FOUND');
+      }
+      if (comment.UserId === req.user.id) {
+        return sendError(res, 400, 'REPORT_SELF');
+      }
+      const { reason } = req.body || {};
+      const rawText = req.body && req.body.text;
+      if (!CommentReport.REASONS.includes(reason) || (rawText != null && typeof rawText !== 'string') ||
+        (typeof rawText === 'string' && rawText.trim().length > REPORT_TEXT_MAX)) {
+        return sendError(res, 400, 'REPORT_INVALID');
+      }
+      const open = await CommentReport.count({ where: { CommentId: comment.id, ReporterId: req.user.id, status: 'open' } });
+      if (open) {
+        return sendError(res, 409, 'REPORT_EXISTS');
+      }
+      const row = await CommentReport.create({
+        CommentId: comment.id,
+        PuzzleId: comment.PuzzleId,
+        UserId: comment.UserId,
+        ReporterId: req.user.id,
+        commentText: comment.text,
+        reason,
+        text: typeof rawText === 'string' && rawText.trim() ? rawText.trim() : null
+      });
+      res.status(201).send({ id: row.id, reported: true });
+    } catch (err) {
+      console.error(err);
+      sendError(res, 500, 'REPORT_FAILED');
+    }
+  }
 }

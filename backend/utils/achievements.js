@@ -20,7 +20,7 @@
 // own solves of own puzzles, ratings of own puzzles and own upvotes do not.
 
 const { Op } = require('sequelize');
-const { User, Puzzle, PuzzleSolve, PuzzleRating, Comment, CommentUpvote, UserAchievement, TutorialProgress, sequelize } = require('../models');
+const { User, Puzzle, PuzzleSolve, PuzzleRating, Comment, CommentUpvote, UserAchievement, TutorialProgress, StoryProgress, sequelize } = require('../models');
 const { STATUS } = require('./puzzleStatus');
 const { berlinDay, dayNumber } = require('./userStats');
 
@@ -347,22 +347,40 @@ function highestTiers (rows) {
   return tiers;
 }
 
-/** Level and XP from tier rows and the number of solves. */
-function levelFrom (rows, solved) {
+/**
+ * Level and XP from tier rows, the number of solves and the story XP
+ * (cases: riddles, solved cases, stars; utils/story.js xpOf).
+ */
+function levelFrom (rows, solved, fromStory = 0) {
   const { tierXp, levelOf, SOLVE_XP } = loaded();
   const fromTiers = tierXp(highestTiers(rows));
   const fromSolves = solved * SOLVE_XP;
-  return { ...levelOf(fromTiers + fromSolves), fromTiers, fromSolves };
+  return { ...levelOf(fromTiers + fromSolves + fromStory), fromTiers, fromSolves, fromStory };
+}
+
+/** XP from the story mode ("Fälle") of a user. */
+async function storyXp (userId) {
+  const story = require('./story');
+  const rows = await StoryProgress.findAll({ attributes: ['caseKey', 'state', 'solvedAt', 'stars'], where: { UserId: userId }, raw: true });
+  let xp = 0;
+  for (const row of rows) {
+    const found = story.loadCase(row.caseKey);
+    if (!found) continue;
+    const parse = value => (typeof value === 'string' ? JSON.parse(value) : value);
+    xp += story.xpOf(found, { state: story.cleanState(found, parse(row.state)), solvedAt: row.solvedAt, stars: parse(row.stars) });
+  }
+  return xp;
 }
 
 /** Level of a user (for the public profile header). */
 async function levelOfUser (userId) {
   await ready;
-  const [rows, solved] = await Promise.all([
+  const [rows, solved, fromStory] = await Promise.all([
     UserAchievement.findAll({ attributes: ['key', 'tier'], where: { UserId: userId }, raw: true }),
-    PuzzleSolve.count({ where: { UserId: userId } })
+    PuzzleSolve.count({ where: { UserId: userId } }),
+    storyXp(userId)
   ]);
-  return levelFrom(rows, solved);
+  return levelFrom(rows, solved, fromStory);
 }
 
 let rarityCache = null;
@@ -407,10 +425,11 @@ const clearRarityCache = () => { rarityCache = null; };
 async function summary (userId) {
   await ready;
   const { ACHIEVEMENTS } = loaded();
-  const [metrics, rows, share] = await Promise.all([
+  const [metrics, rows, share, fromStory] = await Promise.all([
     measure(userId),
     UserAchievement.findAll({ attributes: ['key', 'tier', 'reachedAt'], where: { UserId: userId }, raw: true }),
-    rarity()
+    rarity(),
+    storyXp(userId)
   ]);
   const tiers = highestTiers(rows);
   const badges = ACHIEVEMENTS.map(a => {
@@ -421,7 +440,7 @@ async function summary (userId) {
     return { key: a.key, tier: tiers[a.key] || 0, value: metrics[a.metric]?.value ?? null, reachedAt };
   });
   return {
-    level: levelFrom(rows, metrics.solved.value),
+    level: levelFrom(rows, metrics.solved.value, fromStory),
     badges,
     rarity: share,
     earned: rows.length,
@@ -470,6 +489,7 @@ module.exports = {
   clearRarityCache,
   unlocked,
   levelOfUser,
+  storyXp,
   recentTiers,
   // Exported for tests.
   playMetrics,

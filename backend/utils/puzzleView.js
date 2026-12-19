@@ -47,18 +47,26 @@ const toCount = value => {
   return Number.isInteger(n) && n > 0 ? n : null;
 };
 
+/** True for a mosaic: a grid puzzle cut into tiles (data.tiles, shared/puzzles/tiles.js). */
+function isTiled (puzzle) {
+  const row = plain(puzzle);
+  if (row.type !== 'nonogram' && row.type !== 'linelog') return false;
+  const tiles = puzzleData(row).tiles;
+  return Boolean(tiles && typeof tiles === 'object' && toCount(tiles.width) && toCount(tiles.height));
+}
+
 /**
- * The list columns (width, height, numColor) a puzzle row should have:
- * copies of its data fields, so the overview can filter and sort on them in
- * SQL. Null for types without a grid (logic puzzles).
+ * The list columns (width, height, numColor, tiled) a puzzle row should
+ * have: copies of its data fields, so the overview can filter and sort on
+ * them in SQL. Null for types without a grid (logic puzzles).
  */
 function listColumns (puzzle) {
   const row = plain(puzzle);
   if (row.type === 'logical') {
-    return { width: null, height: null, numColor: null };
+    return { width: null, height: null, numColor: null, tiled: false };
   }
   const data = puzzleData(row);
-  return { width: toCount(data.width), height: toCount(data.height), numColor: toCount(data.numColor) };
+  return { width: toCount(data.width), height: toCount(data.height), numColor: toCount(data.numColor), tiled: isTiled(row) };
 }
 
 /**
@@ -120,6 +128,7 @@ function listPuzzle (puzzle, extra = {}) {
     colors: listColors(row),
     date: row.date,
     author: row.author,
+    tiled: Boolean(row.tiled),
     ...extra
   };
 }
@@ -138,6 +147,7 @@ module.exports = {
   publicPuzzle,
   listPuzzle,
   listColumns,
+  isTiled,
   nameTranslations,
   namesOf,
   puzzleData,

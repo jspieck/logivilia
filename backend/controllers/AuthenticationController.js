@@ -8,6 +8,7 @@ const { mailLocale, mailText } = require('../utils/mails');
 const { sendMail, testOutbox } = require('../utils/mailer');
 const { startSession, revokeAll } = require('../utils/sessions');
 const { localeOf } = require('../utils/userSettings');
+const { isLocked } = require('../utils/moderation');
 
 const ONE_HOUR_S = 60 * 60;
 
@@ -184,6 +185,10 @@ module.exports = {
       const isPasswordValid = await user.comparePassword(password);
       if (!isPasswordValid) {
         return sendError(res, 403, 'AUTH_INVALID_CREDENTIALS');
+      }
+      // Only after the password: the reason is for the account's owner.
+      if (isLocked(user)) {
+        return sendError(res, 403, 'ACCOUNT_LOCKED', { reason: user.lockReason || null });
       }
       res.send({
         user: ownUser(user),

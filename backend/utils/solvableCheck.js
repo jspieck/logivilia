@@ -120,6 +120,16 @@ function assist (type, data, kind, state) {
   return enqueue({ task: 'assist', type, data, kind, state }, { kind: 'unavailable' });
 }
 
+/**
+ * The review assistant's solver report (shared/puzzles/reviewReport.js
+ * solverReport), or { status: 'too-complex' } on timeout.
+ * @param {string} type
+ * @param {object} data
+ */
+function solverReport (type, data) {
+  return enqueue({ task: 'report', type, data }, { unique: null, status: 'too-complex', difficulty: null, millis: TIMEOUT_MS });
+}
+
 function enqueue (message, timeoutResult) {
   ensurePool();
   if (queue.length >= MAX_QUEUE) {
@@ -131,4 +141,4 @@ function enqueue (message, timeoutResult) {
   });
 }
 
-module.exports = { checkSolvable, assist, QueueFullError, TIMEOUT_MS, MAX_QUEUE };
+module.exports = { checkSolvable, assist, solverReport, QueueFullError, TIMEOUT_MS, MAX_QUEUE };

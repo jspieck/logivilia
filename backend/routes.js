@@ -3,6 +3,8 @@ const AuthenticationController = require('./controllers/AuthenticationController
 const AuthenticationControllerPolicy = require('./policies/AuthenticationControllerPolicy');
 const PuzzleController = require('./controllers/PuzzleController');
 const TutorialController = require('./controllers/TutorialController');
+const StoryController = require('./controllers/StoryController');
+const BookletController = require('./controllers/BookletController');
 const UserController = require('./controllers/UserController');
 const CommentController = require('./controllers/CommentController');
 const CommentUpvoteController = require('./controllers/CommentUpvoteController');
@@ -17,6 +19,7 @@ const UserAreaController = require('./controllers/UserAreaController');
 const CreatorController = require('./controllers/CreatorController');
 const AccountController = require('./controllers/AccountController');
 const ProfileController = require('./controllers/ProfileController');
+const ModerationController = require('./controllers/ModerationController');
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const loginLimiter = rateLimit({ windowMs: FIFTEEN_MINUTES, max: 10 });
@@ -38,6 +41,8 @@ const checkLimiter = rateLimit({ windowMs: 60 * 1000, max: 30 });
 // and reveal parts of the solution, so they get their own small budget.
 const assistLimiter = rateLimit({ windowMs: 60 * 1000, max: 20 });
 // The boards save at most every few seconds; this only stops runaway clients.
+// Story riddles: picture clicks (spot) each ask the server.
+const storyLimiter = rateLimit({ windowMs: 60 * 1000, max: 120 });
 const progressLimiter = rateLimit({ windowMs: 60 * 1000, max: 120 });
 // Editors autosave drafts a few seconds after each change.
 const draftLimiter = rateLimit({ windowMs: 60 * 1000, max: 60 });
@@ -94,6 +99,51 @@ module.exports = () => {
   router.post('/admin/puzzles/:puzzleId/review',
     isAuthenticated,
     AdminController.review);
+  // Moderation toolkit (controllers/ModerationController.js): comment
+  // reports, held comments, user sanctions, word filter, audit log and the
+  // review assistant.
+  router.get('/admin/review/:puzzleId/assistant',
+    isAuthenticated,
+    ModerationController.assistant);
+  router.get('/admin/comment-reports',
+    isAuthenticated,
+    ModerationController.commentReports);
+  router.post('/admin/comment-reports/:reportId/handled',
+    isAuthenticated,
+    ModerationController.handleCommentReport);
+  router.get('/admin/comments/held',
+    isAuthenticated,
+    ModerationController.heldComments);
+  router.post('/admin/comments/:commentId/release',
+    isAuthenticated,
+    ModerationController.releaseComment);
+  router.delete('/admin/comments/:commentId',
+    isAuthenticated,
+    ModerationController.deleteComment);
+  router.get('/admin/users',
+    isAuthenticated,
+    ModerationController.users);
+  router.get('/admin/users/:userId',
+    isAuthenticated,
+    ModerationController.user);
+  router.post('/admin/users/:userId/sanctions',
+    isAuthenticated,
+    ModerationController.sanction);
+  router.delete('/admin/users/:userId/sanctions/:kind',
+    isAuthenticated,
+    ModerationController.lift);
+  router.get('/admin/filter-words',
+    isAuthenticated,
+    ModerationController.filterWords);
+  router.post('/admin/filter-words',
+    isAuthenticated,
+    ModerationController.addFilterWord);
+  router.delete('/admin/filter-words/:wordId',
+    isAuthenticated,
+    ModerationController.removeFilterWord);
+  router.get('/admin/audit',
+    isAuthenticated,
+    ModerationController.audit);
 
   // The logged-in creator's puzzles in every status with their numbers, the
   // newest comments on them, one puzzle's statistics, and editor drafts.
@@ -161,6 +211,18 @@ module.exports = () => {
     progressLimiter,
     isAuthenticated,
     TutorialController.importDone);
+  // Story progress on the account ("Fälle"); guests upload theirs once.
+  router.get('/users/me/story',
+    isAuthenticated,
+    StoryController.mine);
+  router.post('/users/me/story',
+    progressLimiter,
+    isAuthenticated,
+    StoryController.importProgress);
+  router.put('/users/me/story/:caseId',
+    progressLimiter,
+    isAuthenticated,
+    StoryController.save);
   router.get('/users/me/following',
     isAuthenticated,
     ProfileController.following);
@@ -226,6 +288,10 @@ module.exports = () => {
   router.delete('/comments/:commentId',
     isAuthenticated,
     CommentController.delete);
+  router.post('/comments/:commentId/report',
+    reportLimiter,
+    isAuthenticated,
+    CommentController.report);
 
   // Comment Upvote Routes
   router.get('/commentupvote',
@@ -253,6 +319,19 @@ module.exports = () => {
   router.post('/tutorials/:key/solve',
     checkLimiter,
     TutorialController.solve);
+  // Story mode ("Fälle"): cases, one case without answers, answer checks.
+  router.get('/story/cases',
+    StoryController.index);
+  router.get('/story/cases/:caseId',
+    StoryController.show);
+  router.post('/story/cases/:caseId/riddles/:riddleId/solve',
+    storyLimiter,
+    StoryController.solve);
+  // Rätselhefte: printable sets of published puzzles with solutions.
+  router.get('/booklets',
+    BookletController.index);
+  router.get('/booklets/:slug',
+    BookletController.show);
   router.get('/puzzles/legacy/:type/:legacyId',
     PuzzleController.legacy);
   router.get('/puzzles/:puzzleId',

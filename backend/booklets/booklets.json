@@ -1,0 +1,82 @@
+[
+  {
+    "slug": "erste-schritte",
+    "accent": "#7957d5",
+    "title": { "de": "Erste Schritte", "en": "First steps" },
+    "description": {
+      "de": "Kleine Gitter und kurze Fälle: ein ruhiger Einstieg in alle drei Rätselarten.",
+      "en": "Small grids and short cases: a gentle start with all three puzzle types."
+    },
+    "sections": [
+      { "type": "nonogram", "count": 4, "difficulty": [1, 1], "maxSize": [10, 10], "colors": [1, 1] },
+      { "type": "linelog", "count": 3, "difficulty": [1, 1], "maxSize": [10, 10], "colors": [1, 1] },
+      { "type": "logical", "count": 3, "difficulty": [1, 1], "maxCategories": 4, "maxValues": 5 }
+    ]
+  },
+  {
+    "slug": "schwarz-auf-weiss",
+    "accent": "#262664",
+    "title": { "de": "Schwarz auf Weiß", "en": "Black on white" },
+    "description": {
+      "de": "Nur einfarbige Gitter – gemacht für jeden Drucker und einen spitzen Bleistift.",
+      "en": "Single-colour grids only – made for any printer and a sharp pencil."
+    },
+    "sections": [
+      { "type": "nonogram", "count": 6, "difficulty": [1, 2], "minSize": 10, "maxSize": [20, 20], "colors": [1, 1] },
+      { "type": "linelog", "count": 4, "difficulty": [1, 2], "maxSize": [15, 15], "colors": [1, 1] }
+    ]
+  },
+  {
+    "slug": "knobelkrimis",
+    "accent": "#262664",
+    "title": { "de": "Knobelkrimis", "en": "Logic mysteries" },
+    "description": {
+      "de": "Acht Logikrätsel mit Hilfsgitter zum Ankreuzen. Wer hat was, wann und wo?",
+      "en": "Eight logic puzzles with a grid to mark. Who had what, when and where?"
+    },
+    "sections": [
+      { "type": "logical", "count": 8, "difficulty": [2, 3], "maxCategories": 5, "maxValues": 5 }
+    ]
+  },
+  {
+    "slug": "farbenfroh",
+    "accent": "#f2b544",
+    "title": { "de": "Farbenfroh", "en": "Full colour" },
+    "description": {
+      "de": "Bilder und Pfade in zwei bis vier Farben. Am besten in Farbe drucken und Buntstifte bereitlegen.",
+      "en": "Pictures and paths in two to four colours. Best printed in colour, with coloured pencils at hand."
+    },
+    "sections": [
+      { "type": "nonogram", "count": 5, "difficulty": [1, 2], "maxSize": [15, 15], "colors": [2, 4] },
+      { "type": "linelog", "count": 4, "difficulty": [1, 2], "maxSize": [15, 15], "colors": [2, 4] }
+    ]
+  },
+  {
+    "slug": "gemischte-tuete",
+    "accent": "#7957d5",
+    "title": { "de": "Gemischte Tüte", "en": "Mixed bag" },
+    "description": {
+      "de": "Von allem etwas, eine Stufe schwerer: für einen langen Nachmittag.",
+      "en": "A bit of everything, one step harder: for a long afternoon."
+    },
+    "sections": [
+      { "type": "nonogram", "count": 4, "difficulty": [2, 3], "maxSize": [20, 20], "colors": [1, 3] },
+      { "type": "linelog", "count": 3, "difficulty": [2, 3], "maxSize": [15, 15], "colors": [1, 3] },
+      { "type": "logical", "count": 3, "difficulty": [2, 3], "maxCategories": 5, "maxValues": 5 }
+    ]
+  },
+  {
+    "slug": "grossformat",
+    "accent": "#262664",
+    "title": { "de": "Großformat", "en": "Large format" },
+    "description": {
+      "de": "Die großen Gitter, eins pro Seite. Für alle, die sich gern länger festbeißen.",
+      "en": "The big grids, one per page. For anyone who likes to sink their teeth in."
+    },
+    "sections": [
+      { "type": "nonogram", "count": 5, "difficulty": [2, 4], "minSize": 20, "maxSize": [30, 30], "colors": [1, 2] },
+      { "type": "linelog", "count": 3, "difficulty": [2, 4], "minSize": 15, "maxSize": [25, 25], "colors": [1, 3] },
+      { "type": "logical", "count": 2, "difficulty": [3, 5], "maxCategories": 6, "maxValues": 6 }
+    ]
+  }
+]

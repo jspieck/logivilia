@@ -105,11 +105,10 @@ module.exports = function createApp () {
   app.use('/api', require('./routes')());
 
   if (env === 'production') {
-    // Serve the built Vue app; unknown paths get index.html (client routing).
-    app.use(express.static(FRONTEND_DIST));
-    app.get('*', (req, res) => {
-      res.sendFile(path.join(FRONTEND_DIST, 'index.html'));
-    });
+    // Serve the built Vue app's files; every page is the app shell, with
+    // real content for search engines on the public pages (backend/seo).
+    app.use(express.static(FRONTEND_DIST, { index: false }));
+    app.use(require('./seo')());
   } else if (env !== 'test') {
     // Development: forward everything that is not /api to the Vite dev server.
     const { createProxyMiddleware } = require('http-proxy-middleware');

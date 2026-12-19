@@ -47,6 +47,16 @@ export const puzzleTypes = Object.fromEntries(
   }])
 )
 
+// Mosaics (data.tiles, shared/puzzles/tiles.js): a nonogram or linelog cut
+// into tiles, solved one by one with the type's board.
+const MosaicBoard = defineAsyncComponent(() => import('./mosaic/MosaicBoard.vue'))
+export const isMosaic = (puzzle) => Boolean(puzzle && puzzle.tiles && (puzzle.type === 'nonogram' || puzzle.type === 'linelog'))
+
+/** The board component that plays `puzzle`. */
+export function boardFor (puzzle) {
+  return isMosaic(puzzle) ? MosaicBoard : getPuzzleType(puzzle.type).component
+}
+
 export function getPuzzleType (type) {
   const entry = puzzleTypes[type]
   if (!entry) {

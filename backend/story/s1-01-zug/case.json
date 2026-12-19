@@ -1,0 +1,541 @@
+{
+  "id": "s1-01-zug",
+  "season": 1,
+  "number": 1,
+  "title": "Der Zug ohne Fahrgast",
+  "district": "bahnhof",
+  "teaser": "Ein Koffer steht allein auf Gleis 1. Der letzte Zug kam ohne einen einzigen Fahrgast. Wem gehört der Koffer?",
+  "difficulty": [
+    1,
+    2
+  ],
+  "minutes": [
+    45,
+    60
+  ],
+  "releaseDate": null,
+  "characters": {
+    "ignaz": {
+      "name": "Ignaz",
+      "avatar": "hedgehog",
+      "role": "Dorfpolizist"
+    },
+    "oda": {
+      "name": "Oda",
+      "avatar": "owl",
+      "role": "Archivarin"
+    },
+    "bruno": {
+      "name": "Bruno",
+      "avatar": "bear",
+      "role": "Bäcker"
+    },
+    "henni": {
+      "name": "Henni",
+      "avatar": "chicken",
+      "role": "Uhrmacherin"
+    },
+    "paul": {
+      "name": "Paul",
+      "avatar": "penguin",
+      "role": "Leuchtturmwärter"
+    },
+    "fenja": {
+      "name": "Fenja",
+      "avatar": "fox",
+      "role": "Schaustellerin"
+    },
+    "kiki": {
+      "name": "Kiki",
+      "avatar": "cat",
+      "role": "Katze, versteckt sich"
+    }
+  },
+  "start": "gleis",
+  "lupenStart": 1,
+  "scenes": [
+    {
+      "id": "gleis",
+      "title": "Gleis 1",
+      "time": "22:45",
+      "image": "scenes/gleis.svg",
+      "arrive": "auftakt",
+      "placeholder": "Nacht, feuchter Bahnsteig unter zwei Laternen. Rechts der leere Zug, links eine nasse Bank, in der Mitte der Koffer im Lichtkegel. Oben die Anzeigetafel, an der Wand der Kasten „Zugbuch“. Links die Tür zum Wartesaal, rechts vorn die Treppe zum Vorplatz.",
+      "hotspots": [
+        {
+          "id": "koffer",
+          "kind": "puzzle",
+          "label": "Koffer ansehen",
+          "rect": [
+            41,
+            56,
+            12,
+            16
+          ],
+          "puzzle": "r03"
+        },
+        {
+          "id": "zugbuch",
+          "kind": "puzzle",
+          "label": "Kasten „Zugbuch“ öffnen",
+          "rect": [
+            12,
+            30,
+            7,
+            12
+          ],
+          "puzzle": "r02"
+        },
+        {
+          "id": "tafel",
+          "kind": "puzzle",
+          "label": "Anzeigetafel",
+          "rect": [
+            30,
+            5,
+            26,
+            12
+          ],
+          "puzzle": "r01"
+        },
+        {
+          "id": "zug",
+          "kind": "exit",
+          "label": "In den Zug",
+          "rect": [
+            62,
+            22,
+            37,
+            48
+          ],
+          "to": "zug",
+          "requires": {
+            "solved": [
+              "r11"
+            ]
+          },
+          "blockedDialog": "gleis_zug_zu"
+        },
+        {
+          "id": "ignaz",
+          "kind": "talk",
+          "label": "Mit Ignaz sprechen",
+          "rect": [
+            27,
+            38,
+            10,
+            38
+          ],
+          "dialog": "help"
+        },
+        {
+          "id": "lupe",
+          "kind": "lupe",
+          "label": "Unter der Bank",
+          "rect": [
+            16,
+            69,
+            4,
+            5
+          ],
+          "hidden": true,
+          "dialog": "gleis_lupe"
+        },
+        {
+          "id": "tuer",
+          "kind": "exit",
+          "label": "Zum Wartesaal",
+          "rect": [
+            0,
+            24,
+            9,
+            34
+          ],
+          "to": "wartesaal",
+          "requires": {
+            "solved": [
+              "r02",
+              "r03"
+            ]
+          },
+          "blockedDialog": "gleis_wege_zu"
+        },
+        {
+          "id": "treppe",
+          "kind": "exit",
+          "label": "Zum Vorplatz",
+          "rect": [
+            55,
+            78,
+            14,
+            20
+          ],
+          "to": "vorplatz",
+          "requires": {
+            "solved": [
+              "r02",
+              "r03"
+            ]
+          },
+          "blockedDialog": "gleis_wege_zu"
+        }
+      ],
+      "events": [
+        {
+          "when": {
+            "solved": [
+              "r02",
+              "r03"
+            ]
+          },
+          "dialog": "gleis_wege_offen",
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "wartesaal",
+      "title": "Wartesaal",
+      "time": "22:55",
+      "image": "scenes/wartesaal.svg",
+      "arrive": "wartesaal_ankunft",
+      "placeholder": "Kleiner holziger Wartesaal mit Bänken, Ofen und großer Wanduhr. Das Wetterbuch auf einem Pult, daneben der Fahrplan-Aushang. Ein Papierkorb aus Draht, ein vollgestopftes Fundbüro-Regal, ein Fahrkartenautomat mit Schild. Oda sitzt auf der Hutablage.",
+      "hotspots": [
+        {
+          "id": "wetterbuch",
+          "kind": "puzzle",
+          "label": "Wetterbuch",
+          "rect": [
+            14,
+            40,
+            12,
+            20
+          ],
+          "puzzle": "r04"
+        },
+        {
+          "id": "papierkorb",
+          "kind": "puzzle",
+          "label": "Papierkorb",
+          "rect": [
+            30,
+            64,
+            7,
+            14
+          ],
+          "puzzle": "r05"
+        },
+        {
+          "id": "fundbuero",
+          "kind": "puzzle",
+          "label": "Fundbüro-Regal",
+          "rect": [
+            68,
+            22,
+            20,
+            52
+          ],
+          "puzzle": "r06"
+        },
+        {
+          "id": "oda",
+          "kind": "talk",
+          "label": "Mit Oda sprechen",
+          "rect": [
+            44,
+            6,
+            10,
+            18
+          ],
+          "dialog": "help"
+        },
+        {
+          "id": "automat",
+          "kind": "inspect",
+          "label": "Fahrkartenautomat",
+          "rect": [
+            52,
+            36,
+            9,
+            34
+          ],
+          "dialog": "wartesaal_automat"
+        },
+        {
+          "id": "lupe",
+          "kind": "lupe",
+          "label": "Hinter dem Fahrplan",
+          "rect": [
+            28,
+            30,
+            4,
+            5
+          ],
+          "hidden": true,
+          "dialog": "wartesaal_lupe"
+        },
+        {
+          "id": "tuer",
+          "kind": "exit",
+          "label": "Zu Gleis 1",
+          "rect": [
+            92,
+            20,
+            8,
+            50
+          ],
+          "to": "gleis"
+        }
+      ]
+    },
+    {
+      "id": "vorplatz",
+      "title": "Vorplatz",
+      "time": "23:00",
+      "image": "scenes/vorplatz.svg",
+      "arrive": "vorplatz_ankunft",
+      "placeholder": "Kleiner Platz vor dem Bahnhof, nasser Sand mit Spuren, eine Straßenlaterne. Links Hennis Uhrmacherei mit hellem Schaufenster, rechts Fenjas bunter Wagen mit Dreieck-Fensterbild, hinten die dunkle Bäckerei. Paul mit Laterne am Weg zum Leuchtturm. Gully am Bordstein, ein Blumenkübel.",
+      "hotspots": [
+        {
+          "id": "henni",
+          "kind": "puzzle",
+          "label": "Henni am Schaufenster",
+          "rect": [
+            4,
+            30,
+            20,
+            34
+          ],
+          "puzzle": "r09"
+        },
+        {
+          "id": "paul",
+          "kind": "puzzle",
+          "label": "Mit Paul sprechen",
+          "rect": [
+            46,
+            40,
+            8,
+            26
+          ],
+          "puzzle": "r08"
+        },
+        {
+          "id": "fenja",
+          "kind": "puzzle",
+          "label": "Fenja am Wagen",
+          "rect": [
+            74,
+            30,
+            22,
+            38
+          ],
+          "puzzle": "r10"
+        },
+        {
+          "id": "spuren",
+          "kind": "puzzle",
+          "label": "Spuren im Sand",
+          "rect": [
+            26,
+            74,
+            30,
+            14
+          ],
+          "puzzle": "r07"
+        },
+        {
+          "id": "baeckerei",
+          "kind": "inspect",
+          "label": "Bäckerei",
+          "rect": [
+            56,
+            12,
+            16,
+            22
+          ],
+          "dialog": "vorplatz_baeckerei"
+        },
+        {
+          "id": "kiki",
+          "kind": "kiki",
+          "label": "Bäckerfenster",
+          "rect": [
+            60,
+            24,
+            3,
+            4
+          ],
+          "hidden": true,
+          "dialog": "vorplatz_kiki"
+        },
+        {
+          "id": "lupe",
+          "kind": "lupe",
+          "label": "Blumenkübel",
+          "rect": [
+            38,
+            62,
+            4,
+            5
+          ],
+          "hidden": true,
+          "dialog": "vorplatz_lupe"
+        },
+        {
+          "id": "gully",
+          "kind": "puzzle",
+          "label": "Gully",
+          "rect": [
+            62,
+            84,
+            6,
+            6
+          ],
+          "puzzle": "r11",
+          "requires": {
+            "solved": [
+              "r04",
+              "r05",
+              "r07",
+              "r08",
+              "r09",
+              "r10"
+            ]
+          },
+          "invisibleUntilUnlocked": true
+        },
+        {
+          "id": "treppe",
+          "kind": "exit",
+          "label": "Zu Gleis 1",
+          "rect": [
+            0,
+            70,
+            8,
+            26
+          ],
+          "to": "gleis"
+        }
+      ]
+    },
+    {
+      "id": "zug",
+      "title": "Im Zug, Wagen 2",
+      "time": "23:50",
+      "image": "scenes/zug.svg",
+      "arrive": "zug_ankunft",
+      "placeholder": "Dunkler, leerer Wagen im Lichtkegel einer Taschenlampe. Gepolsterte Sitze mit Nummern, an Platz 12 ein Reservierungsschild. Oben das Gepäcknetz mit einer Papiertüte, auf Platz 13 etwas Helles.",
+      "hotspots": [
+        {
+          "id": "platz12",
+          "kind": "puzzle",
+          "label": "Reservierungsschild Platz 12",
+          "rect": [
+            40,
+            30,
+            8,
+            10
+          ],
+          "puzzle": "r12"
+        },
+        {
+          "id": "netz",
+          "kind": "puzzle",
+          "label": "Gepäcknetz",
+          "rect": [
+            20,
+            6,
+            40,
+            12
+          ],
+          "puzzle": "r13"
+        },
+        {
+          "id": "platz13",
+          "kind": "inspect",
+          "label": "Platz 13",
+          "rect": [
+            56,
+            50,
+            12,
+            12
+          ],
+          "dialog": "zug_platz13"
+        },
+        {
+          "id": "lupe",
+          "kind": "lupe",
+          "label": "Unter Sitz 7",
+          "rect": [
+            14,
+            78,
+            4,
+            5
+          ],
+          "hidden": true,
+          "dialog": "zug_lupe"
+        },
+        {
+          "id": "tuer",
+          "kind": "exit",
+          "label": "Zurück zu Gleis 1",
+          "rect": [
+            90,
+            20,
+            10,
+            60
+          ],
+          "to": "gleis"
+        }
+      ]
+    },
+    {
+      "id": "morgen",
+      "title": "Gleis 1 im Morgengrauen",
+      "time": "5:40",
+      "image": "scenes/gleis-morgen.svg",
+      "arrive": "aufloesung",
+      "placeholder": "Dasselbe Gleis im rosa Morgenlicht, Dampf über dem Zug. Ignaz gähnt auf der Bank neben dem Koffer. Bruno mit Mehl auf der Nase und Brezeltüte kommt die Treppe herunter, später Fenja mit Blumen.",
+      "hotspots": []
+    }
+  ],
+  "files": {
+    "script": "script.json",
+    "puzzles": "puzzles.json",
+    "clues": "clues.json"
+  },
+  "rewards": {
+    "caseXp": 100,
+    "perPuzzleXp": 5,
+    "stars": [
+      {
+        "id": "ohneTipp",
+        "label": "Fallakte ohne Tipp gelöst",
+        "xp": 20
+      },
+      {
+        "id": "lupen",
+        "label": "Alle 4 versteckten Lupen gefunden",
+        "xp": 20
+      },
+      {
+        "id": "kiki",
+        "label": "Kiki gefunden",
+        "xp": 20
+      }
+    ],
+    "album": [
+      "Hinweiskarten",
+      "Brief von Meister Grau Nr. 1"
+    ],
+    "profileQuote": {
+      "character": "bruno",
+      "text": "Wer früh backt, kommt weit."
+    }
+  },
+  "solvedScreen": {
+    "title": "Fall gelöst: Der Zug ohne Fahrgast",
+    "text": "Der Bahnhof leuchtet wieder in Farbe."
+  }
+}

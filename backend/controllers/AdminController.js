@@ -13,6 +13,7 @@ const { STATUS, ADMIN_ROLE } = require('../utils/puzzleStatus');
 const { notifyAuthorOfReview } = require('../utils/reviewMails');
 const { awardSafely } = require('../utils/achievements');
 const logger = require('../utils/logger');
+const { logAdminAction } = require('../utils/auditLog');
 
 const MAX_NOTE_LENGTH = 2000;
 
@@ -82,6 +83,9 @@ module.exports = {
       await puzzle.update(decision === 'approve'
         ? { status: STATUS.PUBLISHED, reviewNote: null }
         : { status: STATUS.REJECTED, reviewNote: note });
+      await logAdminAction(req.user, decision === 'approve' ? 'puzzle.approve' : 'puzzle.reject',
+        { type: 'puzzle', id: puzzle.id },
+        { name: puzzle.name, puzzleType: puzzle.type, authorId: puzzle.UserId, ...(note ? { note } : {}) });
       await notifyAuthorOfReview(puzzle);
       if (puzzle.status === STATUS.PUBLISHED) {
         await awardSafely([[puzzle.UserId, ['creator']]]);
@@ -143,6 +147,8 @@ module.exports = {
       }
       if (report.status !== 'handled') {
         await report.update({ status: 'handled', handledAt: new Date(), HandledById: req.user.id });
+        await logAdminAction(req.user, 'report.handle', { type: 'report', id: report.id },
+          { reportedId: report.UserId, reason: report.reason });
       }
       res.send({ id: report.id, status: report.status, handledAt: report.handledAt });
     } catch (err) {

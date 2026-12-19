@@ -153,7 +153,7 @@ cd frontend && npx vite --port 8081
 
 Then open `http://localhost:3000`.
 
-**Production** (`npm run deploy`): installs everything, builds the frontend into `frontend/dist`, and `app.js` serves it statically when `NODE_ENV=production`.
+**Production** (`npm run deploy`): installs everything, builds the frontend into `frontend/dist`, and `app.js` serves it statically when `NODE_ENV=production`. The build moves `index.html` out of `dist` into `frontend/dist-shell/index.html`: on Plesk the web server answers files in the document root itself, so with `dist/index.html` there `/` never reached Express. Every page request now goes to `backend/seo`, which sends that shell with real content for search engines on the public pages (see *Search engines* below).
 
 ### Environment variables
 
@@ -167,6 +167,7 @@ All variables are documented in [`.env.example`](../.env.example). The important
 | `JWT_SECRET` | Required in production. In dev a random one is used if missing (logins are lost on restart). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Password-reset mail |
 | `APP_URL` | Used in reset links, default `https://logivilia.com` |
+| `SITE_URL` | Domain for canonical URLs, hreflang and `sitemap.xml`, e.g. `https://logivilia.de`. Without it they use the host of each request. |
 | `ALLOWED_ORIGINS` | Comma-separated. Leave empty when the frontend is served by the same server (normal case). |
 
 `.env` files are git-ignored; never commit them.
@@ -284,6 +285,17 @@ Built in seven phases on 2026-11-28; every decision and detail is in [USER_AREA_
 
 **Behaviour changes users will notice:** register and reset log the user in straight away, and the forgot-password confirmation is worded neutrally.
 
+### Search engines (server-rendered pages)
+
+`backend/seo/` (mounted in production after the static files) answers every page request with the built app shell (`frontend/dist-shell/index.html`). For public pages it fills in `<title>`, description, canonical URL, `hreflang` de/en/x-default, Open Graph, schema.org JSON-LD, and readable content inside `<div id="app">`, which Vue replaces when it mounts:
+
+- `/` start page (WebSite), `/<type>-overview` rules, best and newest puzzles (CollectionPage), `/puzzle/:id` published puzzles only, with the clues as text from the plugin's `computeClues` (Game, with AggregateRating), `/user/:id` only for creators with a published puzzle (ProfilePage), plus titles for `/lernen…`, `/leaderboard`, `/impressum`, `/datenschutz`.
+- Everything else (app screens, unpublished puzzles, unknown paths) gets the plain shell with `X-Robots-Tag: noindex`; unknown puzzle/user IDs answer 404. Old `/<type>Solve/:id` links get a 301.
+- `/sitemap.xml` (both languages, `xhtml:link` alternates) and `/robots.txt` (app screens disallowed). Lists are cached 10 minutes (`seo/data.js`).
+- English is the same URL with `?lang=en`; the app reads it too (`src/i18n/index.js`, not stored). Copy and rules texts are in `seo/texts.js`; type names, taglines and intros come from the i18n files.
+- The service worker caches `/app-shell` (the plain shell) for offline start, not the pages themselves.
+- If the shell is missing (build not run), pages answer 503. Tests: `backend/test/seo.test.js`.
+
 ---
 
 ## 6. Known issues and gotchas
@@ -331,4 +343,4 @@ Rolling back means restoring the backup and deploying the previous version; the 
 
 ## 8. Where to go next
 
-See [IMPROVEMENT_AUDIT.md](IMPROVEMENT_AUDIT.md). Part A lists what is still open (production steps for the owner first), Part B the ranked next points, Part C what is done (with the old item numbers B1–B15 that code comments refer to).
+See [IMPROVEMENT_AUDIT.md](IMPROVEMENT_AUDIT.md). Part A lists what is still open (production steps for the owner first), Part B the ranked next points, Part C what is done (with the old item numbers B1–B15 that code comments refer to), Part D earlier ideas under consideration.

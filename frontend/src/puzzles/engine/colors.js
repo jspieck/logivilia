@@ -7,3 +7,23 @@ export function textColorFor (background, dark = '#000000', light = '#ffffff') {
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
   return luminance > 0.179 ? dark : light
 }
+
+/** "#fff", "#FFFFFF", "white" and the like. */
+export function isWhite (color) {
+  const c = String(color || '').trim().toLowerCase()
+  return c === 'white' || c === '#fff' || c === '#ffffff' || c === '#ffffffff'
+}
+
+/**
+ * The colour to paint the empty board in while playing: the puzzle's
+ * background colour (stored last in `colors`) unless it is white, where the
+ * board keeps its theme colour (soft grey in dark mode). Without this, a
+ * puzzle with a coloured background and white as a fill colour shows white
+ * cells on a white board.
+ * @param {string[]} colors fill colours, then the background
+ * @returns {string | null}
+ */
+export function playBackground (colors) {
+  const background = Array.isArray(colors) && colors.length ? colors[colors.length - 1] : null
+  return background && !isWhite(background) ? background : null
+}

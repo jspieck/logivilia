@@ -177,7 +177,7 @@ async function activity (user, solves, mondayStart) {
       limit: FEED_LENGTH
     }),
     Comment.findAll({
-      where: { UserId: user.id },
+      where: { UserId: user.id, held: false },
       include: [{ model: Puzzle, attributes: PUZZLE_ATTRIBUTES }],
       order: [['createdAt', 'DESC']],
       limit: FEED_LENGTH

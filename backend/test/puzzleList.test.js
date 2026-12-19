@@ -175,3 +175,18 @@ test('next puzzle follows the overview filters and sort', async () => {
   // Malformed parameters are ignored (ID order), as in the list.
   assert.equal(await next(p['Banana 100%'], { sort: 'bogus', minDifficulty: 'x' }), p.Cherry.id);
 });
+
+test('filters mosaics and marks them in the list', async () => {
+  const data = p.Apple.data;
+  await p.Apple.update({ data: { ...data, tiles: { width: 3, height: 3 } } });
+  try {
+    const only = await list({ tiled: 1 });
+    assert.deepEqual(names(only), ['Apple']);
+    assert.equal(only.items[0].tiled, true);
+    assert.deepEqual(names(await list({ tiled: 0 })), ['Banana 100%', 'Cherry', 'apple_pie']);
+    assert.equal((await list({ tiled: 'x' })).total, 4, 'malformed values are ignored');
+    assert.ok((await list({})).items.filter(i => i.name !== 'Apple').every(i => i.tiled === false));
+  } finally {
+    await p.Apple.update({ data });
+  }
+});

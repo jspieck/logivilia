@@ -1,10 +1,10 @@
 <template>
   <div class="board">
-    <p v-if="restored && !solved" class="board-message">{{ t('common.restored') }}</p>
     <LogicalDisplay
       ref="display"
       :logical="view.puzzle"
       :solved="solved"
+      :notice="restored && !solved ? t('common.restored') : null"
       :elapsed="timerShown ? elapsed : null"
       @solution-check="check"
       @progress="onProgress"

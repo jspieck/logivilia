@@ -3,7 +3,8 @@
     <h1 class="page-title">{{ editId ? $t('linelogEditor.titleEdit') : $t('linelogEditor.titleCreate') }}</h1>
     <div v-if="loadError" class="notification is-danger">{{ loadError }}</div>
 
-    <div v-else class="editor-layout">
+    <!-- Hidden (not destroyed) while test-playing: the drawing stays as it is. -->
+    <div v-else v-show="!playing" class="editor-layout">
       <!-- Drawing -->
       <section class="card canvas-card">
         <div class="toolbar">
@@ -63,6 +64,9 @@
 
             <path :d="gridLines.thin" class="grid-thin" />
             <path :d="gridLines.thick" class="grid-thick" />
+            <path v-if="mosaic.size.value" :d="mosaic.borders.value" class="tile-border" />
+            <rect v-for="f in mosaic.failedFrames(analysis)" :key="`tf${f.key}`" class="tile-failed"
+                  :x="f.x" :y="f.y" :width="f.width" :height="f.height" />
 
             <!-- Where another solution colours differently -->
             <g v-if="showAmbiguous">
@@ -107,6 +111,10 @@
           <p class="status-line">
             <ion-icon :name="statusIcon"></ion-icon>
             <span>{{ statusText }}</span>
+          </p>
+          <p v-if="mosaic.size.value && analysis.tiles" class="muted">
+            {{ $t('mosaic.editor.tileStatus', mosaic.tileCounts(analysis)) }}
+            <template v-if="mosaic.failedList(analysis)">{{ $t('mosaic.editor.problemTiles', { list: mosaic.failedList(analysis) }) }}</template>
           </p>
           <template v-if="analysis.status === 'ambiguous'">
             <label class="checkbox-line">
@@ -174,6 +182,8 @@
           </div>
         </section>
 
+        <MosaicSettings :mosaic="mosaic" type="linelog" @change="onMosaicChange" />
+
         <section class="card">
           <h2>{{ $t('editor.importTitle') }}</h2>
           <p class="muted">{{ $t('editor.importText') }}</p>
@@ -207,9 +217,15 @@
     </div>
 
     <section v-if="playing" ref="playCard" class="card play-card">
-      <h2>{{ $t('editor.testTitle') }}</h2>
-      <p class="muted">{{ $t('editor.testText') }}</p>
-      <LinelogBoard :puzzle="playPuzzle" :submit="checkTestAnswer" @solved="playSolved = true" />
+      <div class="play-head">
+        <h2>{{ $t('editor.testTitle') }}</h2>
+        <button class="button" @click="togglePlay">
+          <ion-icon name="arrow-back-outline"></ion-icon><span>{{ $t('editor.backToEditor') }}</span>
+        </button>
+      </div>
+      <p class="muted">{{ playPuzzle?.tiles ? $t('mosaic.editor.testText') : $t('editor.testText') }}</p>
+      <component :is="playPuzzle?.tiles ? MosaicBoard : LinelogBoard" :puzzle="playPuzzle" :submit="checkTestAnswer"
+                 @solved="playSolved = true" />
       <p v-if="playSolved" class="success-text">{{ $t('editor.testSolved') }}</p>
     </section>
   </div>
@@ -240,6 +256,10 @@ import {
   DEFAULT_MAX_NUMBER, cleanPaths, informationOf, mapPaths, pathTransforms
 } from '@shared/puzzles/linelogEditor.js'
 import LinelogBoard from './LinelogBoard.vue'
+import MosaicBoard from '../mosaic/MosaicBoard.vue'
+import MosaicSettings from '../mosaic/MosaicSettings.vue'
+import { useMosaicSettings } from '../mosaic/useMosaicSettings'
+import { tileIndexAt } from '@shared/puzzles/tiles.js'
 import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
 import { useZoom } from '../engine/useZoom'
@@ -287,6 +307,17 @@ const colourAt = ([x, y]) => picture.value[y]?.[x] || 0
 const hasPicture = computed(() => picture.value.some(row => row.some(Boolean)))
 const strokeWidth = computed(() => Math.max(cell.value * 0.3, 3))
 
+// Mosaic: the picture is cut into tiles, each a puzzle of its own
+// (shared/puzzles/tiles.js). No path crosses a tile border; the generator
+// and the check work tile by tile.
+const mosaic = useMosaicSettings({ width, height, cell })
+const tilesForWorker = () => (mosaic.size.value ? { ...mosaic.size.value } : undefined)
+const tileOf = ([x, y]) => (mosaic.size.value ? tileIndexAt(x, y, width.value, mosaic.size.value) : 0)
+// Paths that cross a new tile border are dropped (with undo).
+function onMosaicChange () {
+  commit(picture.value, paths.value, { force: true })
+}
+
 // ---------------------------------------------------------------------------
 // Analysis and generator in a Web Worker
 // ---------------------------------------------------------------------------
@@ -313,7 +344,7 @@ function ask (message) {
   })
 }
 
-const snapshot = () => JSON.stringify({ picture: picture.value, paths: paths.value })
+const snapshot = () => JSON.stringify({ picture: picture.value, paths: paths.value, tiles: mosaic.size.value })
 
 function scheduleAnalysis () {
   analysis.value = { status: 'checking' }
@@ -321,7 +352,7 @@ function scheduleAnalysis () {
   analyzeTimer = setTimeout(async () => {
     const before = snapshot()
     try {
-      const result = await ask({ kind: 'analyze', picture: picture.value, paths: paths.value })
+      const result = await ask({ kind: 'analyze', picture: picture.value, paths: paths.value, tiles: tilesForWorker() })
       // Ignore answers for a draft that has changed since.
       if (snapshot() === before) {
         analysis.value = result
@@ -342,7 +373,8 @@ async function runGenerate (fresh) {
   const before = snapshot()
   try {
     const result = await ask({
-      kind: 'generate', picture: picture.value, paths: fresh ? [] : paths.value, maxNumber: max, seed: generateSeed
+      kind: 'generate', picture: picture.value, paths: fresh ? [] : paths.value, maxNumber: max, seed: generateSeed,
+      tiles: tilesForWorker()
     })
     if (snapshot() !== before) return
     commit(picture.value, result.paths)
@@ -391,7 +423,7 @@ function dissolveConflicts () {
 const drawing = ref(null)
 // While painting, paths broken by the new picture disappear at once.
 const livePaths = computed(() => {
-  const list = cleanPaths(picture.value, paths.value)
+  const list = cleanPaths(picture.value, paths.value, mosaic.size.value)
   return drawing.value && drawing.value.length > 1 ? [...list, drawing.value] : list
 })
 const otherShown = computed(() => analysis.value.status === 'ambiguous' && showOther.value)
@@ -433,8 +465,8 @@ const orient = path => {
 }
 
 function commit (nextPicture, nextPaths, { force = false } = {}) {
-  const cleaned = cleanPaths(nextPicture, nextPaths).map(orient)
-  const next = JSON.stringify({ picture: nextPicture, paths: cleaned })
+  const cleaned = cleanPaths(nextPicture, nextPaths, mosaic.size.value).map(orient)
+  const next = JSON.stringify({ picture: nextPicture, paths: cleaned, tiles: mosaic.size.value })
   if (!force && next === snapshot()) return
   picture.value = nextPicture
   paths.value = cleaned
@@ -447,6 +479,7 @@ function restore (json) {
   const state = JSON.parse(json)
   picture.value = state.picture
   paths.value = state.paths
+  mosaic.restore(state.tiles)
   syncSizeInput()
   saveDraft()
   scheduleAnalysis()
@@ -522,6 +555,8 @@ function extendPath (pos) {
     const dy = pos.y - ly
     const next = Math.abs(dx) >= Math.abs(dy) ? [lx + Math.sign(dx), ly] : [lx, ly + Math.sign(dy)]
     if (colourAt(next) !== colour || cells.some(c => same(c, next))) break
+    // Mosaic: a path stays inside its tile.
+    if (tileOf(next) !== tileOf(cells[0])) break
     // Drawing over another path cuts that path there.
     const k = pathIndexAt(next)
     if (k !== -1) cutOut(k, next)
@@ -675,16 +710,30 @@ const checkTestAnswer = async answer => JSON.stringify(answer) === playPicture
 
 function togglePlay () {
   if (playing.value) { playing.value = false; return }
-  try { localStorage.removeItem(`logivilia:linelog:${PLAY_ID}`) } catch { /* ignore */ }
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(`logivilia:linelog:${PLAY_ID}`)) localStorage.removeItem(key)
+    }
+  } catch { /* ignore */ }
   playPicture = JSON.stringify(picture.value)
   playPuzzle.value = {
-    id: PLAY_ID, name: name.value, width: width.value, height: height.value,
-    colors: [...fills.value, background.value], ...informationOf(picture.value, paths.value)
+    id: PLAY_ID,
+    type: 'linelog',
+    name: name.value,
+    width: width.value,
+    height: height.value,
+    numColor: fills.value.length,
+    colors: [...fills.value, background.value],
+    ...informationOf(picture.value, paths.value),
+    ...(mosaic.size.value ? { tiles: { ...mosaic.size.value } } : {})
   }
   playSolved.value = false
   playing.value = true
   nextTick(() => playCard.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
+
+// Back from the test: the editor shows again, and the board re-fits.
+watch(playing, (on) => { if (!on) nextTick(fitToScreen) })
 
 // ---------------------------------------------------------------------------
 // Draft and saving
@@ -696,7 +745,8 @@ const draft = useDraft({
   storageKey: DRAFT_KEY,
   editId,
   content: () => ({
-    name: name.value, fills: fills.value, background: background.value, picture: picture.value, paths: paths.value
+    name: name.value, fills: fills.value, background: background.value, picture: picture.value, paths: paths.value,
+    tiles: mosaic.size.value
   }),
   isValid: d => !!d && Array.isArray(d.picture) && d.picture.length > 0 && Array.isArray(d.fills)
 })
@@ -709,6 +759,7 @@ const saveError = ref('')
 const saveBlocker = computed(() => {
   if (!name.value) return t('editor.needName')
   if (!paths.value.length) return t('linelogEditor.needPaths')
+  if (mosaic.problem.value) return mosaic.problem.value === 'tooMany' ? t('mosaic.editor.tooMany', { max: mosaic.MAX_TILES }) : t('mosaic.editor.tooFew')
   if (analysis.value.status !== 'unique') return t('editor.needUnique')
   return ''
 })
@@ -726,7 +777,8 @@ async function save () {
     numColor: fills.value.length,
     colors: [...fills.value, background.value],
     information: informationOf(picture.value, paths.value).information,
-    solution: picture.value
+    solution: picture.value,
+    tiles: mosaic.size.value ? { ...mosaic.size.value } : null
   }
   try {
     const { data } = editId.value
@@ -787,8 +839,9 @@ async function load () {
       background.value = data.colors[data.colors.length - 1]
       picture.value = data.solution.slice(0, h).map(row => row.slice(0, w).map(Number))
       const information = data.information.slice(0, h).map(row => row.slice(0, w).map(Number))
+      mosaic.restore(data.tiles)
       // The paths are not stored; find the ones that draw this picture.
-      const layout = await ask({ kind: 'layout', picture: picture.value, information })
+      const layout = await ask({ kind: 'layout', picture: picture.value, information, tiles: tilesForWorker() })
       paths.value = layout || []
       if (!layout) generateNote.value = t('linelogEditor.layoutNotFound')
     } catch (err) {
@@ -802,7 +855,8 @@ async function load () {
       fills.value = saved.fills.length ? saved.fills : ['#000000']
       background.value = saved.background || '#ffffff'
       picture.value = saved.picture
-      paths.value = cleanPaths(saved.picture, Array.isArray(saved.paths) ? saved.paths : [])
+      mosaic.restore(saved.tiles)
+      paths.value = cleanPaths(saved.picture, Array.isArray(saved.paths) ? saved.paths : [], mosaic.size.value)
     }
     draft.ready()
   }
@@ -859,6 +913,21 @@ onBeforeUnmount(() => {
     text-anchor: middle;
     dominant-baseline: middle;
   }
+}
+
+.tile-border {
+  stroke: var(--accent, #2563eb);
+  stroke-width: 3;
+  fill: none;
+  pointer-events: none;
+}
+
+.tile-failed {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
 }
 
 .button-row {

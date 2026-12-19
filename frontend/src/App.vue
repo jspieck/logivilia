@@ -53,6 +53,9 @@
                 <router-link class="navbar-item" :to="{ path: '/lernen' }">
                   {{ t('nav.learn') }}
                 </router-link>
+                <router-link class="navbar-item" :to="{ path: '/raetselhefte' }">
+                  {{ t('nav.booklets') }}
+                </router-link>
                 <router-link class="navbar-item" :to="{ path: '/leaderboard' }">
                   {{ t('nav.leaderboard') }}
                 </router-link>

@@ -3,7 +3,8 @@
     <h1 class="page-title">{{ editId ? $t('editor.titleEdit') : $t('editor.titleCreate') }}</h1>
     <div v-if="loadError" class="notification is-danger">{{ loadError }}</div>
 
-    <div v-else class="editor-layout">
+    <!-- Hidden (not destroyed) while test-playing: the drawing stays as it is. -->
+    <div v-else v-show="!playing" class="editor-layout">
       <!-- Drawing -->
       <section class="card canvas-card">
         <div class="toolbar">
@@ -46,6 +47,10 @@
             <button class="tool" :title="$t('nonogram.zoomOut')" @click="zoom.zoomOut"><ion-icon name="remove-outline"></ion-icon></button>
             <button class="tool" :title="$t('nonogram.zoomIn')" @click="zoom.zoomIn"><ion-icon name="add-outline"></ion-icon></button>
           </div>
+
+          <span class="grid-size" :title="$t('nonogram.gridSize')">
+            <ion-icon name="grid-outline"></ion-icon>{{ $t('nonogram.sizeValue', { width, height }) }}
+          </span>
         </div>
 
         <div ref="gridArea" class="grid-area">
@@ -54,14 +59,14 @@
             <rect :width="left" :height="top" fill="transparent" />
             <rect :y="top" :width="left" :height="height * cell" class="clue-bg" />
             <rect :x="left" :width="width * cell" :height="top" class="clue-bg" />
-            <template v-for="(clues, y) in clueSet.rowClues" :key="`r${y}`">
+            <template v-for="(clues, y) in shownClues.rowClues" :key="`r${y}`">
               <g v-for="(block, i) in clues" :key="i" class="clue"
                  :transform="`translate(${left - (clues.length - i) * cell}, ${top + y * cell})`">
                 <rect v-if="fills.length > 1" :width="cell - 2" :height="cell - 2" x="1" y="1" rx="3" :fill="fills[block[0] - 1]" />
                 <text :x="cell / 2" :y="cell / 2 + 1" :style="fills.length > 1 ? { fill: textOn(fills[block[0] - 1]) } : null">{{ block[1] }}</text>
               </g>
             </template>
-            <template v-for="(clues, x) in clueSet.columnClues" :key="`c${x}`">
+            <template v-for="(clues, x) in shownClues.columnClues" :key="`c${x}`">
               <g v-for="(block, i) in clues" :key="i" class="clue"
                  :transform="`translate(${left + x * cell}, ${top - (clues.length - i) * cell})`">
                 <rect v-if="fills.length > 1" :width="cell - 2" :height="cell - 2" x="1" y="1" rx="3" :fill="fills[block[0] - 1]" />
@@ -88,6 +93,9 @@
 
               <path :d="gridLines.thin" class="grid-thin" />
               <path :d="gridLines.thick" class="grid-thick" />
+              <path v-if="mosaic.size.value" :d="mosaic.borders.value" class="tile-border" />
+              <rect v-for="f in mosaic.failedFrames(analysis)" :key="`tf${f.key}`" class="tile-failed"
+                    :x="f.x" :y="f.y" :width="f.width" :height="f.height" />
               <g v-if="hover" class="hover-label" :transform="`translate(${hover.x * cell + cell / 2}, ${Math.max(hover.y * cell - 12, 12)})`">
                 <rect x="-26" y="-11" width="52" height="22" rx="11" />
                 <text>{{ hover.x + 1 }}, {{ hover.y + 1 }}</text>
@@ -107,6 +115,10 @@
           <p class="status-line">
             <ion-icon :name="statusIcon"></ion-icon>
             <span>{{ statusText }}</span>
+          </p>
+          <p v-if="mosaic.size.value && analysis.tiles" class="muted">
+            {{ $t('mosaic.editor.tileStatus', mosaic.tileCounts(analysis)) }}
+            <template v-if="mosaic.failedList(analysis)">{{ $t('mosaic.editor.problemTiles', { list: mosaic.failedList(analysis) }) }}</template>
           </p>
           <template v-if="analysis.status === 'ambiguous'">
             <label class="checkbox-line">
@@ -166,6 +178,8 @@
           </div>
         </section>
 
+        <MosaicSettings :mosaic="mosaic" type="nonogram" @change="onMosaicChange" />
+
         <section class="card">
           <h2>{{ $t('editor.importTitle') }}</h2>
           <p class="muted">{{ $t('editor.importText') }}</p>
@@ -199,9 +213,14 @@
     </div>
 
     <section v-if="playing" ref="playCard" class="card play-card">
-      <h2>{{ $t('editor.testTitle') }}</h2>
-      <p class="muted">{{ $t('editor.testText') }}</p>
-      <NonogramBoard :puzzle="playPuzzle" :submit="noSubmit" @solved="playSolved = true" />
+      <div class="play-head">
+        <h2>{{ $t('editor.testTitle') }}</h2>
+        <button class="button" @click="togglePlay">
+          <ion-icon name="arrow-back-outline"></ion-icon><span>{{ $t('editor.backToEditor') }}</span>
+        </button>
+      </div>
+      <p class="muted">{{ playPuzzle?.tiles ? $t('mosaic.editor.testText') : $t('editor.testText') }}</p>
+      <component :is="playPuzzle?.tiles ? MosaicBoard : NonogramBoard" :puzzle="playPuzzle" :submit="noSubmit" @solved="playSolved = true" />
       <p v-if="playSolved" class="success-text">{{ $t('editor.testSolved') }}</p>
     </section>
   </div>
@@ -224,11 +243,16 @@ import {
   flipHorizontal, flipVertical, removeColour, quantizeImage
 } from '@shared/puzzles/nonogramEditor.js'
 import NonogramBoard from './NonogramBoard.vue'
+import MosaicBoard from '../mosaic/MosaicBoard.vue'
+import MosaicSettings from '../mosaic/MosaicSettings.vue'
+import { useMosaicSettings } from '../mosaic/useMosaicSettings'
+import nonogramPlugin from '@shared/puzzles/nonogram.js'
 import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
 import { useZoom } from '../engine/useZoom'
 import { useDraft } from '../engine/useDraft'
 import { textColorFor } from '../engine/colors'
+import { clueSlots } from '../engine/clueSpace'
 
 const TOOLS = [
   { id: 'pen', label: 'editor.tools.pen', icon: 'pencil-outline', title: 'editor.tools.penTitle' },
@@ -266,6 +290,17 @@ const width = computed(() => grid.value[0]?.length || 0)
 const height = computed(() => grid.value.length)
 const textOn = colour => textColorFor(colour || '#000000')
 
+// Mosaic: the picture is cut into tiles, each a puzzle of its own
+// (shared/puzzles/tiles.js). The canvas then shows tile borders instead of
+// clues, and every tile is checked on its own.
+const mosaic = useMosaicSettings({ width, height, cell })
+const tilesForWorker = () => (mosaic.size.value ? { ...mosaic.size.value } : undefined)
+function onMosaicChange () {
+  saveDraft()
+  scheduleAnalysis()
+  nextTick(fitToScreen)
+}
+
 // ---------------------------------------------------------------------------
 // Analysis in a Web Worker
 // ---------------------------------------------------------------------------
@@ -288,6 +323,8 @@ function ask (message) {
   })
 }
 
+const analysisKey = () => JSON.stringify([grid.value, mosaic.size.value])
+
 function scheduleAnalysis () {
   fixes.value = []
   fixState.value = 'idle'
@@ -295,11 +332,13 @@ function scheduleAnalysis () {
   analysis.value = { status: 'checking' }
   clearTimeout(analyzeTimer)
   analyzeTimer = setTimeout(async () => {
-    const snapshot = JSON.stringify(grid.value)
+    const snapshot = analysisKey()
     try {
-      const result = await ask({ kind: 'analyze', grid: grid.value.map(r => [...r]), colourCount: fills.value.length })
-      // Ignore answers for a drawing that has changed since.
-      if (JSON.stringify(grid.value) === snapshot) {
+      const result = await ask({
+        kind: 'analyze', grid: grid.value.map(r => [...r]), colourCount: fills.value.length, tiles: tilesForWorker()
+      })
+      // Ignore answers for a drawing (or tiling) that has changed since.
+      if (analysisKey() === snapshot) {
         analysis.value = result
         if (result.status === 'unique' && !difficultyTouched) difficulty.value = result.difficulty
       }
@@ -311,16 +350,17 @@ function scheduleAnalysis () {
 
 async function findFixes () {
   fixState.value = 'searching'
-  const snapshot = JSON.stringify(grid.value)
+  const snapshot = analysisKey()
   try {
     const result = await ask({
       kind: 'fixes',
       grid: grid.value.map(r => [...r]),
       colourCount: fills.value.length,
       // Plain copies: a reactive proxy cannot be sent to a worker.
-      cells: analysis.value.cells.map(({ x, y }) => ({ x, y }))
+      cells: analysis.value.cells.map(({ x, y }) => ({ x, y })),
+      tiles: tilesForWorker()
     })
-    if (JSON.stringify(grid.value) !== snapshot) return
+    if (analysisKey() !== snapshot) return
     fixes.value = result
     fixState.value = result.length ? 'done' : 'none'
   } catch {
@@ -364,8 +404,19 @@ const statusIcon = computed(() => ({
 // ---------------------------------------------------------------------------
 
 const clueSet = computed(() => cluesOf(grid.value))
-const left = computed(() => Math.max(1, ...clueSet.value.rowClues.map(c => c.length)) * cell.value + 4)
-const top = computed(() => Math.max(1, ...clueSet.value.columnClues.map(c => c.length)) * cell.value + 4)
+// A mosaic's clues belong to its tiles; the canvas shows none.
+const shownClues = computed(() => (mosaic.size.value ? { rowClues: [], columnClues: [] } : clueSet.value))
+// Clue space beside and above the grid: reserved and grow-only, so the
+// drawing stays put while numbers come and go (engine/clueSpace.js).
+const rowSlots = ref(0)
+const columnSlots = ref(0)
+watch([clueSet, width, height], ([clues, w, h], previous) => {
+  const resized = !previous || previous[1] !== w || previous[2] !== h
+  rowSlots.value = clueSlots(rowSlots.value, w, Math.max(0, ...clues.rowClues.map(c => c.length)), resized)
+  columnSlots.value = clueSlots(columnSlots.value, h, Math.max(0, ...clues.columnClues.map(c => c.length)), resized)
+}, { immediate: true })
+const left = computed(() => (mosaic.size.value ? 0 : rowSlots.value * cell.value) + 4)
+const top = computed(() => (mosaic.size.value ? 0 : columnSlots.value * cell.value) + 4)
 
 const gridLines = computed(() => {
   const w = width.value * cell.value
@@ -543,15 +594,29 @@ const noSubmit = async () => true
 
 function togglePlay () {
   if (playing.value) { playing.value = false; return }
-  try { localStorage.removeItem(`logivilia:nonogram:${PLAY_ID}`) } catch { /* ignore */ }
-  playPuzzle.value = {
-    id: PLAY_ID, name: name.value, width: width.value, height: height.value,
-    colors: [...fills.value, background.value], ...cluesOf(grid.value)
-  }
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(`logivilia:nonogram:${PLAY_ID}`)) localStorage.removeItem(key)
+    }
+  } catch { /* ignore */ }
+  const colors = [...fills.value, background.value]
+  playPuzzle.value = mosaic.size.value
+    ? {
+        id: PLAY_ID,
+        type: 'nonogram',
+        name: name.value,
+        ...nonogramPlugin.computeClues({
+          width: width.value, height: height.value, numColor: fills.value.length, colors, solution: grid.value, tiles: { ...mosaic.size.value }
+        })
+      }
+    : { id: PLAY_ID, name: name.value, width: width.value, height: height.value, colors, ...cluesOf(grid.value) }
   playSolved.value = false
   playing.value = true
   nextTick(() => playCard.value?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
+
+// Back from the test: the editor shows again, and the board re-fits.
+watch(playing, (on) => { if (!on) nextTick(fitToScreen) })
 
 // ---------------------------------------------------------------------------
 // Draft and saving
@@ -562,7 +627,7 @@ const draft = useDraft({
   type: 'nonogram',
   storageKey: DRAFT_KEY,
   editId,
-  content: () => ({ name: name.value, fills: fills.value, background: background.value, grid: grid.value }),
+  content: () => ({ name: name.value, fills: fills.value, background: background.value, grid: grid.value, tiles: mosaic.size.value }),
   isValid: d => !!d && Array.isArray(d.grid) && d.grid.length > 0 && Array.isArray(d.fills)
 })
 const draftStatus = draft.status
@@ -573,6 +638,7 @@ const saving = ref(false)
 const saveError = ref('')
 const saveBlocker = computed(() => {
   if (!name.value) return t('editor.needName')
+  if (mosaic.problem.value) return mosaic.problem.value === 'tooMany' ? t('mosaic.editor.tooMany', { max: mosaic.MAX_TILES }) : t('mosaic.editor.tooFew')
   if (analysis.value.status !== 'unique') return t('editor.needUnique')
   return ''
 })
@@ -589,7 +655,8 @@ async function save () {
     height: height.value,
     numColor: fills.value.length,
     colors: [...fills.value, background.value],
-    solution: grid.value
+    solution: grid.value,
+    tiles: mosaic.size.value ? { ...mosaic.size.value } : null
   }
   try {
     const { data } = editId.value
@@ -613,7 +680,7 @@ async function save () {
 const gridArea = ref(null)
 function fitToScreen () {
   const available = (gridArea.value?.clientWidth || 600) - 8
-  const columns = width.value + Math.max(2, ...clueSet.value.rowClues.map(c => c.length))
+  const columns = width.value + (mosaic.size.value ? 0 : Math.max(2, rowSlots.value))
   zoom.setCellSize(Math.min(Math.max(Math.floor(available / columns), 12), 30))
 }
 
@@ -638,6 +705,7 @@ async function load () {
       fills.value = data.colors.slice(0, -1)
       background.value = data.colors[data.colors.length - 1]
       grid.value = data.solution.slice(0, Number(data.height)).map(row => row.slice(0, Number(data.width)).map(Number))
+      mosaic.restore(data.tiles)
     } catch (err) {
       loadError.value = err.response ? apiErrorMessage(err) : t('editor.cannotEdit')
       return
@@ -649,6 +717,7 @@ async function load () {
       fills.value = saved.fills.length ? saved.fills : ['#000000']
       background.value = saved.background || '#ffffff'
       grid.value = saved.grid
+      mosaic.restore(saved.tiles)
     }
     draft.ready()
   }
@@ -682,12 +751,38 @@ onBeforeUnmount(() => {
 
 .clue-bg { fill: #f6f7f9; }
 
+.grid-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--lv-muted, #4b5563);
+
+  ion-icon { font-size: 17px; }
+}
+
 .clue text {
   font-size: calc(var(--cell) * 0.56);
   font-weight: 600;
   fill: #111827;
   text-anchor: middle;
   dominant-baseline: middle;
+}
+
+.tile-border {
+  stroke: var(--accent, #2563eb);
+  stroke-width: 3;
+  fill: none;
+  pointer-events: none;
+}
+
+.tile-failed {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
 }
 
 .fix-preview {

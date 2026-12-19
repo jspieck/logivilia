@@ -81,6 +81,13 @@
           <option v-for="r in [2, 3, 4]" :key="r" :value="r">{{ t('overview.atLeastStars', { n: r }) }}</option>
         </select>
       </label>
+      <label v-if="showSize" class="filter">
+        <span>{{ t('mosaic.tag') }}</span>
+        <select v-model="filters.mosaic">
+          <option value="">{{ t('overview.any') }}</option>
+          <option v-for="m in MOSAICS" :key="m" :value="m">{{ t(`overview.mosaic.${m}`) }}</option>
+        </select>
+      </label>
       <label class="filter">
         <span>{{ t('overview.author') }}</span>
         <input v-model="filters.author" type="search" spellcheck="false" class="author-input">
@@ -119,6 +126,7 @@
         <div class="name-cell">
           <div class="name-line">
             <router-link :to="{ path: `/puzzle/${props.row.id}`, query: linkQuery }" class="navLink">{{ localName(props.row, locale) }}</router-link>
+            <span v-if="props.row.tiled" class="mosaic-badge" :title="t('overview.mosaic.title')">{{ t('mosaic.tag') }}</span>
             <!-- On a card only solved puzzles are marked. -->
             <span v-if="props.row.solved" class="mobile-only solved-badge">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
@@ -333,7 +341,7 @@ import { useMainStore } from '@/store/store'
 import { settingsOf } from '@/settings/account'
 import { usePuzzleList } from '@/puzzles/usePuzzleList'
 import {
-  SIZES, COLORS, DIFFICULTIES, RATINGS, emptyFilters, readListQuery, toRouteQuery, toApiParams, sameQuery
+  SIZES, COLORS, DIFFICULTIES, RATINGS, MOSAICS, emptyFilters, readListQuery, toRouteQuery, toApiParams, sameQuery
 } from '@/puzzles/listQuery'
 
 const props = defineProps({
@@ -470,7 +478,10 @@ const filterGroups = computed(() => [
       ]
     : []),
   { key: 'difficulty', label: t('overview.difficulty'), cols: 6, options: [anyOption(), ...DIFFICULTIES.map(d => ({ value: d, label: String(d) }))] },
-  { key: 'rating', label: t('overview.rating'), cols: 4, options: [anyOption(), ...RATINGS.map(r => ({ value: r, label: t('overview.atLeastStarsShort', { n: r }) }))] }
+  { key: 'rating', label: t('overview.rating'), cols: 4, options: [anyOption(), ...RATINGS.map(r => ({ value: r, label: t('overview.atLeastStarsShort', { n: r }) }))] },
+  ...(props.showSize
+    ? [{ key: 'mosaic', label: t('mosaic.tag'), cols: 3, options: [anyOption(), ...MOSAICS.map(m => ({ value: m, label: t(`overview.mosaic.${m}`) }))] }]
+    : [])
 ])
 
 // The active filters (those that differ from the default) as chips.
@@ -484,6 +495,7 @@ const chips = computed(() => {
   if (filters.colors !== defaults.colors) list.push({ key: 'colors', label: `${t('overview.colors')} ${filters.colors === 4 ? '4+' : filters.colors}` })
   if (filters.difficulty !== defaults.difficulty) list.push({ key: 'difficulty', label: `${t('overview.difficulty')} ${filters.difficulty}` })
   if (filters.rating !== defaults.rating) list.push({ key: 'rating', label: t('overview.atLeastStars', { n: filters.rating }) })
+  if (filters.mosaic !== defaults.mosaic) list.push({ key: 'mosaic', label: t(`overview.mosaic.${filters.mosaic}`) })
   if (debounced.author) list.push({ key: 'author', label: `${t('overview.author')}: ${debounced.author}` })
   if (isUserLoggedIn.value && filters.unsolved !== defaults.unsolved) {
     list.push({ key: 'unsolved', label: filters.unsolved ? t('overview.unsolvedOnly') : t('overview.withSolved') })
@@ -725,6 +737,20 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
   height: 12px;
   border-radius: 3px;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.mosaic-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--lv-accent-soft, #ede9fe);
+  color: #5b21b6;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
 }
 
 // --- Phone: two-line cards ---------------------------------------------------

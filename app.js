@@ -40,6 +40,11 @@ const startServer = async () => {
     if (tutorials.created || tutorials.updated) {
       console.log(`Tutorial puzzles: ${tutorials.created} created, ${tutorials.updated} updated`);
     }
+    // Board riddles of the story cases from backend/story (utils/story.js).
+    const story = await require('./backend/utils/story').syncStory();
+    if (story.created || story.updated) {
+      console.log(`Story puzzles: ${story.created} created, ${story.updated} updated`);
+    }
     // Weekly e-mail to followers about new puzzles (checks hourly).
     require('./backend/utils/followMails').start();
 

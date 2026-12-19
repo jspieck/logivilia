@@ -1,0 +1,1543 @@
+[
+  {
+    "id": "r01",
+    "no": 1,
+    "scene": "gleis",
+    "title": "Die Anzeigetafel",
+    "type": "nonogram",
+    "difficulty": 1,
+    "required": false,
+    "size": [
+      10,
+      10
+    ],
+    "motif": "Lokomotive von der Seite",
+    "data": {
+      "width": 10,
+      "height": 10,
+      "numColor": 1,
+      "colors": [
+        "#3d3d6b",
+        "#ffffff"
+      ],
+      "solution": [
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    "before": "r01_vorher",
+    "after": "r01_nachher",
+    "reward": {
+      "card": "N1"
+    }
+  },
+  {
+    "id": "r02",
+    "no": 2,
+    "scene": "gleis",
+    "title": "Das Zugbuch",
+    "type": "nut",
+    "engine": "answer",
+    "difficulty": 1,
+    "required": true,
+    "data": {
+      "intro": "Eine Seite aus dem Zugbuch der Lokführerin.",
+      "table": {
+        "head": [
+          "Halt",
+          "ausgestiegen",
+          "eingestiegen"
+        ],
+        "rows": [
+          [
+            "Weidenau, ab 20:40",
+            "–",
+            "5"
+          ],
+          [
+            "Steinbach",
+            "3",
+            "2"
+          ],
+          [
+            "Mühlbach",
+            "4",
+            "1"
+          ],
+          [
+            "Kleefeld",
+            "1",
+            "0"
+          ],
+          [
+            "Logivilia, an 22:10",
+            "?",
+            "–"
+          ]
+        ]
+      },
+      "question": "Wie viele Fahrgäste sind in Logivilia ausgestiegen?",
+      "input": "number",
+      "answer": 0,
+      "hints": [
+        "Rechne Halt für Halt, wie viele noch im Zug sitzen.",
+        "Nach Steinbach sitzen noch 4 im Zug."
+      ],
+      "explanation": "5, nach Steinbach 4, nach Mühlbach 1, nach Kleefeld 0. Logivilia ist Endstation."
+    },
+    "before": "r02_vorher",
+    "after": "r02_nachher",
+    "reward": {
+      "card": "N2"
+    }
+  },
+  {
+    "id": "r03",
+    "no": 3,
+    "scene": "gleis",
+    "title": "Der Koffer, von außen",
+    "type": "nut",
+    "engine": "spot",
+    "difficulty": 1,
+    "required": true,
+    "data": {
+      "image": null,
+      "task": "Finde drei Dinge, die dir auffallen.",
+      "targets": [
+        {
+          "id": "blaetter",
+          "label": "Blütenblätter auf dem Deckel und davor",
+          "rect": [
+            30,
+            18,
+            40,
+            14
+          ]
+        },
+        {
+          "id": "trocken",
+          "label": "Der Koffer ist trocken, die Bank daneben nass",
+          "rect": [
+            76,
+            40,
+            22,
+            30
+          ]
+        },
+        {
+          "id": "schloss",
+          "label": "Ein Zahlenschloss am Griff",
+          "rect": [
+            44,
+            34,
+            12,
+            10
+          ]
+        }
+      ],
+      "hints": [
+        "Schau auf den Deckel, auf den Boden davor und auf den Griff."
+      ],
+      "placeholder": "Nahaufnahme: der Koffer im Lichtkegel, Blütenblätter auf dem Deckel und davor, rechts die nasse Bank mit Pfützen, am Griff ein Zahlenschloss."
+    },
+    "before": "r03_vorher",
+    "after": "r03_nachher",
+    "reward": {
+      "card": "H2"
+    }
+  },
+  {
+    "id": "r04",
+    "no": 4,
+    "scene": "wartesaal",
+    "title": "Das Wetterbuch",
+    "type": "nonogram",
+    "difficulty": 1,
+    "required": true,
+    "size": [
+      10,
+      10
+    ],
+    "motif": "Regenschirm mit drei Tropfen",
+    "data": {
+      "width": 10,
+      "height": 10,
+      "numColor": 2,
+      "colors": [
+        "#e4572e",
+        "#3b82c4",
+        "#ffffff"
+      ],
+      "solution": [
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2,
+          0,
+          1,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          2,
+          2,
+          2
+        ],
+        [
+          0,
+          2,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "before": null,
+    "after": "r04_nachher",
+    "reward": {
+      "card": "H1"
+    }
+  },
+  {
+    "id": "r05",
+    "no": 5,
+    "scene": "wartesaal",
+    "title": "Schnipsel im Papierkorb",
+    "type": "nut",
+    "engine": "arrange",
+    "difficulty": 1,
+    "required": true,
+    "data": {
+      "task": "Setz die Fahrkarte wieder zusammen.",
+      "result": [
+        "Logivilia → Weidenau",
+        "einfache Fahrt · 14.07. · 1 Person"
+      ],
+      "rotationStep": 90,
+      "mirror": false,
+      "detail": "rotes Haar an einer Ecke",
+      "hints": [
+        "Fang mit den Teilen an, die eine gerade Kante haben."
+      ],
+      "grid": [
+        2,
+        2
+      ],
+      "card": {
+        "kind": "ticket",
+        "title": "Fahrkarte"
+      },
+      "pieces": [
+        {
+          "id": "a",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "Logivilia"
+          ],
+          "home": [
+            0,
+            0
+          ],
+          "start": 0
+        },
+        {
+          "id": "b",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "→ Weidenau"
+          ],
+          "home": [
+            1,
+            0
+          ],
+          "start": 90
+        },
+        {
+          "id": "c",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "einfache",
+            "Fahrt"
+          ],
+          "home": [
+            0,
+            1
+          ],
+          "start": 0
+        },
+        {
+          "id": "d",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "14.07.",
+            "1 Person"
+          ],
+          "home": [
+            1,
+            1
+          ],
+          "start": 270,
+          "detail": "hair"
+        }
+      ]
+    },
+    "before": "r05_vorher",
+    "after": "r05_nachher",
+    "reward": {
+      "card": "F1"
+    }
+  },
+  {
+    "id": "r06",
+    "no": 6,
+    "scene": "wartesaal",
+    "title": "Das Fundbüro-Regal",
+    "type": "nut",
+    "engine": "slide",
+    "difficulty": 1,
+    "required": false,
+    "data": {
+      "task": "Schieb die kleine glänzende Schachtel rechts aus dem Regal.",
+      "grid": [
+        4,
+        4
+      ],
+      "exit": {
+        "side": "right",
+        "row": 1
+      },
+      "pieces": [
+        {
+          "id": "T",
+          "kind": "box",
+          "w": 1,
+          "h": 1,
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "V1",
+          "kind": "crate",
+          "w": 1,
+          "h": 2,
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": "V2",
+          "kind": "crate",
+          "w": 1,
+          "h": 2,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": "H3",
+          "kind": "crate",
+          "w": 2,
+          "h": 1,
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "H4",
+          "kind": "crate",
+          "w": 2,
+          "h": 1,
+          "x": 1,
+          "y": 3
+        }
+      ],
+      "rule": "Kisten bewegen sich nur in ihrer Längsrichtung, die 1×1-Schachtel in alle Richtungen.",
+      "hints": [
+        "Die hochkante Kiste rechts muss zuerst nach unten."
+      ],
+      "solution": [
+        [
+          "V1",
+          0,
+          2
+        ],
+        [
+          "H3",
+          -1,
+          0
+        ],
+        [
+          "H4",
+          -1,
+          0
+        ],
+        [
+          "V2",
+          0,
+          2
+        ],
+        [
+          "T",
+          3,
+          0
+        ]
+      ]
+    },
+    "before": "r06_vorher",
+    "after": "r06_nachher",
+    "reward": {
+      "lupe": 1
+    }
+  },
+  {
+    "id": "r07",
+    "no": 7,
+    "scene": "vorplatz",
+    "title": "Spuren im Sand",
+    "type": "linelog",
+    "difficulty": 2,
+    "required": true,
+    "size": [
+      9,
+      7
+    ],
+    "motif": "Pfotenabdruck",
+    "data": {
+      "width": 9,
+      "height": 7,
+      "numColor": 2,
+      "colors": [
+        "#7a4a22",
+        "#e8d5a8",
+        "#ffffff"
+      ],
+      "information": [
+        [
+          3,
+          0,
+          4,
+          0,
+          8,
+          3,
+          0,
+          2,
+          2
+        ],
+        [
+          3,
+          3,
+          4,
+          0,
+          0,
+          1,
+          3,
+          1,
+          2
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          4,
+          0,
+          1,
+          2
+        ],
+        [
+          4,
+          0,
+          0,
+          7,
+          0,
+          7,
+          0,
+          4,
+          4
+        ],
+        [
+          0,
+          8,
+          0,
+          0,
+          0,
+          0,
+          5,
+          1,
+          0
+        ],
+        [
+          0,
+          7,
+          0,
+          7,
+          0,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          4,
+          0,
+          0,
+          3,
+          0,
+          3,
+          0,
+          0,
+          4
+        ]
+      ],
+      "solution": [
+        [
+          2,
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1
+        ],
+        [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1
+        ],
+        [
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2
+        ],
+        [
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2
+        ],
+        [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2
+        ]
+      ]
+    },
+    "before": "r07_vorher",
+    "after": "r07_nachher",
+    "reward": {
+      "card": "H5"
+    }
+  },
+  {
+    "id": "r08",
+    "no": 8,
+    "scene": "vorplatz",
+    "title": "Pauls Streichholz-Rechnung",
+    "type": "nut",
+    "engine": "matches",
+    "difficulty": 1,
+    "required": true,
+    "data": {
+      "task": "Lege genau ein Hölzchen um, damit die Rechnung stimmt.",
+      "start": "6+4=4",
+      "moves": 1,
+      "answers": [
+        "0+4=4",
+        "8-4=4"
+      ],
+      "hints": [
+        "Schau dir die 6 genau an. Ein Strich in der Mitte, einer fehlt oben rechts."
+      ],
+      "layout": [
+        "digit",
+        "op",
+        "digit",
+        "eq",
+        "digit"
+      ]
+    },
+    "before": "r08_vorher",
+    "after": "r08_nachher",
+    "reward": {
+      "card": "H4"
+    }
+  },
+  {
+    "id": "r09",
+    "no": 9,
+    "scene": "vorplatz",
+    "title": "Hennis Uhren",
+    "type": "nut",
+    "engine": "answer",
+    "difficulty": 1,
+    "required": true,
+    "data": {
+      "intro": "Drei Uhren im Schaufenster: A zeigt 23:20, B zeigt 22:50, C zeigt 23:00.",
+      "rule": "Eine Uhr geht richtig, eine geht 20 Minuten vor, eine geht 10 Minuten nach.",
+      "question": "Welche Uhr geht richtig?",
+      "input": "choice",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": "C",
+      "hints": [
+        "Die Uhr, die vorgeht, zeigt die späteste Zeit."
+      ],
+      "explanation": "Richtig ist 23:00. A geht 20 Minuten vor, B 10 Minuten nach.",
+      "clocks": [
+        {
+          "label": "A",
+          "time": "23:20"
+        },
+        {
+          "label": "B",
+          "time": "22:50"
+        },
+        {
+          "label": "C",
+          "time": "23:00"
+        }
+      ]
+    },
+    "before": "r09_vorher",
+    "after": "r09_nachher",
+    "reward": {
+      "card": "H6"
+    }
+  },
+  {
+    "id": "r10",
+    "no": 10,
+    "scene": "vorplatz",
+    "title": "Fenjas Fensterbild",
+    "type": "nut",
+    "engine": "answer",
+    "difficulty": 2,
+    "required": true,
+    "requires": {
+      "cards": [
+        "F1"
+      ]
+    },
+    "blockedDialog": "fenja_ohne_f1",
+    "data": {
+      "intro": "Ein großes Dreieck. Von der Spitze gehen zwei Linien hinunter zur Grundseite, und eine waagerechte Linie läuft quer durch das ganze Dreieck.",
+      "question": "Wie viele Dreiecke siehst du?",
+      "input": "number",
+      "answer": 12,
+      "figure": {
+        "apex": [
+          50,
+          5
+        ],
+        "base": [
+          [
+            5,
+            95
+          ],
+          [
+            95,
+            95
+          ]
+        ],
+        "spokesTo": [
+          [
+            35,
+            95
+          ],
+          [
+            65,
+            95
+          ]
+        ],
+        "crossAtY": 55
+      },
+      "hints": [
+        "Jedes Dreieck hier hat seine Spitze ganz oben.",
+        "Zähl erst die Dreiecke, die auf der Querlinie stehen, dann die auf der Grundseite."
+      ],
+      "explanation": "Auf der Querlinie und auf der Grundseite liegen je 4 Punkte, je 6 Paare: 6 + 6 = 12."
+    },
+    "before": "r10_vorher",
+    "after": "r10_nachher",
+    "reward": {
+      "stamp": "F1"
+    }
+  },
+  {
+    "id": "r11",
+    "no": 11,
+    "scene": "vorplatz",
+    "title": "Der zerrissene Anhänger",
+    "type": "nut",
+    "engine": "arrange",
+    "difficulty": 2,
+    "required": true,
+    "turningPoint": true,
+    "requires": {
+      "solved": [
+        "r04",
+        "r05",
+        "r07",
+        "r08",
+        "r09",
+        "r10"
+      ]
+    },
+    "data": {
+      "task": "Leg die Teile des Kofferanhängers zusammen.",
+      "result": [
+        "RESERVIERT",
+        "Logivilia ab 5:50 → Weidenau",
+        "Wagen 2 · Platz 12"
+      ],
+      "rotationStep": 90,
+      "mirror": false,
+      "hints": [
+        "Das P gehört an den Anfang einer Zeile, nicht in die Mitte."
+      ],
+      "grid": [
+        2,
+        3
+      ],
+      "card": {
+        "kind": "tag",
+        "title": "Kofferanhänger"
+      },
+      "pieces": [
+        {
+          "id": "a",
+          "w": 2,
+          "h": 1,
+          "lines": [
+            "RESERVIERT"
+          ],
+          "home": [
+            0,
+            0
+          ],
+          "start": 180,
+          "from": "gully"
+        },
+        {
+          "id": "b",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "Logivilia",
+            "ab 5:50"
+          ],
+          "home": [
+            0,
+            1
+          ],
+          "start": 0,
+          "from": "koffer"
+        },
+        {
+          "id": "c",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "→ Weidenau"
+          ],
+          "home": [
+            1,
+            1
+          ],
+          "start": 90,
+          "from": "gully"
+        },
+        {
+          "id": "d",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "Wagen 2 ·"
+          ],
+          "home": [
+            0,
+            2
+          ],
+          "start": 0,
+          "from": "gully"
+        },
+        {
+          "id": "e",
+          "w": 1,
+          "h": 1,
+          "lines": [
+            "Platz 12"
+          ],
+          "home": [
+            1,
+            2
+          ],
+          "start": 270,
+          "from": "koffer",
+          "big": "P"
+        }
+      ]
+    },
+    "before": "r11_vorher",
+    "after": "r11_nachher",
+    "reward": {
+      "card": "W",
+      "stamp": "F2",
+      "unlockScene": "zug"
+    }
+  },
+  {
+    "id": "r12",
+    "no": 12,
+    "scene": "zug",
+    "title": "Das Reservierungsschild",
+    "type": "nut",
+    "engine": "answer",
+    "difficulty": 1,
+    "required": true,
+    "data": {
+      "intro": "Auf dem Schild steht: „Gedruckt bei Zählerstand 90“. Am Automaten klebt: „Der Zähler beginnt jeden Abend um 20:00 bei 0 und zählt jede Minute eins weiter.“",
+      "question": "Um wie viel Uhr wurde die Reservierung gedruckt?",
+      "input": "time",
+      "answer": "21:30",
+      "hints": [
+        "90 Minuten sind anderthalb Stunden."
+      ]
+    },
+    "before": "r12_vorher",
+    "after": "r12_nachher",
+    "reward": {
+      "card": "H3"
+    }
+  },
+  {
+    "id": "r13",
+    "no": 13,
+    "scene": "zug",
+    "title": "Das Gepäcknetz",
+    "type": "nonogram",
+    "difficulty": 2,
+    "required": false,
+    "size": [
+      15,
+      15
+    ],
+    "motif": "Brezel",
+    "data": {
+      "width": 15,
+      "height": 15,
+      "numColor": 1,
+      "colors": [
+        "#a0612b",
+        "#ffffff"
+      ],
+      "solution": [
+        [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "before": null,
+    "after": "r13_nachher",
+    "reward": {
+      "lupe": 1
+    }
+  },
+  {
+    "id": "r14",
+    "no": 14,
+    "scene": "akte",
+    "title": "Wem gehört der Koffer?",
+    "type": "logical",
+    "difficulty": 2,
+    "required": true,
+    "final": true,
+    "requires": {
+      "cards": [
+        "H1",
+        "H2",
+        "H3",
+        "H4",
+        "H5",
+        "H6"
+      ]
+    },
+    "clueCards": [
+      "H2",
+      "H1",
+      "H5",
+      "H4",
+      "H6",
+      "H3"
+    ],
+    "data": {
+      "description": "Heute Abend waren vier am Bahnhof: Bruno, Henni, Fenja und Paul. Jede und jeder kam allein, zu einem anderen Glockenschlag, und hatte etwas anderes dabei.",
+      "question": "Wer kam wann, mit was? Und wem gehört der Koffer?",
+      "clues": [
+        "Die Blumen kamen direkt nach dem Koffer an den Bahnhof.",
+        "Der Regenschirm kam als Erstes an den Bahnhof.",
+        "Paul war vor Bruno am Bahnhof.",
+        "Henni war vor Paul am Bahnhof.",
+        "Fenja kam nach Bruno.",
+        "Der Koffer kam um 21:30 an den Bahnhof."
+      ],
+      "attributes": [
+        {
+          "name": "Person",
+          "values": [
+            "Bruno",
+            "Henni",
+            "Fenja",
+            "Paul"
+          ]
+        },
+        {
+          "name": "Uhrzeit",
+          "values": [
+            "20:30",
+            "21:00",
+            "21:30",
+            "22:00"
+          ],
+          "ordered": "list"
+        },
+        {
+          "name": "Mitgebracht",
+          "values": [
+            "Regenschirm",
+            "Laterne",
+            "Koffer",
+            "Blumen"
+          ]
+        }
+      ],
+      "solution": [
+        [
+          "Bruno",
+          "21:30",
+          "Koffer"
+        ],
+        [
+          "Henni",
+          "20:30",
+          "Regenschirm"
+        ],
+        [
+          "Fenja",
+          "22:00",
+          "Blumen"
+        ],
+        [
+          "Paul",
+          "21:00",
+          "Laterne"
+        ]
+      ],
+      "image": "",
+      "rules": [
+        {
+          "clue": 0,
+          "type": "directlyAfter",
+          "a": {
+            "attr": 2,
+            "value": "Blumen"
+          },
+          "b": {
+            "attr": 2,
+            "value": "Koffer"
+          },
+          "by": 1
+        },
+        {
+          "clue": 1,
+          "type": "same",
+          "a": {
+            "attr": 2,
+            "value": "Regenschirm"
+          },
+          "b": {
+            "attr": 1,
+            "value": "20:30"
+          }
+        },
+        {
+          "clue": 2,
+          "type": "before",
+          "a": {
+            "attr": 0,
+            "value": "Paul"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Bruno"
+          },
+          "by": 1
+        },
+        {
+          "clue": 3,
+          "type": "before",
+          "a": {
+            "attr": 0,
+            "value": "Henni"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Paul"
+          },
+          "by": 1
+        },
+        {
+          "clue": 4,
+          "type": "after",
+          "a": {
+            "attr": 0,
+            "value": "Fenja"
+          },
+          "b": {
+            "attr": 0,
+            "value": "Bruno"
+          },
+          "by": 1
+        },
+        {
+          "clue": 5,
+          "type": "same",
+          "a": {
+            "attr": 2,
+            "value": "Koffer"
+          },
+          "b": {
+            "attr": 1,
+            "value": "21:30"
+          }
+        }
+      ]
+    },
+    "before": "r14_vorher",
+    "after": "r14_nachher",
+    "reward": {
+      "resolution": true
+    }
+  }
+]

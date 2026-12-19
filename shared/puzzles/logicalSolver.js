@@ -114,7 +114,12 @@ export function orderKeys (attribute) {
   /** @type {number[]} key of each distinct text */
   let distinctKeys;
   if (mode === 'numeric') {
-    distinctKeys = distinct.map(parseNumber);
+    // A translated category (logicalTranslation.js) is ordered by the
+    // numbers of its German values: "2 pm" counts as 14.
+    const canonical = Array.isArray(attribute.canonicalValues) && attribute.canonicalValues.length === values.length
+      ? attribute.canonicalValues
+      : null;
+    distinctKeys = distinct.map(text => parseNumber(canonical ? canonical[values.indexOf(text)] : text));
     if (distinctKeys.some(k => !Number.isFinite(k))) return null;
   } else if (mode === 'alpha') {
     const order = [...distinct].sort(alphaCompare);

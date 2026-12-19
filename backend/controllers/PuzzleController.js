@@ -9,7 +9,9 @@ const { getPlugin, isPuzzleType } = require('../puzzles');
 const { publicPuzzle, listPuzzle, puzzleData, pickFields, EDITABLE_COMMON_FIELDS } = require('../utils/puzzleView');
 const { sendError } = require('../utils/apiError');
 const solvableCheck = require('../utils/solvableCheck');
-const { STATUS, canView, canEdit, isLocked, initialStatus, statusAfterEdit } = require('../utils/puzzleStatus');
+const { STATUS, canView, canEdit, isLocked, isAdmin, isOwner, initialStatus, statusAfterEdit } = require('../utils/puzzleStatus');
+const { isPublishBlocked } = require('../utils/moderation');
+const { logAdminAction } = require('../utils/auditLog');
 const { notifyAdminsOfSubmission } = require('../utils/reviewMails');
 const { bestTimes, todayStart } = require('../utils/bestTimes');
 const { dailyPuzzleId } = require('../utils/dailyPuzzle');
@@ -149,6 +151,9 @@ function listWhere (query, userId) {
   if (minColors !== null) and.push({ numColor: { [Op.gte]: minColors } });
   if (maxColors !== null) and.push({ numColor: { [Op.lte]: maxColors } });
 
+  // Mosaics (pictures split into tiles): tiled=1 only those, tiled=0 none.
+  if (query.tiled === '1' || query.tiled === '0') and.push({ tiled: query.tiled === '1' });
+
   const minRating = queryInt(query.minRating, 5);
   if (minRating) {
     and.push(sequelize.where(sequelize.literal(avgRatingSql()), Op.gte, minRating));
@@ -201,7 +206,7 @@ async function listPage (req, res) {
     Puzzle.count({ where }),
     Puzzle.findAll({
       // data only for the colour swatches (listPuzzle sends nothing else of it).
-      attributes: ['id', 'type', 'name', 'names', 'difficulty', 'width', 'height', 'numColor', 'date', 'author', 'data'],
+      attributes: ['id', 'type', 'name', 'names', 'difficulty', 'width', 'height', 'numColor', 'date', 'author', 'tiled', 'data'],
       where,
       order: listOrder(req.query, userId),
       limit: perPage,
@@ -235,10 +240,11 @@ module.exports = {
   // (1-100), sort (name|difficulty|width|height|numColor|avgRating|date|
   // solved), order (asc|desc), q (name contains), author (contains),
   // minDifficulty, maxDifficulty, minSize, maxSize (larger grid side),
-  // minColors, maxColors, minRating (1-5), status (solved|unsolved; needs a
+  // minColors, maxColors, minRating (1-5), tiled (1 = mosaics only,
+  // 0 = no mosaics), status (solved|unsolved; needs a
   // login, ignored for guests).
   // -> { items: [{ id, name, difficulty, width, height, numColor, colors,
-  //      date, author, avgRating, ratingCount, solved }], total, page, perPage }
+  //      date, author, tiled, avgRating, ratingCount, solved }], total, page, perPage }
   //    (colors: the paint colours without the background, or null)
   async index (req, res) {
     try {
@@ -372,6 +378,10 @@ module.exports = {
       if (!isPuzzleType(type)) {
         return sendError(res, 400, 'PUZZLE_TYPE_INVALID');
       }
+      // An Admin blocked this user from publishing (utils/moderation.js).
+      if (!isAdmin(req.user) && isPublishBlocked(req.user)) {
+        return sendError(res, 403, 'PUBLISH_BLOCKED', { reason: req.user.publishBlockReason || null });
+      }
       const plugin = getPlugin(type);
       const data = pickFields(req.body, plugin.dataFields);
       const problem = plugin.checkData(data);
@@ -441,6 +451,16 @@ module.exports = {
         return sendError(res, 400, unsolvable.code, unsolvable.params);
       }
       const resubmitted = statusAfterEdit(puzzle, req.user) !== puzzle.status;
+      if (resubmitted && isPublishBlocked(req.user)) {
+        return sendError(res, 403, 'PUBLISH_BLOCKED', { reason: req.user.publishBlockReason || null });
+      }
+      // Audit log: an Admin changing someone else's puzzle, or a public one.
+      const audited = isAdmin(req.user) && (!isOwner(puzzle, req.user) || puzzle.status === STATUS.PUBLISHED);
+      const statusBefore = puzzle.status;
+      const changedFields = [
+        ...Object.keys(changes).filter(f => JSON.stringify(changes[f]) !== JSON.stringify(before[f])),
+        ...Object.keys(pickFields(req.body, EDITABLE_COMMON_FIELDS)).filter(f => JSON.stringify(req.body[f]) !== JSON.stringify(puzzle[f]))
+      ];
       await puzzle.update({
         ...pickFields(req.body, EDITABLE_COMMON_FIELDS),
         data,
@@ -448,6 +468,10 @@ module.exports = {
       });
       if (resubmitted) {
         await notifyAdminsOfSubmission(puzzle, req.user);
+      }
+      if (audited && changedFields.length) {
+        await logAdminAction(req.user, 'puzzle.edit', { type: 'puzzle', id: puzzle.id },
+          { name: puzzle.name, status: statusBefore, fields: changedFields, authorId: puzzle.UserId });
       }
       res.send(publicPuzzle(puzzle));
     } catch (err) {

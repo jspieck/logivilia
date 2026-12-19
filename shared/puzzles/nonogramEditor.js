@@ -6,6 +6,7 @@
 
 import { lineClues, column } from './grid.js';
 import { solveNonogram } from './nonogramSolver.js';
+import { tileLayout, sliceGrid, combineTileAnalyses, analyzeEachTile, tileIndexAt } from './tiles.js';
 
 export const MIN_SIZE = 2;
 export const MAX_SIZE = 100;
@@ -279,4 +280,32 @@ export function suggestFixes (grid, ambiguousCells, { colourCount = 1, limit = 6
 function rank (fixes) {
   const order = { line: 0, contradiction: 1, search: 2 };
   return [...fixes].sort((a, b) => order[a.technique] - order[b.technique]);
+}
+
+// ---------------------------------------------------------------------------
+// Mosaics (tiles.js): every tile is checked as a puzzle of its own
+// ---------------------------------------------------------------------------
+
+/**
+ * analyze() for a mosaic with tiles of `size`: like analyze(), in picture
+ * coordinates, plus `tiles` (each tile's status). Empty tiles are fine.
+ */
+export function analyzeTiles (grid, size, { colourCount = 1, maxMillis = 8000 } = {}) {
+  const width = grid.length ? grid[0].length : 0;
+  const tiles = tileLayout(width, grid.length, size);
+  const results = analyzeEachTile(tiles, (tile, millis) => analyze(sliceGrid(grid, tile), { colourCount, maxMillis: millis }),
+    { total: maxMillis });
+  return combineTileAnalyses(tiles, results, grid);
+}
+
+/** suggestFixes() for the tile of the first ambiguous cell, in picture coordinates. */
+export function suggestTileFixes (grid, size, ambiguousCells, options = {}) {
+  if (!ambiguousCells.length) return [];
+  const width = grid.length ? grid[0].length : 0;
+  const tiles = tileLayout(width, grid.length, size);
+  const tile = tiles[tileIndexAt(ambiguousCells[0].x, ambiguousCells[0].y, width, size)];
+  const local = ambiguousCells
+    .filter(c => tileIndexAt(c.x, c.y, width, size) === tile.index)
+    .map(c => ({ x: c.x - tile.x, y: c.y - tile.y }));
+  return suggestFixes(sliceGrid(grid, tile), local, options).map(fix => ({ ...fix, x: fix.x + tile.x, y: fix.y + tile.y }));
 }

@@ -1,10 +1,14 @@
 // Nonogram (picture logic, multi-colour).
-// data: { width, height, numColor, colors, solution }
+// data: { width, height, numColor, colors, solution, tiles? }
 // Players get row and column clues; any grid that satisfies every clue is
 // accepted, not only the stored solution.
+// Mosaic (data.tiles, see tiles.js): the picture is cut into tiles, each a
+// nonogram of its own; players get `tileClues` (one { rowClues, columnClues }
+// per tile) instead of clues for the whole picture.
 
 import { isGrid, isIntegerGrid, toNumberGrid, lineClues, sameClues, column, isPositiveInt } from './grid.js';
 import { solveNonogram } from './nonogramSolver.js';
+import { checkTiles, tilesOf, sliceGrid, checkEachTile, mosaicProgress } from './tiles.js';
 
 const MAX_SIZE = 100;
 
@@ -52,22 +56,58 @@ export function lineMatches (line, clues) {
   return sameClues(lineClues(line), clues);
 }
 
+/** Row and column clues of a grid. */
+function gridClues (grid) {
+  const width = grid.length ? grid[0].length : 0;
+  return {
+    rowClues: grid.map(lineClues),
+    columnClues: Array.from({ length: width }, (_, x) => lineClues(column(grid, x)))
+  };
+}
+
 function clues (data) {
   const solution = normalizedSolution(data);
   if (!solution) {
     return { rowClues: [], columnClues: [] };
   }
-  const width = solution.length ? solution[0].length : 0;
-  return {
-    rowClues: solution.map(lineClues),
-    columnClues: Array.from({ length: width }, (_, x) => lineClues(column(solution, x)))
-  };
+  return gridClues(solution);
+}
+
+// Mosaic: the clues of every tile, in tile order. Null for an ordinary puzzle.
+function tileClues (data) {
+  const tiles = tilesOf(data);
+  const solution = normalizedSolution(data);
+  if (!tiles || !solution) return null;
+  return tiles.map(tile => gridClues(sliceGrid(solution, tile)));
+}
+
+/** True when every tile of `grid` matches that tile's clues. */
+function matchesTiles (data, grid) {
+  const tiles = tilesOf(data);
+  const all = tileClues(data);
+  if (!tiles || !all || !isGrid(grid, Number(data.height), Number(data.width))) return false;
+  const submitted = toNumberGrid(/** @type {unknown[][]} */ (grid));
+  return tiles.every(tile => matchesClues(all[tile.index], sliceGrid(submitted, tile)));
+}
+
+/** @returns {import('../index').ApiError | null} */
+function solvableProblem (puzzleClues, maxMillis) {
+  const result = solveNonogram(puzzleClues, { limit: 2, maxMillis });
+  if (!result.complete) {
+    return { code: 'PUZZLE_TOO_COMPLEX' };
+  }
+  if (result.solutions.length > 1) {
+    const [a, b] = result.solutions;
+    const cells = a.reduce((sum, row, y) => sum + row.filter((cell, x) => cell !== b[y][x]).length, 0);
+    return { code: 'PUZZLE_NOT_UNIQUE', params: { cells } };
+  }
+  return null;
 }
 
 /** @type {import('../index').PuzzleTypePlugin<'nonogram'>} */
 const nonogram = {
   type: 'nonogram',
-  dataFields: ['width', 'height', 'numColor', 'colors', 'solution'],
+  dataFields: ['width', 'height', 'numColor', 'colors', 'solution', 'tiles'],
 
   checkData (data) {
     if (!isPositiveInt(data.width, MAX_SIZE) || !isPositiveInt(data.height, MAX_SIZE)) {
@@ -88,17 +128,22 @@ const nonogram = {
     if (!solution.some(row => row.some(cell => cell !== 0))) {
       return 'solution must have at least one filled cell';
     }
-    return null;
+    return checkTiles(data);
   },
 
   computeClues (data) {
     const { solution, ...rest } = data;
+    const tiles = tileClues(data);
+    if (tiles) {
+      return { ...rest, rowClues: [], columnClues: [], tileClues: tiles };
+    }
     return { ...rest, ...clues(data) };
   },
 
   // Share of cells the player has decided (filled or marked empty), 0-100.
   // `state` is the board's save: { w, h, cells } with -1 for undecided.
   progressPercent (state) {
+    if (state && state.mosaic) return mosaicProgress(state, tile => nonogram.progressPercent(tile));
     const cells = state && Array.isArray(state.cells) ? state.cells : [];
     if (!cells.length) return 0;
     const decided = cells.filter(c => Number.isInteger(c) && c !== -1).length;
@@ -109,24 +154,24 @@ const nonogram = {
     if (!normalizedSolution(data)) {
       return false;
     }
+    if (tilesOf(data)) {
+      return matchesTiles(data, answer);
+    }
     return matchesClues(clues(data), answer);
   },
 
+  // Mosaic: every tile must be unique on its own (the time is shared).
   checkSolvable (data) {
     const solution = normalizedSolution(data);
     if (!solution) {
       return { code: 'PUZZLE_INVALID' };
     }
-    const result = solveNonogram(clues(data), { limit: 2, maxMillis: SOLVABLE_CHECK_MILLIS });
-    if (!result.complete) {
-      return { code: 'PUZZLE_TOO_COMPLEX' };
+    const tiles = tilesOf(data);
+    if (tiles) {
+      const all = /** @type {ReturnType<typeof gridClues>[]} */ (tileClues(data));
+      return checkEachTile(tiles, (tile, maxMillis) => solvableProblem(all[tile.index], maxMillis));
     }
-    if (result.solutions.length > 1) {
-      const [a, b] = result.solutions;
-      const cells = a.reduce((sum, row, y) => sum + row.filter((cell, x) => cell !== b[y][x]).length, 0);
-      return { code: 'PUZZLE_NOT_UNIQUE', params: { cells } };
-    }
-    return null;
+    return solvableProblem(clues(data), SOLVABLE_CHECK_MILLIS);
   },
 
   solve (puzzleClues, options) {

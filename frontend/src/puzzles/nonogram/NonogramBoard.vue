@@ -54,6 +54,7 @@
         </button>
       </div>
 
+      <div class="timer grid-size" :title="t('nonogram.gridSize')"><ion-icon name="grid-outline"></ion-icon>{{ t('nonogram.sizeValue', { width, height }) }}</div>
       <div v-if="timerShown" class="timer" :title="t('nonogram.time')"><ion-icon name="time-outline"></ion-icon>{{ formatTime(elapsed) }}</div>
     </div>
 
@@ -109,7 +110,7 @@
         <!-- Main grid -->
         <svg ref="gridEl" :x="left" :y="top" :width="width * cell + 2" :height="height * cell + 2"
              class="main-grid" :class="{ solved }" v-on="gridHandlers">
-          <rect :width="width * cell" :height="height * cell" class="board-bg" :style="solved ? { fill: backgroundColour } : null" />
+          <rect :width="width * cell" :height="height * cell" class="board-bg" :style="boardFill ? { fill: boardFill } : null" />
 
           <!-- Hover cross -->
           <template v-if="hover && !solved">
@@ -127,7 +128,7 @@
           <!-- Cells -->
           <template v-for="c in paintedCells" :key="c.i">
             <rect v-if="c.value > 0" :x="c.x * cell" :y="c.y * cell" :width="cell" :height="cell" :fill="colourOf(c.value)" />
-            <circle v-else-if="!solved" :cx="c.x * cell + cell / 2" :cy="c.y * cell + cell / 2" :r="Math.max(cell * 0.11, 1.5)" class="dot" />
+            <circle v-else-if="!solved" :cx="c.x * cell + cell / 2" :cy="c.y * cell + cell / 2" :r="Math.max(cell * 0.11, 1.5)" class="dot" :style="dotStyle" />
           </template>
 
           <!-- Hint cells and mistakes -->
@@ -210,7 +211,7 @@ import { useZoom } from '../engine/useZoom'
 import { usePinchZoom } from '../engine/usePinchZoom'
 import { useTouchScreen, useStoredFlag } from '../engine/useTouch'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
-import { textColorFor } from '../engine/colors'
+import { textColorFor, playBackground } from '../engine/colors'
 import { useTutorial } from '@/tutorials/index.js'
 
 const props = defineProps({
@@ -234,6 +235,10 @@ const columnClues = computed(() => props.puzzle.columnClues || [])
 // Stored encoding: colour k is colors[k - 1]; the last colour is the background.
 const fillColours = computed(() => props.puzzle.colors.slice(0, -1))
 const backgroundColour = computed(() => props.puzzle.colors[props.puzzle.colors.length - 1])
+// While playing, a coloured background shows too (a white fill colour must
+// stand out); solved, the picture shows its real background, white included.
+const boardFill = computed(() => (solved.value ? backgroundColour.value : playBackground(props.puzzle.colors)))
+const dotStyle = computed(() => (boardFill.value && !solved.value ? { fill: textColorFor(boardFill.value, '#4b5563', '#e5e7eb') } : null))
 const multiColour = computed(() => fillColours.value.length > 1)
 const colourOf = k => fillColours.value[k - 1] || '#000000'
 const textColourOf = k => textColorFor(colourOf(k))

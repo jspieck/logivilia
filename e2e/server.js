@@ -183,12 +183,14 @@ async function profileDemo (author, players, ago) {
 }
 
 // Tutorial puzzles get IDs after every fixture, so fixture IDs stay fixed.
-const syncTutorials = () => require('../backend/utils/tutorials').syncTutorials({ strict: true });
+const syncTutorials = () => require('../backend/utils/tutorials').syncTutorials({ strict: true })
+  .then(() => require('../backend/utils/story').syncStory({ strict: true }));
 
 fixtures().then(syncTutorials).then(() => {
   const app = createApp();
-  app.use(express.static(DIST));
-  app.get('*', (req, res) => res.sendFile(path.join(DIST, 'index.html')));
+  app.use(express.static(DIST, { index: false }));
+  // Pages as in production: the app shell with server-rendered content.
+  app.use(require('../backend/seo')());
   app.listen(PORT, () => console.log(`e2e server on http://localhost:${PORT}`));
 }).catch(err => {
   console.error(err);

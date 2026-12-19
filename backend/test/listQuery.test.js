@@ -11,13 +11,13 @@ before(async () => {
 
 test('a full query survives the round trip', () => {
   const query = {
-    q: 'apple', size: '11-15', colors: '2', difficulty: '3', rating: '4',
+    q: 'apple', size: '11-15', colors: '2', difficulty: '3', rating: '4', mosaic: 'only',
     author: 'Dora', unsolved: '1', sort: 'avgRating', order: 'desc', page: '3'
   };
   const state = lq.readListQuery(query);
   assert.deepEqual(state, {
     q: 'apple',
-    filters: { size: '11-15', colors: 2, difficulty: 3, rating: 4, author: 'Dora', unsolved: true },
+    filters: { size: '11-15', colors: 2, difficulty: 3, rating: 4, mosaic: 'only', author: 'Dora', unsolved: true },
     sort: { field: 'avgRating', order: 'desc' },
     page: 3
   });
@@ -37,7 +37,7 @@ test('defaults are left out of the URL', () => {
 test('values that do not fit are dropped, not passed on', () => {
   const state = lq.readListQuery({
     size: '7-9', colors: '9', difficulty: 'x', rating: '5', sort: 'password', order: 'sideways',
-    page: '-2', unsolved: 'yes', q: ['first', 'second'], author: 'a'.repeat(300)
+    page: '-2', unsolved: 'yes', mosaic: 'some', q: ['first', 'second'], author: 'a'.repeat(300)
   });
   assert.deepEqual(state.filters, { ...lq.emptyFilters(), author: 'a'.repeat(100) });
   assert.deepEqual(state.sort, { field: null, order: 'asc' });
@@ -54,10 +54,12 @@ test('API parameters match what GET /puzzles expects', () => {
   const state = lq.readListQuery({ size: '31-', colors: '4', difficulty: '2', rating: '3', unsolved: '1', sort: 'date', order: 'desc' });
   assert.deepEqual(lq.toApiParams(state, true), {
     q: '', author: '', minSize: '31', maxSize: null, minColors: 4, maxColors: null,
-    minDifficulty: 2, maxDifficulty: 2, minRating: 3, status: 'unsolved', sort: 'date', order: 'desc'
+    minDifficulty: 2, maxDifficulty: 2, minRating: 3, tiled: null, status: 'unsolved', sort: 'date', order: 'desc'
   });
   assert.equal(lq.toApiParams(state, false).status, null, 'guests have no solved state');
   const colours2 = lq.toApiParams(lq.readListQuery({ colors: '2', size: '1-10' }), false);
+  assert.equal(lq.toApiParams(lq.readListQuery({ mosaic: 'only' }), false).tiled, 1)
+  assert.equal(lq.toApiParams(lq.readListQuery({ mosaic: 'none' }), false).tiled, 0)
   assert.deepEqual([colours2.minColors, colours2.maxColors, colours2.minSize, colours2.maxSize], [2, 2, '1', '10']);
 });
 

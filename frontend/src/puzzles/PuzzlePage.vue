@@ -25,13 +25,28 @@
       </div>
 
       <div v-if="puzzleType.showHeader" class="puzzle-header">
-        <h1 class="puzzle-title">{{ puzzleName(puzzle) }}</h1>
-        <DifficultyIndicator :difficulty="puzzle.difficulty" :maxDifficulty="5" />
+        <h1 class="puzzle-title">
+          {{ puzzleName(puzzle) }}
+          <span v-if="mosaic" class="mosaic-tag">{{ t('mosaic.tag') }}</span>
+        </h1>
+        <div class="puzzle-header-side">
+          <DifficultyIndicator :difficulty="puzzle.difficulty" :maxDifficulty="5" />
+          <router-link v-if="!mosaic" :to="printPath" class="button is-small print-link no-print" :title="t('print.title')">
+            <ion-icon name="print-outline" aria-hidden="true"></ion-icon>
+            <span>{{ t('print.action') }}</span>
+          </router-link>
+        </div>
+      </div>
+      <div v-else class="puzzle-actions no-print">
+        <router-link :to="printPath" class="button is-small print-link" :title="t('print.title')">
+          <ion-icon name="print-outline" aria-hidden="true"></ion-icon>
+          <span>{{ t('print.action') }}</span>
+        </router-link>
       </div>
 
       <div class="puzzle-body">
         <component
-          :is="puzzleType.component"
+          :is="boardFor(puzzle)"
           :key="puzzle.id"
           :puzzle="puzzle"
           :submit="submit"
@@ -85,7 +100,7 @@
 // comments.
 
 import { ref, computed, watch, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { usePuzzleName } from './puzzleName'
 import { useOruga } from '@oruga-ui/oruga-next'
@@ -97,7 +112,7 @@ import CommentSystem from '@/components/CommentSystem.vue'
 import DifficultyIndicator from '@/components/DifficultyIndicator.vue'
 import StarRating from '@/components/StarRating.vue'
 import PuzzleTimes from './PuzzleTimes.vue'
-import { getPuzzleType, editPath } from './index'
+import { getPuzzleType, editPath, boardFor, isMosaic } from './index'
 import { readListQuery, listContext, toApiParams } from './listQuery'
 import { settingsOf } from '@/settings/account'
 import { rememberPuzzle, forgetPuzzle } from './recentPuzzle'
@@ -107,6 +122,7 @@ import { queueSolve, isOfflineError, onSolveSynced } from './engine/pendingSolve
 const { t } = useI18n()
 const puzzleName = usePuzzleName()
 const route = useRoute()
+const router = useRouter()
 const store = useMainStore()
 const oruga = useOruga()
 
@@ -134,6 +150,19 @@ const listOpts = () => ({ hideSolved: Boolean(store.isUserLoggedIn && settingsOf
 const listQuery = computed(() => listContext(route.query, listOpts()))
 
 const puzzleType = computed(() => getPuzzleType(puzzle.value.type))
+// Mosaic: no print view yet (it prints one grid).
+const mosaic = computed(() => isMosaic(puzzle.value))
+const printPath = computed(() => `/puzzle/${puzzle.value.id}/drucken`)
+
+// Ctrl+P (Cmd+P) opens the print view, which prints a clean A4 page, and
+// starts printing there. The browser's own menu still prints this page.
+const onPrintKey = (event) => {
+  if (!puzzle.value || mosaic.value || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'p') return
+  event.preventDefault()
+  router.push({ path: printPath.value, query: { auto: '1' } })
+}
+onMounted(() => window.addEventListener('keydown', onPrintKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onPrintKey))
 // Admins and the author may see the stored data (e.g. a logic puzzle's rules).
 const canSeeSource = computed(() => !!store.user &&
   (store.user.role === 'Admin' || (puzzle.value.UserId != null && puzzle.value.UserId === store.user.id)))
@@ -403,6 +432,36 @@ onUnmounted(() => flushAll())
     font-size: 24px;
     margin: 0;
   }
+
+  .mosaic-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    vertical-align: middle;
+    border-radius: 999px;
+    background: var(--lv-accent-soft, #ede9fe);
+    color: #5b21b6;
+  }
+}
+
+.puzzle-header-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.puzzle-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+
+.print-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .puzzle-body {

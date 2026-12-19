@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
-import { readFileSync } from 'node:fs'
+import { readFileSync, mkdirSync, renameSync, rmSync } from 'node:fs'
 
 // Builds the service worker (./sw.js) into dist/sw.js with this build's file
 // list and a version, so each deploy installs a new worker that caches the
@@ -21,6 +21,25 @@ function pwaServiceWorker () {
   }
 }
 
+// Moves the built index.html out of dist into dist-shell/index.html. On the
+// host (Plesk), files in the document root frontend/dist are answered by the
+// web server without asking Node, so with dist/index.html there the start
+// page never reached Express. Express (backend/seo) sends the shell for every
+// page, with real content for search engines on the public ones.
+function appShellOutsideDist () {
+  return {
+    name: 'app-shell-outside-dist',
+    apply: 'build',
+    closeBundle () {
+      const from = fileURLToPath(new URL('./dist/index.html', import.meta.url))
+      const dir = fileURLToPath(new URL('./dist-shell', import.meta.url))
+      rmSync(dir, { recursive: true, force: true })
+      mkdirSync(dir, { recursive: true })
+      renameSync(from, `${dir}/index.html`)
+    }
+  }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue({
@@ -29,7 +48,7 @@ export default defineConfig({
         isCustomElement: tag => tag.startsWith('ion-')
       }
     }
-  }), pwaServiceWorker()],
+  }), pwaServiceWorker(), appShellOutsideDist()],
   define: {
     // vue-i18n feature flags (Composition API only, no devtools in production)
     __VUE_I18N_FULL_INSTALL__: true,

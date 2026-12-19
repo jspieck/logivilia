@@ -1,3 +1,10 @@
+/* index.html allows "light dark"; pin the scheme to the chosen theme so a dark
+   OS does not give native controls (select text, option lists) dark-mode
+   defaults on a light page. dark.scss sets color-scheme: dark. */
+[data-theme='light'] {
+  color-scheme: light;
+}
+
 h2 {
     font-size: 24px;
     margin-bottom: 10px;
@@ -49,6 +56,14 @@ h3 {
 .o-pag__ellipsis {
   color: #b5b5b5;
 }
+
+/* Right-aligned pagination: the page numbers first, then the previous and
+   next arrows at the right edge. Oruga puts the arrows before the numbers,
+   so they moved whenever the list of numbers changed its width ("1 2 … 26"
+   to "1 2 3 … 26"), and a second click on "next" missed. */
+.o-pag--right:not(.o-pag--mobile) .o-pag__list { order: 1; }
+.o-pag--right:not(.o-pag--mobile) .o-pag__btn-previous { order: 2; }
+.o-pag--right:not(.o-pag--mobile) .o-pag__btn-next { order: 3; }
 
 /* One button look for the whole site. Use Bulma's classes:
    .button (secondary), .button.is-primary (main action), .button.is-danger,

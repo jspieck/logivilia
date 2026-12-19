@@ -1,0 +1,100 @@
+[
+  {
+    "id": "F2",
+    "kind": "falsch",
+    "title": "Der Kofferanhänger",
+    "text": "Auf dem abgerissenen Kofferanhänger steht nur ein großes P. Gehört der Koffer Paul?",
+    "from": "auftakt",
+    "rebuttal": {
+      "text": "Das P auf dem Anhänger steht für „Platz“, nicht für Paul.",
+      "from": "r11"
+    }
+  },
+  {
+    "id": "N2",
+    "kind": "notiz",
+    "title": "Zug ohne Fahrgast",
+    "text": "Zug ohne Fahrgast: Um 22:10 ist in Logivilia niemand ausgestiegen. Der Koffer kam nicht mit dem Zug.",
+    "from": "r02"
+  },
+  {
+    "id": "H2",
+    "kind": "hinweis",
+    "title": "Blütenblätter",
+    "text": "Frische Blütenblätter liegen auf dem Koffer und davor, nicht zertreten. Die Blumen kamen direkt nach dem Koffer an den Bahnhof.",
+    "from": "r03",
+    "logicalClue": 0
+  },
+  {
+    "id": "N1",
+    "kind": "notiz",
+    "title": "Die Anzeigetafel",
+    "text": "Der letzte Zug kam um 22:10 an. Er bleibt über Nacht und fährt um 5:50 wieder ab.",
+    "from": "r01"
+  },
+  {
+    "id": "H1",
+    "kind": "hinweis",
+    "title": "Das Wetterbuch",
+    "text": "Es hat bis 20:45 geregnet. Der Regenschirm kam als Erstes an den Bahnhof.",
+    "from": "r04",
+    "logicalClue": 1
+  },
+  {
+    "id": "F1",
+    "kind": "falsch",
+    "title": "Die zerrissene Fahrkarte",
+    "text": "Im Papierkorb lag eine zerrissene Fahrkarte nach Weidenau, mit einem roten Haar daran. Wollte Fenja heimlich verreisen?",
+    "from": "r05",
+    "rebuttal": {
+      "text": "Die Fahrkarte ist vom 14. Juli, vom Sommerfest in Weidenau. Fenja hat sie heute nur weggeworfen.",
+      "from": "r10"
+    }
+  },
+  {
+    "id": "N3",
+    "kind": "notiz",
+    "title": "Vier am Bahnhof",
+    "text": "Vier waren heute Abend am Bahnhof: Bruno, Henni, Fenja und Paul. Jede und jeder kam allein, zu einem anderen Glockenschlag (20:30, 21:00, 21:30, 22:00), und hatte etwas anderes dabei: Regenschirm, Laterne, Koffer oder Blumen.",
+    "from": "r09_vorher"
+  },
+  {
+    "id": "H5",
+    "kind": "hinweis",
+    "title": "Spuren im Sand",
+    "text": "Pauls Spur liegt unter Brunos Tatzen. Paul war vor Bruno am Bahnhof.",
+    "from": "r07",
+    "logicalClue": 2
+  },
+  {
+    "id": "H4",
+    "kind": "hinweis",
+    "title": "Pauls Aussage",
+    "text": "Paul sagt: Henni war vor mir am Bahnhof.",
+    "from": "r08",
+    "logicalClue": 3
+  },
+  {
+    "id": "H6",
+    "kind": "hinweis",
+    "title": "Hennis Aussage",
+    "text": "Henni sagt: Fenja kam erst, als Bruno schon wieder weg war.",
+    "from": "r09",
+    "logicalClue": 4
+  },
+  {
+    "id": "W",
+    "kind": "wende",
+    "title": "Der ganze Anhänger",
+    "text": "Der Koffer ist nicht angekommen. Er wartet auf den Zug um 5:50 nach Weidenau, Wagen 2, Platz 12.",
+    "from": "r11"
+  },
+  {
+    "id": "H3",
+    "kind": "hinweis",
+    "title": "Das Reservierungsschild",
+    "text": "Die Reservierung für Platz 12 wurde um 21:30 gedruckt. Der Koffer kam um 21:30 an den Bahnhof.",
+    "from": "r12",
+    "logicalClue": 5
+  }
+]

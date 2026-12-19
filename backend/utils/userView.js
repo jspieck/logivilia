@@ -3,6 +3,7 @@
 // emailVerificationToken or sessionsRevokedAt.
 
 const { settingsOf } = require('./userSettings');
+const { moderationOf } = require('./moderation');
 
 // Fields the logged-in user gets about themself (plus all settings).
 const PRIVATE_FIELDS = [
@@ -30,7 +31,8 @@ function pick (user, fields) {
 }
 
 function ownUser (user) {
-  return { ...pick(user, PRIVATE_FIELDS), ...settingsOf(user) };
+  // moderation: sanctions in force with their reasons (utils/moderation.js)
+  return { ...pick(user, PRIVATE_FIELDS), ...settingsOf(user), moderation: moderationOf(user) };
 }
 
 function publicUser (user) {

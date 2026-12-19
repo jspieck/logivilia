@@ -26,12 +26,20 @@ module.exports = (sequelize, DataTypes) => {
     width: DataTypes.INTEGER,
     height: DataTypes.INTEGER,
     numColor: DataTypes.INTEGER,
+    // A mosaic (data.tiles): cut into tiles solved one by one. Set by the
+    // hook below too. Migration 20261219-01.
+    tiled: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
+    },
     // { [locale]: name } copied from data.translations, so the overview can
     // show translated names without loading `data`. Null when untranslated.
     names: DataTypes.JSON,
     // 'published' (public), 'pending' (waits for an Admin's review),
-    // 'rejected' (sent back to the author with reviewNote) or 'tutorial'
-    // (part of a tutorial path: open to everyone, never listed). Only the author
+    // 'rejected' (sent back to the author with reviewNote), 'tutorial'
+    // (part of a tutorial path: open to everyone, never listed) or 'story'
+    // (a board riddle of a story case, the same rules). Only the author
     // and Admins see puzzles that are not published (utils/puzzleStatus.js).
     status: {
       type: DataTypes.STRING(20),
@@ -45,7 +53,8 @@ module.exports = (sequelize, DataTypes) => {
     // weekly follow e-mail lists puzzles by this. Migration 20261128-03.
     publishedAt: DataTypes.DATE,
     // Key of a tutorial puzzle (e.g. 'nonogram-03', status 'tutorial'), from
-    // backend/tutorials/<type>.json via utils/tutorials.js. Null otherwise.
+    // backend/tutorials/<type>.json via utils/tutorials.js; for story riddles
+    // 'story:<caseId>:<riddleId>' (utils/story.js). Null otherwise.
     tutorialKey: DataTypes.STRING(40)
   }, {
     hooks: {

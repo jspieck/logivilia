@@ -4,8 +4,10 @@
 // are filled in there, so every build is a new worker and the app files of
 // that build are cached on install.
 //
-// - Pages: network first; offline the cached app shell (index.html) starts
-//   the Vue app, which routes on its own.
+// - Pages: network first; offline the cached app shell (/app-shell, the
+//   plain index.html that backend/seo serves) starts the Vue app, which
+//   routes on its own. Pages are not cached themselves: each carries its own
+//   title and content for search engines.
 // - /assets/* (hashed, never change): cache first.
 // - Public puzzle data (GET /api/puzzles..., /api/home, /api/rankings):
 //   network first, cached copy offline. Nothing user-specific is cached, and
@@ -17,7 +19,7 @@ const PRECACHE = __PRECACHE__
 const APP_CACHE = `app-${VERSION}`
 const API_CACHE = 'api-v1'
 const CDN_CACHE = 'cdn-v1'
-const SHELL = '/index.html'
+const SHELL = '/app-shell'
 const CDN_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'use.fontawesome.com', 'fonts.googleapis.com', 'fonts.gstatic.com']
 
 // Public, not user-specific GET endpoints worth having offline.
@@ -69,12 +71,7 @@ self.addEventListener('fetch', (event) => {
 
 async function page (request) {
   try {
-    const response = await fetch(request)
-    if (response.ok && (response.headers.get('content-type') || '').includes('text/html')) {
-      const cache = await caches.open(APP_CACHE)
-      await cache.put(SHELL, response.clone())
-    }
-    return response
+    return await fetch(request)
   } catch (err) {
     const cached = await caches.match(SHELL)
     if (cached) return cached

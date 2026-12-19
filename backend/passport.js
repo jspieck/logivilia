@@ -1,6 +1,7 @@
 const passport = require('passport');
 const {User} = require('./models');
 const { checkToken } = require('./utils/sessions');
+const { isLocked } = require('./utils/moderation');
 
 const JwtStrategy = require('passport-jwt').Strategy;
 const ExtractJwt = require('passport-jwt').ExtractJwt;
@@ -22,6 +23,11 @@ passport.use(
       });
       if (!user) {
         return done(new Error(), false);
+      }
+      // A locked account (utils/moderation.js) is signed out everywhere;
+      // isAuthenticated tells the user why.
+      if (isLocked(user)) {
+        return done(null, false, { code: 'ACCOUNT_LOCKED', reason: user.lockReason || null });
       }
       const session = await checkToken(jwtPayload, user);
       if (session === false) {

@@ -5,6 +5,8 @@
     "ASSIST_FAILED": "The help could not be worked out just now. Please try again in a moment.",
     "TIMES_FETCH_FAILED": "The best times could not be loaded.",
     "TUTORIALS_FETCH_FAILED": "The lessons could not be loaded.",
+    "STORY_NOT_FOUND": "This case does not exist.",
+    "STORY_FAILED": "The case could not be loaded or saved.",
     "INTERNAL_ERROR": "An unexpected error occurred. Please try again later.",
     "FORBIDDEN": "You do not have access to this resource.",
     "RATE_LIMITED": "Too many requests. Please try again later.",
@@ -58,9 +60,9 @@
     "COMPARE_SELF": "You cannot compare yourself with yourself.",
     "FOLLOW_SELF": "You cannot follow yourself.",
     "FOLLOW_FAILED": "That did not work. Please try again.",
-    "REPORT_SELF": "You cannot report your own profile.",
+    "REPORT_SELF": "You cannot report yourself.",
     "REPORT_INVALID": "Please choose a reason (description at most 500 characters).",
-    "REPORT_EXISTS": "You have already reported this profile. The team is looking into it.",
+    "REPORT_EXISTS": "You have already reported this. The team is looking into it.",
     "REPORT_FAILED": "The report could not be sent.",
     "REPORT_NOT_FOUND": "The report was not found.",
     "USER_DELETE_FAILED": "The account could not be deleted.",
@@ -77,7 +79,16 @@
     "AUTH_EMAIL_UNCHANGED": "That already is your e-mail address.",
     "SESSION_NOT_FOUND": "This device is no longer signed in.",
     "VALIDATION_SETTING": "A value is not valid ({field}).",
-    "USER_UPDATE_FAILED": "The change could not be saved."
+    "USER_UPDATE_FAILED": "The change could not be saved.",
+    "COMMENT_NOT_FOUND": "The comment was not found.",
+    "COMMENT_MUTED": "You cannot comment until {until}. Reason: {reason}",
+    "PUBLISH_BLOCKED": "You cannot submit puzzles at the moment. Reason: {reason}",
+    "ACCOUNT_LOCKED": "This account is locked. Reason: {reason}",
+    "SANCTION_INVALID": "Please give a reason (at most 500 characters), and 1 to 365 days for a mute.",
+    "FILTER_WORD_INVALID": "A filter word is a single word of at most 60 characters, optionally ending in *.",
+    "MODERATION_FAILED": "That did not work. Please try again.",
+    "BOOKLET_NOT_FOUND": "This booklet does not exist.",
+    "BOOKLET_FETCH_FAILED": "The booklets could not be loaded."
   },
   "clientErrors": {
     "NETWORK": "The server cannot be reached. Please check your internet connection.",
@@ -111,7 +122,8 @@
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
     "sessionEnded": "You were signed out on this device.",
-    "learn": "Learn"
+    "learn": "Learn",
+    "booklets": "Booklets"
   },
   "banner": {
     "verify": "Please confirm your e-mail address using the link we sent you. Until then you cannot comment or publish puzzles.",
@@ -174,6 +186,11 @@
       "mostColors": "Most colours first",
       "bestRated": "Best rated first",
       "unsolvedFirst": "Unsolved first"
+    },
+    "mosaic": {
+      "only": "Mosaics only",
+      "none": "No mosaics",
+      "title": "Picture made of several parts solved one by one"
     }
   },
   "table": {
@@ -208,7 +225,22 @@
       "days": "Over {n} days ago",
       "year": "Over a year ago",
       "years": "Over {n} years ago"
-    }
+    },
+    "report": "Report",
+    "reportTitle": "Report comment",
+    "reportReason": "Reason",
+    "reportReasons": {
+      "rude": "Rude or offensive",
+      "spam": "Spam or advertising",
+      "spoiler": "Gives away the solution",
+      "other": "Something else"
+    },
+    "reportText": "What is wrong? (optional)",
+    "reportSend": "Send report",
+    "reportCancel": "Cancel",
+    "reported": "Thanks. An admin will take a look.",
+    "held": "Your comment is being checked. It appears once an admin approves it.",
+    "muted": "You cannot comment until {until}. Reason: {reason}"
   },
   "puzzleTypes": {
     "nonogram": "Nonogram",
@@ -322,7 +354,7 @@
   },
   "forgot": {
     "instruction": "Enter the e-mail address of your account and we will send you an e-mail with a link to reset your password.",
-    "placeholder": "you@example.com",
+    "placeholder": "you{'@'}example.com",
     "submit": "Reset",
     "registerHere": "Sign up here"
   },
@@ -395,7 +427,7 @@
       "play": "Solve the next puzzle",
       "login": "Log in to see your own rank."
     },
-    "others": "All puzzle types",
+    "others": "Other puzzle types",
     "privacy": "Solved puzzles are counted. Don't want to appear? You can hide yourself in the {link} – you will still see your rank.",
     "privacyLink": "settings"
   },
@@ -566,7 +598,9 @@
     "tapCycle": "Tap cycles",
     "tapCycleTitle": "Each tap steps a cell through: colour → dot → empty",
     "helpTouch": "Tap or drag: fill cell · tap again: undo · choose the dot to mark empty cells · two fingers: zoom and scroll",
-    "helpTouchCycle": "Each tap: colour → dot → empty · dragging carries the first cell's mark along the line · two fingers: zoom and scroll"
+    "helpTouchCycle": "Each tap: colour → dot → empty · dragging carries the first cell's mark along the line · two fingers: zoom and scroll",
+    "gridSize": "Grid size (width × height)",
+    "sizeValue": "{width} × {height}"
   },
   "editor": {
     "titleEdit": "Edit nonogram",
@@ -638,7 +672,8 @@
       "local": "Draft saved in this browser. Log in to have it on all your devices.",
       "error": "The draft could not be saved on the server; it is kept in this browser for now."
     },
-    "locked": "This puzzle is published and can no longer be edited. Please contact an admin for changes."
+    "locked": "This puzzle is published and can no longer be edited. Please contact an admin for changes.",
+    "backToEditor": "Back to the editor"
   },
   "linelogEditor": {
     "titleCreate": "Create a linelog",
@@ -859,6 +894,212 @@
       "bio": "About me:",
       "markHandled": "Mark as handled",
       "done": "The report about {name} is handled."
+    },
+    "tabs": {
+      "label": "Sections",
+      "puzzles": "Puzzles",
+      "reports": "Reports",
+      "users": "Users",
+      "filter": "Word filter",
+      "audit": "Log"
+    },
+    "assistant": {
+      "show": "Show review help",
+      "hide": "Hide review help",
+      "loading": "Running the solver …",
+      "solver": "Solver",
+      "status": {
+        "unique": "Uniquely solvable",
+        "ambiguous": "Not unique: there are several solutions",
+        "none": "No solution",
+        "too-complex": "Too complex for the solver",
+        "no-rules": "No formal rules, uniqueness cannot be checked",
+        "partial-rules": "Rules for {covered} of {clues} clues, uniqueness cannot be checked",
+        "invalid": "Invalid data"
+      },
+      "technique": {
+        "line": "line logic only",
+        "elimination": "elimination only",
+        "logic": "no guessing",
+        "contradiction": "with contradiction tests",
+        "search": "only by guessing"
+      },
+      "steps": "{n} steps",
+      "guesses": "{n} guesses",
+      "millis": "{n} ms",
+      "difficulty": "Estimated difficulty",
+      "authorDifficulty": "Author’s rating",
+      "noEstimate": "no estimate",
+      "duplicates": "Similar puzzles",
+      "noDuplicates": "No similar puzzles found.",
+      "kind": {
+        "samePicture": "same picture",
+        "mirroredPicture": "mirrored picture",
+        "similarPicture": "{pct}% same picture",
+        "sameClues": "same clues",
+        "similarClues": "{pct}% similar clues"
+      },
+      "puzzleStatus": {
+        "published": "published",
+        "pending": "waiting for review",
+        "rejected": "sent back",
+        "tutorial": "tutorial",
+        "story": "case"
+      },
+      "texts": "Texts",
+      "translation": "Translation ({locale})",
+      "trState": {
+        "missing": "missing",
+        "incomplete": "incomplete, missing: {fields}",
+        "stale": "no longer fits the puzzle",
+        "complete": "complete"
+      },
+      "trFields": {
+        "name": "title",
+        "description": "description",
+        "question": "question",
+        "clues": "clues",
+        "attributes": "categories"
+      },
+      "untranslated": "One clue is still in German. | {n} clues are still in German.",
+      "noIssues": "No typos or formatting problems found.",
+      "issues": "Things to check",
+      "issue": {
+        "outerSpace": "space at the start or end",
+        "doubleSpace": "double space",
+        "spaceBeforePunctuation": "space before a punctuation mark",
+        "doubledWord": "word twice: “{detail}”",
+        "missingSpaceAfterPunctuation": "missing space after a punctuation mark",
+        "unbalanced": "not closed: {detail}",
+        "noFinalPunctuation": "no punctuation at the end",
+        "lowercaseStart": "starts in lower case",
+        "repeatedClue": "same as clue {detail}",
+        "repeatedValue": "a value appears twice"
+      },
+      "field": {
+        "name": "Title",
+        "description": "Description",
+        "question": "Question",
+        "clue": "Clue {n}",
+        "attribute": "Category {n}",
+        "value": "Category {n}, value {m}"
+      },
+      "spellcheck": "Spelling: click into a text and your browser underlines unknown words. Changes here are not saved."
+    },
+    "comments": {
+      "title": "Reported comments",
+      "empty": "No open comment reports.",
+      "emptyHandled": "No handled comment reports yet.",
+      "on": "on {puzzle}",
+      "deletedComment": "The comment is already deleted.",
+      "keep": "Keep",
+      "delete": "Delete comment",
+      "resolution": {
+        "keep": "kept",
+        "delete": "deleted"
+      },
+      "kept": "The comment stays.",
+      "deleted": "The comment is deleted.",
+      "heldTitle": "Held comments",
+      "heldIntro": "These comments contain a filter word. Only admins see them.",
+      "heldEmpty": "No held comments.",
+      "words": "Filter word: {words}",
+      "release": "Approve",
+      "released": "The comment is approved.",
+      "author": "Actions for {name}"
+    },
+    "users": {
+      "search": "Search username",
+      "searchButton": "Search",
+      "active": "Users with active measures",
+      "results": "Search results",
+      "none": "There are no active measures right now.",
+      "noMatch": "Nobody found.",
+      "mutedUntil": "muted until {date}",
+      "publishBlocked": "may not submit",
+      "locked": "locked",
+      "adminNote": "Admin: no measures possible.",
+      "counts": "{comments} comments · {held} held · {profileReports} profile reports · {commentReports} comment reports",
+      "kind": {
+        "mute": "Mute comments",
+        "blockPublish": "Block submissions",
+        "lock": "Lock account"
+      },
+      "lift": {
+        "mute": "Unmute",
+        "blockPublish": "Allow submissions",
+        "lock": "Unlock account"
+      },
+      "action": "Measure",
+      "days": "days",
+      "reason": "Reason (the user sees it)",
+      "apply": "Apply",
+      "confirmLock": "Lock {name}’s account? All sessions end at once.",
+      "applied": "Saved.",
+      "history": "History",
+      "noHistory": "No measures yet.",
+      "close": "Close"
+    },
+    "filter": {
+      "intro": "Comments with one of these words are held until an admin approves them. Whole words count, in any case. With * at the end, longer words count too: “jerk*” matches “jerky”.",
+      "placeholder": "New word",
+      "add": "Add",
+      "empty": "No words yet.",
+      "remove": "Remove {word}"
+    },
+    "audit": {
+      "intro": "Every admin action, newest first.",
+      "filter": "Actions",
+      "all": "All",
+      "groups": {
+        "puzzle": "Puzzles",
+        "report": "Profile reports",
+        "commentReport": "Comment reports",
+        "comment": "Comments",
+        "user": "Users",
+        "filter": "Word filter"
+      },
+      "more": "Load older",
+      "empty": "No entries yet.",
+      "deletedAdmin": "deleted admin",
+      "actions": {
+        "puzzle": {
+          "approve": "approved a puzzle",
+          "reject": "sent a puzzle back",
+          "edit": "edited a puzzle"
+        },
+        "report": {
+          "handle": "handled a profile report"
+        },
+        "commentReport": {
+          "handle": "handled a comment report"
+        },
+        "comment": {
+          "release": "approved a comment",
+          "delete": "deleted a comment"
+        },
+        "user": {
+          "mute": "muted",
+          "unmute": "unmuted",
+          "blockPublish": "blocked submissions",
+          "unblockPublish": "allowed submissions",
+          "lock": "locked account",
+          "unlock": "unlocked account"
+        },
+        "filter": {
+          "add": "added a filter word",
+          "remove": "removed a filter word"
+        }
+      },
+      "details": {
+        "note": "Note: “{note}”",
+        "fields": "Fields: {fields}",
+        "reason": "Reason: “{reason}”",
+        "days": "{days} days",
+        "resolution": "Result: {resolution}",
+        "text": "Text: “{text}”",
+        "word": "Word: {word}"
+      }
     }
   },
   "userArea": {
@@ -1297,7 +1538,8 @@
         "bioCount": "{count} / {max}",
         "discard": "Discard",
         "save": "Save profile",
-        "titleHintUnlocked": "{count} titles unlocked by Gold tiers | {count} title unlocked by Gold tiers | {count} titles unlocked by Gold tiers"
+        "titleHintUnlocked": "{count} titles unlocked by Gold tiers | {count} title unlocked by Gold tiers | {count} titles unlocked by Gold tiers",
+        "unsavedConfirm": "You have unsaved changes to your profile. Leave anyway and discard them?"
       },
       "avatars": {
         "bear": "Bear",
@@ -1653,5 +1895,86 @@
     "guestNote": "Log in to keep your progress in your account and earn the \"Graduate\" badge.",
     "login": "Log in",
     "allDone": "All lessons done"
+  },
+  "print": {
+    "action": "Print",
+    "title": "Print view",
+    "back": "Back to the puzzle",
+    "printNow": "Print or save as PDF",
+    "hint": "Switch off “headers and footers” in the print dialog and everything fits on A4.",
+    "scan": "Solve online",
+    "by": "by {author}",
+    "difficulty": "Difficulty {n} of 5",
+    "colorHint": "The colours of the numbers are part of the puzzle: best printed in colour.",
+    "question": "Question",
+    "clues": "Clues",
+    "grid": "Grid",
+    "answer": "Answer",
+    "solution": "Solution",
+    "rules": {
+      "nonogram": "The numbers at the edge tell how many cells in a row or column are filled one after another, in the order given. Two blocks of the same colour have at least one empty cell between them.",
+      "linelog": "Join each pair of equal numbers of the same colour with a line that covers as many cells as the number says (both numbers included). Lines run horizontally and vertically, never cross and never pass over other numbers. A 1 is already done.",
+      "logical": "Each value belongs to exactly one value of every other category. Mark Yes (●) and No (✕) in the grid and write the result into the table."
+    },
+    "number": "No. {n}"
+  },
+  "booklets": {
+    "title": "Puzzle booklets",
+    "lead": "Ready-made booklets to print: 8 to 12 puzzles each, with the solutions at the back. The QR code next to every puzzle takes you online.",
+    "issue": "Booklet {n}",
+    "puzzles": "{n} puzzles",
+    "open": "View and print",
+    "colorPrint": "Best printed in colour",
+    "bw": "Black and white",
+    "withSolutions": "Include solutions",
+    "contents": "Contents",
+    "page": "p. {n}",
+    "back": "All booklets",
+    "empty": "There are no booklets right now.",
+    "solutions": "Solutions",
+    "difficulty": "Difficulty {from}–{to}",
+    "difficultyOne": "Difficulty {n}",
+    "fromSite": "Every puzzle is also on logivilia.de",
+    "pages": "about {n} pages"
+  },
+  "mosaic": {
+    "tag": "Mosaic",
+    "progress": "{solved} of {total} tiles solved",
+    "totalTime": "Total time of all tiles",
+    "start": "Solve the first tile",
+    "continue": "Continue",
+    "restartTitle": "Restart the whole mosaic",
+    "restartConfirm": "Reset all tiles? Solved tiles and the time will be lost.",
+    "overview": "Mosaic overview",
+    "help": "Click a tile to solve it. Every tile is a puzzle of its own; together they make the picture.",
+    "solved": "Mosaic complete · total time {time}",
+    "back": "Overview",
+    "tileN": "Tile {n} of {total}",
+    "position": "column {column}, row {row}",
+    "previous": "Previous tile",
+    "next": "Next tile",
+    "lastTileSolved": "Last tile solved. The picture is complete.",
+    "tileSolved": "Tile solved. {left} still open.",
+    "nextOpen": "Next open tile",
+    "showPicture": "Show the picture",
+    "alreadySolved": "You have already solved this tile.",
+    "wrongPicture": "The whole picture is not right. Restart the mosaic or report the puzzle.",
+    "solvedShort": "solved",
+    "startedShort": "started",
+    "editor": {
+      "title": "Mosaic",
+      "enable": "Split into tiles",
+      "text": "The picture is cut into tiles that are solved one after the other. Every tile is a puzzle of its own and must be unique by itself.",
+      "textLinelog": "The picture is cut into tiles that are solved one after the other. Paths end at the tile borders, and every tile must be unique by itself.",
+      "tileWidth": "Tile width",
+      "tileHeight": "Tile height",
+      "count": "{n} tiles ({columns} × {rows})",
+      "tooMany": "At most {max} tiles. Choose bigger tiles.",
+      "tooFew": "That makes only one tile. Choose smaller tiles or a bigger picture.",
+      "tileStatus": "{ok} of {total} tiles unique.",
+      "problemTiles": "Check tile {list} (outlined in red).",
+      "testText": "This is how players see your mosaic. Nothing is saved."
+    },
+    "emptyTile": "Empty tile, nothing to solve"
   }
 }

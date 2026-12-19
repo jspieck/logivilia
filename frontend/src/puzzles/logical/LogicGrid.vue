@@ -300,7 +300,8 @@ const tools = computed(() => [
       </label>
     </div>
 
-    <p v-if="!solved && message" class="board-message" :class="message.kind" role="status">{{ message.text }}</p>
+    <!-- Always takes its space, so the grid doesn't jump when a message appears. -->
+    <p v-if="!solved" class="board-message" :class="[message?.kind, { empty: !message }]" role="status">{{ message?.text }}</p>
 
     <div class="grid-area">
       <svg class="logic-grid" :width="svgWidth" :height="svgHeight">

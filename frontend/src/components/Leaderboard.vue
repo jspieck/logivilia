@@ -73,42 +73,36 @@ const settingsLink = computed(() => store.user
 
 <template>
   <div class="lb-page">
-    <header class="lb-header">
-      <div class="lb-container lb-header-inner">
-        <div class="lb-heading">
-          <div>
-            <h1>
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></svg>
-              {{ t('nav.leaderboard') }}
-            </h1>
-            <p>{{ t('leaderboard.intro') }} {{ t(`leaderboard.periodHint.${period}`) }}</p>
-          </div>
-          <div class="periods" role="group" :aria-label="t('leaderboard.periodLabel')">
-            <button
-              v-for="p in PERIODS"
-              :key="p"
-              type="button"
-              class="period"
-              :class="{ active: p === period }"
-              :aria-pressed="p === period"
-              @click="period = p"
-            >{{ t(`leaderboard.period.${p}`) }}</button>
-          </div>
-        </div>
-        <div class="tabs-row" role="tablist" :aria-label="t('leaderboard.typeLabel')">
+    <header class="lb-container lb-header">
+      <h1>{{ t('nav.leaderboard') }}</h1>
+      <p>{{ t('leaderboard.intro') }} {{ t(`leaderboard.periodHint.${period}`) }}</p>
+
+      <div class="controls">
+        <div class="segmented types" role="tablist" :aria-label="t('leaderboard.typeLabel')">
           <button
             v-for="ty in TYPES"
             :key="ty"
             type="button"
             role="tab"
-            class="type-tab"
+            class="segment"
             :class="{ active: ty === type }"
             :aria-selected="ty === type"
             @click="type = ty"
           >
-            <span class="dot" :style="{ background: TYPE_COLORS[ty].main }"></span>
+            <span class="cell" :style="{ background: TYPE_COLORS[ty].main }"></span>
             {{ t(`userArea.typePlural.${ty}`) }}
           </button>
+        </div>
+        <div class="segmented periods" role="group" :aria-label="t('leaderboard.periodLabel')">
+          <button
+            v-for="p in PERIODS"
+            :key="p"
+            type="button"
+            class="segment"
+            :class="{ active: p === period }"
+            :aria-pressed="p === period"
+            @click="period = p"
+          >{{ t(`leaderboard.period.${p}`) }}</button>
         </div>
       </div>
     </header>
@@ -116,7 +110,7 @@ const settingsLink = computed(() => store.user
     <main class="lb-container lb-main">
       <div class="lb-content">
         <section class="lb-card" data-testid="leaderboard-table">
-          <h2>{{ t('leaderboard.topTitle', { type: typeName }) }}</h2>
+          <h2><span class="cell" :style="{ background: TYPE_COLORS[type].main }"></span>{{ t('leaderboard.topTitle', { type: typeName }) }}</h2>
 
           <div v-if="loading && !data" class="loading" aria-busy="true"><div class="spinner"></div></div>
           <p v-else-if="failed && !data" class="muted">{{ t('errors.RANKING_FETCH_FAILED') }}</p>
@@ -184,7 +178,7 @@ const settingsLink = computed(() => store.user
           <h2>{{ t('leaderboard.others') }}</h2>
           <div v-for="other in others" :key="other.type" class="other">
             <button type="button" class="other-title" @click="type = other.type">
-              <span class="dot" :style="{ background: TYPE_COLORS[other.type].main }"></span>
+              <span class="cell" :style="{ background: TYPE_COLORS[other.type].main }"></span>
               {{ t(`userArea.typePlural.${other.type}`) }}
             </button>
             <ol v-if="other.top.length">
@@ -205,6 +199,9 @@ const settingsLink = computed(() => store.user
 </template>
 
 <style lang="scss" scoped>
+// Quiet chrome on the page background, like /lernen: the type colour shows
+// only as square cells (the type marker), medals mark places 1-3, and
+// green marks a place gained. Spacing is on a 4px grid.
 @use '../styles/user-area-vars' as ua;
 
 .lb-page {
@@ -220,10 +217,12 @@ const settingsLink = computed(() => store.user
 }
 
 .lb-container {
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 0 32px;
   box-sizing: border-box;
 
-  @media (max-width: 600px) { padding: 0 14px; }
+  @media (max-width: 600px) { padding: 0 16px; }
 }
 
 .muted { color: var(--lv-muted, #{ua.$ua-muted}); }
@@ -237,89 +236,97 @@ const settingsLink = computed(() => store.user
   white-space: nowrap;
 }
 
-// Header: navy band with title, period pills and type tabs.
+// The type marker: a small square, like a filled puzzle cell.
+.cell {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+// Heading and controls --------------------------------------------------
+
 .lb-header {
-  background: ua.$ua-navy;
-  color: #ffffff;
-}
-
-.lb-header-inner {
-  padding-top: 28px;
-  padding-bottom: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.lb-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  flex-wrap: wrap;
+  padding-top: 32px;
 
   h1 {
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    margin: 0 0 4px;
     font-size: 32px;
-    font-weight: 800;
-    color: #ffffff;
-    svg { color: ua.$ua-amber; }
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--lv-heading, #{ua.$ua-navy});
   }
 
-  p { margin: 6px 0 0; font-size: 17px; color: #d6d1ea; }
+  p {
+    margin: 0;
+    font-size: 17px;
+    color: var(--lv-text-soft, #4a4a68);
+  }
 }
 
-.periods, .tabs-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.tabs-row { gap: 8px; }
-
-.period, .type-tab {
-  font: inherit;
-  font-weight: 700;
-  border-radius: 999px;
-  cursor: pointer;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: transparent;
-  color: #ffffff;
-
-  &:focus-visible { outline: 3px solid ua.$ua-amber; outline-offset: 2px; }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 24px;
 }
 
-.period {
-  font-size: 14px;
-  min-height: 40px;
-  padding: 8px 14px;
-
-  &.active { background: ua.$ua-amber; border-color: ua.$ua-amber; color: ua.$ua-navy; }
+// One track with the choices inside; the chosen one is a raised surface.
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--lv-surface-2, #eeecf7);
+  border: 1px solid var(--lv-border, #e4e4ef);
 }
 
-.type-tab {
-  font-size: 16px;
-  min-height: 44px;
-  padding: 10px 18px;
+.segment {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lv-text-soft, #4a4a68);
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 
-  &.active { background: #ffffff; border-color: #ffffff; color: ua.$ua-navy; }
+  &:hover { color: var(--lv-heading, #{ua.$ua-navy}); }
 
-  // The navy Logikrätsel dot would vanish on the navy header.
-  .dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+  &.active {
+    background: var(--lv-surface, #ffffff);
+    border-color: var(--lv-border, #e4e4ef);
+    color: var(--lv-heading, #{ua.$ua-navy});
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+
+  &:focus-visible { outline: 2px solid ua.$ua-purple; outline-offset: 2px; }
 }
 
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  display: inline-block;
-  flex-shrink: 0;
+.periods .segment { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+
+// Phones: each control spans the width, its choices share it equally.
+@media (max-width: 600px) {
+  .segmented { display: flex; flex-wrap: nowrap; width: 100%; }
+  .segment { flex: 1 1 0; justify-content: center; min-width: 0; padding: 8px; font-size: 14px; }
+  .periods .segment { padding: 4px 8px; }
 }
 
-// Content: table + own place on the left, side column on the right.
+// Content: table + own place on the left, side column on the right ---------
+
 .lb-main {
-  padding-top: 28px;
+  padding-top: 24px;
   padding-bottom: 56px;
   display: flex;
   flex-wrap: wrap;
@@ -337,25 +344,28 @@ const settingsLink = computed(() => store.user
 
 .lb-side {
   flex: 1 1 280px;
-  max-width: 340px;
+  max-width: 320px;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
 
   @media (max-width: 900px) { max-width: none; }
 }
 
 .lb-card {
   background: var(--lv-surface, #ffffff);
+  border: 1px solid var(--lv-border, #e4e4ef);
   border-radius: 16px;
-  padding: 20px 22px;
-  box-shadow: 0 1px 2px rgba(38, 38, 100, 0.06), 0 4px 16px rgba(38, 38, 100, 0.06);
+  padding: 20px 24px;
 
   h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 0 0 12px;
     font-size: 20px;
-    font-weight: 800;
+    font-weight: 600;
     color: var(--lv-heading, #{ua.$ua-navy});
   }
 
@@ -368,39 +378,41 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
 th {
-  padding: 6px 12px 10px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--lv-border, #{ua.$ua-border});
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
   text-align: left;
   color: var(--lv-muted, #{ua.$ua-muted});
 }
 
 td {
-  padding: 10px 12px;
+  height: 52px;
+  padding: 8px 12px;
   vertical-align: middle;
   border-bottom: 1px solid var(--lv-border-soft, #{ua.$ua-border-soft});
 }
 
 tbody tr:last-child td { border-bottom: 0; }
 
-.col-rank { width: 56px; font-weight: 800; color: var(--lv-muted, #{ua.$ua-muted}); }
-.col-trend { width: 90px; }
-.col-solved { text-align: right; font-weight: 800; }
-th.col-solved { font-weight: 700; }
+.col-rank { width: 56px; font-weight: 600; color: var(--lv-muted, #{ua.$ua-muted}); }
+.col-trend { width: 96px; }
+.col-solved { text-align: right; font-weight: 600; }
+th.col-solved { font-weight: 500; }
 
 tbody tr:hover td { background: var(--lv-surface-hover, #f6f4fc); }
 
-// Gold, silver, bronze: a round badge on the place number.
+// Gold, silver, bronze: a round medal on the place number.
 td.col-rank span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
 }
 
@@ -420,21 +432,19 @@ tr.mine .player span { color: var(--lv-accent-text, #{ua.$ua-purple}); }
 .player {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
+  gap: 12px;
+  font-weight: 500;
   color: var(--lv-heading, #{ua.$ua-navy});
   text-decoration: none;
 
   &:hover span { text-decoration: underline; }
 }
 
+// Only a gained place gets a colour; the rest stays quiet.
 .trend {
   font-size: 14px;
-  font-weight: 700;
-  &.up { color: var(--lv-success-text, #1f6b45); }
-  &.down { color: var(--lv-danger-text, #a04545); }
-  &.same { color: var(--lv-muted, #{ua.$ua-muted}); }
-  &.new { color: var(--lv-accent-text, #{ua.$ua-purple}); }
+  color: var(--lv-muted, #{ua.$ua-muted});
+  &.up { color: var(--lv-success-text, #1f6b45); font-weight: 600; }
 }
 
 .empty { margin: 8px 4px; }
@@ -453,25 +463,26 @@ tr.mine .player span { color: var(--lv-accent-text, #{ua.$ua-purple}); }
 // Dein Platz
 .me-card {
   display: flex;
-  gap: 18px;
+  gap: 20px;
   align-items: center;
   flex-wrap: wrap;
 }
 
 .me-body { flex: 1 1 260px; min-width: 0; }
-.me-label { font-size: 14px; font-weight: 700; }
+.me-label { font-size: 14px; font-weight: 500; }
 .me-rank {
   font-size: 28px;
-  font-weight: 800;
-  line-height: 1.15;
-  .muted { font-size: 17px; font-weight: 600; }
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  .muted { font-size: 16px; font-weight: 500; }
 }
-.me-next { font-size: 14px; margin-top: 6px; }
+.me-next { font-size: 14px; margin-top: 4px; }
 
 .bar {
   height: 8px;
   margin-top: 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   overflow: hidden;
   background: var(--lv-surface-3, #ece9f6);
   div { height: 100%; background: ua.$ua-purple; }
@@ -481,12 +492,13 @@ tr.mine .player span { color: var(--lv-accent-text, #{ua.$ua-purple}); }
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 18px;
-  border-radius: 999px;
+  padding: 0 20px;
+  border-radius: 8px;
   background: ua.$ua-purple;
   color: #ffffff;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
+  transition: background-color 0.15s ease-out;
 
   &:hover { background: ua.$ua-navy; color: #ffffff; }
 }
@@ -498,7 +510,7 @@ tr.mine .player span { color: var(--lv-accent-text, #{ua.$ua-purple}); }
 
 .other-title {
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   color: inherit;
   background: none;
   border: 0;
@@ -517,19 +529,21 @@ tr.mine .player span { color: var(--lv-accent-text, #{ua.$ua-purple}); }
   list-style: none;
   margin: 0;
   padding: 0;
+  font-variant-numeric: tabular-nums;
 
   li {
     display: flex;
     justify-content: space-between;
     font-size: 15px;
-    padding: 3px 0;
+    padding: 4px 0;
   }
 
+  strong { font-weight: 600; }
   a { color: var(--lv-heading, #{ua.$ua-navy}); text-decoration: none; }
   a:hover { text-decoration: underline; }
 }
 
-.other-rank { display: inline-block; width: 22px; font-weight: 700; }
+.other-rank { display: inline-block; width: 24px; font-weight: 500; }
 .other-empty { margin: 0; font-size: 14px; }
 
 .privacy {

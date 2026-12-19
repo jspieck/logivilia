@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp · Fall 1: Der Zug ohne Fahrgast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  Klickbarer Prototyp für Fall 1, außerhalb der Vue-App.
+  Lädt ../case.json, ../script.json, ../puzzles.json, ../clues.json.
+  Start (aus dem Ordner logivilia): python -m http.server 4190
+  dann http://localhost:4190/docs/story-mode/fall-01/prototype/
+  Echte Bausteine: Zugbuch (Antwort eingeben) und Koffer (Im Bild suchen).
+  Alle anderen Rätsel sind Platzhalter mit „Als gelöst markieren“.
+-->
+<div id="app">
+  <header class="bar">
+    <span class="pill" id="where"></span>
+    <span class="grow"></span>
+    <span class="pill" id="lupen"></span>
+    <button type="button" class="pill gold" id="akteBtn">Fallakte</button>
+  </header>
+  <main class="stage" id="stage">
+    <div class="scene" id="scene" aria-label="Szene"></div>
+    <div class="dlg off" id="dlg" aria-live="polite">
+      <div class="por" id="por"><img alt="" id="porImg"><span class="mood" id="mood"></span></div>
+      <div class="dtext"><b id="who"></b><p id="txt"></p></div>
+      <span class="next" id="next">Weiter ▸</span>
+    </div>
+    <div class="overlay off" id="cardOverlay">
+      <div class="cardBig" id="cardBig"></div>
+      <button type="button" class="btn gold" id="cardOk">In die Akte legen</button>
+    </div>
+    <div class="overlay off" id="puzzle"></div>
+    <aside class="akte off" id="akte" aria-label="Fallakte"></aside>
+  </main>
+  <label class="showHs"><input type="checkbox" id="showHs"> Klickstellen zeigen</label>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -159,6 +159,23 @@ const routes = [
     name: 'Puzzle',
     component: () => import('@/puzzles/PuzzlePage.vue')
   },
+  {
+    // Print view of a puzzle: A4 page with clues and a QR code back here.
+    path: '/puzzle/:id/drucken',
+    name: 'PuzzlePrint',
+    component: () => import('@/print/PrintPuzzlePage.vue')
+  },
+  {
+    // Rätselhefte: printable puzzle sets (backend/booklets/booklets.json).
+    path: '/raetselhefte',
+    name: 'Booklets',
+    component: () => import('@/print/BookletOverview.vue')
+  },
+  {
+    path: '/raetselhefte/:slug',
+    name: 'Booklet',
+    component: () => import('@/print/BookletPage.vue')
+  },
   legacyRedirect('nonogram', '/nonogram-overview'),
   legacyRedirect('linelog', '/linelog-overview'),
   legacyRedirect('logical', '/logical-overview'),
@@ -213,6 +230,13 @@ const router = createRouter({
     if (to.path === from.path) return false
     return { top: 0 }
   }
+})
+
+// The server sends each public page with its own <title> (backend/seo);
+// after the first in-app navigation it would be stale, so it goes back to
+// the site name.
+router.afterEach((to, from) => {
+  if (from.matched.length && to.path !== from.path) document.title = 'Logivilia'
 })
 
 // Tabs of the user area that only the owner sees send everyone else to the

@@ -2,10 +2,32 @@
 // equals the number; a path's colour is the colour of its two endpoints.
 // data: { width, height, numColor, colors, information, solution }
 // Players get the numbers and the colour of each numbered cell, not the paths.
+// Mosaic (data.tiles, see tiles.js): the picture is cut into tiles; no path
+// crosses a tile border, so every tile is a linelog of its own (the numbers
+// stay one grid, the board cuts out its tile).
 
 import { isGrid, isIntegerGrid, toNumberGrid, isPositiveInt } from './grid.js';
 import { solveLinelog } from './linelogSolver.js';
 import { readPaths, wrongPaths, nextPathHint } from './linelogPlay.js';
+import { checkTiles, tilesOf, sliceGrid, checkEachTile, mosaicProgress } from './tiles.js';
+
+/**
+ * The data of one tile of a mosaic as an ordinary linelog, or null if the
+ * puzzle has no such tile.
+ */
+export function tileData (data, index) {
+  const tiles = tilesOf(data);
+  const tile = tiles && Number.isInteger(index) ? tiles[index] : null;
+  if (!tile) return null;
+  const { tiles: _tiles, ...rest } = data;
+  return {
+    ...rest,
+    width: tile.width,
+    height: tile.height,
+    information: sliceGrid(data.information || [], tile),
+    solution: sliceGrid(data.solution || [], tile)
+  };
+}
 
 const MAX_SIZE = 100;
 
@@ -47,7 +69,7 @@ function informationColors (data) {
 /** @type {import('../index').PuzzleTypePlugin<'linelog'>} */
 const linelog = {
   type: 'linelog',
-  dataFields: ['width', 'height', 'numColor', 'colors', 'information', 'solution'],
+  dataFields: ['width', 'height', 'numColor', 'colors', 'information', 'solution', 'tiles'],
 
   checkData (data) {
     const width = Number(data.width);
@@ -65,7 +87,7 @@ const linelog = {
     if (!isIntegerGrid(data.solution, height, width, data.colors.length - 1)) {
       return 'solution must be a height x width grid of colour indices';
     }
-    return null;
+    return checkTiles(data);
   },
 
   computeClues (data) {
@@ -76,6 +98,7 @@ const linelog = {
   // Share of cells covered by the player's paths, 0-100.
   // `state` is the board's save: { w, h, paths: [{ cells: [[x, y], ...] }] }.
   progressPercent (state) {
+    if (state && state.mosaic) return mosaicProgress(state, tile => linelog.progressPercent(tile));
     const total = state ? Number(state.w) * Number(state.h) : 0;
     if (!Number.isInteger(total) || total <= 0 || !Array.isArray(state.paths)) return 0;
     const covered = new Set();
@@ -105,8 +128,13 @@ const linelog = {
   // indexes }; kind 'hint' -> nextPathHint (linelogPlay.js), or
   // { kind: 'unavailable' } if no layout was found in time.
   // `state`: { paths: [{ color (stored encoding), cells }] }. Null if the
-  // state does not fit the puzzle.
+  // state does not fit the puzzle. Mosaic: `state.tile` is the tile's index
+  // and the paths are in the tile's own coordinates.
   assist (data, kind, state) {
+    if (tilesOf(data)) {
+      const tile = tileData(data, state && typeof state === 'object' ? /** @type {any} */ (state).tile : undefined);
+      return tile ? /** @type {any} */ (linelog).assist(tile, kind, state) : null;
+    }
     const width = Number(data.width);
     const height = Number(data.height);
     const paths = readPaths(state, width, height);
@@ -120,16 +148,21 @@ const linelog = {
     return nextPathHint({ information: data.information, solution, layout }, paths);
   },
 
-  // The numbers must lead to exactly one picture, the stored one.
-  checkSolvable (data) {
+  // The numbers must lead to exactly one picture, the stored one. Mosaic:
+  // in every tile on its own (a path across a border makes a tile invalid).
+  checkSolvable (data, maxMillis = SOLVABLE_CHECK_MILLIS) {
+    const tiles = tilesOf(data);
+    if (tiles) {
+      return checkEachTile(tiles, (tile, millis) => /** @type {any} */ (linelog).checkSolvable(tileData(data, tile.index), millis));
+    }
     const solution = toNumberGrid(data.solution);
     const clues = linelog.computeClues(data);
     // First: can the numbers draw the stored picture at all?
-    const layout = solveLinelog(clues, { target: solution, layoutOnly: true, maxMillis: SOLVABLE_CHECK_MILLIS });
+    const layout = solveLinelog(clues, { target: solution, layoutOnly: true, maxMillis });
     if (layout.status === 'none') {
       return { code: 'PUZZLE_INVALID' };
     }
-    const result = solveLinelog(clues, { target: solution, maxMillis: SOLVABLE_CHECK_MILLIS });
+    const result = solveLinelog(clues, { target: solution, maxMillis });
     if (result.status === 'too-complex') {
       return { code: 'PUZZLE_TOO_COMPLEX' };
     }

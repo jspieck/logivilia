@@ -2,7 +2,10 @@
   <div id="comment-area" class="comment-area">
     <div class="comments-container">
       <h3>{{ $t('comments.title') }}</h3>
-      <div v-if="isUserLoggedIn">
+      <p v-if="isUserLoggedIn && muted" class="comment-notice is-warning" role="status">
+        {{ $t('comments.muted', muted) }}
+      </p>
+      <div v-else-if="isUserLoggedIn">
         <textarea
           id="mainComment"
           class="comment-input"
@@ -16,6 +19,8 @@
           </button>
           <div v-if="commentSend" class="dankeBox replyInactive">{{ $t('comments.thanks') }}</div>
         </div>
+        <p v-if="sendError" class="comment-notice is-error" role="alert">{{ sendError }}</p>
+        <p v-if="heldNotice" class="comment-notice" role="status">{{ $t('comments.held') }}</p>
       </div>
       <p v-if="!isUserLoggedIn" class="login-message">
         {{ $t('comments.loginRequired') }}
@@ -32,6 +37,8 @@ import { useMainStore } from '@/store/store'
 import Comments from '@/components/Comments.vue'
 import CommentService from '@/services/CommentService'
 import CommentUpvoteService from '@/services/CommentUpvoteService'
+import { useI18n } from 'vue-i18n'
+import { apiErrorMessage } from '@/i18n'
 
 export default {
   name: 'CommentSystem',
@@ -52,6 +59,19 @@ export default {
     const userVotes = ref([])
     const userComment = ref('')
     const commentSend = ref(false)
+    const sendError = ref('')
+    const heldNotice = ref(false)
+    const { locale } = useI18n()
+
+    // Muted by an Admin: until when and why (backend utils/moderation.js).
+    const muted = computed(() => {
+      const m = store.user && store.user.moderation
+      if (!m || !m.mutedUntil || new Date(m.mutedUntil) <= new Date()) return null
+      return {
+        until: new Date(m.mutedUntil).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' }),
+        reason: m.muteReason || '–'
+      }
+    })
 
     const computedPuzzleId = computed(() => props.puzzleId)
 
@@ -63,18 +83,30 @@ export default {
       comments.value = (await CommentService.show(props.puzzleId)).data
     }
 
+    // True if sent. A comment with a filter word is held for an Admin.
     const sendCommentToDb = async (comment, replyId) => {
       const encodedComment = encodeURIComponent(comment)
-      await CommentService.post(props.puzzleId, {
-        text: encodedComment,
-        replyId: replyId
-      })
+      sendError.value = ''
+      heldNotice.value = false
+      try {
+        const res = await CommentService.post(props.puzzleId, {
+          text: encodedComment,
+          replyId: replyId
+        })
+        heldNotice.value = Boolean(res.data && res.data.held)
+      } catch (err) {
+        sendError.value = apiErrorMessage(err)
+        return false
+      }
       await updateComments()
+      return true
     }
 
     const sendComment = async () => {
-      await sendCommentToDb(userComment.value, -1)
-      commentSend.value = true
+      if (await sendCommentToDb(userComment.value, -1)) {
+        commentSend.value = !heldNotice.value
+        userComment.value = ''
+      }
     }
 
     watch(computedPuzzleId, async () => {
@@ -102,6 +134,9 @@ export default {
       userVotes,
       userComment,
       commentSend,
+      sendError,
+      heldNotice,
+      muted,
       isUserLoggedIn,
       sendComment
     }
@@ -126,6 +161,14 @@ export default {
     font-style: italic;
   }
 }
+
+.comment-notice {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--lv-muted, #666666);
+}
+.comment-notice.is-warning { color: var(--lv-warning-text, #92400e); margin-bottom: 8px; }
+.comment-notice.is-error { color: var(--lv-danger-text, #b91c1c); }
 
 .divsend {
   position: relative;

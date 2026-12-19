@@ -12,6 +12,7 @@ node_modules/
 
 # Build output and logs
 frontend/dist/
+frontend/dist-shell/
 *.log
 logs/
 backups/

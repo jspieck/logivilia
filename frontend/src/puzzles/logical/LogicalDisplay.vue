@@ -27,7 +27,10 @@ const props = defineProps({
   logical: { type: Object, required: true },
   solved: { type: Boolean, default: false },
   // Seconds played, shown next to the title (null: no timer, e.g. preview).
-  elapsed: { type: Number, default: null }
+  elapsed: { type: Number, default: null },
+  // A note for the grid's message line when "Tipp" / "Prüfen" have nothing
+  // to say (e.g. "game restored"). The line always keeps its space.
+  notice: { type: String, default: null }
 })
 
 // 'progress': the player changed something worth saving (see saveState).
@@ -223,19 +226,26 @@ const onStroke = ({ before, after }) => {
   if (!hintCells.value.length) assistMessage.value = null
 }
 
+// Undo, redo and restart change the grid in one go; the answers that came
+// from its "yes" marks follow (syncTable).
+const jumpTo = (state) => {
+  attrInputs.value = syncTable(grid.value, state, geo.value, attributes.value, attrInputs.value)
+  grid.value = state
+  clearAssist()
+}
 const undo = () => {
   const state = history.undo()
-  if (state) { grid.value = state; clearAssist() }
+  if (state) jumpTo(state)
 }
 const redo = () => {
   const state = history.redo()
-  if (state) { grid.value = state; clearAssist() }
+  if (state) jumpTo(state)
 }
 const restart = () => {
   if (!window.confirm(t('logical.restartConfirm'))) return
-  grid.value = emptyGrid(geo.value)
-  history.push(grid.value)
-  clearAssist()
+  const state = emptyGrid(geo.value)
+  history.push(state)
+  jumpTo(state)
 }
 
 // A changed answer is no longer "wrong".
@@ -360,7 +370,7 @@ defineExpose({ checkSolution, tableVisible, attrInputs, saveState, restoreState,
           :can-redo="history.canRedo.value"
           :hint-cells="hintCells"
           :mistake-cells="mistakes"
-          :message="assistMessage"
+          :message="assistMessage || (notice ? { kind: 'info', text: notice } : null)"
           :assisting="assisting"
           :tutorial-highlight="tutorialHighlight"
           @hint="askAssist('hint')"

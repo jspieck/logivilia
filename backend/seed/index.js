@@ -83,6 +83,7 @@ async function seed () {
 
   // Tutorial puzzles (utils/tutorials.js); the server also syncs them on start.
   report.tutorials = await require('../utils/tutorials').syncTutorials();
+  report.story = await require('../utils/story').syncStory();
 
   console.log('Seed complete:', JSON.stringify(report));
   if (!process.env.SEED_PASSWORD) {

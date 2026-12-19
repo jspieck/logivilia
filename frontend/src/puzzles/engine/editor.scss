@@ -218,3 +218,17 @@
 .success-text { color: var(--lv-success-text, #166534); font-weight: 600; margin-top: 8px; }
 
 .play-card { margin-top: 16px; }
+
+// Test play replaces the editor (which is hidden meanwhile); the way back
+// sits next to the title.
+.play-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+
+  h2 { margin: 0; }
+  .button { display: inline-flex; gap: 6px; align-items: center; }
+}

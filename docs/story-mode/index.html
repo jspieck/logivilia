@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story-Modus Logivilia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-occasion: a storybook pitch for the owner, warm but exact
+   IDEA a growing village map plus the case file of a detective story
+   PICTURE the map of Logivilia, one district per case; later a playable scene mock-up with hotspots and a dialog
+   COLOUR paper white, Logivilia navy ink, the type colours (purple, gold, navy), fog grey for cases still to come
+   TYPE Baloo 2 for titles + Source Sans 3 (the site's face)
+   LAYOUT title band over full-width map; bands per topic; phone stacks title, picture, text */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#15152e);--ink:light-dark(#1d1d4a,#ecebff);--soft:light-dark(#5a5a80,#b4b4d8);--card:light-dark(#ffffff,#1e1e40);--line:light-dark(#e4e2f0,#33335c);--navy:light-dark(#262664,#8f93e8);--nono:light-dark(#7957d5,#9c80ea);--gold:#f2b544;--goldsoft:light-dark(#fdf3dc,#3b3016);--nonosoft:light-dark(#efeafc,#2f2a5c);--navysoft:light-dark(#e8e8f3,#262650);--red:#e4572e;--redsoft:light-dark(#fde6df,#3d2018);--fog:light-dark(#d9d9e3,#3a3a58);--fog2:light-dark(#c6c6d4,#4a4a6a);--land:light-dark(#f3efe2,#1c1c3a);--water:light-dark(#bfd9f2,#24406a);--grass:light-dark(#cfe6b8,#2b4a3a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Source Sans 3",sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,38px);font-weight:800;margin-bottom:10px}
+h3{font-size:21px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--navysoft)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:19px;color:var(--soft);max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:22px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.fact b{display:block;font-family:"Baloo 2",sans-serif;font-size:26px;line-height:1.1}
+.fact span{font-size:14px;color:var(--soft)}
+.map{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--land)}
+.map svg{display:block;width:100%;height:auto}
+.map text{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:20px;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:5px}
+.map .sm{font-family:"Source Sans 3",sans-serif;font-size:15px;font-weight:600;fill:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font-size:15px;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:99px;background:var(--navysoft)}
+.nav a:hover,.nav a:focus-visible{background:var(--navy);color:var(--bg);outline:none}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px}
+.dark{background:var(--navy);color:var(--bg);border-radius:14px;padding:22px 24px}
+.dark h3{margin-bottom:8px}
+.dark p{opacity:.92}
+.season{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start}
+.case svg,.case .ph{width:52px;height:52px;border-radius:10px;display:block}
+.ph{display:grid!important;place-items:center;font-family:"Baloo 2",sans-serif;font-size:26px;font-weight:800;color:#fff}
+.case h3{font-size:19px;margin-bottom:4px}
+.case p{font-size:15px;color:var(--soft);margin:0;line-height:1.4}
+.case small{display:block;font-size:13px;font-weight:700;margin-top:6px;color:var(--nono)}
+.case.soon{background:transparent;border-style:dashed}
+.anat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:20px}
+.stp{position:relative;padding:0 10px 0 0}
+.stp .dot{height:44px;display:flex;align-items:center}
+.stp .dot b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Baloo 2",sans-serif;font-size:20px;position:relative;z-index:1}
+.stp::before{content:"";position:absolute;left:22px;right:0;top:20px;height:4px;background:var(--line)}
+.stp:last-child::before{display:none}
+.stp h3{font-size:18px;margin:10px 0 4px}
+.stp p{font-size:15px;color:var(--soft);margin:0;line-height:1.4}
+.stp .cnt{font-size:13px;font-weight:700;color:var(--ink);display:block;margin-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px;background:var(--card)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;white-space:nowrap}
+.p-nono{background:var(--nono);color:#fff}.p-line{background:var(--gold);color:#262664}.p-logi{background:var(--navy);color:var(--bg)}.p-nuss{background:var(--red);color:#fff}
+.clue{display:inline-block;background:var(--goldsoft);border:1px dashed var(--gold);border-radius:6px;padding:1px 8px;font-size:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px 36px;align-items:start;margin-top:18px}
+.scene{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#9fc8ef;aspect-ratio:16/10}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hs{cursor:pointer}
+.hs:hover .ring,.hs:focus-visible .ring{stroke:var(--gold);stroke-width:5}
+.hs:focus{outline:none}
+.ring{fill:transparent;stroke:transparent;stroke-width:4;stroke-dasharray:8 6}
+.dlg{position:absolute;left:3%;right:3%;bottom:4%;display:grid;grid-template-columns:clamp(52px,12%,84px) minmax(0,1fr);gap:12px;background:light-dark(#fffdf8f2,#1e1e40f2);border:2px solid var(--navy);border-radius:14px;padding:10px 14px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .25s}
+.dlg.off{transform:translateY(30%);opacity:0;pointer-events:none}
+.dlg .por{border-radius:10px;overflow:hidden;aspect-ratio:1;align-self:start;transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.dlg.pop .por{transform:scale(.6) rotate(-6deg)}
+.dlg .por svg{width:100%;height:100%;display:block}
+.dlg b{font-family:"Baloo 2",sans-serif;font-size:17px;display:block;line-height:1.2}
+.dlg p{margin:2px 0 0;font-size:clamp(14px,1.6vw,17px);min-height:2.8em}
+.lupen{position:absolute;top:10px;right:10px;background:var(--navy);color:var(--bg);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700}
+.side h3{margin-bottom:8px}
+.side ul{margin:0;padding-left:20px;font-size:16px}
+.side li{margin-bottom:8px}
+.nuts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:18px}
+.eng{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.eng h3{font-size:19px}
+.eng .sub{font-size:14px;color:var(--soft);margin:2px 0 10px}
+.eng ul{list-style:none;margin:0;padding:0}
+.eng li{padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4}
+.eng li b{font-size:16px}
+.eff{float:right;font-size:13px;font-weight:700;padding:1px 8px;border-radius:6px;background:var(--navysoft);color:var(--ink);margin-left:8px}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.tool.pick{border:2px solid var(--nono)}
+.tool h3{font-size:19px;margin-bottom:2px}
+.tool .sub{font-size:14px;font-weight:700;color:var(--nono);margin-bottom:6px}
+.tool p{font-size:15px;margin:0 0 6px}
+.tool a{color:var(--navy)}
+.rew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.rcard h3{font-size:19px;margin-bottom:6px}
+.rcard p{font-size:15px;margin:0}
+pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.5;margin:10px 0 0}
+code{font-size:14px;background:var(--navysoft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:inherit}
+.steps{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+.steps li b{font-size:17px}
+.steps li span{grid-column:1;font-size:15px;color:var(--soft)}
+.steps .eff{grid-row:1/3;grid-column:2;float:none;align-self:center}
+.qs{margin:0;padding-left:20px}
+.qs li{margin-bottom:8px}
+.note{font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.dlg,.dlg .por{transition:none}}
+@media(max-width:900px){.anat{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.stp:nth-child(3)::before{display:none}.rew{grid-template-columns:repeat(2,minmax(0,1fr))}.stage,.tools{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.top,.two{grid-template-columns:minmax(0,1fr)}.facts{justify-content:flex-start}}
+@media(max-width:600px){.anat{grid-template-columns:minmax(0,1fr)}.stp::before{display:none}.rew{grid-template-columns:minmax(0,1fr)}.scene{aspect-ratio:4/5}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;display:flex;gap:10px;padding:2px 4px}.stack td::before{content:attr(data-l);flex:0 0 6.5em;font-size:12px;color:var(--soft)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Story-Modus: Die Fälle von Logivilia</h1>
+<p class="lead" style="margin-top:12px">Eine Reise, die wächst. Jeder Fall ist eine abgeschlossene Geschichte mit 10–20 Rätseln: Du sammelst Hinweise in klickbaren Szenen, löst Rätsel aller Art, und am Ende fügt ein Logical alle Hinweise zur Auflösung zusammen. Mit jedem neuen Fall kommt ein Bezirk auf der Karte dazu.</p>
+</div>
+<div class="facts">
+<div class="fact"><b>10–20</b><span>Rätsel pro Fall</span></div>
+<div class="fact"><b>60–90</b><span>Minuten pro Fall</span></div>
+<div class="fact"><b>6</b><span>Fälle in Staffel 1</span></div>
+<div class="fact"><b>∞</b><span>Staffeln danach</span></div>
+</div>
+</div>
+
+<div class="map" role="img" aria-label="Karte von Logivilia mit einem Bezirk pro Fall. Drei Fälle sind gelöst und farbig, der vierte ist aktuell, zwei liegen noch im Nebel, und am Rand ist Platz für Staffel 2.">
+<svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid meet">
+<defs>
+<g id="house"><rect x="-14" y="-10" width="28" height="22" rx="2"/><path d="M-18-8 0-24 18-8Z"/></g>
+<g id="tree"><rect x="-2" y="0" width="4" height="10" fill="#7a5a3a"/><circle r="11" cy="-4"/></g>
+<filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="1200" height="500" fill="var(--land)"/>
+<path d="M0 300 C160 270 260 380 420 350 S640 220 760 290 S980 420 1200 360 L1200 420 C990 470 820 360 760 350 S560 290 430 410 S150 340 0 360Z" fill="var(--water)"/>
+<g fill="var(--grass)"><ellipse cx="190" cy="140" rx="170" ry="70"/><ellipse cx="560" cy="120" rx="150" ry="60"/><ellipse cx="300" cy="460" rx="220" ry="60"/></g>
+<path d="M90 430 C200 420 230 380 280 330 S330 200 420 170 S560 250 610 250 S720 170 790 140 S880 230 900 290" fill="none" stroke="var(--navy)" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55"/>
+<g fill="#7957d5"><use href="#house" x="90" y="420"/><use href="#house" x="130" y="432" fill="#e4572e"/></g>
+<g fill="#7957d5"><use href="#house" x="390" y="160"/><use href="#house" x="430" y="150" fill="#f2b544"/><use href="#house" x="455" y="182" fill="#e4572e"/></g>
+<g fill="#3fa34d"><use href="#tree" x="350" y="190"/><use href="#tree" x="490" y="140"/><use href="#tree" x="200" y="400"/></g>
+<path d="M560 268 q40 -34 80 0" fill="none" stroke="#8b5a2b" stroke-width="8"/>
+<g fill="var(--navy)"><rect x="770" y="108" width="44" height="34" rx="2"/><path d="M764 110 792 84 820 110Z"/><rect x="786" y="66" width="12" height="22"/></g>
+<circle cx="792" cy="56" r="8" fill="var(--gold)"/>
+<g><use href="#house" x="910" y="300" fill="var(--fog2)"/><use href="#house" x="950" y="290" fill="var(--fog2)"/><rect x="1060" y="180" width="18" height="60" fill="var(--fog2)"/></g>
+<g filter="url(#blur)" fill="var(--fog)" opacity=".92"><ellipse cx="950" cy="300" rx="140" ry="90"/><ellipse cx="1080" cy="200" rx="120" ry="110"/></g>
+<rect x="1110" y="0" width="90" height="500" fill="var(--fog)" opacity=".6"/>
+<text x="40" y="480">Fall 1 · Bahnhof</text>
+<text x="330" y="236">Fall 2 · Dorfplatz</text>
+<text x="545" y="306">Fall 3 · Fluss</text>
+<text x="700" y="178">Fall 4 · Rathaus</text><text x="700" y="198" class="sm">aktueller Fall</text>
+<text x="860" y="352">Fall 5</text>
+<text x="1010" y="270">Fall 6</text>
+<text x="1122" y="40" class="sm">Staffel 2</text><text x="1122" y="60" class="sm">→</text>
+</svg>
+</div>
+<div class="legend"><span><i style="background:#7957d5"></i>gelöster Fall, Bezirk wieder farbig</span><span><i style="background:var(--gold)"></i>aktueller Fall</span><span><i style="background:var(--fog2)"></i>noch nicht gelöst oder angekündigt</span><span>Die Karte wird mit jedem neuen Fall breiter.</span></div>
+</div>
+</section>
+
+<nav class="nav" aria-label="Abschnitte">
+<a href="#reise">Die Reise</a><a href="#aufbau">Aufbau eines Falls</a><a href="#beispiel">Beispielfall</a><a href="#szene">Szenen &amp; Dialoge</a><a href="#kopfnuesse">Neue Rätsel</a><a href="#bilder">Bilder &amp; Animation</a><a href="#belohnungen">Belohnungen</a><a href="#technik">Technik &amp; Plan</a>
+</nav>
+
+<section class="band" id="reise">
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Eine Reise, die immer weitergeht</h2>
+<p>Statt einer festen Geschichte mit Ende gibt es <strong>Fälle</strong>. Jeder Fall ist für sich verständlich und in einem Abend lösbar. Neue Fälle kommen einzeln dazu, zum Beispiel einer pro Monat, und erscheinen als neuer Bezirk auf der Karte.</p>
+<p>Fälle sind Daten, kein Code: ein Ordner mit Text, Szenenbildern und Rätseln. Sobald es die Bausteine gibt, braucht ein neuer Fall kein Update der Seite, nur neue Inhalte.</p>
+<p>Mehrere Fälle bilden eine <strong>Staffel</strong>. Eine Staffel hat einen roten Faden, der leise mitläuft: in Staffel 1 hinterlässt der verschwundene Rätselbauer Meister Grau in jedem Fall einen Brief. Wer nur einen Fall spielt, verpasst nichts. Wer alle spielt, sieht im Staffelfinale das Ganze.</p>
+</div>
+<div class="dark">
+<h3>Kommissar Ignaz und sein Lehrling</h3>
+<p>Der Rahmen bleibt immer gleich: Igel Ignaz ist Dorfpolizist, du bist sein Lehrling, Eule Oda hilft im Archiv weiter. In jedem Fall rufen andere Bewohner um Hilfe. So können Fälle in jedem Bezirk spielen, und es gibt nie einen Grund, dass die Reise aufhören muss.</p>
+<p>Nicht jeder Fall muss ein Verbrechen sein: auch ein verlorener Brief, ein Wettstreit oder ein Rätsel um ein altes Bild funktioniert nach demselben Muster.</p>
+</div>
+</div>
+<div class="season">
+<div class="case"><svg aria-hidden="true"
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="500"
+   height="500"
+   viewBox="0 0 500.00001 500.00001"
+  
+   version="1.1"
+  
+  >
+  <defs
+     />
+  
+  
+  <g
+    
+    
+    
+     transform="translate(0,-552.36216)">
+    <rect
+       style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#aaeeff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:60;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+      
+       width="500"
+       height="500"
+       x="0"
+       y="552.36218" />
+    <path
+       style="fill:#006680;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="M 258.9125,639.2482 C 154.5332,637.81756 71.907534,783.39372 72.858,857.38491 73.802416,930.90498 153.86866,988.59299 248.53177,985.66418 346.43472,982.63516 426.27334,932.75206 422.60849,856.76521 420.14206,805.62635 350.7662,640.50717 258.9125,639.2482 Z"
+      
+      
+       />
+    <path
+       style="fill:#006680;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 174.11759,678.14043 -7.37199,-44.5403 c 0,0 38.54492,37.84294 32.25244,23.96155 -3.58997,-7.91952 -17.13958,-49.11862 -10.13648,-47.64123 13.25577,2.7965 42.5692,44.89061 38.70292,34.9557 -3.70991,-9.53309 -4.77515,-43.48955 -1.22867,-42.00321 2.30406,0.96567 38.08858,46.51362 38.08858,46.51362 z"
+      
+      
+       />
+    <ellipse
+       style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#aaeeff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:60;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+      
+       cx="197.19502"
+       cy="764.46124"
+       rx="17.97007"
+       ry="17.418661" />
+    <ellipse
+       style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#aaeeff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:60;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+      
+       cx="303.93661"
+       cy="766.48065"
+       rx="16.772295"
+       ry="16.279222" />
+    <path
+       style="fill:#aaeeff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.18805432px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 254.26546,795.09789 c -46.8033,-2.73665 -76.71848,46.62145 -75.21948,84.15636 1.17781,29.49164 32.69713,61.79432 69.48004,63.84384 33.90711,1.88927 61.22469,-24.15132 67.12244,-50.93849 8.54604,-38.8156 -12.26234,-94.18957 -61.383,-97.06171 z"
+      
+      
+       />
+    <path
+       style="fill:#006680;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 219.43253,848.19664 c 1.63585,-10.54959 18.49878,-15.11623 29.70773,-14.99218 12.22201,0.13528 30.89694,5.47825 31.98411,17.0597 1.24778,13.29237 -17.49937,25.57586 -32.48135,25.45771 -17.14964,-0.13525 -31.21048,-14.62724 -29.21049,-27.52523 z"
+      
+      
+       />
+    <path
+       style="fill:#006680;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 339.0725,684.65974 55.4735,85.26047 c 0,0 44.04296,-44.27108 26.13821,-72.40813 -18.20692,-28.61193 -81.61171,-12.85234 -81.61171,-12.85234 z"
+      
+      
+       />
+    <path
+       style="fill:#006680;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 105.7313,769.84782 58.31302,-83.52818 c 0,0 -60.66803,-19.60982 -80.079861,7.60781 -19.739457,27.67698 21.766841,75.92037 21.766841,75.92037 z"
+      
+      
+       />
+    <path
+       style="fill:#aaeeff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 117.77466,744.86812 24.04996,-41.03277 c 0,0 -26.08862,-6.97271 -34.1005,6.41249 -8.147121,13.6111 10.05054,34.62028 10.05054,34.62028 z"
+      
+      
+       />
+    <path
+       style="fill:#aaeeff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 380.79137,746.26911 -21.06896,-42.49006 c 0,0 26.52568,-5.27333 33.56476,8.598 7.15789,14.10543 -12.4958,33.89206 -12.4958,33.89206 z"
+      
+      
+       />
+  </g>
+</svg><div><h3>1 · Der Zug ohne Fahrgast</h3><p>Ein Koffer steht allein am Bahnhof. Wem gehört er? Einführungsfall mit den Lernpfaden als Vorspann.</p><small>11 Rätsel · ★1–2</small></div></div>
+<div class="case"><svg aria-hidden="true"
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="500"
+   height="500"
+   viewBox="0 0 500.00001 500.00001"
+  
+   version="1.1"
+  
+  >
+  <defs
+     />
+  
+  
+  <g
+    
+    
+    
+     transform="translate(0,-552.36216)">
+    <rect
+       style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#ffccaa;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:60;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+      
+       width="500"
+       height="500"
+       x="0"
+       y="552.36218" />
+    <path
+       style="fill:#d45500;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 243.49068,640.00622 c 0,0 -13.8831,-29.0549 -10.43512,-43.59321 1.9774,-8.33761 8.14045,-21.15627 16.57342,-19.64765 9.18262,1.64274 8.87204,16.57433 9.51438,26.32477 0.84984,12.89996 -3.52953,31.85068 -3.52953,31.85068 0,0 3.19529,-21.15579 12.12316,-31.15993 7.65492,-8.57774 19.43592,-24.55634 29.15694,-18.41967 7.31865,4.6201 0.78093,18.03479 -3.06915,25.78753 -7.08131,14.25933 -34.3745,33.1554 -34.3745,33.1554 l -4.68047,-4.83516 z"
+      
+      
+       />
+    <ellipse
+       style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#d45500;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:60;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+      
+       cx="253.65878"
+       cy="763.08917"
+       rx="127.0629"
+       ry="128.93768" />
+    <ellipse
+       style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#ffccaa;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:60;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+      
+       cx="201.80319"
+       cy="746.41779"
+       rx="15.442806"
+       ry="14.972812" />
+    <ellipse
+       style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#ffccaa;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:60;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+      
+       cx="304.08832"
+       cy="744.61871"
+       rx="14.413484"
+       ry="13.993367" />
+    <path
+       style="fill:#ffccaa;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="M 254.92762,838.32658 225.85417,795.6306 c 0,0 13.10044,-25.75988 29.81441,-25.78754 16.82032,-0.0279 30.23302,25.78754 30.23302,25.78754 z"
+      
+      
+       />
+    <path
+       style="fill:#d45500;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 165.88101,850.8896 c 0,0 -49.12578,17.14889 -63.13517,39.80899 -14.867823,24.04861 -32.934464,62.77823 -20.345767,74.39294 12.588697,11.61471 30.691527,-7.98184 30.691527,-7.98184 0,0 -2.58348,18.41823 8.59362,21.48961 11.1771,3.07138 36.82982,-28.24345 36.82982,-28.24345 l 10.43512,22.10361 c 0,0 5.63334,7.20719 14.53851,16.93416 44.45425,-0.28676 48.17695,0.99574 72.35075,1.41075 25.25298,0.43349 22.3488,-0.009 80.5503,-1.49989 5.82667,-6.37356 9.34362,-10.70518 9.34362,-10.70518 l 11.04894,-28.85746 c 0,0 20.77267,40.4291 38.05749,36.8393 12.57503,-2.61167 14.73193,-35.61129 14.73193,-35.61129 0,0 11.43054,16.51236 17.80108,12.89376 18.04144,-10.24796 3.62204,-43.38552 -5.52448,-62.01292 -13.1491,-26.7789 -51.50013,-41.69909 -79.18413,-52.80306 -25.81957,-10.35615 -49.72528,4.34203 -87.70655,4.9601 -53.54296,0.8713 -89.07661,-3.11813 -89.07661,-3.11813 z"
+      
+      
+       />
+    <path
+       style="fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+       d="m 139.48227,988.72255 54.5496,-31.01124 43.16191,33.73292 30.09839,-24.57485 34.53517,20.3401 34.14374,-13.38837 28.77521,13.89129 c 0,0 -20.51566,132.6576 -106.06602,131.3198 -94.54853,-1.4785 -119.198,-130.30965 -119.198,-130.30965 z"
+      
+      
+       />
+  </g>
+</svg><div><h3>2 · Das leere Schaufenster</h3><p>Aus Hennis Laden sind über Nacht alle Uhren verschwunden. Erster echter Fall mit Fallakte.</p><small>14 Rätsel · ★1–3</small></div></div>
+<div class="case"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#ccefe4"/>
+  <circle fill="#1d6b57" cx="158" cy="196" r="66"/>
+  <circle fill="#1d6b57" cx="342" cy="196" r="66"/>
+  <path fill="#1d6b57" d="M 250,186 C 372,186 456,250 456,330 C 456,402 368,446 250,446 C 132,446 44,402 44,330 C 44,250 128,186 250,186 Z"/>
+  <circle fill="#ccefe4" cx="158" cy="190" r="36"/>
+  <circle fill="#ccefe4" cx="342" cy="190" r="36"/>
+  <circle fill="#1d6b57" cx="164" cy="194" r="15"/>
+  <circle fill="#1d6b57" cx="336" cy="194" r="15"/>
+  <ellipse fill="#ccefe4" cx="226" cy="282" rx="8" ry="6"/>
+  <ellipse fill="#ccefe4" cx="274" cy="282" rx="8" ry="6"/>
+  <path fill="none" stroke="#ccefe4" stroke-width="10" stroke-linecap="round" d="M 140,328 C 200,380 300,380 360,328"/>
+</svg><div><h3>3 · Das gekappte Fährseil</h3><p>Jemand hat Fritzis Fährseil durchgeschnitten. Wer wollte nicht, dass jemand übersetzt?</p><small>15 Rätsel · ★2–3</small></div></div>
+<div class="case"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#f1e3c8"/>
+  <path fill="#6e4a26" d="M 56,330 L 64,272 L 30,250 L 82,222 L 66,170 L 122,170 L 120,112 L 172,134 L 194,78 L 236,116 L 268,64 L 296,116 L 342,80 L 352,136 L 406,118 L 396,174 L 452,176 L 426,226 L 474,254 L 432,280 L 444,330 Z"/>
+  <path fill="#6e4a26" stroke="#f1e3c8" stroke-width="10" d="M 250,236 C 340,236 386,288 386,340 C 386,400 324,448 250,448 C 176,448 114,400 114,340 C 114,288 160,236 250,236 Z"/>
+  <ellipse fill="#f1e3c8" cx="200" cy="318" rx="16" ry="17"/>
+  <ellipse fill="#f1e3c8" cx="300" cy="318" rx="16" ry="17"/>
+  <path fill="#f1e3c8" d="M 214,376 C 214,352 286,352 286,376 C 286,398 266,410 250,410 C 234,410 214,398 214,376 Z"/>
+  <ellipse fill="#6e4a26" cx="250" cy="372" rx="17" ry="12"/>
+</svg><div><h3>4 · Die verschwundene Glocke</h3><p>Die Rathausglocke ist weg, vier Bewohner waren nachts unterwegs. Unten ganz ausgearbeitet.</p><small>16 Rätsel · ★2–4</small></div></div>
+<div class="case"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#ffd5cc"/>
+  <path fill="#a73a24" d="M 92,72 C 132,96 178,132 214,170 L 120,250 C 98,196 88,126 92,72 Z"/>
+  <path fill="#a73a24" d="M 408,72 C 368,96 322,132 286,170 L 380,250 C 402,196 412,126 408,72 Z"/>
+  <path fill="#ffd5cc" d="M 120,122 C 142,140 162,160 178,178 L 132,214 C 124,184 120,152 120,122 Z"/>
+  <path fill="#ffd5cc" d="M 380,122 C 358,140 338,160 322,178 L 368,214 C 376,184 380,152 380,122 Z"/>
+  <path fill="#a73a24" d="M 250,150 C 330,150 392,186 418,252 C 432,288 414,312 392,330 C 340,372 290,410 250,440 C 210,410 160,372 108,330 C 86,312 68,288 82,252 C 108,186 170,150 250,150 Z"/>
+  <path fill="#ffd5cc" d="M 96,290 C 150,286 204,312 232,360 C 240,374 244,392 250,404 C 256,392 260,374 268,360 C 296,312 350,286 404,290 C 382,326 330,368 290,398 C 276,410 262,422 250,430 C 238,422 224,410 210,398 C 170,368 118,326 96,290 Z"/>
+  <ellipse fill="#ffd5cc" cx="192" cy="262" rx="17" ry="18"/>
+  <ellipse fill="#ffd5cc" cx="308" cy="262" rx="17" ry="18"/>
+  <path fill="#a73a24" d="M 226,412 C 230,398 270,398 274,412 C 276,428 262,440 250,440 C 238,440 224,428 226,412 Z"/>
+</svg><div><h3>5 · Falsches Spiel am Jahrmarkt</h3><p>Fenjas Losbude zahlt nie aus. Betrug oder Pech? Viele Kopfnüsse, ein Verhör mit einer Lüge.</p><small>18 Rätsel · ★3–4</small></div></div>
+<div class="case"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#d3e4f6"/>
+  <path fill="#1f3a5c" d="M 106,250 C 70,300 64,364 84,400 C 110,380 128,330 136,292 Z"/>
+  <path fill="#1f3a5c" d="M 394,250 C 430,300 436,364 416,400 C 390,380 372,330 364,292 Z"/>
+  <path fill="#1f3a5c" d="M 250,62 C 342,62 386,140 386,250 C 386,370 336,462 250,462 C 164,462 114,370 114,250 C 114,140 158,62 250,62 Z"/>
+  <path fill="#d3e4f6" d="M 250,206 C 226,170 164,162 158,214 C 154,250 172,282 184,302 C 166,348 172,410 206,436 C 226,450 274,450 294,436 C 328,410 334,348 316,302 C 328,282 346,250 342,214 C 336,162 274,170 250,206 Z"/>
+  <ellipse fill="#1f3a5c" cx="212" cy="228" rx="15" ry="17"/>
+  <ellipse fill="#1f3a5c" cx="288" cy="228" rx="15" ry="17"/>
+  <path fill="#1f3a5c" d="M 226,262 L 274,262 L 250,296 Z"/>
+</svg><div><h3>6 · Licht aus am Leuchtturm</h3><p>Staffelfinale bei Nacht. Alle Briefe von Meister Grau ergeben zusammen seinen Aufenthaltsort.</p><small>20 Rätsel · ★3–5</small></div></div>
+<div class="case soon"><div class="ph" style="background:var(--fog2)">?</div><div><h3>Staffel 2</h3><p>Neuer Bezirk, neuer roter Faden. Ideen: der Berg, die Bibliothek, das Theater, ein Wintermarkt.</p><small>kommt danach</small></div></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="aufbau">
+<div class="wrap">
+<h2>So ist ein Fall aufgebaut</h2>
+<p>Jeder Fall folgt demselben Bogen. Die Rätsel liegen in den Szenen, und jedes gelöste Rätsel gibt eine Hinweiskarte für die Fallakte. Das Schluss-Logical benutzt genau diese Karten als Hinweise.</p>
+<div class="anat">
+<div class="stp"><div class="dot"><b style="background:var(--navy)">1</b></div><h3>Auftakt</h3><p>Szene mit Dialog: was ist passiert, wer ist verdächtig.</p><span class="cnt">1–2 Rätsel zum Einstieg</span></div>
+<div class="stp"><div class="dot"><b style="background:var(--nono)">2</b></div><h3>Ermitteln</h3><p>3–5 Schauplätze als Bilder. Personen ansprechen, Dinge untersuchen.</p><span class="cnt">8–14 Rätsel</span></div>
+<div class="stp"><div class="dot"><b style="background:var(--gold);color:#262664">3</b></div><h3>Hinweise</h3><p>Jedes Rätsel gibt eine Karte. Manche Karten sind falsche Fährten.</p><span class="cnt">6–10 Karten</span></div>
+<div class="stp"><div class="dot"><b style="background:var(--red)">4</b></div><h3>Wendepunkt</h3><p>Ein schwereres Rätsel öffnet den letzten Schauplatz.</p><span class="cnt">1–2 Rätsel</span></div>
+<div class="stp"><div class="dot"><b style="background:var(--navy)">5</b></div><h3>Fallakte</h3><p>Das Logical: die gesammelten Karten sind die Hinweise.</p><span class="cnt">1 Schluss-Logical</span></div>
+<div class="stp"><div class="dot"><b style="background:#3fa34d">6</b></div><h3>Auflösung</h3><p>Die Täterin oder der Täter erklärt sich, der Bezirk wird farbig.</p><span class="cnt">Belohnung</span></div>
+</div>
+<p class="note" style="margin-top:18px">Pflicht und Kür: Etwa zwei Drittel der Rätsel sind nötig, um die Fallakte zu füllen. Der Rest steckt versteckt in den Szenen und bringt Lupen, Kiki-Funde und Sterne.</p>
+</div>
+</section>
+
+<section class="band" id="beispiel">
+<div class="wrap">
+<h2>Beispielfall 4: Die verschwundene Glocke</h2>
+<p>16 Rätsel an vier Schauplätzen. Verdächtig sind Bruno (Bäcker), Fenja (Jahrmarkt), Paul (Leuchtturm) und Henni (Uhrmacherin). Gesucht: Wer war wann wo, und wer hatte den Turmschlüssel?</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th class="n">Nr.</th><th>Schauplatz</th><th>Rätsel</th><th>Art</th><th>Ergebnis</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>Rathausplatz</td><td>Das zerrissene Plakat</td><td><span class="pill p-nono">Nonogramm</span></td><td><span class="clue">Am Mittwoch war Markt bis 22 Uhr.</span></td></tr>
+<tr><td class="n">2</td><td>Rathausplatz</td><td>Fußspuren im Schnee</td><td><span class="pill p-line">Linelog</span></td><td><span class="clue">Eine Spur mit Krallen führt zum Fluss.</span></td></tr>
+<tr><td class="n">3</td><td>Rathausplatz</td><td>Das Glockenseil (Knoten zählen)</td><td><span class="pill p-nuss">Kopfnuss</span></td><td>Lupe</td></tr>
+<tr><td class="n">4</td><td>Bäckerei</td><td>Brunos Brezelwaage</td><td><span class="pill p-nuss">Kopfnuss</span></td><td><span class="clue">Bruno hat bis Mitternacht gebacken.</span></td></tr>
+<tr><td class="n">5</td><td>Bäckerei</td><td>Das Rezeptbild</td><td><span class="pill p-nono">Nonogramm</span></td><td>Kiki versteckt sich im Bild</td></tr>
+<tr><td class="n">6</td><td>Bäckerei</td><td>Lieferwege am Morgen</td><td><span class="pill p-line">Linelog</span></td><td><span class="clue">Der Lieferkarren stand um 23 Uhr am Fluss.</span></td></tr>
+<tr><td class="n">7</td><td>Jahrmarkt</td><td>Fenjas Streichholz-Wette</td><td><span class="pill p-nuss">Kopfnuss</span></td><td>Fenja redet nur nach gelöster Wette</td></tr>
+<tr><td class="n">8</td><td>Jahrmarkt</td><td>Wer stand wann am Karussell?</td><td><span class="pill p-logi">Logical klein</span></td><td><span class="clue">Fenja war um 22 Uhr am Karussell.</span></td></tr>
+<tr><td class="n">9</td><td>Jahrmarkt</td><td>Das Schiebepuzzle am Losstand</td><td><span class="pill p-nuss">Kopfnuss</span></td><td>Lupe</td></tr>
+<tr><td class="n">10</td><td>Jahrmarkt</td><td>Die Rabenfeder</td><td><span class="pill p-nono">Nonogramm</span></td><td>Brief von Meister Grau</td></tr>
+<tr><td class="n">11</td><td>Uhrmacherei</td><td>Vier Uhren, vier Zeiten</td><td><span class="pill p-nuss">Kopfnuss</span></td><td><span class="clue">Hennis Uhr blieb um 23:40 stehen.</span></td></tr>
+<tr><td class="n">12</td><td>Uhrmacherei</td><td>Das Zahnradgetriebe</td><td><span class="pill p-nuss">Kopfnuss</span></td><td><span class="clue">Der Turmschlüssel lag in Hennis Werkbank.</span></td></tr>
+<tr><td class="n">13</td><td>Uhrmacherei</td><td>Der Grundriss des Turms</td><td><span class="pill p-nono">Nonogramm</span></td><td>öffnet den Glockenturm</td></tr>
+<tr><td class="n">14</td><td>Glockenturm</td><td>Das Zahlenschloss</td><td><span class="pill p-nuss">Kopfnuss</span></td><td>Wendepunkt: die Glocke ist nicht gestohlen, sie wurde abgeseilt</td></tr>
+<tr><td class="n">15</td><td>Glockenturm</td><td>Das Seil zum Fluss</td><td><span class="pill p-line">Linelog</span></td><td><span class="clue">Paul hat ein Boot unter der Brücke festgemacht.</span></td></tr>
+<tr><td class="n">16</td><td>Fallakte</td><td>Wer, wann, wo, welcher Weg?</td><td><span class="pill p-logi">Logical 4×4</span></td><td>Auflösung: Paul hat die Glocke für sein Nebelhorn geliehen, Henni gab ihm den Schlüssel</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="szene">
+<div class="wrap">
+<h2>Szenen zum Anklicken, Dialoge mit Leben</h2>
+<p>Jeder Schauplatz ist ein Bild mit klickbaren Stellen: Personen ansprechen, Dinge untersuchen, Rätsel starten und versteckte Lupen finden. Das hier ist ein Entwurf, den man ausprobieren kann.</p>
+<div class="stage">
+<div class="scene" id="scene">
+<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-label="Rathausplatz mit leerem Glockenturm, Plakat, Igel Ignaz und Bank">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbfe9"/><stop offset="1" stop-color="#dcecf8"/></linearGradient></defs>
+<rect width="800" height="500" fill="url(#sky)"/>
+<ellipse cx="160" cy="330" rx="260" ry="60" fill="#b9d8a2"/><ellipse cx="660" cy="330" rx="240" ry="50" fill="#a9cd8f"/>
+<rect x="0" y="330" width="800" height="170" fill="#d8cfb8"/>
+<path d="M0 330H800" stroke="#c4b99d" stroke-width="3"/>
+<g fill="#cfc6ae"><rect x="40" y="360" width="80" height="12" rx="6"/><rect x="200" y="400" width="80" height="12" rx="6"/><rect x="620" y="380" width="80" height="12" rx="6"/></g>
+<rect x="300" y="150" width="200" height="185" fill="#262664"/>
+<rect x="300" y="150" width="14" height="185" fill="#33337a"/>
+<path d="M285 152 400 80 515 152Z" fill="#1c1c4a"/>
+<rect x="370" y="20" width="60" height="80" fill="#262664"/><path d="M362 24 400 0 438 24Z" fill="#1c1c4a"/>
+<rect x="382" y="38" width="36" height="46" rx="18" fill="#0f0f2e"/>
+<g fill="#f2b544"><rect x="330" y="190" width="30" height="40" rx="15"/><rect x="440" y="190" width="30" height="40" rx="15"/></g>
+<rect x="378" y="260" width="44" height="75" rx="22" fill="#8b5a2b"/>
+<rect x="520" y="200" width="70" height="90" fill="#fffdf8" stroke="#c4b99d" stroke-width="3" transform="rotate(4 555 245)"/>
+<g fill="#c6c6d4" transform="rotate(4 555 245)"><rect x="532" y="212" width="46" height="8"/><rect x="532" y="228" width="30" height="8"/><rect x="532" y="250" width="40" height="22"/></g>
+<rect x="110" y="300" width="110" height="10" rx="4" fill="#8b5a2b"/><rect x="118" y="310" width="8" height="24" fill="#6a4320"/><rect x="204" y="310" width="8" height="24" fill="#6a4320"/>
+<g transform="translate(640 270)"><ellipse cx="0" cy="98" rx="46" ry="8" fill="#0002"/><path d="M-44 60 C-50 0 -20 -30 10 -30 C40 -30 50 10 46 60 Z" fill="#7a5532"/><path d="M-34 60 C-36 30 -16 8 6 8 C30 8 38 30 36 60 Z" fill="#e9c79c"/><circle cx="-6" cy="20" r="4" fill="#1d1d4a"/><circle cx="18" cy="20" r="4" fill="#1d1d4a"/><ellipse cx="6" cy="34" rx="6" ry="4" fill="#1d1d4a"/><rect x="-34" y="60" width="70" height="38" rx="8" fill="#262664"/><rect x="-20" y="-44" width="52" height="16" rx="4" fill="#262664"/></g>
+<g class="hs" tabindex="0" role="button" aria-label="Glockenturm untersuchen" data-k="turm"><rect class="ring" x="360" y="14" width="80" height="94" rx="12"/></g>
+<g class="hs" tabindex="0" role="button" aria-label="Plakat untersuchen" data-k="plakat"><rect class="ring" x="510" y="190" width="92" height="112" rx="12"/></g>
+<g class="hs" tabindex="0" role="button" aria-label="Mit Ignaz sprechen" data-k="ignaz"><rect class="ring" x="584" y="216" width="112" height="160" rx="16"/></g>
+<g class="hs" tabindex="0" role="button" aria-label="Unter der Bank nachsehen" data-k="lupe"><circle class="ring" cx="165" cy="322" r="26"/><g id="lupe"><circle cx="165" cy="322" r="7" fill="none" stroke="#f2b544" stroke-width="3"/><path d="M170 327l6 6" stroke="#f2b544" stroke-width="3" stroke-linecap="round"/></g></g>
+</svg>
+<div class="lupen" id="lupen">Lupen: 2</div>
+<div class="dlg" id="dlg" aria-live="polite">
+<div class="por" id="por"></div>
+<div><b id="who"></b><p id="txt"></p></div>
+</div>
+</div>
+<div class="side">
+<h3>Was in der Szene passiert</h3>
+<ul>
+<li><strong>Klickbare Stellen</strong> leuchten beim Darüberfahren auf. Auf dem Handy gibt es einen Knopf „Stellen zeigen“.</li>
+<li><strong>Dialoge</strong>: das Porträt springt herein, der Text erscheint Buchstabe für Buchstabe, ein Tipp überspringt. Jede Figur hat 3–4 Gesichter (normal, überrascht, verärgert, froh).</li>
+<li><strong>Lupen</strong> liegen versteckt in den Szenen. Sie bezahlen Tipps in Rätseln, so belohnt genaues Hinsehen.</li>
+<li><strong>Rätsel öffnen sich direkt</strong> aus der Szene, nach dem Lösen geht es mit einem Satz der Figur zurück ins Bild.</li>
+<li>Szenenbilder als <strong>SVG</strong>: klein, scharf auf jedem Bildschirm, im Dunkelmodus umfärbbar, und die klickbaren Stellen sind einfach Gruppen im Bild.</li>
+</ul>
+<p class="note" style="margin-top:10px">Probier: Turm, Plakat, Ignaz und die Bank links.</p>
+</div>
+</div>
+<template id="t-hedgehog"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#f1e3c8"/>
+  <path fill="#6e4a26" d="M 56,330 L 64,272 L 30,250 L 82,222 L 66,170 L 122,170 L 120,112 L 172,134 L 194,78 L 236,116 L 268,64 L 296,116 L 342,80 L 352,136 L 406,118 L 396,174 L 452,176 L 426,226 L 474,254 L 432,280 L 444,330 Z"/>
+  <path fill="#6e4a26" stroke="#f1e3c8" stroke-width="10" d="M 250,236 C 340,236 386,288 386,340 C 386,400 324,448 250,448 C 176,448 114,400 114,340 C 114,288 160,236 250,236 Z"/>
+  <ellipse fill="#f1e3c8" cx="200" cy="318" rx="16" ry="17"/>
+  <ellipse fill="#f1e3c8" cx="300" cy="318" rx="16" ry="17"/>
+  <path fill="#f1e3c8" d="M 214,376 C 214,352 286,352 286,376 C 286,398 266,410 250,410 C 234,410 214,398 214,376 Z"/>
+  <ellipse fill="#6e4a26" cx="250" cy="372" rx="17" ry="12"/>
+</svg></template>
+<template id="t-owl"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="500" height="500" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#e2d8f7"/>
+  <path fill="#4f3a86" d="M 118,92 L 196,150 L 128,190 Z"/>
+  <path fill="#4f3a86" d="M 382,92 L 304,150 L 372,190 Z"/>
+  <path fill="#4f3a86" d="M 250,118 C 352,118 410,196 410,292 C 410,392 340,458 250,458 C 160,458 90,392 90,292 C 90,196 148,118 250,118 Z"/>
+  <circle fill="#e2d8f7" cx="186" cy="248" r="62"/>
+  <circle fill="#e2d8f7" cx="314" cy="248" r="62"/>
+  <circle fill="#4f3a86" cx="194" cy="252" r="26"/>
+  <circle fill="#4f3a86" cx="306" cy="252" r="26"/>
+  <path fill="#e2d8f7" d="M 230,300 L 270,300 L 250,338 Z"/>
+  <g fill="none" stroke="#e2d8f7" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 204,372 L 222,388 L 240,372"/>
+    <path d="M 260,372 L 278,388 L 296,372"/>
+    <path d="M 232,404 L 250,420 L 268,404"/>
+  </g>
+</svg></template>
+</div>
+</section>
+
+<section class="band" id="kopfnuesse">
+<div class="wrap">
+<h2>Neue Rätsel: Kopfnüsse</h2>
+<p>Neben Nonogrammen, Linelogs und Logicals braucht ein Rätselabenteuer kurze, abwechslungsreiche Denkaufgaben, wie man sie aus klassischen Rätselbüchern kennt. Damit das bei 15 Rätseln pro Fall machbar bleibt, bauen wir <strong>wenige Bausteine</strong>, und jede einzelne Kopfnuss ist nur noch Daten.</p>
+<div class="nuts">
+<div class="eng"><span class="eff">S</span><h3>Antwort eingeben</h3><div class="sub">Bild + Frage + Zahl, Wort oder Auswahl</div><ul><li><b>Wiegen</b>: Welche Brezel ist zu schwer, mit zwei Wägungen?</li><li><b>Uhren</b>: Wie spät ist es wirklich, wenn jede Uhr anders falsch geht?</li><li><b>Zählen</b>: Wie viele Dreiecke im Fensterbild?</li><li><b>Zahlenreihen und Rechenbilder</b></li></ul></div>
+<div class="eng"><span class="eff">M</span><h3>Verschieben</h3><div class="sub">Teile auf einem Raster ziehen, Ziel erreichen</div><ul><li><b>Schiebepuzzle</b>: Kiste aus dem Lager schieben</li><li><b>Parkplatz</b>: den Lieferkarren freiräumen</li><li><b>Zahnräder</b>: Räder setzen, bis die Uhr läuft</li></ul></div>
+<div class="eng"><span class="eff">M</span><h3>Streichhölzer und Stäbe</h3><div class="sub">Linien wegnehmen, verschieben oder hinzufügen</div><ul><li><b>Streichholz-Gleichungen</b>: ein Hölzchen umlegen, damit die Rechnung stimmt</li><li><b>Formen</b>: drei Quadrate aus vier machen</li><li><b>Zaunbau</b>: mit 12 Latten die meisten Schafe einzäunen</li></ul></div>
+<div class="eng"><span class="eff">M</span><h3>Überfahrt</h3><div class="sub">Figuren in Schritten von A nach B, mit Regeln</div><ul><li><b>Fährrätsel</b>: Fuchs, Huhn und Korn über den Fluss</li><li><b>Umfüllen</b>: mit 3- und 5-Liter-Kanne genau 4 Liter</li><li><b>Brücke bei Nacht</b>: alle mit einer Laterne hinüber</li></ul></div>
+<div class="eng"><span class="eff">M</span><h3>Legen und Drehen</h3><div class="sub">Formen per Ziehen und Drehen einpassen</div><ul><li><b>Legespiel</b>: aus sieben Teilen eine Glocke</li><li><b>Zerrissener Brief</b>: Schnipsel richtig zusammensetzen</li><li><b>Würfelnetz</b>: welches Netz wird zu diesem Würfel?</li></ul></div>
+<div class="eng"><span class="eff">S</span><h3>Im Bild suchen</h3><div class="sub">Stellen anklicken, nutzt die Szenen-Technik</div><ul><li><b>Fehlersuche</b>: fünf Unterschiede zwischen vorher und nachher</li><li><b>Spuren</b>: die drei Dinge, die nicht in die Bäckerei passen</li><li><b>Kiki finden</b></li></ul></div>
+</div>
+<p class="note" style="margin-top:14px">Alle Bausteine prüfen die Antwort im Browser, aber die Lösung kommt wie bei den anderen Rätseln vom Server (das bekannte offene Thema mit Lösungen im Client gilt hier auch).</p>
+</div>
+</section>
+
+<section class="band alt" id="bilder">
+<div class="wrap">
+<h2>Bilder und Animation: womit?</h2>
+<p>Pro Fall brauchen wir etwa 4–5 Hintergründe, Porträts in mehreren Gesichtern und kleine Bilder für Kopfnüsse. Das geht nur mit einem festen Stil und Werkzeugen, die ihn halten. Die vorhandenen Avatare (flache Formen, zwei Töne) sind die Vorlage.</p>
+<div class="tools">
+<div class="tool pick"><h3>Recraft V4 Styles Vector</h3><div class="sub">Empfehlung für Hintergründe und Gegenstände</div><p>Erzeugt echte SVG-Dateien und hält einen Stil, den man aus eigenen Vorlagebildern festlegt. Die Avatare könnten also die Stilvorlage sein. Laut Recraft-Dokumentation etwa 0,05 $ pro Bild, Pro-Variante 0,12 $. Per API, auch über fal.ai oder OpenRouter.</p><p><a href="https://www.recraft.ai/docs/api-reference/models/recraft-v4-styles">Recraft-Dokumentation</a></p></div>
+<div class="tool"><h3>Scenario oder Leonardo</h3><div class="sub">Wenn wir lieber gemalte Bilder wollen</div><p>Beide sind auf Spielgrafik ausgelegt und können ein eigenes Modell auf unseren Stil trainieren. Ergebnis sind Pixelbilder (PNG/WebP), schöner für Stimmung, aber größer und ohne Dunkelmodus-Umfärben. Abos ab etwa 12–15 $ im Monat.</p></div>
+<div class="tool"><h3>Flux 2 Pro, GPT Image, Adobe Firefly</h3><div class="sub">Allrounder</div><p>Flux und GPT Image halten Figuren über Referenzbilder gut. Firefly gilt als die vorsichtigste Wahl bei Nutzungsrechten. Gut für Entwürfe und Einzelbilder, weniger für einen streng gleichen Stil über viele Fälle.</p></div>
+<div class="tool"><h3>Rive für lebendige Figuren</h3><div class="sub">Phase 2, für Porträts und Dialoge</div><p>Animierte Figuren mit Zuständen (blinzeln, staunen, sprechen), die man aus dem Code steuert. Läuft im Browser und passt zu Vue. Zum Start reichen CSS-Animationen wie in der Szene oben: hereinspringendes Porträt, Text, der erscheint.</p><p><a href="https://rive.app/docs/runtimes/web/state-machines">Rive Web-Runtime</a></p></div>
+</div>
+<div class="two" style="margin-top:20px">
+<div><h3 style="margin-bottom:8px">Vorschlag für den Ablauf</h3><p>1. Einen <strong>Stilbogen</strong> festlegen: die acht Avatare als Ganzkörperfiguren und zwei Probe-Hintergründe. Hier lohnt sich ein Illustrator oder eine Illustratorin für einen Tag, damit der Stil uns gehört. 2. Diesen Stil in Recraft als Stilvorlage speichern. 3. Pro Fall die Hintergründe erzeugen, im Editor (Figma oder Inkscape) nacharbeiten und die klickbaren Stellen als benannte Gruppen anlegen. Für Entwürfe kann ich Szenen auch direkt als SVG zeichnen wie oben.</p></div>
+<div><h3 style="margin-bottom:8px">Vorher klären</h3><p>Nutzungsbedingungen des gewählten Abos prüfen (kommerzielle Nutzung). In Deutschland sind rein KI-erzeugte Bilder in der Regel nicht urheberrechtlich geschützt; andere dürften sie also weiterverwenden. Für die Figuren, die das Gesicht von Logivilia sind, spricht das für eigene oder beauftragte Zeichnungen. Keine Figuren, Namen oder Optik bekannter Spiele nachbauen, auch nicht als Stilvorlage.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="belohnungen">
+<div class="wrap">
+<h2>Belohnungen pro Fall</h2>
+<p>Alles hängt am bestehenden System: +5 XP pro Erstlösung bleibt. Mit der heutigen Kurve bringt ein Fall etwa ein halbes bis ein Level; Staffel 1 ganz gelöst bringt einen neuen Spieler auf Level 8 bis 9.</p>
+<div class="rew">
+<div class="rcard"><h3>Fall gelöst</h3><p>100 XP plus 5 je Rätsel (Fall 4: 180 XP). Der Bezirk wird farbig, die Figur des Falls schaltet einen Spruch auf dem Profil frei.</p></div>
+<div class="rcard"><h3>Drei Sterne pro Fall</h3><p>Fallakte ohne Tipp gelöst, alle Lupen gefunden, Kiki gefunden. Jeder Stern 20 XP.</p></div>
+<div class="rcard"><h3>Sammelalbum</h3><p>Hinweiskarten, Graus Briefe und Kiki-Funde im Album, auch auf dem öffentlichen Profil. Neue Kopffarben und Avatare gibt es pro Staffel.</p></div>
+<div class="rcard"><h3>Abzeichen „Ermittler“</h3><p>Bronze 3, Silber 10, Gold 25 gelöste Fälle; wächst mit der Reise mit. Gold schaltet den Titel „Meisterdetektiv·in“ frei.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="technik">
+<div class="wrap two">
+<div>
+<h2>Technik und Plan</h2>
+<p>Ein Fall ist ein Ordner unter <code>backend/story/</code>, wie heute die Lernpfade unter <code>backend/tutorials/</code>. Die Rätsel darin nutzen die vorhandenen Plugins, Kopfnüsse sind ein neuer Rätseltyp mit Bausteinen.</p>
+<pre><code>backend/story/s1-04-glocke/
+  case.json      Titel, Staffel, Freigabedatum, Figuren
+  scenes/platz.svg  Hintergründe mit Gruppen id="hs-plakat" …
+  script.json    Szenen, Dialogzeilen, Klickstellen → Rätsel
+  puzzles.json   16 Rätsel (nonogram, linelog, logical, nut)
+  clues.json     Hinweiskarten, je eine Regel im Schluss-Logical</code></pre>
+<ol class="steps">
+<li><b>Szenen-Spieler und Fall 1–2</b><span>Seite <code>/faelle</code> mit Karte, Szenen mit Klickstellen, Dialoge, Fallakte, Tabelle <code>StoryProgress</code>; Rätsel aus den drei vorhandenen Arten.</span><span class="eff">L</span></li>
+<li><b>Kopfnüsse, erste Bausteine</b><span>Antwort eingeben und Im Bild suchen, dazu der Rätseltyp <code>nut</code>.</span><span class="eff">M</span></li>
+<li><b>Stil und Bilder-Ablauf</b><span>Stilbogen, Recraft-Stil, Vorlage für Szenen-SVGs.</span><span class="eff">M</span></li>
+<li><b>Restliche Bausteine und Fall 3–6</b><span>Verschieben, Streichhölzer, Überfahrt, Legen; Verhör (eine Aussage ist gelogen) im Logical-Solver.</span><span class="eff">L</span></li>
+<li><b>Fall-Editor für Admins</b><span>Damit neue Fälle ohne Entwickler entstehen. Danach eine Staffel nach der anderen.</span><span class="eff">L</span></li>
+</ol>
+</div>
+<div>
+<h3 style="margin-bottom:10px">Zu entscheiden</h3>
+<ol class="qs">
+<li>Rahmen mit Ignaz und Lehrling als feste Figuren, oder wechselnde Ermittler pro Staffel?</li>
+<li>Bildstil: flache Vektoren wie die Avatare (günstig, klein, Dunkelmodus) oder gemalte Bilder (mehr Stimmung, mehr Aufwand)?</li>
+<li>Figuren selbst zeichnen lassen oder ganz mit KI?</li>
+<li>Gäste: erster Fall ohne Anmeldung, weitere mit Konto?</li>
+<li>Wie oft neue Fälle: monatlich ist viel Arbeit (15 Rätsel, 5 Bilder, Text). Alle sechs bis acht Wochen ist realistischer.</li>
+<li>Kopfnüsse auch einzeln im Katalog, oder nur in Fällen?</li>
+</ol>
+<p class="note" style="margin-top:14px">Entwurf vom 6. Dezember 2026. Namen, Fälle, Preise und XP-Werte sind Vorschläge; Preise laut Herstellerseiten, vor einer Entscheidung neu prüfen.</p>
+</div>
+</div>
+</section>
+
+<script>
+{
+const lines={
+turm:['hedgehog','Ignaz','Da oben hing sie. Zweihundert Jahre lang. Und das Seil ist sauber abgeschnitten, nicht gerissen.'],
+plakat:['owl','Oda','Der Nebel hat das Plakat leergefressen. Wenn du das Bild zurückholst, wissen wir, was hier los war. (Startet: Nonogramm 10×10)'],
+ignaz:['hedgehog','Ignaz','Vier Leute waren heute Nacht auf dem Platz. Schreib alles auf, Lehrling. Jede Kleinigkeit kommt in die Akte.'],
+lupe:['owl','Oda','Eine Lupe unter der Bank! Gut hingesehen. Damit kannst du dir später einen Tipp leisten.']};
+const dlg=document.getElementById('dlg'),por=document.getElementById('por'),who=document.getElementById('who'),txt=document.getElementById('txt'),lup=document.getElementById('lupen');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timer=null,full='',n=2,found=false;
+function say(k){
+const [av,name,text]=lines[k];
+clearInterval(timer);
+por.innerHTML=document.getElementById('t-'+av).innerHTML;
+who.textContent=name;full=text;
+dlg.classList.remove('off');dlg.classList.add('pop');
+requestAnimationFrame(()=>requestAnimationFrame(()=>dlg.classList.remove('pop')));
+if(still){txt.textContent=full;return}
+let i=0;txt.textContent='';
+timer=setInterval(()=>{i+=2;txt.textContent=full.slice(0,i);if(i>=full.length)clearInterval(timer)},22);
+}
+dlg.addEventListener('click',()=>{if(txt.textContent.length<full.length){clearInterval(timer);txt.textContent=full}else dlg.classList.add('off')});
+for(const h of document.querySelectorAll('.hs')){
+const go=()=>{const k=h.dataset.k;if(k==='lupe'&&!found){found=true;n++;lup.textContent='Lupen: '+n;document.getElementById('lupe').style.display='none'}say(k)};
+h.addEventListener('click',go);
+h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+}
+say('ignaz');
+}
+</script>
+</body>
+</html>
