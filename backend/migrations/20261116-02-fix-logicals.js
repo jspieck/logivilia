@@ -19,6 +19,7 @@
 // the old clues and solution and drops the rules.
 
 const { withRules } = require('./20261116-01-logical-rules')
+const { sameJson } = require('../utils/sameJson')
 
 const FIXES = [
   {
@@ -300,7 +301,7 @@ function parse (data) {
   return typeof data === 'string' ? JSON.parse(data) : data
 }
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const same = sameJson
 
 /**
  * The data with `fix` applied (or undone with `reverse`), or null if the

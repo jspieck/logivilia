@@ -18,6 +18,7 @@
 
 const puzzles = require('../puzzles')
 const { formalize } = require('../seed/logicalRules')
+const { sameJson } = require('../utils/sameJson')
 
 // 0-based indices of the clues that had no rules before.
 const FIXES = [
@@ -30,7 +31,7 @@ function parse (data) {
   return typeof data === 'string' ? JSON.parse(data) : data
 }
 
-const same = (x, y) => JSON.stringify(x) === JSON.stringify(y)
+const same = sameJson
 
 /** The complete data for this puzzle, or null if it is left alone. */
 async function completed (fix, data) {

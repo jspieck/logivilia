@@ -6,7 +6,7 @@
           v-for="(entry, i) in palette"
           :key="entry.value"
           class="swatch"
-          :class="{ active: selected === entry.value, dot: entry.value === DOT }"
+          :class="{ active: selected === entry.value, 'dot-tool': entry.value === DOT }"
           :style="entry.value === DOT ? null : { backgroundColor: entry.color }"
           :title="entry.value === DOT ? t('nonogram.markEmpty') : t('nonogram.colourN', { n: i + 1 })"
           role="radio"
@@ -781,7 +781,7 @@ onBeforeUnmount(() => {
 
 // The dot ("Punkt", marks a cell as surely empty): a labelled pill, so it
 // reads as a tool of its own and not as a white colour.
-.swatch.dot {
+.swatch.dot-tool {
   display: inline-flex;
   align-items: center;
   gap: 6px;

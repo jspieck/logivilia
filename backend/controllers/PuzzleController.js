@@ -15,6 +15,7 @@ const { logAdminAction } = require('../utils/auditLog');
 const { notifyAdminsOfSubmission } = require('../utils/reviewMails');
 const { bestTimes, todayStart } = require('../utils/bestTimes');
 const { dailyPuzzleId } = require('../utils/dailyPuzzle');
+const { sameJson } = require('../utils/sameJson');
 // Data fields whose text data.translations repeats in other languages.
 const TRANSLATED_FIELDS = ['description', 'question', 'clues', 'attributes'];
 // Largest saved game accepted (JSON); a 100x100 nonogram needs about 40 KB.
@@ -486,7 +487,7 @@ module.exports = {
       // Translations follow the German text; once that is edited they would
       // tell a different puzzle, so they go (unless new ones come along).
       if (data.translations && changes.translations === undefined &&
-          TRANSLATED_FIELDS.some(field => field in changes && JSON.stringify(changes[field]) !== JSON.stringify(before[field]))) {
+          TRANSLATED_FIELDS.some(field => field in changes && !sameJson(changes[field], before[field]))) {
         delete data.translations;
       }
       const problem = plugin.checkData(data);
@@ -507,8 +508,8 @@ module.exports = {
       const audited = isAdmin(req.user) && (!isOwner(puzzle, req.user) || puzzle.status === STATUS.PUBLISHED);
       const statusBefore = puzzle.status;
       const changedFields = [
-        ...Object.keys(changes).filter(f => JSON.stringify(changes[f]) !== JSON.stringify(before[f])),
-        ...Object.keys(pickFields(req.body, EDITABLE_COMMON_FIELDS)).filter(f => JSON.stringify(req.body[f]) !== JSON.stringify(puzzle[f]))
+        ...Object.keys(changes).filter(f => !sameJson(changes[f], before[f])),
+        ...Object.keys(pickFields(req.body, EDITABLE_COMMON_FIELDS)).filter(f => !sameJson(req.body[f], puzzle[f]))
       ];
       // The score follows the puzzle; a rename keeps it (and old puzzles
       // without one get it on their first save).

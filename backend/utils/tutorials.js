@@ -23,6 +23,7 @@ const { getPlugin, PUZZLE_TYPES, ready } = require('../puzzles');
 const solvableCheck = require('./solvableCheck');
 const { STATUS } = require('./puzzleStatus');
 const { pickFields } = require('./puzzleView');
+const { sameJson } = require('./sameJson');
 
 let DIR = path.join(__dirname, '..', 'tutorials');
 const KEY = /^[a-z]+-\d{2}$/;
@@ -96,7 +97,7 @@ async function syncTutorials ({ strict = false } = {}) {
         await Puzzle.create({ ...values, tutorialKey: entry.key });
         report.created++;
       } else if (existing.name !== values.name || existing.difficulty !== values.difficulty ||
-                 JSON.stringify(existing.data) !== JSON.stringify(values.data) || existing.type !== type ||
+                 !sameJson(existing.data, values.data) || existing.type !== type ||
                  existing.status !== STATUS.TUTORIAL) {
         await existing.update(values);
         report.updated++;

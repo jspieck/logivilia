@@ -18,7 +18,9 @@ module.exports = {
 
     // Unix seconds; INT would overflow in 2038. SQLite integers are 64-bit
     // already, and changing a column there rebuilds the whole table.
-    if (qi.sequelize.getDialect() !== 'sqlite') {
+    // Only where the column exists: Users tables from before the reset
+    // feature (and the old schema in migrateToPuzzles.test.js) lack it.
+    if (qi.sequelize.getDialect() !== 'sqlite' && columns.resetPasswordExpires) {
       await qi.changeColumn('Users', 'resetPasswordExpires', { type: Sequelize.BIGINT, allowNull: true });
     }
   },

@@ -28,6 +28,7 @@ const { getPlugin, ready } = require('../puzzles');
 const { STATUS } = require('./puzzleStatus');
 const { pickFields } = require('./puzzleView');
 const { publicNut } = require('./storyNuts');
+const { sameJson } = require('./sameJson');
 
 let DIR = path.join(__dirname, '..', 'story');
 const CASE_ID = /^s\d+-\d{2}-[a-z0-9-]+$/;
@@ -123,7 +124,7 @@ async function syncStory ({ strict = false } = {}) {
         await Puzzle.create({ ...values, tutorialKey: key });
         report.created++;
       } else if (existing.name !== values.name || existing.difficulty !== values.difficulty || existing.type !== values.type ||
-                 existing.status !== STATUS.STORY || JSON.stringify(existing.data) !== JSON.stringify(values.data)) {
+                 existing.status !== STATUS.STORY || !sameJson(existing.data, values.data)) {
         await existing.update(values);
         report.updated++;
       }

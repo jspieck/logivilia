@@ -13,6 +13,7 @@
 
 const puzzles = require('../puzzles')
 const { FORMALIZATIONS, formalize } = require('../seed/logicalRules')
+const { sameJson } = require('../utils/sameJson')
 
 function parse (data) {
   return typeof data === 'string' ? JSON.parse(data) : data
@@ -45,7 +46,7 @@ function withoutRules (name, data) {
   } catch {
     return null
   }
-  return expected && JSON.stringify(expected.data.rules) === JSON.stringify(rules) ? plain : null
+  return expected && sameJson(expected.data.rules, rules) ? plain : null
 }
 
 async function run (qi, direction) {

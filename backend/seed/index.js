@@ -40,6 +40,8 @@ const linelogs = [...require('./linelogs.json'), ...motifPuzzles.linelog];
 const blocklogs = require('./blocklogs.json');
 // The first mosaic nonograms (100x100 in 20x20 tiles); added directly like the blocklogs.
 const mosaics = require('./mosaics.json');
+// ... and the first mosaic linelogs, also 100x100 in 20x20 tiles.
+const linelogMosaics = require('./linelogMosaics.json');
 const { toPuzzleRow } = require('../utils/legacyPuzzles');
 const users = require('./users.json');
 const logicalRatings = require('./logicalRatings.json');
@@ -92,7 +94,14 @@ async function seed () {
     aiGenerated: true,
     UserId: admin ? admin.id : null
   })), { individualHooks: true });
-  report.puzzles.mosaic = mosaics.length;
+  await db.Puzzle.bulkCreate(linelogMosaics.map(row => ({
+    ...toPuzzleRow('linelog', row, null),
+    date: row.date,
+    status: 'pending',
+    aiGenerated: true,
+    UserId: admin ? admin.id : null
+  })), { individualHooks: true });
+  report.puzzles.mosaic = mosaics.length + linelogMosaics.length;
 
   // bulkCreate skips the model hook that fills `names`.
   await backfillNames(sequelize.getQueryInterface());

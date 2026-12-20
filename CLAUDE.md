@@ -71,6 +71,18 @@ every tile unique with the project's solver and writes `gallery.html` plus one
 JSON per puzzle. Copy the results into `seed/mosaics.json` by hand. For
 images, use `backend/scripts/imageToPuzzle.mjs` instead.
 
+### The linelog mosaics
+`backend/seed/linelogMosaics.json` holds five 100×100 linelog mosaics with 20×20
+tiles (Spaziergang im All, Grosser Preis, Altstadt bei Nacht, Disconacht, Am
+Korallenriff), added to existing databases by migration `20261220-03`, also
+pending AI drafts, tested in `backend/test/seedLinelogMosaics.test.js`. Linelogs
+have no background per tile: large calm areas (sky, space) are the background,
+and the generator (`generate` in `linelogEditor.js`, per tile) makes every tile
+unique by construction. Keep lone 1s rare: thin diagonals and patterns that break
+a colour into single cells give a tile full of 1s. Generator:
+`mosaic-demos/linelog-scenes.mjs` draws them, `build-linelog.mjs` makes the
+paths, runs the server checks and writes `gallery-linelog.html`.
+
 To try mosaics in the browser without MySQL, build the frontend, then run
 `node e2e/server.js --with-seed`. It runs the real API on an in-memory database
 with the seed puzzles, including the mosaics (the last IDs, in the review

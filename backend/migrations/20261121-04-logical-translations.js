@@ -13,6 +13,7 @@
 const { ensureColumn, removeColumnIfExists } = require('./helpers');
 const { nameTranslations } = require('../utils/puzzleView');
 const TRANSLATIONS = require('../seed/logicalTranslations.en.json');
+const { sameJson } = require('../utils/sameJson');
 
 function parse (data) {
   return typeof data === 'string' ? JSON.parse(data) : data;
@@ -34,7 +35,7 @@ async function withTranslation (name, data) {
 
 function withoutTranslation (name, data) {
   const tr = TRANSLATIONS[name];
-  if (!tr || !data || !data.translations || JSON.stringify(data.translations.en) !== JSON.stringify(tr)) return null;
+  if (!tr || !data || !data.translations || !sameJson(data.translations.en, tr)) return null;
   const { en, ...others } = data.translations;
   const { translations, ...rest } = data;
   return Object.keys(others).length ? { ...rest, translations: others } : rest;

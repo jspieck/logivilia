@@ -165,6 +165,9 @@ const TRANSLATED_TEXT_FIELDS = ['name', 'description', 'question'];
 /**
  * The texts of a logical as a flat list:
  * [{ field: 'name'|'description'|'question'|'clue'|'attribute'|'value', index?, valueIndex?, text }]
+ * @param {any} data
+ * @param {string} name
+ * @param {any} [tr] a translation of data, or null for the German texts
  */
 export function logicalTexts (data, name, tr = null) {
   const src = tr || data;
@@ -216,7 +219,7 @@ export function textIssues (field, text) {
 
 /**
  * @returns {{ issues: { lang: string, field: string, index?: number, valueIndex?: number, text: string, kind: string, detail?: string }[],
- *   translations: { [locale: string]: { state: 'complete' | 'incomplete' | 'stale', missing: string[], untranslated: number } },
+ *   translations: { [locale: string]: { state: 'complete' | 'incomplete' | 'stale' | 'missing', missing: string[], untranslated: number } },
  *   texts: { lang: string, field: string, index?: number, valueIndex?: number, text: string }[] }}
  */
 export function logicalTextReport (data, name) {
@@ -242,6 +245,7 @@ export function logicalTextReport (data, name) {
   };
   check('de', logicalTexts(data, name));
 
+  /** @type {{ [locale: string]: { state: 'complete' | 'incomplete' | 'stale' | 'missing', missing: string[], untranslated: number } }} */
   const translations = {};
   const all = data.translations && typeof data.translations === 'object' ? data.translations : {};
   for (const locale of new Set(['en', ...Object.keys(all)])) {
