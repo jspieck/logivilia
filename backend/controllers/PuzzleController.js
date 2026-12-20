@@ -197,6 +197,21 @@ async function optionalUserId (req) {
   return user ? user.id : null;
 }
 
+/** The open-ended difficulty score of a puzzle about to be saved, or null if none could be computed. */
+async function scoreOf (type, data) {
+  try {
+    return await solvableCheck.difficultyScore(type, data);
+  } catch (err) {
+    // A full queue or a crashed worker only costs the score, never the save.
+    if (!(err instanceof solvableCheck.QueueFullError)) console.error(err);
+    return null;
+  }
+}
+
+// How many entries the all-time board of GET /puzzles/records/:type has.
+const RECORD_COUNT = 10;
+const recordEntry = p => ({ id: p.id, name: p.name, names: p.names || null, author: p.author, score: Number(p.score), status: p.status });
+
 async function listPage (req, res) {
   const userId = await optionalUserId(req);
   const page = Math.max(1, queryInt(req.query.page) || 1);
@@ -396,6 +411,7 @@ module.exports = {
         ...pickFields(req.body, EDITABLE_COMMON_FIELDS),
         type,
         data,
+        score: await scoreOf(type, data),
         status: initialStatus(req.user),
         UserId: req.user.id
       });
@@ -461,9 +477,13 @@ module.exports = {
         ...Object.keys(changes).filter(f => JSON.stringify(changes[f]) !== JSON.stringify(before[f])),
         ...Object.keys(pickFields(req.body, EDITABLE_COMMON_FIELDS)).filter(f => JSON.stringify(req.body[f]) !== JSON.stringify(puzzle[f]))
       ];
+      // The score follows the puzzle; a rename keeps it (and old puzzles
+      // without one get it on their first save).
+      const rescore = Object.keys(changes).length > 0 || puzzle.score === null;
       await puzzle.update({
         ...pickFields(req.body, EDITABLE_COMMON_FIELDS),
         data,
+        ...(rescore ? { score: await scoreOf(puzzle.type, data) } : {}),
         status: statusAfterEdit(puzzle, req.user)
       });
       if (resubmitted) {
@@ -480,6 +500,34 @@ module.exports = {
       }
       console.error(err);
       sendError(res, 500, 'PUZZLE_UPDATE_FAILED');
+    }
+  },
+
+  // GET /puzzles/records/:type - the open-ended difficulty score's board
+  // (shared/puzzles/difficultyScore.js), nonogram and linelog only:
+  // { top: [{ id, name, names, author, score }] (published puzzles, highest
+  // first), mine: { ..., status } (the caller's best puzzle in any status,
+  // null for guests or without one) }.
+  async records (req, res) {
+    try {
+      const { type } = req.params;
+      if (type !== 'nonogram' && type !== 'linelog') {
+        return sendError(res, 400, 'PUZZLE_TYPE_INVALID');
+      }
+      const attributes = ['id', 'name', 'names', 'author', 'score', 'status'];
+      const order = [['score', 'DESC'], ['id', 'ASC']];
+      const user = await optionalUser(req);
+      const [top, mine] = await Promise.all([
+        Puzzle.findAll({ attributes, where: { type, status: STATUS.PUBLISHED, score: { [Op.ne]: null } }, order, limit: RECORD_COUNT }),
+        user ? Puzzle.findOne({ attributes, where: { type, UserId: user.id, score: { [Op.ne]: null } }, order }) : null
+      ]);
+      res.send({
+        top: top.map(p => { const { status, ...entry } = recordEntry(p); return entry; }),
+        mine: mine ? recordEntry(mine) : null
+      });
+    } catch (err) {
+      console.error(err);
+      sendError(res, 500, 'PUZZLE_LIST_FAILED');
     }
   },
 

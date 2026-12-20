@@ -332,6 +332,9 @@ module.exports = () => {
     BookletController.index);
   router.get('/booklets/:slug',
     BookletController.show);
+  // Open-ended difficulty score: the all-time board and the caller's best.
+  router.get('/puzzles/records/:type',
+    PuzzleController.records);
   router.get('/puzzles/legacy/:type/:legacyId',
     PuzzleController.legacy);
   router.get('/puzzles/:puzzleId',

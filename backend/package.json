@@ -19,7 +19,7 @@
     "drop:legacy": "node scripts/dropLegacy.js",
     "test:mysql": "node --test --test-concurrency=1 test/*.test.js"
   },
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "@logivilia/shared": "*",
     "bcryptjs": "^2.4.3",

@@ -637,6 +637,22 @@
     "gridSize": "Grid size (width × height)",
     "sizeValue": "{width} × {height}"
   },
+  "difficultyScore": {
+    "title": "Difficulty score",
+    "waiting": "Shows up once the puzzle is unique.",
+    "checking": "Calculating …",
+    "allTime": "All-time record",
+    "mine": "Your record",
+    "thisPuzzle": "this puzzle",
+    "by": "“{name}” by {author}",
+    "named": "“{name}”",
+    "none": "none yet",
+    "newAllTime": "New all-time record!",
+    "newMine": "New personal record!",
+    "toRecord": "{percent} % of the all-time record",
+    "explainNonogram": "No upper limit: size × colours × rounds of line logic × how often the solver gets stuck and has to try things out. Counts once saved.",
+    "explainLinelog": "No upper limit: path lengths × colours × how often the solver has to choose between several routes. Counts once saved."
+  },
   "editor": {
     "titleEdit": "Edit nonogram",
     "titleCreate": "Create nonogram",
@@ -923,7 +939,7 @@
   },
   "review": {
     "title": "Review",
-    "intro": "New puzzles by users. Open a puzzle to try it, then approve it or send it back with a note.",
+    "intro": "New puzzles by users and drafts by the AI. Open a puzzle to try it, then approve it or send it back with a note.",
     "empty": "No puzzles are waiting for review.",
     "by": "by {name}",
     "unknownCreator": "deleted account",
@@ -937,6 +953,9 @@
     "rejected": "“{name}” was sent back.",
     "adminOnly": "This page is for admins only.",
     "toQueue": "To the review queue",
+    "edit": "Edit",
+    "aiTag": "AI draft",
+    "aiText": "Made by the AI. Try it, adjust anything you don't like in the editor, then approve it.",
     "reports": {
       "title": "Reported profiles",
       "filter": "Show reports",
@@ -2037,7 +2056,11 @@
       "tooFew": "That makes only one tile. Choose smaller tiles or a bigger picture.",
       "tileStatus": "{ok} of {total} tiles unique.",
       "problemTiles": "Check tile {list} (outlined in red).",
-      "testText": "This is how players see your mosaic. Nothing is saved."
+      "testText": "This is how players see your mosaic. Nothing is saved.",
+      "ownBackgrounds": "Own background colour per tile",
+      "ownBackgroundsText": "Each tile uses its most common colour as background, so no tile is one solid area. Click a tile to choose its colour yourself.",
+      "tileBackground": "Background of tile {n}",
+      "automatic": "Automatic"
     },
     "emptyTile": "Empty tile, nothing to solve"
   }

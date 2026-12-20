@@ -66,6 +66,13 @@ async function fixtures () {
     for (const row of require('../backend/seed/blocklogs.json')) {
       await Puzzle.create({ ...toPuzzleRow('blocklog', row, null), UserId: null });
     }
+    // The demo mosaics (100x100, own background per tile), made by Claude:
+    // they wait in the Admin review queue, as in the seed.
+    for (const row of require('../backend/seed/mosaics.json')) {
+      await Puzzle.create({ ...toPuzzleRow('nonogram', row, null), status: 'pending', aiGenerated: true, UserId: null });
+    }
+    // The open-ended difficulty score, as the server sets it on save.
+    await require('../backend/migrations/20261220-02-difficulty-score').backfillScores(Puzzle.sequelize.getQueryInterface());
   }
 }
 

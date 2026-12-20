@@ -637,6 +637,22 @@
     "gridSize": "Größe des Gitters (Breite × Höhe)",
     "sizeValue": "{width} × {height}"
   },
+  "difficultyScore": {
+    "title": "Schwierigkeitswert",
+    "waiting": "Erscheint, sobald das Rätsel eindeutig ist.",
+    "checking": "Wird berechnet …",
+    "allTime": "Allzeit-Rekord",
+    "mine": "Dein Rekord",
+    "thisPuzzle": "dieses Rätsel",
+    "by": "„{name}“ von {author}",
+    "named": "„{name}“",
+    "none": "noch keiner",
+    "newAllTime": "Neuer Allzeit-Rekord!",
+    "newMine": "Neuer persönlicher Rekord!",
+    "toRecord": "{percent} % des Allzeit-Rekords",
+    "explainNonogram": "Ohne Obergrenze: Größe × Farben × Runden Zeilenlogik × wie oft der Löser feststeckt und ausprobieren muss. Zählt ab dem Speichern.",
+    "explainLinelog": "Ohne Obergrenze: Länge der Pfade × Farben × wie oft der Löser zwischen mehreren Wegen wählen muss. Zählt ab dem Speichern."
+  },
   "editor": {
     "titleEdit": "Nonogramm bearbeiten",
     "titleCreate": "Nonogramm erstellen",
@@ -923,7 +939,7 @@
   },
   "review": {
     "title": "Freigabe",
-    "intro": "Neue Rätsel von Nutzern. Öffne ein Rätsel, um es zu testen, und gib es dann frei oder schicke es mit einem Hinweis zurück.",
+    "intro": "Neue Rätsel von Nutzern und Entwürfe der KI. Öffne ein Rätsel, um es zu testen, und gib es dann frei oder schicke es mit einem Hinweis zurück.",
     "empty": "Keine Rätsel warten auf Freigabe.",
     "by": "von {name}",
     "unknownCreator": "gelöschtes Konto",
@@ -937,6 +953,9 @@
     "rejected": "„{name}“ wurde zurückgeschickt.",
     "adminOnly": "Diese Seite ist nur für Admins.",
     "toQueue": "Zur Freigabe",
+    "edit": "Bearbeiten",
+    "aiTag": "KI-Entwurf",
+    "aiText": "Von der KI erstellt. Teste es, passe im Editor an, was dir nicht gefällt, und gib es dann frei.",
     "reports": {
       "title": "Gemeldete Profile",
       "filter": "Meldungen anzeigen",
@@ -2037,7 +2056,11 @@
       "tooFew": "Das ergibt nur einen Teil. Wähle kleinere Teile oder ein größeres Bild.",
       "tileStatus": "{ok} von {total} Teilen eindeutig.",
       "problemTiles": "Prüfen: Teil {list} (rot umrandet).",
-      "testText": "So sehen Spieler dein Mosaik. Nichts wird gespeichert."
+      "testText": "So sehen Spieler dein Mosaik. Nichts wird gespeichert.",
+      "ownBackgrounds": "Eigene Hintergrundfarbe je Teil",
+      "ownBackgroundsText": "Jeder Teil bekommt seine häufigste Farbe als Hintergrund. So ist kein Teil eine volle Fläche. Klicke einen Teil an, um seine Farbe selbst zu wählen.",
+      "tileBackground": "Hintergrund von Teil {n}",
+      "automatic": "Automatisch"
     },
     "emptyTile": "Leerer Teil, nichts zu lösen"
   }

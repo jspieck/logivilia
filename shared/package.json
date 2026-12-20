@@ -2,6 +2,7 @@
   "name": "@logivilia/shared",
   "version": "1.0.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "Code shared by backend and frontend: API error codes, puzzle types and puzzle-type plugins",
   "types": "index.d.ts",
   "exports": {

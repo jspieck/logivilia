@@ -128,6 +128,8 @@ export interface PuzzleData {
     solution: ColorGrid;
     /** Mosaic: the picture is cut into tiles of this size, each solved on its own (puzzles/tiles.js). */
     tiles?: TileSize | null;
+    /** Mosaic: each tile's background as a stored colour value (0 = the puzzle's background); see puzzles/tiles.js. */
+    tileBackgrounds?: number[] | null;
   };
   linelog: {
     width: number | string;
@@ -302,6 +304,12 @@ export interface SolveResult<T extends PuzzleType> {
    * solutions or exhausting the search, so `solutions` may be incomplete.
    */
   complete: boolean;
+  /** Nonogram: line-logic sweeps (not counting probe trials and the search). */
+  rounds?: number;
+  /** Nonogram: cells narrowed by probing (assume a colour, find a contradiction). */
+  probes?: number;
+  /** Nonogram: search nodes (0 when no guessing was needed). */
+  nodes?: number;
 }
 
 export interface Hint {

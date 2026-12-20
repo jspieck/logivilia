@@ -32,7 +32,7 @@
              @click="pickTile(tile.index)" @keydown.enter.prevent="pickTile(tile.index)" @keydown.space.prevent="pickTile(tile.index)">
             <title>{{ tileLabel(tile) }}</title>
             <rect class="tile-bg" :x="tile.x * px" :y="tile.y * px" :width="tile.width * px" :height="tile.height * px"
-                  :style="isSolved(tile.index) ? { fill: backgroundColour } : null" />
+                  :style="isSolved(tile.index) ? { fill: backgroundOf(tile.index) } : null" />
             <path v-for="layer in tileLayers[tile.index]" :key="layer.colour" :d="layer.d" :fill="layer.colour"
                   :class="{ partial: !isSolved(tile.index) }" />
             <text v-if="!isSolved(tile.index) && labelShown" class="tile-number"
@@ -94,8 +94,8 @@
         @solved="tileJustSolved = true"
       />
       <svg v-else class="solved-tile" :width="openTileInfo.width * solvedPx" :height="openTileInfo.height * solvedPx">
-        <rect :width="openTileInfo.width * solvedPx" :height="openTileInfo.height * solvedPx" :fill="backgroundColour" />
-        <path v-for="layer in layersOf(gridOf(openIndex), solvedPx)" :key="layer.colour" :d="layer.d" :fill="layer.colour" />
+        <rect :width="openTileInfo.width * solvedPx" :height="openTileInfo.height * solvedPx" :fill="backgroundOf(openIndex)" />
+        <path v-for="layer in layersOf(gridOf(openIndex), solvedPx, colorsOf(openIndex))" :key="layer.colour" :d="layer.d" :fill="layer.colour" />
       </svg>
     </template>
   </div>
@@ -117,10 +117,15 @@
 //
 // When the last tile is solved, the whole picture is submitted as the
 // answer (PuzzlePage), with the summed time of all tiles.
+//
+// A nonogram tile may have its own background colour (tileClues[i].background,
+// see tiles.js): the tile board then plays with the tile's palette
+// (tileClues[i].colors), and tile grids here (saves, `solved`) are in the
+// tile's encoding. Only the submitted picture is turned back into the puzzle's.
 
 import { ref, computed, watch, onMounted, onBeforeUnmount, onUnmounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { tileSize, tileLayout, sliceGrid, joinTiles } from '@shared/puzzles/tiles.js'
+import { tileSize, tileLayout, sliceGrid, joinTiles, swapBackground } from '@shared/puzzles/tiles.js'
 import NonogramBoard from '../nonogram/NonogramBoard.vue'
 import LinelogBoard from '../linelog/LinelogBoard.vue'
 import PuzzleService from '@/services/PuzzleService'
@@ -143,8 +148,10 @@ const tileBoard = computed(() => BOARDS[type.value])
 const width = computed(() => Number(props.puzzle.width))
 const height = computed(() => Number(props.puzzle.height))
 const tiles = computed(() => tileLayout(width.value, height.value, tileSize(props.puzzle)))
-const fills = computed(() => props.puzzle.colors.slice(0, -1))
-const backgroundColour = computed(() => props.puzzle.colors[props.puzzle.colors.length - 1])
+// A tile's palette (fill colours, then background) and stored background value.
+const colorsOf = index => props.puzzle.tileClues?.[index]?.colors || props.puzzle.colors
+const backgroundOf = index => { const colors = colorsOf(index); return colors[colors.length - 1] }
+const backgroundValueOf = index => Number(props.puzzle.tileClues?.[index]?.background) || 0
 const timerShown = computed(() => showTimer(useMainStore()))
 
 const tileId = index => `${props.puzzle.id}-t${index}`
@@ -164,7 +171,7 @@ function tilePuzzle (index) {
     width: tile.width,
     height: tile.height,
     numColor: props.puzzle.numColor,
-    colors: props.puzzle.colors
+    colors: colorsOf(index)
   }
   if (type.value === 'nonogram') {
     const clues = props.puzzle.tileClues?.[index] || { rowClues: [], columnClues: [] }
@@ -350,7 +357,7 @@ function assistTile (kind, state) {
 }
 
 const fullPicture = () => joinTiles(width.value, height.value, tiles.value,
-  Object.fromEntries(tiles.value.map(tile => [tile.index, gridOf(tile.index)])))
+  Object.fromEntries(tiles.value.map(tile => [tile.index, swapBackground(gridOf(tile.index), backgroundValueOf(tile.index))])))
 
 let finishing = false
 async function finishAll () {
@@ -408,17 +415,17 @@ const labelShown = computed(() => Math.min(...tiles.value.map(tile => Math.min(t
 
 // One SVG path per colour: a rectangle per cell is too many elements for a
 // 100 x 100 picture.
-function layersOf (grid, size, offsetX = 0, offsetY = 0) {
+function layersOf (grid, size, colors, offsetX = 0, offsetY = 0) {
   const byColour = new Map()
   grid.forEach((row, y) => row.forEach((value, x) => {
     if (!(value > 0)) return
-    const colour = fills.value[value - 1] || '#000000'
+    const colour = colors[value - 1] || '#000000'
     byColour.set(colour, (byColour.get(colour) || '') + `M${(offsetX + x) * size} ${(offsetY + y) * size}h${size}v${size}h-${size}z`)
   }))
   return [...byColour].map(([colour, d]) => ({ colour, d }))
 }
 
-// What a started tile looks like so far, in the stored encoding.
+// What a started tile looks like so far, in the tile's encoding.
 function partialGrid (index) {
   const tile = tiles.value[index]
   const save = tileSaves.value[index]
@@ -438,7 +445,7 @@ function partialGrid (index) {
 }
 
 const tileLayers = computed(() => tiles.value.map(tile =>
-  layersOf(solved.value[tile.index] ? gridOf(tile.index) : partialGrid(tile.index), px.value, tile.x, tile.y)))
+  layersOf(solved.value[tile.index] ? gridOf(tile.index) : partialGrid(tile.index), px.value, colorsOf(tile.index), tile.x, tile.y)))
 
 const tileBorders = computed(() => {
   const size = tileSize(props.puzzle)

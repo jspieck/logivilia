@@ -11,6 +11,12 @@ module.exports = (sequelize, DataTypes) => {
     },
     name: DataTypes.STRING,
     difficulty: DataTypes.INTEGER,
+    // Open-ended difficulty score of nonograms and linelogs, computed by the
+    // server on save (shared/puzzles/difficultyScore.js): the creators' high
+    // score. Null for other types or when the solver ran out of time.
+    // BIGINT, so Postgres returns it as a string: read it with Number().
+    // Migration 20261220-02.
+    score: DataTypes.BIGINT,
     data: {
       type: DataTypes.JSON,
       allowNull: false
@@ -47,6 +53,14 @@ module.exports = (sequelize, DataTypes) => {
       defaultValue: 'published'
     },
     reviewNote: DataTypes.TEXT,
+    // Made by an AI and added by a migration or the seed: starts 'pending',
+    // so an Admin checks (and may adjust) it before it goes public. The
+    // review queue marks it. Migration 20261220-00.
+    aiGenerated: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
+    },
     // Last "new comment" e-mail to the author (at most one a day)
     commentMailAt: DataTypes.DATE,
     // When the puzzle became public (first time status = 'published'); the
@@ -73,6 +87,7 @@ module.exports = (sequelize, DataTypes) => {
     indexes: [
       { fields: ['type'] },
       { fields: ['status', 'type'] },
+      { fields: ['type', 'score'] },
       { unique: true, fields: ['type', 'legacyId'] }
     ]
   });

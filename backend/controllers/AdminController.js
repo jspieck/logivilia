@@ -32,7 +32,8 @@ function mailSettings () {
 
 module.exports = {
   // GET /api/admin/review - puzzles waiting for review, oldest first:
-  // [{ id, type, name, ..., createdAt, updatedAt, reviewNote, creator: { id, username } }]
+  // [{ id, type, name, ..., createdAt, updatedAt, reviewNote, aiGenerated, creator: { id, username } }]
+  // aiGenerated: made by an AI and added by a migration (Puzzle model).
   async reviewQueue (req, res) {
     if (req.user.role !== ADMIN_ROLE) {
       return sendError(res, 403, 'FORBIDDEN');
@@ -40,7 +41,7 @@ module.exports = {
     try {
       const rows = await Puzzle.findAll({
         attributes: ['id', 'type', 'name', 'names', 'difficulty', 'width', 'height', 'numColor', 'date', 'author',
-          'reviewNote', 'createdAt', 'updatedAt', 'UserId'],
+          'reviewNote', 'aiGenerated', 'createdAt', 'updatedAt', 'UserId'],
         where: { status: STATUS.PENDING },
         include: [{ model: User, attributes: ['id', 'username'] }],
         order: [['updatedAt', 'ASC'], ['id', 'ASC']]
@@ -48,6 +49,7 @@ module.exports = {
       res.send(rows.map(p => listPuzzle(p, {
         status: STATUS.PENDING,
         reviewNote: p.reviewNote ?? null,
+        aiGenerated: !!p.aiGenerated,
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
         creator: p.User ? { id: p.User.id, username: p.User.username } : null
@@ -86,8 +88,11 @@ module.exports = {
       await logAdminAction(req.user, decision === 'approve' ? 'puzzle.approve' : 'puzzle.reject',
         { type: 'puzzle', id: puzzle.id },
         { name: puzzle.name, puzzleType: puzzle.type, authorId: puzzle.UserId, ...(note ? { note } : {}) });
-      await notifyAuthorOfReview(puzzle);
-      if (puzzle.status === STATUS.PUBLISHED) {
+      // AI puzzles belong to an Admin, who reviewed them: no mail, no badge.
+      if (!puzzle.aiGenerated) {
+        await notifyAuthorOfReview(puzzle);
+      }
+      if (puzzle.status === STATUS.PUBLISHED && !puzzle.aiGenerated) {
         await awardSafely([[puzzle.UserId, ['creator']]]);
       }
       res.send({ id: puzzle.id, status: puzzle.status, reviewNote: puzzle.reviewNote });

@@ -234,6 +234,9 @@ export function solveLine (masks, blocks) {
  * @property {ClueBlock[][]} columnClues
  * @property {number} lines line passes so far
  * @property {number} nodes search nodes so far
+ * @property {boolean} counting whether rounds and probes are counted (not during the search)
+ * @property {number} rounds line-logic sweeps outside of probe trials (difficultyScore.js)
+ * @property {number} probes probing breakthroughs: cells narrowed by assuming colours
  * @property {number} deadline Date.now() value after which the solver gives up
  * @property {boolean} timedOut
  */
@@ -253,6 +256,11 @@ function propagate (cells, ctx, dirtyRows, dirtyCols, trail = null) {
   const height = rowClues.length;
   const width = columnClues.length;
   while (dirtyRows.size || dirtyCols.size) {
+    // A sweep over the dirty rows, then the dirty columns: one "round" a
+    // player would need. Probe trials (with a trail) are not counted.
+    if (ctx.counting && !trail) {
+      ctx.rounds += 1;
+    }
     for (const y of dirtyRows) {
       dirtyRows.delete(y);
       const line = cells[y];
@@ -406,6 +414,7 @@ function probe (cells, ctx) {
         if (dirtyRows.size) {
           changed = true;
           changedAny = true;
+          ctx.probes += 1;
           version += 1;
           if (!propagate(cells, ctx, dirtyRows, dirtyCols)) {
             return null;
@@ -480,7 +489,10 @@ export function solveNonogram ({ rowClues, columnClues }, { limit = 2, maxNodes 
   }
   const full = (1 << (maxColour + 1)) - 1;
   /** @type {Context} */
-  const ctx = { rowClues, columnClues, lines: 0, nodes: 0, deadline: startedAt + maxMillis, timedOut: false };
+  const ctx = {
+    rowClues, columnClues, lines: 0, nodes: 0, deadline: startedAt + maxMillis, timedOut: false,
+    counting: true, rounds: 0, probes: 0
+  };
   const all = n => new Set(Array.from({ length: n }, (_, i) => i));
   const cells = Array.from({ length: height }, () => new Array(width).fill(full));
 
@@ -489,7 +501,11 @@ export function solveNonogram ({ rowClues, columnClues }, { limit = 2, maxNodes 
     logicalOnly: complete && solutions.length === 1 && technique !== 'search',
     technique,
     steps,
-    complete
+    complete,
+    // Effort counters for the open-ended difficulty score (difficultyScore.js).
+    rounds: ctx.rounds,
+    probes: ctx.probes,
+    nodes: ctx.nodes
   });
 
   const ok = propagate(cells, ctx, all(height), all(width));
@@ -514,6 +530,7 @@ export function solveNonogram ({ rowClues, columnClues }, { limit = 2, maxNodes 
   }
   /** @type {number[][][]} */
   const solutions = [];
+  ctx.counting = false;
   const done = search(cells, ctx, { limit, maxNodes, deadline: ctx.deadline }, solutions);
   return result('search', solutions, done);
 }

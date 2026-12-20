@@ -6,7 +6,8 @@
 
 import { lineClues, column } from './grid.js';
 import { solveNonogram } from './nonogramSolver.js';
-import { tileLayout, sliceGrid, combineTileAnalyses, analyzeEachTile, tileIndexAt } from './tiles.js';
+import { nonogramScore } from './difficultyScore.js';
+import { tileLayout, sliceGrid, combineTileAnalyses, analyzeEachTile, tileIndexAt, swapBackground, swapValue } from './tiles.js';
 
 export const MIN_SIZE = 2;
 export const MAX_SIZE = 100;
@@ -210,7 +211,7 @@ export function suggestDifficulty ({ width, height, colourCount, technique }) {
 /**
  * Checks a drawing as a puzzle.
  * @returns {{ status: 'empty' } |
- *   { status: 'unique', technique: string, difficulty: number } |
+ *   { status: 'unique', technique: string, difficulty: number, score: number } |
  *   { status: 'ambiguous', cells: {x: number, y: number}[], other: number[][] } |
  *   { status: 'too-complex' }}
  *   cells: where the drawing and another valid solution differ.
@@ -229,7 +230,13 @@ export function analyze (grid, { colourCount = 1, maxMillis = 3000 } = {}) {
     return { status: 'ambiguous', cells, other };
   }
   const technique = result.technique === 'search' ? 'search' : result.technique;
-  return { status: 'unique', technique, difficulty: suggestDifficulty({ width, height, colourCount, technique }) };
+  const colours = new Set(grid.flat().filter(v => v)).size;
+  return {
+    status: 'unique',
+    technique,
+    difficulty: suggestDifficulty({ width, height, colourCount, technique }),
+    score: nonogramScore({ width, height, colours, ...result })
+  };
 }
 
 /**
@@ -289,23 +296,32 @@ function rank (fixes) {
 /**
  * analyze() for a mosaic with tiles of `size`: like analyze(), in picture
  * coordinates, plus `tiles` (each tile's status). Empty tiles are fine.
+ * `backgrounds`: each tile's background value (tiles.js), or null for none;
+ * every tile is checked in its own encoding, results come back in the picture's.
  */
-export function analyzeTiles (grid, size, { colourCount = 1, maxMillis = 8000 } = {}) {
+export function analyzeTiles (grid, size, { colourCount = 1, maxMillis = 8000, backgrounds = null } = {}) {
   const width = grid.length ? grid[0].length : 0;
   const tiles = tileLayout(width, grid.length, size);
-  const results = analyzeEachTile(tiles, (tile, millis) => analyze(sliceGrid(grid, tile), { colourCount, maxMillis: millis }),
-    { total: maxMillis });
+  const bOf = tile => (backgrounds ? Number(backgrounds[tile.index]) || 0 : 0);
+  const results = analyzeEachTile(tiles, (tile, millis) => {
+    const b = bOf(tile);
+    const result = analyze(swapBackground(sliceGrid(grid, tile), b), { colourCount, maxMillis: millis });
+    return result.status === 'ambiguous' ? { ...result, other: swapBackground(result.other, b) } : result;
+  }, { total: maxMillis });
   return combineTileAnalyses(tiles, results, grid);
 }
 
-/** suggestFixes() for the tile of the first ambiguous cell, in picture coordinates. */
+/** suggestTileFixes() for the tile of the first ambiguous cell, in picture coordinates and encoding. */
 export function suggestTileFixes (grid, size, ambiguousCells, options = {}) {
   if (!ambiguousCells.length) return [];
+  const { backgrounds = null, ...rest } = options;
   const width = grid.length ? grid[0].length : 0;
   const tiles = tileLayout(width, grid.length, size);
   const tile = tiles[tileIndexAt(ambiguousCells[0].x, ambiguousCells[0].y, width, size)];
+  const b = backgrounds ? Number(backgrounds[tile.index]) || 0 : 0;
   const local = ambiguousCells
     .filter(c => tileIndexAt(c.x, c.y, width, size) === tile.index)
     .map(c => ({ x: c.x - tile.x, y: c.y - tile.y }));
-  return suggestFixes(sliceGrid(grid, tile), local, options).map(fix => ({ ...fix, x: fix.x + tile.x, y: fix.y + tile.y }));
+  return suggestFixes(swapBackground(sliceGrid(grid, tile), b), local, rest)
+    .map(fix => ({ ...fix, x: fix.x + tile.x, y: fix.y + tile.y, value: swapValue(fix.value, b) }));
 }

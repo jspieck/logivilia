@@ -130,6 +130,19 @@ function solverReport (type, data) {
   return enqueue({ task: 'report', type, data }, { unique: null, status: 'too-complex', difficulty: null, millis: TIMEOUT_MS });
 }
 
+/**
+ * The open-ended difficulty score (shared/puzzles/difficultyScore.js) of a
+ * nonogram or linelog, or null (other types, too complex, timeout).
+ * Rejects with QueueFullError when too many jobs are waiting.
+ * @param {string} type
+ * @param {object} data
+ * @returns {Promise<number | null>}
+ */
+function difficultyScore (type, data) {
+  if (type !== 'nonogram' && type !== 'linelog') return Promise.resolve(null);
+  return enqueue({ task: 'score', type, data }, null);
+}
+
 function enqueue (message, timeoutResult) {
   ensurePool();
   if (queue.length >= MAX_QUEUE) {
@@ -141,4 +154,4 @@ function enqueue (message, timeoutResult) {
   });
 }
 
-module.exports = { checkSolvable, assist, solverReport, QueueFullError, TIMEOUT_MS, MAX_QUEUE };
+module.exports = { checkSolvable, assist, solverReport, difficultyScore, QueueFullError, TIMEOUT_MS, MAX_QUEUE };

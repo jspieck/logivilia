@@ -1,0 +1,80 @@
+# Notes for Claude
+
+## Puzzle content: mosaics
+
+A **mosaic** is a nonogram (or linelog) with `data.tiles = { width, height }`:
+the picture is cut into tiles, row by row from the top left, and every tile is
+a puzzle of its own (own clues, unique on its own). Code: `shared/puzzles/tiles.js`
+(limits: tiles 2–50 cells a side, 2–100 tiles per puzzle). Nonograms allow up
+to 8 fill colours.
+
+Nonogram data: `{ width, height, numColor, colors, solution, tiles?, tileBackgrounds? }`.
+`colors` lists the fill colours, then the **background colour last**.
+In `solution`, 0 is background and k is `colors[k - 1]`.
+
+**Background per tile** (`tileBackgrounds`, nonogram mosaics only): one stored
+value per tile, saying which colour counts as empty in that tile (0 = the
+puzzle's background). Each tile is played in its own encoding: that value and 0
+swap places (`swapValue` / `swapBackground` in `tiles.js`). The puzzle's
+background colour then becomes a fill colour for that tile.
+- `solution` always stays in the puzzle's encoding.
+- `computeClues` adds `background` and `colors` (the tile's palette) to every
+  `tileClues` entry whose background is not 0.
+- `MosaicBoard.vue` keeps tile grids in the tile's encoding and converts the
+  submitted picture back to the puzzle's.
+- The editor picks each tile's most common colour (`commonBackgrounds`); the
+  creator can override single tiles in the mosaic card.
+
+### Rules for good mosaics
+- Every tile must be unique: `nonogram.checkData(data)` and
+  `nonogram.checkSolvable(data)` must both return null (the server runs the same check).
+- Every tile needs a fair share of empty cells. A tile with none is solved by
+  its clues alone (each line's blocks add up to the full width), which makes it
+  boring. For pictures with large areas (sky, meadow, sand), use
+  `tileBackgrounds`, then count the empty cells tile by tile.
+- A tile that is almost all empty (a few birds) is a quick warm-up. Keep
+  those rare.
+- Repeated small shapes in one tile (birds, stars, pennants as single cells or
+  identical shapes, diagonal stair-step lines) make tiles ambiguous. Vary their
+  size or colour, and draw diagonal strings 4-connected.
+
+### Adding puzzles so they reach the live site
+The site (Plesk) is never re-seeded: `npm run seed` wipes every table.
+New content goes in two places:
+1. A seed file in `backend/seed/` (e.g. `mosaics.json`, in the flat seed shape:
+   `name, difficulty, date` plus the data fields), loaded by `backend/seed/index.js`
+   for fresh databases.
+2. A dated migration in `backend/migrations/` that adds the same rows to
+   existing databases with `addSeedPuzzles` from `migrations/addSeedNonograms.js`.
+   See `20261219-02-blocklogs.js` and `20261220-01-demo-mosaics.js`.
+   The server applies pending migrations when it starts, so a deploy is enough.
+
+**Puzzles made by Claude (or any AI) are never published directly.** Insert
+them with `status: 'pending'` and `aiGenerated: true` (column from migration
+`20261220-00`), in the migration's `extraColumns` and in the seed, and leave
+`publishedAt` empty. They then wait in the Admin review queue ("Freigabe",
+`/admin/review`), marked "KI-Entwurf", with a button into the editor. The Admin
+tests them, adjusts them if needed and approves them; approving sets
+`publishedAt` and sends no review mail. `20261220-01-demo-mosaics.js` is the example.
+
+When you add such a migration, also add its `NAMES` to the list in
+`backend/test/migrateToPuzzles.test.js`, which counts the puzzles that migrations add.
+
+### The demo mosaics
+`backend/seed/mosaics.json` holds five 100×100 mosaics with 20×20 tiles
+(Märchenschloss, Zirkusabend, Im Zoo, Ballonfahrt, Ritt in den Sonnenuntergang),
+each tile with its own background, waiting for an Admin's approval, tested in `backend/test/seedMosaics.test.js`
+(every tile is unique and has at least 80 empty cells). They are drawn in code, not
+generated from images. The generator is outside this repository, in
+`F:\Logivilia\mosaic-demos\`: `scenes.mjs` draws them, and `build.mjs` makes
+every tile unique with the project's solver and writes `gallery.html` plus one
+JSON per puzzle. Copy the results into `seed/mosaics.json` by hand. For
+images, use `backend/scripts/imageToPuzzle.mjs` instead.
+
+To try mosaics in the browser without MySQL, build the frontend, then run
+`node e2e/server.js --with-seed`. It runs the real API on an in-memory database
+with the seed puzzles, including the mosaics (the last IDs, in the review
+queue). The Admin there is `admin@example.com` / `e2e-pass1`.
+
+## Working rules
+- Never commit or push without asking first.

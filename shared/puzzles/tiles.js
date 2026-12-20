@@ -79,6 +79,76 @@ export function checkTiles (data) {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// Nonogram mosaics: a background colour per tile
+// ---------------------------------------------------------------------------
+// `data.tileBackgrounds` (optional, nonograms only): one stored colour value
+// per tile (0 = the puzzle's background, k = colors[k - 1]). In that tile
+// this colour counts as empty and the puzzle's background colour becomes a
+// fill colour instead, so a tile of mostly meadow is not one solid block.
+// The picture (`solution`) keeps the puzzle's encoding; each tile is played
+// in its own encoding, where the two values swap places (swapValue).
+
+/** A stored value in a tile with background `b`, or back (the swap is its own inverse). */
+export const swapValue = (value, b) => (!b ? value : value === b ? 0 : value === 0 ? b : value);
+
+/** A grid (rows of stored values) in the encoding of a tile with background `b`, or back. */
+export const swapBackground = (grid, b) => (b ? grid.map(row => row.map(value => swapValue(value, b))) : grid);
+
+/** The palette of a tile with background `b`: its fill colours, then its background. */
+export function tileColors (colors, b) {
+  if (!b) return colors;
+  const last = colors.length - 1;
+  const colourOf = value => (value === 0 ? colors[last] : colors[value - 1]);
+  return [...Array.from({ length: last }, (_, i) => colourOf(swapValue(i + 1, b))), colourOf(b)];
+}
+
+/** Background value of every tile (0 where `data.tileBackgrounds` says nothing). */
+export function backgroundsOf (data, count) {
+  const list = Array.isArray(data && data.tileBackgrounds) ? data.tileBackgrounds : [];
+  return Array.from({ length: count }, (_, i) => {
+    const value = Number(list[i]);
+    return Number.isInteger(value) && value > 0 ? value : 0;
+  });
+}
+
+/**
+ * Problem with `data.tileBackgrounds` as a message, or null. Absent is fine.
+ * @param {any} data
+ */
+export function checkTileBackgrounds (data) {
+  const list = data.tileBackgrounds;
+  if (list === undefined || list === null) return null;
+  const tiles = tilesOf(data);
+  if (!tiles) return 'tileBackgrounds needs tiles';
+  const top = Array.isArray(data.colors) ? data.colors.length - 1 : 0;
+  if (!Array.isArray(list) || list.length !== tiles.length ||
+      !list.every(value => Number.isInteger(value) && value >= 0 && value <= top)) {
+    return `tileBackgrounds must list one colour value (0 to ${top}) per tile`;
+  }
+  return null;
+}
+
+/**
+ * The most common value of every tile: a good background, as it leaves the
+ * fewest cells to fill. Ties go to the lower value (0, the puzzle's background, first).
+ * @param {number[][]} grid
+ * @param {{ width: number, height: number }} size
+ */
+export function commonBackgrounds (grid, size) {
+  const width = grid.length ? grid[0].length : 0;
+  return tileLayout(width, grid.length, size).map(tile => {
+    const counts = new Map();
+    for (const row of sliceGrid(grid, tile)) for (const value of row) counts.set(value, (counts.get(value) || 0) + 1);
+    let best = 0;
+    for (const [value, count] of counts) {
+      const bestCount = counts.get(best) || 0;
+      if (count > bestCount || (count === bestCount && value < best)) best = value;
+    }
+    return best;
+  });
+}
+
 /** The part of a grid (rows of cells) that a tile covers. */
 export function sliceGrid (grid, tile) {
   return grid.slice(tile.y, tile.y + tile.height).map(row => row.slice(tile.x, tile.x + tile.width));
@@ -176,7 +246,9 @@ export function combineTileAnalyses (tiles, results, picture) {
     tiles: statuses,
     difficulty: Math.max(1, ...unique.map(r => r.difficulty || 1)),
     technique: unique.find(r => r.technique && r.technique !== 'line')?.technique || 'line',
-    guesses: unique.reduce((sum, r) => sum + (r.guesses || 0), 0)
+    guesses: unique.reduce((sum, r) => sum + (r.guesses || 0), 0),
+    // Open-ended difficulty score (difficultyScore.js): a mosaic adds up its tiles.
+    score: unique.reduce((sum, r) => sum + (r.score || 0), 0)
   };
 }
 

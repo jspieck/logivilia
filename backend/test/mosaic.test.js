@@ -213,3 +213,74 @@ describe('tiled list column', () => {
     assert.equal(fits(section, { ...row, tiled: true }), false);
   });
 });
+
+describe('nonogram mosaic with a background colour per tile', () => {
+  // Left tile is almost all colour 1: with background 1 only the single
+  // colour-2 cell is left to fill. Right tile keeps the puzzle's background.
+  const picture = [
+    [1, 1, 0, 0],
+    [1, 1, 0, 1],
+    [1, 2, 0, 0],
+    [1, 1, 0, 0]
+  ];
+  const data = (extra = {}) => ({
+    width: 4, height: 4, numColor: 2, colors: ['#aa0000', '#00bb00', '#ffffff'], solution: picture,
+    tiles: { width: 2, height: 4 }, tileBackgrounds: [1, 0], ...extra
+  });
+
+  test('the most common colour of each tile is suggested', () => {
+    assert.deepEqual(tiles.commonBackgrounds(picture, { width: 2, height: 4 }), [1, 0]);
+  });
+
+  test('a tile is played in its own encoding and palette', () => {
+    assert.equal(tiles.swapValue(1, 1), 0);
+    assert.equal(tiles.swapValue(0, 1), 1);
+    assert.equal(tiles.swapValue(2, 1), 2);
+    const view = nonogram.computeClues(data());
+    assert.deepEqual(view.tileClues[0].rowClues, [[], [], [[2, 1]], []]);
+    assert.equal(view.tileClues[0].background, 1);
+    assert.deepEqual(view.tileClues[0].colors, ['#ffffff', '#00bb00', '#aa0000']);
+    assert.equal(view.tileClues[1].background, undefined);
+    assert.deepEqual(view.tileClues[1].rowClues, [[], [[1, 1]], [], []]);
+  });
+
+  test('answers are checked in the picture encoding', () => {
+    assert.equal(nonogram.validate(data(), picture), true);
+    const wrong = picture.map(row => [...row]);
+    wrong[0][0] = 0;
+    assert.equal(nonogram.validate(data(), wrong), false);
+  });
+
+  test('checkData and checkSolvable', () => {
+    assert.equal(nonogram.checkData(data()), null);
+    assert.equal(nonogram.checkSolvable(data()), null);
+    assert.equal(nonogram.checkData(data({ tileBackgrounds: null })), null);
+    assert.match(nonogram.checkData(data({ tileBackgrounds: [1] })), /tileBackgrounds/);
+    assert.match(nonogram.checkData(data({ tileBackgrounds: [3, 0] })), /tileBackgrounds/);
+    assert.match(nonogram.checkData(data({ tiles: null })), /tileBackgrounds/);
+    assert.ok(nonogram.dataFields.includes('tileBackgrounds'));
+  });
+
+  test('editor analysis and fixes use each tile\'s background, answer in picture encoding', () => {
+    const result = nonoEd.analyzeTiles(picture, { width: 2, height: 4 }, { colourCount: 2, backgrounds: [1, 0] });
+    assert.equal(result.status, 'unique');
+    // Two colour-2 cells on a diagonal in a background-1 tile: ambiguous.
+    const diagonal = [
+      [2, 1, 0, 0],
+      [1, 2, 0, 1],
+      [1, 1, 0, 0],
+      [1, 1, 0, 0]
+    ];
+    const ambiguous = nonoEd.analyzeTiles(diagonal, { width: 2, height: 4 }, { colourCount: 2, backgrounds: [1, 0] });
+    assert.equal(ambiguous.status, 'ambiguous');
+    // The other solution comes back in the picture's encoding (1 = colour 1, not empty).
+    assert.deepEqual(ambiguous.other.map(row => row.slice(0, 2)), [[1, 2], [2, 1], [1, 1], [1, 1]]);
+    const fixes = nonoEd.suggestTileFixes(diagonal, { width: 2, height: 4 }, ambiguous.cells, { colourCount: 2, backgrounds: [1, 0] });
+    assert.ok(fixes.length > 0);
+    for (const fix of fixes) {
+      const next = diagonal.map(row => [...row]);
+      next[fix.y][fix.x] = fix.value;
+      assert.equal(nonoEd.analyzeTiles(next, { width: 2, height: 4 }, { colourCount: 2, backgrounds: [1, 0] }).status, 'unique');
+    }
+  });
+});

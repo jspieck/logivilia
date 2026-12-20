@@ -1,14 +1,17 @@
 // Nonogram (picture logic, multi-colour).
-// data: { width, height, numColor, colors, solution, tiles? }
+// data: { width, height, numColor, colors, solution, tiles?, tileBackgrounds? }
 // Players get row and column clues; any grid that satisfies every clue is
 // accepted, not only the stored solution.
 // Mosaic (data.tiles, see tiles.js): the picture is cut into tiles, each a
 // nonogram of its own; players get `tileClues` (one { rowClues, columnClues }
-// per tile) instead of clues for the whole picture.
+// per tile) instead of clues for the whole picture. With `tileBackgrounds`
+// (tiles.js) a tile has its own background colour: its clues and answer use
+// the tile's encoding, and its entry in tileClues adds `background` (the
+// stored value) and `colors` (the tile's palette).
 
 import { isGrid, isIntegerGrid, toNumberGrid, lineClues, sameClues, column, isPositiveInt } from './grid.js';
 import { solveNonogram } from './nonogramSolver.js';
-import { checkTiles, tilesOf, sliceGrid, checkEachTile, mosaicProgress } from './tiles.js';
+import { checkTiles, tilesOf, sliceGrid, checkEachTile, mosaicProgress, backgroundsOf, swapBackground, tileColors, checkTileBackgrounds } from './tiles.js';
 
 const MAX_SIZE = 100;
 
@@ -78,7 +81,12 @@ function tileClues (data) {
   const tiles = tilesOf(data);
   const solution = normalizedSolution(data);
   if (!tiles || !solution) return null;
-  return tiles.map(tile => gridClues(sliceGrid(solution, tile)));
+  const backgrounds = backgroundsOf(data, tiles.length);
+  return tiles.map(tile => {
+    const b = backgrounds[tile.index];
+    const clues = gridClues(swapBackground(sliceGrid(solution, tile), b));
+    return b ? { ...clues, background: b, colors: tileColors(data.colors, b) } : clues;
+  });
 }
 
 /** True when every tile of `grid` matches that tile's clues. */
@@ -87,7 +95,8 @@ function matchesTiles (data, grid) {
   const all = tileClues(data);
   if (!tiles || !all || !isGrid(grid, Number(data.height), Number(data.width))) return false;
   const submitted = toNumberGrid(/** @type {unknown[][]} */ (grid));
-  return tiles.every(tile => matchesClues(all[tile.index], sliceGrid(submitted, tile)));
+  const backgrounds = backgroundsOf(data, tiles.length);
+  return tiles.every(tile => matchesClues(all[tile.index], swapBackground(sliceGrid(submitted, tile), backgrounds[tile.index])));
 }
 
 /** @returns {import('../index').ApiError | null} */
@@ -107,7 +116,7 @@ function solvableProblem (puzzleClues, maxMillis) {
 /** @type {import('../index').PuzzleTypePlugin<'nonogram'>} */
 const nonogram = {
   type: 'nonogram',
-  dataFields: ['width', 'height', 'numColor', 'colors', 'solution', 'tiles'],
+  dataFields: ['width', 'height', 'numColor', 'colors', 'solution', 'tiles', 'tileBackgrounds'],
 
   checkData (data) {
     if (!isPositiveInt(data.width, MAX_SIZE) || !isPositiveInt(data.height, MAX_SIZE)) {
@@ -128,7 +137,7 @@ const nonogram = {
     if (!solution.some(row => row.some(cell => cell !== 0))) {
       return 'solution must have at least one filled cell';
     }
-    return checkTiles(data);
+    return checkTiles(data) || checkTileBackgrounds(data);
   },
 
   computeClues (data) {

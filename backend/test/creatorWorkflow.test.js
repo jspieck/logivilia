@@ -171,6 +171,42 @@ describe('review', () => {
     assert.equal(created.body.status, 'published');
     assert.equal(testOutbox.length, sent, 'no review mail for an Admin\'s puzzle');
   });
+
+  test('an AI puzzle waits in the queue, marked; the Admin edits and publishes it', async () => {
+    const { Puzzle } = require('../models');
+    const { toPuzzleRow } = require('../utils/legacyPuzzles');
+    const { name, difficulty, ...data } = nonogram({ name: 'By the AI', solution: [[1, 1]] });
+    const puzzle = await Puzzle.create({
+      ...toPuzzleRow('nonogram', { name, difficulty, ...data }, null),
+      status: 'pending', aiGenerated: true, UserId: admin.id
+    });
+    assert.ok(!puzzle.publishedAt);
+    assert.ok(!(await listedIds()).includes(puzzle.id), 'not public before the review');
+
+    const queue = (await api().get('/api/admin/review').set('Authorization', admin.auth)).body;
+    const item = queue.find(p => p.id === puzzle.id);
+    assert.equal(item.aiGenerated, true);
+    assert.ok(queue.filter(p => p.id !== puzzle.id).every(p => p.aiGenerated === false));
+
+    // A small change in the editor keeps it in the queue.
+    const edited = await api().put(`/api/puzzles/${puzzle.id}`).set('Authorization', admin.auth)
+      .send(nonogram({ name: 'By the AI, tuned', solution: [[1, 0]] }));
+    assert.equal(edited.status, 200, JSON.stringify(edited.body));
+    await puzzle.reload();
+    assert.equal(puzzle.status, 'pending');
+    assert.equal(puzzle.aiGenerated, true);
+
+    const sent = testOutbox.length;
+    const approved = await api().post(`/api/admin/puzzles/${puzzle.id}/review`).set('Authorization', admin.auth)
+      .send({ decision: 'approve' });
+    assert.equal(approved.status, 200);
+    assert.equal(approved.body.status, 'published');
+    assert.equal(testOutbox.length, sent, 'no review mail for an AI puzzle');
+    await puzzle.reload();
+    assert.ok(puzzle.publishedAt);
+    assert.equal(puzzle.name, 'By the AI, tuned');
+    assert.ok((await listedIds()).includes(puzzle.id));
+  });
 });
 
 describe('drafts', () => {

@@ -27,12 +27,18 @@
             <li v-for="item in queue" :id="`review-${item.id}`" :key="item.id" class="review-card">
               <div class="review-head">
                 <div class="review-title">
-                  <router-link :to="`/puzzle/${item.id}`" class="item-name">{{ puzzleName(item) }}</router-link>
+                  <span class="item-line">
+                    <router-link :to="`/puzzle/${item.id}`" class="item-name">{{ puzzleName(item) }}</router-link>
+                    <span v-if="item.aiGenerated" class="ai-tag">{{ t('review.aiTag') }}</span>
+                  </span>
                   <span class="item-meta">
                     {{ typeLabel(item.type) }}<template v-if="item.width"> · {{ item.width }}×{{ item.height }}</template>
-                    · {{ t('review.by', { name: item.creator ? item.creator.username : t('review.unknownCreator') }) }}
+                    <template v-if="!item.aiGenerated">
+                      · {{ t('review.by', { name: item.creator ? item.creator.username : t('review.unknownCreator') }) }}
+                    </template>
                     · {{ t('review.submittedAt', { date: formatDate(item.updatedAt) }) }}
                   </span>
+                  <span v-if="item.aiGenerated" class="ai-note">{{ t('review.aiText') }}</span>
                   <span v-if="item.reviewNote" class="previous-note">{{ t('review.previousNote') }} „{{ item.reviewNote }}“</span>
                 </div>
                 <div class="buttons">
@@ -46,6 +52,10 @@
                   <router-link :to="`/puzzle/${item.id}`" class="button is-small">
                     <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
                     <span>{{ t('review.open') }}</span>
+                  </router-link>
+                  <router-link :to="editPath(item)" class="button is-small">
+                    <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
+                    <span>{{ t('review.edit') }}</span>
                   </router-link>
                 </div>
               </div>
@@ -93,6 +103,8 @@
 // - Rätsel: puzzles submitted by creators (status 'pending') wait here until
 //   an Admin publishes them or sends them back with a note; the review
 //   assistant shows the solver report, similar puzzles and text checks.
+//   Puzzles made by an AI (aiGenerated, added by migrations) wait here too,
+//   marked, with a link into the editor to adjust them before approving.
 // - Meldungen: comments held by the word filter, reported comments and
 //   reported profiles.
 // - Nutzer: measures with a reason the user sees (mute, block, lock).
@@ -107,6 +119,7 @@ import { useMainStore } from '@/store/store'
 import { apiErrorMessage } from '@/i18n'
 import PuzzleService from '@/services/PuzzleService'
 import { usePuzzleName } from '@/puzzles/puzzleName'
+import { editPath } from '@/puzzles/index'
 import ReviewAssistant from '@/components/admin/ReviewAssistant.vue'
 import AdminReports from '@/components/admin/AdminReports.vue'
 import AdminUsers from '@/components/admin/AdminUsers.vue'
@@ -260,6 +273,16 @@ onMounted(load)
   .item-name { font-weight: 600; font-size: 1.05rem; overflow-wrap: anywhere; }
   .item-meta { color: var(--lv-muted, #6b7280); font-size: 0.875rem; }
   .previous-note { color: var(--lv-warning-text, #92400e); font-size: 0.875rem; }
+  .item-line { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ai-tag {
+    padding: 1px 8px;
+    border-radius: 4px;
+    background: var(--lv-info-soft, #e0f2fe);
+    color: var(--lv-info-text, #075985);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .ai-note { color: var(--lv-muted, #6b7280); font-size: 0.875rem; }
 
   .review-actions {
     display: flex;

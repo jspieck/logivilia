@@ -142,6 +142,9 @@
           </template>
         </section>
 
+        <DifficultyScore type="nonogram" :score="analysis.status === 'unique' && Number.isFinite(analysis.score) ? analysis.score : null"
+                         :checking="analysis.status === 'checking'" :edit-id="editId" />
+
         <section class="card">
           <h2>{{ $t('editor.puzzle') }}</h2>
           <label class="field-label">{{ $t('overview.name') }}
@@ -178,7 +181,8 @@
           </div>
         </section>
 
-        <MosaicSettings :mosaic="mosaic" type="nonogram" @change="onMosaicChange" />
+        <MosaicSettings :mosaic="mosaic" type="nonogram" :colors="[...fills, background]" :backgrounds="tileBackgrounds"
+                        @change="onMosaicChange" />
 
         <section class="card">
           <h2>{{ $t('editor.importTitle') }}</h2>
@@ -246,6 +250,7 @@ import NonogramBoard from './NonogramBoard.vue'
 import MosaicBoard from '../mosaic/MosaicBoard.vue'
 import MosaicSettings from '../mosaic/MosaicSettings.vue'
 import { useMosaicSettings } from '../mosaic/useMosaicSettings'
+import DifficultyScore from '../score/DifficultyScore.vue'
 import nonogramPlugin from '@shared/puzzles/nonogram.js'
 import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
@@ -295,6 +300,9 @@ const textOn = colour => textColorFor(colour || '#000000')
 // clues, and every tile is checked on its own.
 const mosaic = useMosaicSettings({ width, height, cell })
 const tilesForWorker = () => (mosaic.size.value ? { ...mosaic.size.value } : undefined)
+// Each tile's background value (data.tileBackgrounds), or null.
+const tileBackgrounds = computed(() => mosaic.backgroundsFor(grid.value, fills.value.length))
+const backgroundsForWorker = () => (tileBackgrounds.value ? [...tileBackgrounds.value] : null)
 function onMosaicChange () {
   saveDraft()
   scheduleAnalysis()
@@ -323,7 +331,7 @@ function ask (message) {
   })
 }
 
-const analysisKey = () => JSON.stringify([grid.value, mosaic.size.value])
+const analysisKey = () => JSON.stringify([grid.value, mosaic.size.value, tileBackgrounds.value])
 
 function scheduleAnalysis () {
   fixes.value = []
@@ -335,7 +343,8 @@ function scheduleAnalysis () {
     const snapshot = analysisKey()
     try {
       const result = await ask({
-        kind: 'analyze', grid: grid.value.map(r => [...r]), colourCount: fills.value.length, tiles: tilesForWorker()
+        kind: 'analyze', grid: grid.value.map(r => [...r]), colourCount: fills.value.length, tiles: tilesForWorker(),
+        backgrounds: backgroundsForWorker()
       })
       // Ignore answers for a drawing (or tiling) that has changed since.
       if (analysisKey() === snapshot) {
@@ -358,7 +367,8 @@ async function findFixes () {
       colourCount: fills.value.length,
       // Plain copies: a reactive proxy cannot be sent to a worker.
       cells: analysis.value.cells.map(({ x, y }) => ({ x, y })),
-      tiles: tilesForWorker()
+      tiles: tilesForWorker(),
+      backgrounds: backgroundsForWorker()
     })
     if (analysisKey() !== snapshot) return
     fixes.value = result
@@ -606,7 +616,8 @@ function togglePlay () {
         type: 'nonogram',
         name: name.value,
         ...nonogramPlugin.computeClues({
-          width: width.value, height: height.value, numColor: fills.value.length, colors, solution: grid.value, tiles: { ...mosaic.size.value }
+          width: width.value, height: height.value, numColor: fills.value.length, colors, solution: grid.value, tiles: { ...mosaic.size.value },
+          ...(tileBackgrounds.value ? { tileBackgrounds: [...tileBackgrounds.value] } : {})
         })
       }
     : { id: PLAY_ID, name: name.value, width: width.value, height: height.value, colors, ...cluesOf(grid.value) }
@@ -627,7 +638,9 @@ const draft = useDraft({
   type: 'nonogram',
   storageKey: DRAFT_KEY,
   editId,
-  content: () => ({ name: name.value, fills: fills.value, background: background.value, grid: grid.value, tiles: mosaic.size.value }),
+  content: () => ({
+    name: name.value, fills: fills.value, background: background.value, grid: grid.value, tiles: mosaic.size.value, tileBackgrounds: tileBackgrounds.value
+  }),
   isValid: d => !!d && Array.isArray(d.grid) && d.grid.length > 0 && Array.isArray(d.fills)
 })
 const draftStatus = draft.status
@@ -656,7 +669,8 @@ async function save () {
     numColor: fills.value.length,
     colors: [...fills.value, background.value],
     solution: grid.value,
-    tiles: mosaic.size.value ? { ...mosaic.size.value } : null
+    tiles: mosaic.size.value ? { ...mosaic.size.value } : null,
+    tileBackgrounds: tileBackgrounds.value ? [...tileBackgrounds.value] : null
   }
   try {
     const { data } = editId.value
@@ -705,7 +719,7 @@ async function load () {
       fills.value = data.colors.slice(0, -1)
       background.value = data.colors[data.colors.length - 1]
       grid.value = data.solution.slice(0, Number(data.height)).map(row => row.slice(0, Number(data.width)).map(Number))
-      mosaic.restore(data.tiles)
+      mosaic.restore(data.tiles, data.tileBackgrounds, grid.value)
     } catch (err) {
       loadError.value = err.response ? apiErrorMessage(err) : t('editor.cannotEdit')
       return
@@ -717,7 +731,7 @@ async function load () {
       fills.value = saved.fills.length ? saved.fills : ['#000000']
       background.value = saved.background || '#ffffff'
       grid.value = saved.grid
-      mosaic.restore(saved.tiles)
+      mosaic.restore(saved.tiles, saved.tileBackgrounds, saved.grid)
     }
     draft.ready()
   }

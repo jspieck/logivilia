@@ -38,6 +38,8 @@ const nonograms = [...require('./nonograms.json'), ...motifPuzzles.nonogram];
 const linelogs = [...require('./linelogs.json'), ...motifPuzzles.linelog];
 // Blocklogs never had an old table: added directly (scripts/makeBlocklogs.mjs builds the file).
 const blocklogs = require('./blocklogs.json');
+// The first mosaic nonograms (100x100 in 20x20 tiles); added directly like the blocklogs.
+const mosaics = require('./mosaics.json');
 const { toPuzzleRow } = require('../utils/legacyPuzzles');
 const users = require('./users.json');
 const logicalRatings = require('./logicalRatings.json');
@@ -82,9 +84,20 @@ async function seed () {
     UserId: admin ? admin.id : null
   })), { individualHooks: true });
   report.puzzles.blocklog = blocklogs.length;
+  await db.Puzzle.bulkCreate(mosaics.map(row => ({
+    ...toPuzzleRow('nonogram', row, null),
+    date: row.date,
+    // Made by Claude: waits in the review queue (migration 20261220-00).
+    status: 'pending',
+    aiGenerated: true,
+    UserId: admin ? admin.id : null
+  })), { individualHooks: true });
+  report.puzzles.mosaic = mosaics.length;
 
   // bulkCreate skips the model hook that fills `names`.
   await backfillNames(sequelize.getQueryInterface());
+  // ... and the open-ended difficulty score the server sets on save.
+  await require('../migrations/20261220-02-difficulty-score').backfillScores(sequelize.getQueryInterface());
 
   for (const { riddleType, riddleId, ...comment } of comments) {
     await Comment.create({ ...comment, PuzzleId: idFor(riddleType, riddleId) });

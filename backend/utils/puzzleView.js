@@ -39,6 +39,8 @@ function publicPuzzle (puzzle, extra = {}) {
   for (const field of COMMON_FIELDS) {
     result[field] = row[field] === undefined ? null : row[field];
   }
+  // Open-ended difficulty score (BIGINT: Postgres hands it over as a string).
+  result.score = row.score === undefined || row.score === null ? null : Number(row.score);
   return Object.assign(result, extra);
 }
 

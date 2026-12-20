@@ -142,3 +142,15 @@ To add a puzzle type: write `shared/puzzles/<type>.js`, register it in `shared/p
 3. Commit your changes (`git commit -m 'Add some amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
+
+By opening a pull request you agree to the terms in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 License
+
+- **Code:** [GNU AGPL-3.0](LICENSE). If you run a modified version as a public
+  service, you must publish its full source code under the same license.
+- **Content** (puzzles and solutions, story mode, tutorials, images, logo):
+  all rights reserved, not covered by the AGPL. See [CONTENT-LICENSE.md](CONTENT-LICENSE.md).
+- **"Logivilia"** name and logo: not licensed; forks must use their own.
+
+For a commercial license without the AGPL obligations, contact the author.

@@ -7,6 +7,7 @@
 // each path shows its length at both ends.
 
 import { solveLinelog } from './linelogSolver.js';
+import { linelogScore, pathLengths } from './difficultyScore.js';
 import { tileLayout, sliceGrid, combineTileAnalyses, analyzeEachTile, tileIndexAt } from './tiles.js';
 
 /** Default for the longest number the generator makes. */
@@ -121,7 +122,7 @@ const sameCells = (a, b) => a.length === b.length &&
 /**
  * Checks a draft as a puzzle.
  * @returns {{ status: 'empty' } |
- *   { status: 'unique', difficulty: number, maxNumber: number, guesses: number } |
+ *   { status: 'unique', difficulty: number, score: number, maxNumber: number, guesses: number } |
  *   { status: 'ambiguous', cells: {x: number, y: number}[], other: number[][], otherPaths: number[][][], conflicts: number[] } |
  *   { status: 'too-complex' }}
  *   cells: where the picture and another solution's picture differ;
@@ -146,7 +147,12 @@ export function analyze (picture, paths, { maxMillis = 3000 } = {}) {
       status: 'unique',
       maxNumber,
       guesses: result.guesses,
-      difficulty: suggestDifficulty({ width, height, maxNumber, guesses: result.guesses })
+      difficulty: suggestDifficulty({ width, height, maxNumber, guesses: result.guesses }),
+      score: linelogScore({
+        lengths: pathLengths(informationOf(picture, paths).information),
+        colours: new Set(picture.flat().filter(v => v)).size,
+        guesses: result.guesses
+      })
     };
   }
   // 'none' cannot happen (the draft's own paths solve it); treat it like a timeout.

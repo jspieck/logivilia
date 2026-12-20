@@ -25,6 +25,11 @@ export default {
     const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== null && v !== undefined && v !== ''));
     return Api().get(`puzzles/${puzzleId}/next`, { params: clean });
   },
+  // Open-ended difficulty score board (nonogram, linelog):
+  // { top: [{ id, name, names, author, score }], mine: { ..., status } | null }
+  records (type) {
+    return Api().get(`puzzles/records/${type}`);
+  },
   // Tutorial path of a type ("Lernen"): { type, lessons: [{ key, id, name, difficulty }] }
   tutorialPath (type) {
     return Api().get(`tutorials/${type}`);

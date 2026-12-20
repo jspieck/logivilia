@@ -127,6 +127,9 @@
           <p class="muted stats">{{ $t('linelogEditor.stats', { paths: paths.length, ones: onesCount, max: maxNumber }) }}</p>
         </section>
 
+        <DifficultyScore type="linelog" :score="analysis.status === 'unique' && Number.isFinite(analysis.score) ? analysis.score : null"
+                         :checking="analysis.status === 'checking'" :edit-id="editId" />
+
         <section class="card">
           <h2>{{ $t('linelogEditor.generateTitle') }}</h2>
           <p class="muted">{{ $t('linelogEditor.generateText') }}</p>
@@ -259,6 +262,7 @@ import LinelogBoard from './LinelogBoard.vue'
 import MosaicBoard from '../mosaic/MosaicBoard.vue'
 import MosaicSettings from '../mosaic/MosaicSettings.vue'
 import { useMosaicSettings } from '../mosaic/useMosaicSettings'
+import DifficultyScore from '../score/DifficultyScore.vue'
 import { tileIndexAt } from '@shared/puzzles/tiles.js'
 import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
