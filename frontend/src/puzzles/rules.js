@@ -53,8 +53,8 @@ export const RULES = {
         en: '**Left-click** fills a cell, **right-click** sets a dot: “surely empty”. Clicking again takes it back. Hold the button and drag to fill a whole line at once.'
       },
       {
-        de: 'Bei bunten Nonogrammen wählst du die Farbe in der Leiste oder mit den Tasten **1–9** (0 oder X: Punkt). Ein Klick auf eine Zahl am Rand wählt ihre Farbe, ein Rechtsklick streicht sie als erledigt ab.',
-        en: 'In colour nonograms pick the colour in the toolbar or with keys **1–9** (0 or X: dot). Clicking a number on the edge picks its colour; right-clicking it crosses it off.'
+        de: 'Statt mit Rechtsklick (am Mac auch Ctrl+Klick) setzt du Punkte auch, indem du in der Leiste **Punkt** wählst; dann malt die linke Maustaste Punkte und die rechte Farbe. Bei bunten Nonogrammen wählst du die Farbe in der Leiste oder mit den Tasten **1–9** (0 oder X: Punkt). Ein Klick auf eine Zahl am Rand wählt ihre Farbe, ein Rechtsklick streicht sie als erledigt ab.',
+        en: 'Instead of right-clicking (on a Mac also Ctrl+click) you can pick **Dot** in the toolbar; the left button then sets dots and the right one colour. In colour nonograms pick the colour in the toolbar or with keys **1–9** (0 or X: dot). Clicking a number on the edge picks its colour; right-clicking it crosses it off.'
       },
       {
         de: 'Am Handy: tippen oder ziehen füllt, für Punkte wählst du in der Leiste den Punkt. Mit „Tippen wechselt“ geht jedes Tippen Farbe → Punkt → leer. Zwei Finger zoomen und verschieben.',

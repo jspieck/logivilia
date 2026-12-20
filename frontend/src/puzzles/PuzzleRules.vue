@@ -46,7 +46,7 @@
         <section class="learn-box">
           <h3>{{ t('puzzleRules.strategy') }}</h3>
           <TutorialText :text="rules.strategy" />
-          <p class="learn-lead">{{ t('puzzleRules.learnLead') }}</p>
+          <p v-if="hasTutorial" class="learn-lead">{{ t('puzzleRules.learnLead') }}</p>
         </section>
       </div>
 

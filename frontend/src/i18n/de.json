@@ -124,7 +124,8 @@
     "themeDark": "Dunkle Darstellung",
     "sessionEnded": "Du wurdest auf diesem Gerät abgemeldet.",
     "learn": "Lernen",
-    "booklets": "Rätselhefte"
+    "booklets": "Rätselhefte",
+    "more": "Mehr"
   },
   "banner": {
     "verify": "Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen geschickt haben. Erst dann können Sie kommentieren und Rätsel veröffentlichen.",
@@ -187,12 +188,27 @@
       "fewestColors": "Wenigste Farben zuerst",
       "mostColors": "Meiste Farben zuerst",
       "bestRated": "Beste Bewertung zuerst",
-      "unsolvedFirst": "Ungelöste zuerst"
+      "unsolvedFirst": "Ungelöste zuerst",
+      "highestScore": "Höchster Wert zuerst",
+      "fastest": "Schnellste Ø Zeit zuerst",
+      "slowest": "Längste Ø Zeit zuerst"
     },
     "mosaic": {
       "only": "Nur Mosaike",
       "none": "Ohne Mosaike",
       "title": "Bild aus mehreren Teilen, die einzeln gelöst werden"
+    },
+    "score": "Wert",
+    "avgTime": "Ø Zeit",
+    "noTimes": "Noch keine Zeiten",
+    "avgTimeTitle": "Durchschnitt der Bestzeiten | Durchschnitt aus 1 Bestzeit | Durchschnitt aus {n} Bestzeiten",
+    "tiers": {
+      "veryEasy": "Sehr leicht",
+      "easy": "Leicht",
+      "medium": "Mittel",
+      "hard": "Schwer",
+      "veryHard": "Sehr schwer",
+      "extreme": "Extrem"
     }
   },
   "table": {
@@ -599,7 +615,7 @@
   },
   "nonogram": {
     "colour": "Farbe",
-    "markEmpty": "Leer markieren (Rechtsklick)",
+    "markEmpty": "Punkt: Feld als sicher leer markieren (auch Rechtsklick oder Ctrl+Klick)",
     "colourN": "Farbe {n} (Taste {n})",
     "undo": "Rückgängig (Strg+Z)",
     "redo": "Wiederholen (Strg+Y)",
@@ -615,7 +631,7 @@
     "expand": "Großansicht",
     "time": "Spielzeit",
     "solvedIn": "Gelöst in {time}",
-    "help": "Linksklick: Feld füllen · Rechtsklick: Punkt (sicher leer) · nochmal klicken: zurücknehmen · ziehen füllt eine Reihe oder ein Rechteck",
+    "help": "Linksklick: gewählte Farbe oder Punkt setzen · Rechtsklick (Mac: Ctrl+Klick): Punkt (sicher leer) · nochmal klicken: zurücknehmen · ziehen füllt eine Reihe oder ein Rechteck",
     "helpClueMulti": "Klick auf eine Zahl wählt ihre Farbe, Rechtsklick streicht sie ab",
     "helpClue": "Klick auf eine Zahl streicht sie ab",
     "helpHint": "ein Klick in ein Tipp-Feld setzt die vorgeschlagene Farbe",
@@ -635,7 +651,8 @@
     "helpTouch": "Tippen oder ziehen: Zelle füllen · erneut tippen: zurücknehmen · Punkt wählen, um leere Zellen zu markieren · zwei Finger: zoomen und verschieben",
     "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf Reihe oder Rechteck · zwei Finger: zoomen und verschieben",
     "gridSize": "Größe des Gitters (Breite × Höhe)",
-    "sizeValue": "{width} × {height}"
+    "sizeValue": "{width} × {height}",
+    "dot": "Punkt"
   },
   "difficultyScore": {
     "title": "Schwierigkeitswert",
@@ -2057,10 +2074,13 @@
       "tileStatus": "{ok} von {total} Teilen eindeutig.",
       "problemTiles": "Prüfen: Teil {list} (rot umrandet).",
       "testText": "So sehen Spieler dein Mosaik. Nichts wird gespeichert.",
-      "ownBackgrounds": "Eigene Hintergrundfarbe je Teil",
-      "ownBackgroundsText": "Jeder Teil bekommt seine häufigste Farbe als Hintergrund. So ist kein Teil eine volle Fläche. Klicke einen Teil an, um seine Farbe selbst zu wählen.",
+      "ownBackgrounds": "Automatisch: häufigste Farbe je Teil",
+      "ownBackgroundsText": "Teile ohne eigene Wahl bekommen ihre häufigste Farbe als Hintergrund. So ist kein Teil eine volle Fläche.",
       "tileBackground": "Hintergrund von Teil {n}",
-      "automatic": "Automatisch"
+      "automatic": "Automatisch",
+      "backgroundsTitle": "Hintergrund je Teil",
+      "backgroundsText": "Klicke einen Teil an und wähle eine seiner Farben als Hintergrund. Was Hintergrund ist, bleibt in diesem Teil leer; der Hintergrund des Bildes wird dort zur Farbe, die man malt.",
+      "likePicture": "Wie das Bild"
     },
     "emptyTile": "Leerer Teil, nichts zu lösen"
   }

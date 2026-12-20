@@ -124,6 +124,7 @@ function listPuzzle (puzzle, extra = {}) {
     name: row.name,
     names: namesOf(row),
     difficulty: row.difficulty,
+    score: row.score == null ? null : Number(row.score),
     width: row.width ?? null,
     height: row.height ?? null,
     numColor: row.numColor ?? null,

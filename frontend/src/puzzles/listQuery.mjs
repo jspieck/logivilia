@@ -23,7 +23,7 @@ export const DIFFICULTIES = [1, 2, 3, 4, 5]
 export const RATINGS = [2, 3, 4]
 /** Mosaics (pictures split into tiles): only those, or none of them. */
 export const MOSAICS = ['only', 'none']
-const SORT_FIELDS = ['name', 'difficulty', 'width', 'height', 'numColor', 'avgRating', 'date', 'solved']
+const SORT_FIELDS = ['name', 'difficulty', 'score', 'width', 'height', 'numColor', 'avgRating', 'avgSeconds', 'date', 'solved']
 
 /** Filter fields of the overview ('' / false = not set). */
 // `hideSolved` (Settings › Rätsel-Einstellungen, logged-in players only)

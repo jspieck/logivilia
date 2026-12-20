@@ -1,8 +1,8 @@
 // The editors' mosaic settings (shared/puzzles/tiles.js): whether the
 // picture is cut into tiles, the tile size, and what the canvas draws for
-// it (tile borders, tiles whose check failed). Nonograms also: whether every
-// tile has its own background colour (by default its most common colour,
-// which the creator may override per tile).
+// it (tile borders, tiles whose check failed). Nonograms also: each tile's
+// background colour, chosen per tile, or automatically its most common
+// colour.
 
 import { ref, computed } from 'vue'
 import { MIN_TILE, MAX_TILE, MAX_TILES, tileGrid, tileLayout, commonBackgrounds } from '@shared/puzzles/tiles.js'
@@ -53,20 +53,26 @@ export function useMosaicSettings ({ width, height, cell }) {
 
   /**
    * Each tile's background value for `grid` (data.tileBackgrounds), or null
-   * when tiles have no own background. `colourCount`: fill colours in use.
+   * when every tile keeps the picture's background. A tile without a choice
+   * of its own takes its most common colour while `ownBackgrounds`
+   * ("automatisch") is on, else the picture's background (0).
+   * `colourCount`: fill colours in use.
    */
   function backgroundsFor (grid, colourCount) {
-    if (!size.value || !ownBackgrounds.value || !grid.length) return null
-    return commonBackgrounds(grid, size.value).map((value, index) => {
+    if (!size.value || !grid.length) return null
+    if (!ownBackgrounds.value && Object.keys(overrides.value).length === 0) return null
+    const auto = ownBackgrounds.value ? commonBackgrounds(grid, size.value) : null
+    const values = tiles.value.map((tile, index) => {
       const override = overrides.value[index]
-      return Number.isInteger(override) && override >= 0 && override <= colourCount ? override : value
+      if (Number.isInteger(override) && override >= 0 && override <= colourCount) return override
+      return auto ? auto[index] : 0
     })
+    return values.some(v => v !== 0) ? values : null
   }
 
-  /** Own background per tile on or off (off forgets the per-tile choices). */
+  /** Automatic backgrounds (each tile's most common colour) on or off; the per-tile choices stay. */
   function setOwnBackgrounds (on) {
     ownBackgrounds.value = on
-    if (!on) overrides.value = {}
   }
 
   /** Sets a tile's background (a stored value), or back to automatic with null. */
@@ -89,10 +95,15 @@ export function useMosaicSettings ({ width, height, cell }) {
       input.value = { width: clamp(tiles.width), height: clamp(tiles.height) }
       enabled.value = true
       if (Array.isArray(backgrounds) && Array.isArray(grid) && grid.length) {
-        ownBackgrounds.value = true
+        // Automatic if that explains more tiles than the picture's background
+        // does; the rest become per-tile choices.
         const auto = commonBackgrounds(grid, input.value)
+        const fitsAuto = backgrounds.filter((value, index) => value === auto[index]).length
+        const fitsPlain = backgrounds.filter(value => value === 0).length
+        ownBackgrounds.value = fitsAuto > fitsPlain
+        const base = index => (ownBackgrounds.value ? auto[index] : 0)
         const next = {}
-        backgrounds.forEach((value, index) => { if (Number.isInteger(value) && value !== auto[index]) next[index] = value })
+        backgrounds.forEach((value, index) => { if (Number.isInteger(value) && value !== base(index)) next[index] = value })
         overrides.value = next
       }
     } else {

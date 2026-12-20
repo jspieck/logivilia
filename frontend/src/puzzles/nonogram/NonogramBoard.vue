@@ -7,12 +7,12 @@
           :key="entry.value"
           class="swatch"
           :class="{ active: selected === entry.value, dot: entry.value === DOT }"
-          :style="{ backgroundColor: entry.color }"
+          :style="entry.value === DOT ? null : { backgroundColor: entry.color }"
           :title="entry.value === DOT ? t('nonogram.markEmpty') : t('nonogram.colourN', { n: i + 1 })"
           role="radio"
           :aria-checked="selected === entry.value"
           @click="selected = entry.value"
-        ><span v-if="entry.value === DOT" class="swatch-dot"></span></button>
+        ><template v-if="entry.value === DOT"><span class="swatch-dot" aria-hidden="true"></span><span class="swatch-label">{{ t('nonogram.dot') }}</span></template></button>
       </div>
 
       <div v-if="touchScreen" class="tool-group">
@@ -131,6 +131,10 @@
                   :class="{ pending: c.pending }" />
             <circle v-else-if="!solved" :cx="c.x * cell + cell / 2" :cy="c.y * cell + cell / 2" :r="Math.max(cell * 0.11, 1.5)" class="dot"
                     :class="{ pending: c.pending }" :style="dotStyle" />
+            <!-- A drag preview in a colour close to the board (white on a light
+                 sky) would hardly show: a frame in a contrasting colour marks it. -->
+            <rect v-if="c.pending && c.value > 0" class="pending-frame" :x="c.x * cell + 1.5" :y="c.y * cell + 1.5"
+                  :width="cell - 3" :height="cell - 3" :stroke="pendingStroke" />
           </template>
 
           <!-- Hint cells and mistakes -->
@@ -247,11 +251,26 @@ const multiColour = computed(() => fillColours.value.length > 1)
 const colourOf = k => fillColours.value[k - 1] || '#000000'
 const textColourOf = k => textColorFor(colourOf(k))
 
+// Only the colours this puzzle's clues use (a mosaic tile often uses a few
+// of the puzzle's colours); every colour appears in some row clue.
+const usedValues = computed(() => {
+  const used = new Set()
+  for (const line of rowClues.value) for (const block of line) used.add(Number(block[0]))
+  return used
+})
 const palette = computed(() => [
-  ...fillColours.value.map((color, i) => ({ value: i + 1, color })),
+  ...fillColours.value
+    .map((color, i) => ({ value: i + 1, color }))
+    .filter(entry => usedValues.value.size === 0 || usedValues.value.has(entry.value)),
   { value: DOT, color: '#ffffff' }
 ])
-const selected = ref(1)
+const firstColour = () => palette.value[0].value === DOT ? 1 : palette.value[0].value
+const selected = ref(firstColour())
+// The colour picked last, for the secondary click while the dot is selected.
+const lastColour = ref(selected.value)
+// The drag preview's frame: dark on light boards, light on dark ones.
+const pendingStroke = computed(() => textColorFor(boardFill.value || '#ffffff', '#1f2937', '#f9fafb'))
+watch(selected, value => { if (value !== DOT) lastColour.value = value })
 
 const state = ref([])
 // The grid a running drag would leave; only committed on release.
@@ -472,7 +491,7 @@ function reset () {
   started.value = Boolean(saved)
   solved.value = false
   solution = null
-  selected.value = 1
+  selected.value = firstColour()
   clearFeedback()
   history.reset(state.value)
   if (saved) message.value = { kind: 'info', text: t('common.restored') }
@@ -582,7 +601,10 @@ const pointer = useGridPointer({
   onStart (pos, event) {
     // A left click on a hinted cell sets the suggested value (and picks that
     // colour), and keeps the remaining hint cells visible.
-    const hinted = event.button !== 2 && hintAt(pos)
+    // Secondary click: the right button, or Ctrl+click (a Mac's usual
+    // right-click; on other systems Ctrl+click does nothing else here).
+    const secondary = event.button === 2 || (event.ctrlKey && event.pointerType === 'mouse')
+    const hinted = !secondary && hintAt(pos)
     if (hinted) {
       mistakes.value = []
       if (hinted.value > 0) selected.value = hinted.value
@@ -598,7 +620,9 @@ const pointer = useGridPointer({
       const next = cycleValue(current)
       action = next === UNKNOWN ? { mode: 'clear', value: current } : { mode: 'set', value: next }
     } else {
-      const value = hinted ? hinted.value : event.button === 2 ? DOT : selected.value
+      // With the dot selected, the secondary click fills with the colour
+      // used last, so either button can do either job.
+      const value = hinted ? hinted.value : secondary ? (selected.value === DOT ? lastColour.value : DOT) : selected.value
       action = dragAction(current, value)
     }
     drag(pos)
@@ -680,8 +704,9 @@ function onKey (event) {
   } else if (ctrl && event.key.toLowerCase() === 'y') {
     event.preventDefault()
     redo()
-  } else if (!ctrl && /^[1-9]$/.test(event.key) && Number(event.key) <= fillColours.value.length) {
-    selected.value = Number(event.key)
+  } else if (!ctrl && /^[1-9]$/.test(event.key) && Number(event.key) < palette.value.length) {
+    // Keys count the swatches shown, so they match the "Farbe n" titles.
+    selected.value = palette.value[Number(event.key) - 1].value
   } else if (!ctrl && (event.key === '0' || event.key.toLowerCase() === 'x')) {
     selected.value = DOT
   }
@@ -754,15 +779,29 @@ onBeforeUnmount(() => {
   }
 }
 
+// The dot ("Punkt", marks a cell as surely empty): a labelled pill, so it
+// reads as a tool of its own and not as a white colour.
+.swatch.dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 10px 0 9px;
+  border-radius: 14px;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #262664);
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &:hover { transform: none; background: var(--lv-accent-soft, #eef2fd); }
+}
+
 .swatch-dot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #374151;
-  transform: translate(-50%, -50%);
+  flex-shrink: 0;
 }
 
 .nonogram {
@@ -862,6 +901,7 @@ onBeforeUnmount(() => {
 .dot { fill: #4b5563; pointer-events: none; }
 // Not applied yet: the running drag would set (or clear) these cells.
 .pending { opacity: 0.4; }
+.pending-frame { fill: none; stroke-width: 1.5; stroke-dasharray: 3 2; pointer-events: none; }
 
 // Coloured clue blocks get a hairline so black ones show on the dark clues.
 [data-theme='dark'] .clue rect { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; }

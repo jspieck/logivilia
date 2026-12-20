@@ -144,6 +144,9 @@
                 <span v-for="n in 5" :key="n" class="pip" :class="{ on: n <= props.row.difficulty }"></span>
               </span>
             </span>
+            <span v-if="hasScore && scoreTier(props.row.score)" class="meta-item" :title="scoreTitle(props.row.score)">
+              <span class="tier" :class="`tier-${scoreTier(props.row.score).index}`">{{ t(`overview.tiers.${scoreTier(props.row.score).key}`) }}</span>
+            </span>
             <span v-if="showSize && props.row.width" class="meta-item" :title="t('overview.size')">
               {{ props.row.width }}×{{ props.row.height }}
               <span v-if="props.row.colors" class="swatches" aria-hidden="true">
@@ -155,6 +158,11 @@
               <span class="is-sr-only">{{ t('overview.rating') }}</span>
               {{ ratingText(props.row.avgRating) }}
             </span>
+            <span v-if="props.row.avgSeconds != null" class="meta-item" :title="avgTimeTitle(props.row)">
+              <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+              <span class="is-sr-only">{{ t('overview.avgTime') }}</span>
+              {{ formatTime(props.row.avgSeconds) }}
+            </span>
             <span class="meta-item date" :title="t('overview.date')">{{ shortDate(props.row.date) }}</span>
           </div>
         </div>
@@ -162,12 +170,18 @@
       <o-table-column field="difficulty" :label="t('overview.difficulty')" v-slot="props" sortable :td-attrs="EXTRA">
         {{ props.row.difficulty }}
       </o-table-column>
+      <!-- Open-ended difficulty score (nonograms, linelogs): its tier and the number. -->
+      <o-table-column v-if="hasScore" field="score" :label="t('overview.score')" v-slot="props" sortable :td-attrs="EXTRA">
+        <span v-if="scoreTier(props.row.score)" class="score-cell" :title="scoreTitle(props.row.score)">
+          <span class="tier" :class="`tier-${scoreTier(props.row.score).index}`">{{ t(`overview.tiers.${scoreTier(props.row.score).key}`) }}</span>
+          <span class="score-number">{{ shortScore(props.row.score, locale) }}</span>
+        </span>
+        <span v-else class="muted-dash">–</span>
+      </o-table-column>
       <template v-if="showSize">
-        <o-table-column field="width" :label="t('overview.width')" v-slot="props" sortable :td-attrs="EXTRA">
-          {{ props.row.width }}
-        </o-table-column>
-        <o-table-column field="height" :label="t('overview.height')" v-slot="props" sortable :td-attrs="EXTRA">
-          {{ props.row.height }}
+        <!-- One column for both sides (sorted by width); saves room for Wert and Ø Zeit. -->
+        <o-table-column field="width" :label="t('overview.size')" v-slot="props" sortable :td-attrs="EXTRA">
+          <span class="size-cell">{{ props.row.width }}×{{ props.row.height }}</span>
         </o-table-column>
         <o-table-column field="numColor" :label="t('overview.colors')" v-slot="props" sortable :td-attrs="EXTRA">
           <span class="color-count">
@@ -180,6 +194,10 @@
       </template>
       <o-table-column field="avgRating" :label="t('overview.rating')" v-slot="props" sortable :td-attrs="EXTRA">
         <StarRating :model-value="props.row.avgRating || 0" :max="5" disabled />
+      </o-table-column>
+      <o-table-column field="avgSeconds" :label="t('overview.avgTime')" v-slot="props" sortable :td-attrs="EXTRA">
+        <span v-if="props.row.avgSeconds != null" class="avg-time" :title="avgTimeTitle(props.row)">{{ formatTime(props.row.avgSeconds) }}</span>
+        <span v-else class="muted-dash" :title="t('overview.noTimes')">–</span>
       </o-table-column>
       <o-table-column field="date" :label="t('overview.date')" v-slot="props" sortable :td-attrs="EXTRA">
         <span class="tag is-light">{{ new Date(props.row.date).toLocaleDateString(locale) }}</span>
@@ -340,6 +358,8 @@ import { storeToRefs } from 'pinia'
 import { useMainStore } from '@/store/store'
 import { settingsOf } from '@/settings/account'
 import { usePuzzleList } from '@/puzzles/usePuzzleList'
+import { formatTime } from '@/puzzles/engine/progress'
+import { scoreTier, shortScore } from '@/puzzles/score/scoreTier'
 import {
   SIZES, COLORS, DIFFICULTIES, RATINGS, MOSAICS, emptyFilters, readListQuery, toRouteQuery, toApiParams, sameQuery
 } from '@/puzzles/listQuery'
@@ -351,6 +371,8 @@ const props = defineProps({
 })
 // Only nonograms and linelogs can be mosaics (shared/puzzles/tiles.js).
 const hasMosaics = computed(() => props.type === 'nonogram' || props.type === 'linelog')
+// Only they have the open-ended difficulty score (shared/puzzles/difficultyScore.js).
+const hasScore = hasMosaics
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -516,7 +538,14 @@ const sortGroups = computed(() => {
     { label: '', options: [o(null, 'asc', t('overview.sorts.default'))] },
     { label: t('overview.date'), options: [o('date', 'desc', t('overview.sorts.newest')), o('date', 'asc', t('overview.sorts.oldest'))] },
     { label: t('overview.name'), options: [o('name', 'asc', t('overview.sorts.nameAsc')), o('name', 'desc', t('overview.sorts.nameDesc'))] },
-    { label: t('overview.difficulty'), options: [o('difficulty', 'asc', t('overview.sorts.easiest')), o('difficulty', 'desc', t('overview.sorts.hardest'))] },
+    {
+      label: t('overview.difficulty'),
+      options: [
+        o('difficulty', 'asc', t('overview.sorts.easiest')),
+        o('difficulty', 'desc', t('overview.sorts.hardest')),
+        ...(hasScore.value ? [o('score', 'desc', t('overview.sorts.highestScore'))] : [])
+      ]
+    },
     ...(props.showSize
       ? [{
           label: t('overview.sortGroups.size'),
@@ -532,6 +561,8 @@ const sortGroups = computed(() => {
       label: t('overview.sortGroups.other'),
       options: [
         o('avgRating', 'desc', t('overview.sorts.bestRated')),
+        o('avgSeconds', 'asc', t('overview.sorts.fastest')),
+        o('avgSeconds', 'desc', t('overview.sorts.slowest')),
         ...(isUserLoggedIn.value ? [o('solved', 'asc', t('overview.sorts.unsolvedFirst'))] : [])
       ]
     }
@@ -542,7 +573,7 @@ const currentPreset = computed(() => (sort.value.field ? `${sort.value.field}:${
 
 // The sort button's text; a sort set on the desktop table (e.g. by height)
 // that has no preset reads "Höhe ↑".
-const COLUMN_LABELS = { width: 'width', height: 'height', numColor: 'colors', avgRating: 'rating', solved: 'status' }
+const COLUMN_LABELS = { width: 'size', height: 'height', numColor: 'colors', avgRating: 'rating', avgSeconds: 'avgTime', solved: 'status' }
 const sortLabel = computed(() => {
   for (const group of sortGroups.value) {
     const hit = group.options.find(opt => opt.id === currentPreset.value)
@@ -576,6 +607,8 @@ function pickSort (opt) {
 const NAME = { class: 'col-name' }
 const EXTRA = { class: 'col-extra' }
 const STATUS = { class: 'col-status' }
+const scoreTitle = score => `${t('overview.score')}: ${Number(score).toLocaleString(locale.value)}`
+const avgTimeTitle = row => t('overview.avgTimeTitle', { n: row.timeCount }, row.timeCount)
 const ratingText = avg => avg.toLocaleString(locale.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const shortDate = date => new Date(date).toLocaleDateString(locale.value, { day: '2-digit', month: '2-digit', year: '2-digit' })
 
@@ -722,6 +755,49 @@ watch(() => route.query, (routeQuery) => { if (onOwnPage()) applyUrl(routeQuery)
 }
 
 // Colour swatches (the paint colours of a nonogram / linelog).
+.score-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.size-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+:deep(th) {
+  white-space: nowrap;
+}
+
+.score-number,
+.avg-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted-dash {
+  color: var(--lv-muted, #6b7280);
+}
+
+// Score tiers, from green (very easy) to deep red (extreme).
+.tier {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  &.tier-0 { background: #e3f4ea; color: #17663a; }
+  &.tier-1 { background: #eaf3d6; color: #4a6614; }
+  &.tier-2 { background: #fdf3d3; color: #7a5a00; }
+  &.tier-3 { background: #fde6d4; color: #8a3d0a; }
+  &.tier-4 { background: #fbdada; color: #8f1d1d; }
+  &.tier-5 { background: #5b1a1a; color: #ffffff; }
+}
+
 .color-count {
   display: inline-flex;
   align-items: center;

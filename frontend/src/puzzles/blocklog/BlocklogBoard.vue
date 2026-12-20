@@ -276,9 +276,19 @@ const currentInfo = computed(() => (currentRect.value ? describe(currentRect.val
 const dragLabel = computed(() => {
   const r = currentRect.value
   if (!r) return { x: 0, y: 0 }
+  // The pill (22 px high, centred on y) must stay inside the grid: the
+  // scrolling grid area clips anything outside. Above the rectangle if there
+  // is room, else below it, else just inside its top edge.
+  const gridHeight = height.value * cell.value
+  const above = r.y * cell.value - 4
+  const below = (r.y + r.h) * cell.value + 12
+  let y
+  if (above >= 12) y = above
+  else if (below <= gridHeight - 12) y = below
+  else y = Math.min(r.y * cell.value + 14, gridHeight - 12)
   return {
     x: Math.min(Math.max((r.x + r.w / 2) * cell.value, 26), width.value * cell.value - 26),
-    y: r.y > 0 ? r.y * cell.value - 4 : (r.y + r.h) * cell.value + 12
+    y
   }
 })
 

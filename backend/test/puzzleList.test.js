@@ -190,3 +190,31 @@ test('filters mosaics and marks them in the list', async () => {
     await p.Apple.update({ data });
   }
 });
+
+test('lists the average best time and the difficulty score, and sorts by them', async () => {
+  const bob = await User.create({ username: 'bob', email: 'bob@example.com', password: 'secret123', role: 'Mitglied' });
+  const carl = await User.create({ username: 'carl', email: 'carl@example.com', password: 'secret123', role: 'Mitglied' });
+  await PuzzleSolve.bulkCreate([
+    { UserId: bob.id, PuzzleId: p.Apple.id, bestSeconds: 100 },
+    { UserId: carl.id, PuzzleId: p.Apple.id, bestSeconds: 201 },
+    { UserId: bob.id, PuzzleId: p['Banana 100%'].id, bestSeconds: 60 },
+    // No time sent: does not count.
+    { UserId: carl.id, PuzzleId: p['Banana 100%'].id, bestSeconds: null }
+  ]);
+  await Puzzle.update({ score: 5000 }, { where: { id: p.Cherry.id } });
+
+  const body = await list({ perPage: 10 });
+  const byName = Object.fromEntries(body.items.map(i => [i.name, i]));
+  assert.equal(byName.Apple.avgSeconds, 151);
+  assert.equal(byName.Apple.timeCount, 2);
+  assert.equal(byName['Banana 100%'].avgSeconds, 60);
+  assert.equal(byName['Banana 100%'].timeCount, 1);
+  assert.equal(byName.Cherry.avgSeconds, null);
+  assert.equal(byName.Cherry.score, 5000);
+  assert.equal(byName.Apple.score, null);
+
+  const slowest = await list({ sort: 'avgSeconds', order: 'desc' });
+  assert.deepEqual(names(slowest).slice(0, 2), ['Apple', 'Banana 100%']);
+  const hardest = await list({ sort: 'score', order: 'desc' });
+  assert.equal(names(hardest)[0], 'Cherry');
+});

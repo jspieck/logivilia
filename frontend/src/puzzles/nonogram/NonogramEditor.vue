@@ -181,7 +181,7 @@
           </div>
         </section>
 
-        <MosaicSettings :mosaic="mosaic" type="nonogram" :colors="[...fills, background]" :backgrounds="tileBackgrounds"
+        <MosaicSettings :mosaic="mosaic" type="nonogram" :colors="[...fills, background]" :backgrounds="tileBackgrounds" :grid="grid"
                         @change="onMosaicChange" />
 
         <section class="card">

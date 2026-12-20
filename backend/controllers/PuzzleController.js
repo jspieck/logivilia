@@ -76,10 +76,32 @@ function isCorrect (puzzle, answer) {
   return getPlugin(puzzle.type).validate(puzzleData(puzzle), answer);
 }
 
+// Average best time (seconds, rounded) and how many timed solves it is
+// based on, per puzzle, as a Map keyed by PuzzleId.
+async function timeSummary (puzzleIds) {
+  if (!puzzleIds.length) {
+    return new Map();
+  }
+  const rows = await PuzzleSolve.findAll({
+    attributes: [
+      'PuzzleId',
+      [sequelize.fn('AVG', sequelize.col('bestSeconds')), 'avgSeconds'],
+      [sequelize.fn('COUNT', sequelize.col('bestSeconds')), 'timeCount']
+    ],
+    where: { PuzzleId: puzzleIds, bestSeconds: { [Op.ne]: null } },
+    group: ['PuzzleId'],
+    raw: true
+  });
+  return new Map(rows.map(row => [row.PuzzleId, {
+    avgSeconds: row.avgSeconds == null ? null : Math.round(Number(row.avgSeconds)),
+    timeCount: Number(row.timeCount)
+  }]));
+}
+
 // --- Overview list (GET /puzzles?page=...) --------------------------------
 
 const MAX_PER_PAGE = 100;
-const SORTABLE = ['name', 'difficulty', 'width', 'height', 'numColor', 'avgRating', 'date', 'solved', 'id'];
+const SORTABLE = ['name', 'difficulty', 'score', 'width', 'height', 'numColor', 'avgRating', 'avgSeconds', 'date', 'solved', 'id'];
 
 const qid = name => sequelize.getQueryInterface().quoteIdentifier(name);
 // Correlated subqueries on the outer "Puzzle" row. userId is the integer ID
@@ -87,6 +109,10 @@ const qid = name => sequelize.getQueryInterface().quoteIdentifier(name);
 const avgRatingSql = () =>
   `(SELECT AVG(${qid('r')}.${qid('rating')}) FROM ${qid('PuzzleRatings')} AS ${qid('r')} ` +
   `WHERE ${qid('r')}.${qid('PuzzleId')} = ${qid('Puzzle')}.${qid('id')})`;
+// Average of the players' best times; solves without a time do not count.
+const avgSecondsSql = () =>
+  `(SELECT AVG(${qid('t')}.${qid('bestSeconds')}) FROM ${qid('PuzzleSolves')} AS ${qid('t')} ` +
+  `WHERE ${qid('t')}.${qid('PuzzleId')} = ${qid('Puzzle')}.${qid('id')} AND ${qid('t')}.${qid('bestSeconds')} IS NOT NULL)`;
 const solvedIdsSql = userId =>
   `(SELECT ${qid('s')}.${qid('PuzzleId')} FROM ${qid('PuzzleSolves')} AS ${qid('s')} ` +
   `WHERE ${qid('s')}.${qid('UserId')} = ${Number(userId)})`;
@@ -173,6 +199,8 @@ function listOrder (query, userId) {
   let first = [field, dir];
   if (field === 'avgRating') {
     first = [sequelize.literal(avgRatingSql()), dir];
+  } else if (field === 'avgSeconds') {
+    first = [sequelize.literal(avgSecondsSql()), dir];
   } else if (field === 'solved') {
     first = userId ? [sequelize.literal(solvedSql(userId)), dir] : null;
   }
@@ -221,7 +249,7 @@ async function listPage (req, res) {
     Puzzle.count({ where }),
     Puzzle.findAll({
       // data only for the colour swatches (listPuzzle sends nothing else of it).
-      attributes: ['id', 'type', 'name', 'names', 'difficulty', 'width', 'height', 'numColor', 'date', 'author', 'tiled', 'data'],
+      attributes: ['id', 'type', 'name', 'names', 'difficulty', 'score', 'width', 'height', 'numColor', 'date', 'author', 'tiled', 'data'],
       where,
       order: listOrder(req.query, userId),
       limit: perPage,
@@ -229,8 +257,9 @@ async function listPage (req, res) {
     })
   ]);
   const ids = rows.map(p => p.id);
-  const [ratings, solves] = await Promise.all([
+  const [ratings, times, solves] = await Promise.all([
     ratingSummary(ids),
+    timeSummary(ids),
     userId && ids.length
       ? PuzzleSolve.findAll({ attributes: ['PuzzleId'], where: { UserId: userId, PuzzleId: ids }, raw: true })
       : []
@@ -239,6 +268,7 @@ async function listPage (req, res) {
   res.send({
     items: rows.map(p => listPuzzle(p, {
       ...(ratings.get(p.id) || { avgRating: null, ratingCount: 0 }),
+      ...(times.get(p.id) || { avgSeconds: null, timeCount: 0 }),
       solved: solved.has(p.id)
     })),
     total,
@@ -252,14 +282,17 @@ module.exports = {
   // solutions, with average rating.
   //
   // With ?page=N the overview's paged list instead. Optional: perPage
-  // (1-100), sort (name|difficulty|width|height|numColor|avgRating|date|
-  // solved), order (asc|desc), q (name contains), author (contains),
+  // (1-100), sort (name|difficulty|score|width|height|numColor|avgRating|
+  // avgSeconds|date|solved), order (asc|desc), q (name contains), author (contains),
   // minDifficulty, maxDifficulty, minSize, maxSize (larger grid side),
   // minColors, maxColors, minRating (1-5), tiled (1 = mosaics only,
   // 0 = no mosaics), status (solved|unsolved; needs a
   // login, ignored for guests).
-  // -> { items: [{ id, name, difficulty, width, height, numColor, colors,
-  //      date, author, tiled, avgRating, ratingCount, solved }], total, page, perPage }
+  // -> { items: [{ id, name, difficulty, score, width, height, numColor, colors,
+  //      date, author, tiled, avgRating, ratingCount, avgSeconds, timeCount,
+  //      solved }], total, page, perPage }
+  //    (score: open-ended difficulty score, nonograms/linelogs only, else null;
+  //     avgSeconds: average best time of the players who sent one, or null)
   //    (colors: the paint colours without the background, or null)
   async index (req, res) {
     try {

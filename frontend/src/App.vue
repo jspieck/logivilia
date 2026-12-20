@@ -50,21 +50,37 @@
                     </router-link>
                   </div>
                 </div>
-                <router-link class="navbar-item" :to="{ path: '/lernen' }">
-                  {{ t('nav.learn') }}
-                </router-link>
-                <router-link class="navbar-item" :to="{ path: '/raetselhefte' }">
-                  {{ t('nav.booklets') }}
-                </router-link>
-                <router-link class="navbar-item" :to="{ path: '/leaderboard' }">
-                  {{ t('nav.leaderboard') }}
-                </router-link>
-                <router-link v-if="isLoggedIn" class="navbar-item" :to="{ name: 'UserPuzzles', params: { id: currentUser?.id } }">
-                  {{ t('nav.myPuzzles') }}
-                </router-link>
-                <router-link v-if="isLoggedIn && currentUser?.role === 'Admin'" class="navbar-item" :to="{ path: '/admin/review' }">
-                  {{ t('nav.review') }}
-                </router-link>
+                <!-- Everything besides the puzzle types sits behind "Mehr" on a
+                     desktop, so the bar fits; in the burger menu the trigger is
+                     hidden and the links show as plain items. -->
+                <div
+                  class="navbar-item has-dropdown is-hoverable more-menu"
+                  :class="{ 'hover-suppressed': suppressed === 'more', 'is-current': moreActive }"
+                  data-menu="more"
+                  @mouseleave="suppressed = null"
+                >
+                  <a class="navbar-link is-arrowless more-trigger" role="button" tabindex="0" aria-haspopup="true" :title="t('nav.more')">
+                    <ion-icon name="ellipsis-horizontal" aria-hidden="true"></ion-icon>
+                    <span>{{ t('nav.more') }}</span>
+                  </a>
+                  <div class="navbar-dropdown is-right">
+                    <router-link class="navbar-item" :to="{ path: '/lernen' }">
+                      {{ t('nav.learn') }}
+                    </router-link>
+                    <router-link class="navbar-item" :to="{ path: '/raetselhefte' }">
+                      {{ t('nav.booklets') }}
+                    </router-link>
+                    <router-link class="navbar-item" :to="{ path: '/leaderboard' }">
+                      {{ t('nav.leaderboard') }}
+                    </router-link>
+                    <router-link v-if="isLoggedIn" class="navbar-item" :to="{ name: 'UserPuzzles', params: { id: currentUser?.id } }">
+                      {{ t('nav.myPuzzles') }}
+                    </router-link>
+                    <router-link v-if="isLoggedIn && currentUser?.role === 'Admin'" class="navbar-item" :to="{ path: '/admin/review' }">
+                      {{ t('nav.review') }}
+                    </router-link>
+                  </div>
+                </div>
               </div>
 
               <div class="navbar-end">
@@ -205,6 +221,12 @@ const dropdowns = [
   { key: 'linelog', label: 'nav.linelog', overview: '/linelog-overview', create: '/linelog-create' },
   { key: 'blocklog', label: 'nav.blocklog', overview: '/blocklog-overview', create: '/blocklog-create' }
 ]
+
+// Pages behind "Mehr": the trigger is highlighted while one of them is open.
+const MORE_PATHS = ['/lernen', '/raetselhefte', '/leaderboard', '/admin/review']
+const moreActive = computed(() =>
+  MORE_PATHS.some(p => route.path === p || route.path.startsWith(`${p}/`)) ||
+  (route.name === 'UserPuzzles' && String(route.params.id) === String(mainStore.user?.id)))
 
 const onNavClick = (event) => {
   const link = event.target.closest('a[href]')
@@ -561,6 +583,38 @@ input:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
+}
+
+// "Mehr": an icon plus label on a desktop; in the burger menu only its links.
+.more-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+
+  ion-icon { font-size: 1.1rem; }
+}
+
+.more-menu.is-current > .more-trigger {
+  color: #7957d5;
+}
+
+@media (max-width: 1023px) {
+  .more-menu > .more-trigger { display: none; }
+  .more-menu,
+  .more-menu > .navbar-dropdown {
+    padding: 0;
+    font-size: 1rem;
+  }
+
+  // Top-level items like "Startseite", not sub-items of the last puzzle type.
+  .navbar .more-menu > .navbar-dropdown > .navbar-item {
+    padding-left: 0.75rem;
+    font-size: inherit;
+  }
+  .more-menu {
+    border-top: 1px solid var(--lv-border, #ece8f7);
+  }
 }
 
 @media (min-width: 1024px) {
