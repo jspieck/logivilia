@@ -15,85 +15,130 @@ function prepare (canvas, width, height) {
 }
 
 /**
- * Draws a grid as large as fits into maxWidth x maxHeight.
+ * Draws a grid into maxWidth x maxHeight. With the same `ratio` the picture
+ * always covers exactly the same area, whatever its number of cells: cells
+ * may be a touch off square for it. The clues get a margin of fixed size.
  * @param {HTMLCanvasElement} canvas
  * @param {{ grid: number[][], colors: string[] }} picture colors: fills, then the background
- * @param {{ maxWidth: number, maxHeight: number, lines?: boolean, clues?: boolean, marks?: { x: number, y: number }[] }} options
+ * @param {{ maxWidth: number, maxHeight: number, ratio?: number, lines?: boolean, clues?: boolean, marks?: { x: number, y: number }[] }} options
  */
-export function drawGrid (canvas, { grid, colors }, { maxWidth, maxHeight, lines = true, clues = false, marks = [] }) {
+export function drawGrid (canvas, { grid, colors }, { maxWidth, maxHeight, ratio = 0, lines = true, clues = false, marks = [] }) {
   const height = grid.length
   const width = grid[0].length
-  const { rowClues, columnClues } = clues ? cluesOf(grid) : { rowClues: [], columnClues: [] }
-  const rowSlots = Math.max(0, ...rowClues.map(c => c.length))
-  const columnSlots = Math.max(0, ...columnClues.map(c => c.length))
-  const cell = Math.min(34, Math.max(1, Math.floor(Math.min((maxWidth - 2) / (width + rowSlots), (maxHeight - 2) / (height + columnSlots)))))
-  const left = rowSlots * cell
-  const top = columnSlots * cell
-  const context = prepare(canvas, left + width * cell + 1, top + height * cell + 1)
+  const margin = clues ? Math.round(Math.min(maxWidth, maxHeight) * CLUE_SHARE) : 0
+  // Very flat or tall crops cannot follow the ratio (at least 5 cells a side).
+  const own = width / height
+  const shape = ratio && Math.abs(own / ratio - 1) < 0.12 ? ratio : own
+  const boxWidth = Math.floor(Math.min(maxWidth - margin - 1, (maxHeight - margin - 1) * shape))
+  const boxHeight = Math.floor(boxWidth / shape)
+  const context = prepare(canvas, margin + boxWidth + 1, margin + boxHeight + 1)
+  // Cell borders on whole pixels, so everything stays crisp.
+  const left = x => Math.round(x * boxWidth / width)
+  const top = y => Math.round(y * boxHeight / height)
+  const fillCell = (x, y, inset = 0) => context.fillRect(left(x) + inset, top(y) + inset, left(x + 1) - left(x) - inset, top(y + 1) - top(y) - inset)
+  context.translate(margin, margin)
 
-  if (clues && cell >= 8) {
-    const coloured = colors.length > 2
-    context.font = `600 ${Math.round(cell * 0.6)}px system-ui, sans-serif`
-    context.textAlign = 'center'
-    context.textBaseline = 'middle'
-    const ink = getComputedStyle(canvas).color
-    const number = (x, y, [colour, length]) => {
-      if (coloured) {
-        context.fillStyle = colors[colour - 1]
-        context.fillRect(x + 1, y + 1, cell - 1, cell - 1)
-      }
-      context.fillStyle = coloured ? textColorFor(colors[colour - 1]) : ink
-      context.fillText(String(length), x + cell / 2, y + cell / 2 + 1)
-    }
-    rowClues.forEach((list, y) => list.forEach((c, i) => number(left - (list.length - i) * cell, top + y * cell, c)))
-    columnClues.forEach((list, x) => list.forEach((c, i) => number(left + x * cell, top - (list.length - i) * cell, c)))
-  }
+  if (clues) drawClues(context, cluesOf(grid), { colors, margin, left, top, ink: getComputedStyle(canvas).color })
 
-  context.translate(left, top)
   context.fillStyle = colors[colors.length - 1]
-  context.fillRect(0, 0, width * cell, height * cell)
+  context.fillRect(0, 0, boxWidth, boxHeight)
   grid.forEach((row, y) => row.forEach((value, x) => {
     if (!value) return
     context.fillStyle = colors[value - 1]
-    context.fillRect(x * cell, y * cell, cell, cell)
+    fillCell(x, y)
   }))
 
   const rule = (step, style) => {
     context.strokeStyle = style
     context.lineWidth = 1
     context.beginPath()
-    for (let x = 0; x <= width; x += step) { context.moveTo(x * cell + 0.5, 0); context.lineTo(x * cell + 0.5, height * cell) }
-    for (let y = 0; y <= height; y += step) { context.moveTo(0, y * cell + 0.5); context.lineTo(width * cell, y * cell + 0.5) }
+    for (let x = 0; x <= width; x += step) { context.moveTo(left(x) + 0.5, 0); context.lineTo(left(x) + 0.5, boxHeight) }
+    for (let y = 0; y <= height; y += step) { context.moveTo(0, top(y) + 0.5); context.lineTo(boxWidth, top(y) + 0.5) }
     context.stroke()
   }
+  const cell = boxWidth / width
   if (lines && cell > 4) {
     rule(1, 'rgba(120, 128, 140, 0.45)')
     rule(5, 'rgba(31, 41, 55, 0.8)')
   }
   context.strokeStyle = '#1f2937'
-  context.strokeRect(0.5, 0.5, width * cell, height * cell)
+  context.lineWidth = 1
+  context.strokeRect(0.5, 0.5, boxWidth, boxHeight)
 
   context.strokeStyle = '#dc2626'
   context.fillStyle = 'rgba(220, 38, 38, 0.2)'
   context.lineWidth = Math.min(2, cell / 4)
   for (const { x, y } of marks) {
-    context.fillRect(x * cell + 1, y * cell + 1, cell - 1, cell - 1)
-    context.strokeRect(x * cell + 1.5, y * cell + 1.5, cell - 2, cell - 2)
+    fillCell(x, y, 1)
+    context.strokeRect(left(x) + 1.5, top(y) + 1.5, left(x + 1) - left(x) - 2, top(y + 1) - top(y) - 2)
   }
 }
 
-/** The source picture: `pixels` (RGBA, width x height), the crop frame and tapped points. */
+// Part of the drawing area kept free for the clues on the left and on top.
+const CLUE_SHARE = 0.24
+
+/** The clues beside the picture, made to fit the margin (left out if they would be too small to read). */
+function drawClues (context, { rowClues, columnClues }, { colors, margin, left, top, ink }) {
+  const coloured = colors.length > 2
+  const slots = lists => margin / Math.max(1, ...lists.map(list => list.length))
+  const number = (x, y, w, h, [colour, length]) => {
+    if (coloured) {
+      context.fillStyle = colors[colour - 1]
+      context.fillRect(x + 1, y + 1, w - 1, h - 1)
+    }
+    context.font = `600 ${Math.round(Math.min(w, h) * 0.65)}px system-ui, sans-serif`
+    context.fillStyle = coloured ? textColorFor(colors[colour - 1]) : ink
+    context.fillText(String(length), x + w / 2, y + h / 2 + 1)
+  }
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  const slotWidth = Math.min(20, slots(rowClues))
+  const slotHeight = Math.min(20, slots(columnClues))
+  if (Math.min(slotWidth, top(1)) >= 7) {
+    rowClues.forEach((list, y) => list.forEach((clue, i) =>
+      number(-(list.length - i) * slotWidth, top(y), slotWidth, top(y + 1) - top(y), clue)))
+  }
+  if (Math.min(slotHeight, left(1)) >= 7) {
+    columnClues.forEach((list, x) => list.forEach((clue, i) =>
+      number(left(x), -(list.length - i) * slotHeight, left(x + 1) - left(x), slotHeight, clue)))
+  }
+}
+
+/**
+ * The source picture with the crop frame and tapped points. `pixels` (RGBA,
+ * width x height) can be reused while only the frame moves.
+ */
 export function drawSource (canvas, pixels, width, height, { crop, picks }) {
-  canvas.width = width
-  canvas.height = height
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width
+    canvas.height = height
+  }
   const context = canvas.getContext('2d')
   context.putImageData(new ImageData(pixels, width, height), 0, 0)
+  const x0 = crop.x * width
+  const y0 = crop.y * height
+  const w = crop.w * width
+  const h = crop.h * height
+  // Outside the frame: dimmed.
+  context.fillStyle = 'rgba(60, 60, 70, 0.6)'
+  context.beginPath()
+  context.rect(0, 0, width, height)
+  context.rect(x0, y0, w, h)
+  context.fill('evenodd')
   context.strokeStyle = '#7957d5'
   context.lineWidth = 2
-  context.strokeRect(crop.x * width + 1, crop.y * height + 1, crop.w * width - 2, crop.h * height - 2)
-  for (const { x, y } of picks) {
+  context.strokeRect(x0 + 1, y0 + 1, Math.max(0, w - 2), Math.max(0, h - 2))
+  // Handles on the corners.
+  context.fillStyle = '#ffffff'
+  for (const [x, y] of [[x0, y0], [x0 + w, y0], [x0, y0 + h], [x0 + w, y0 + h]]) {
+    const hx = Math.min(width - 9, Math.max(1, x - 4))
+    const hy = Math.min(height - 9, Math.max(1, y - 4))
+    context.fillRect(hx, hy, 8, 8)
+    context.strokeRect(hx, hy, 8, 8)
+  }
+  for (const pick of picks) {
     context.beginPath()
-    context.arc(x * width, y * height, 5, 0, 2 * Math.PI)
+    context.arc(pick.x * width, pick.y * height, 5, 0, 2 * Math.PI)
     context.fillStyle = '#f2b544'
     context.strokeStyle = '#262664'
     context.fill()

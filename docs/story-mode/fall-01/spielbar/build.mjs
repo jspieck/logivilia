@@ -1,11 +1,13 @@
 // Builds the playable chapters from the scripts:
 //   node docs/story-mode/fall-01/spielbar/build.mjs
 // All spoken lines, stage directions, notes, questions and hints come from
-// ../prolog.md and ../kapitel1.md. Change the text there, run this again and
+// ../prolog.md and ../kapitel1.md to ../kapitel3.md. Change the text there, run this again and
 // reload the page. What belongs to a riddle but not to the text (areas in the
-// picture, grids) stands in KAPITEL below or in kapitel1.daten.mjs.
+// picture, grids) stands in KAPITEL below or in kapitelN.daten.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { beute, monogramm, gravur, dose, uhr } from '../kapitel1.daten.mjs';
+import { schlafplan, tasse, abdruck, abdruckZahlen, riegel, planstuecke } from '../kapitel2.daten.mjs';
+import { schritte, anhaenger, briefstuecke } from '../kapitel3.daten.mjs';
 
 const at = p => new URL(p, import.meta.url);
 const MOODS = ['normal', 'überrascht', 'verärgert', 'froh'];
@@ -13,6 +15,7 @@ const MOODS = ['normal', 'überrascht', 'verärgert', 'froh'];
 const RIDDLE_TEXT = /^(Drei Stellen|Tipps?:|Motiv:|Darunter|Frage:|Auf der Bank liegt|Aufgabe:|\*Fünf|\*\*Weg|\d+\. |- )/;
 
 const tafel = JSON.parse(readFileSync(at('../../../../backend/story/s1-01-zug/puzzles.json'), 'utf8')).find(p => p.id === 'r01').data.solution;
+const logik = l => ({ typ: 'logik', frage: l.question, gruppen: l.attributes.map(a => a.values), loesung: l.solution });
 const KAPITEL = [
   {
     name: 'prolog', titel: 'Prolog', szenen: 6, weiter: ['kapitel1.html', 'Weiter zu Kapitel 1'],
@@ -31,7 +34,7 @@ const KAPITEL = [
     }
   },
   {
-    name: 'kapitel1', titel: 'Kapitel 1', szenen: 7, blick: [],
+    name: 'kapitel1', titel: 'Kapitel 1', szenen: 7, blick: [], weiter: ['kapitel2.html', 'Weiter zu Kapitel 2'],
     raetsel: {
       1: { typ: 'wort' },
       2: { typ: 'wort' },
@@ -41,8 +44,34 @@ const KAPITEL = [
       5: { typ: 'wort', ring: gravur },
       6: { typ: 'schiebe', start: dose },
       7: { typ: 'nono', bild: monogramm },
-      8: { typ: 'logik', frage: beute.question, gruppen: beute.attributes.map(a => a.values), loesung: beute.solution },
+      8: logik(beute),
       9: { typ: 'widerspruch' }
+    }
+  },
+  {
+    name: 'kapitel2', titel: 'Kapitel 2', szenen: 7, blick: [], weiter: ['kapitel3.html', 'Weiter zu Kapitel 3'],
+    raetsel: {
+      1: { typ: 'suche', frage: 'Sieh dich an den beiden Türen um. Drei Dinge fallen auf.', orte: [[[840, 250, 245, 80]], [[1420, 250, 250, 80]], [[940, 955, 630, 60]]] },
+      2: { typ: 'fetzen', motiv: 'plan', ...planstuecke },
+      3: { typ: 'nono', bild: tasse },
+      4: { typ: 'linien', bild: abdruck, zahlen: abdruckZahlen },
+      5: { typ: 'riegel', riegel },
+      6: logik(schlafplan),
+      7: { typ: 'zeit', stunde: 0, minute: 30 },
+      8: { typ: 'widerspruch' }
+    }
+  },
+  {
+    name: 'kapitel3', titel: 'Kapitel 3', szenen: 7, blick: [],
+    raetsel: {
+      1: { typ: 'wort' },
+      2: { typ: 'suche', frage: 'Sieh dich in Abteil 3 um. Drei Dinge fallen auf.', orte: [[[950, 265, 200, 455]], [[455, 750, 135, 85]], [[1440, 800, 255, 195]]] },
+      3: { typ: 'nono', bild: anhaenger, farben: ['#b9842b', '#4f7350'] },
+      4: { typ: 'fetzen', motiv: 'brief', ...briefstuecke },
+      5: { typ: 'widerspruch' },
+      6: { typ: 'suche', frage: 'Sieh dich in Abteil 2 um. Drei Dinge fallen auf.', orte: [[[720, 930, 80, 85]], [[455, 565, 245, 250]], [[190, 690, 165, 115]]] },
+      7: { typ: 'spiegeluhr', stunde: 0, minute: 15 },
+      8: logik(schritte)
     }
   }
 ];

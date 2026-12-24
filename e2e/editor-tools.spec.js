@@ -1,4 +1,5 @@
 // The puzzle editors' Bildstudio, selection tools and "Schwerer machen".
+const path = require('path');
 const { test, expect } = require('@playwright/test');
 
 test.beforeEach(async ({ page }) => {
@@ -11,13 +12,21 @@ const EDITORS = [
   { type: 'blocklog', url: '/blocklog-create' }
 ];
 
-/** Opens the Bildstudio, which starts with a sample picture. */
+const PARROT = path.join(__dirname, '../backend/seed/motifs/papagei.svg');
+
+/** Opens the Bildstudio with a picture. */
 async function openStudio (page, url) {
   await page.goto(url);
   await page.getByRole('button', { name: 'Bild importieren' }).click();
   const studio = page.locator('.studio');
   await expect(studio.getByRole('heading', { name: 'Bild in Rätsel verwandeln' })).toBeVisible();
   await expect(page.locator('.editor-layout')).toBeHidden();
+  const width = async () => Math.round((await studio.boundingBox()).width);
+  const before = await width();
+  await studio.locator('input[type=file]').setInputFiles(PARROT);
+  await expect(studio.locator('.settings')).toBeVisible();
+  expect(await width(), 'as wide as before the picture').toBe(before);
+  // Colourful, so it starts with three colours.
   await expect(studio.locator('.palette-row input')).toHaveCount(3);
   return studio;
 }
@@ -68,11 +77,78 @@ test('an own picture file is converted, a broken one is refused', async ({ page 
   await expect(studio.locator('.status')).toContainText('Genau eine Lösung');
 });
 
+test('studio: nothing moves while the settings change', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  const studio = await openStudio(page, '/nonogram-create');
+  // All eight colours fit side by side.
+  await slide(studio, 'Farben', 8);
+  const swatches = await studio.locator('.palette-row input').evaluateAll(list => list.map(el => el.getBoundingClientRect()).map(b => [b.left, b.right]));
+  swatches.slice(1).forEach(([left], i) => expect(left).toBeGreaterThan(swatches[i][1]));
+  await slide(studio, 'Farben', 3);
+  const status = studio.locator('.status');
+  await expect(status).toContainText(/Lösung/);
+  const parts = ['.source-canvas', '.stage canvas', '.status', '.presets', '.settings', '.settings hr >> nth=0', '.preset >> nth=3', '.preset canvas >> nth=1'];
+  const places = async () => Object.fromEntries(await Promise.all(parts.map(async part => [part, await studio.locator(part).boundingBox()])));
+  const before = await places();
+  for (const [label, values] of [['Größe', [12, 31, 47, 88, 30]], ['Farben', [1, 8, 2, 5]], ['Toleranz', [0, 60, 16]]]) {
+    for (const value of values) {
+      await slide(studio, label, value);
+      await page.waitForTimeout(60);
+      expect(await places(), `${label} ${value}`).toEqual(before);
+    }
+  }
+  await studio.getByRole('button', { name: 'Aus', exact: true }).click();
+  await page.waitForTimeout(700);
+  expect(await places(), 'background off').toEqual(before);
+});
+
+test('studio: the crop frame applies when it is let go, and can be moved', async ({ page }) => {
+  const studio = await openStudio(page, '/nonogram-create');
+  await studio.getByRole('button', { name: 'Ganzes Bild' }).click();
+  const size = studio.locator('.slider').first().locator('.value');
+  await expect(size).toHaveText('30 × 30');
+  const box = await studio.locator('.source-canvas').boundingBox();
+  const at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
+  await page.mouse.move(...at(0.1, 0.1));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.9, 0.5), { steps: 5 });
+  await expect(size).toHaveText('30 × 30');
+  await page.mouse.up();
+  await expect(size).toHaveText('30 × 15');
+  // Moving keeps the size, pulling a corner changes it.
+  await page.mouse.move(...at(0.5, 0.3));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.5, 0.6), { steps: 5 });
+  await page.mouse.up();
+  await expect(size).toHaveText('30 × 15');
+  await page.mouse.move(...at(0.9, 0.8));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.5, 0.8), { steps: 5 });
+  await page.mouse.up();
+  await expect(size).toHaveText('30 × 30');
+});
+
+test('nonogram: the pen comes first, and dragging it fills a rectangle', async ({ page }) => {
+  await page.goto('/nonogram-create');
+  const pen = page.locator('.canvas-card [role=radio]').first();
+  await expect(pen).toContainText('Stift');
+  await expect(pen).toHaveAttribute('aria-checked', 'true');
+  await page.locator('svg.main-grid').scrollIntoViewIfNeeded();
+  await page.mouse.move(...await cellAt(page, 2, 2));
+  await page.mouse.down();
+  await page.mouse.move(...await cellAt(page, 9, 9), { steps: 3 });
+  await page.mouse.move(...await cellAt(page, 5, 4), { steps: 3 });
+  await expect(page.locator('.hover-label')).toContainText('4 × 3');
+  await page.mouse.up();
+  await page.keyboard.press('z');
+  await page.mouse.click(...await cellAt(page, 5, 2));
+  await expect(page.locator('.selection-bar')).toContainText('12 Felder');
+});
+
 test('nonogram: select, move, recolour, undo', async ({ page }) => {
   await page.goto('/nonogram-create');
   await expect(page.locator('.status-line')).toContainText('Noch leer');
   await page.locator('svg.main-grid').scrollIntoViewIfNeeded();
-  await page.keyboard.press('r');
   const drag = async (from, to) => {
     await page.mouse.move(...await cellAt(page, ...from));
     await page.mouse.down();

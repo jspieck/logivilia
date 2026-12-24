@@ -49,10 +49,11 @@ Eine arme junge Frau liegt erdrosselt in ihrem Schlafwagenabteil, umgeben von ge
 | 23:15 | Adele bringt Priscilla einen Kamillentee, in Abteil 5. |
 | 23:40 | Halt in Steinbach. Oskar bekommt ein Telegramm für Abteil 5. Er kann es nicht entziffern und steckt es ein. |
 | 23:50 | Martin schleicht zu Mary in Abteil 2 und bleibt bis 01:00. |
-| 00:00 | Edgar holt aus Martins leerem Abteil eine Vorhangkordel. Er weiß von dem Verhältnis und weiß, dass Martin kein Alibi nennen wird. |
+| 00:00 | Edgar holt, im seidenen Morgenrock, aus Martins leerem Abteil eine Vorhangkordel. Oskar hört die Seide und die quietschende Tür. Er weiß von dem Verhältnis und weiß, dass Martin kein Alibi nennen wird. |
 | 00:05 | Serena geht in den Gepäckwagen. |
-| 00:10 | Priscilla hat in ihrem Abteil eine Paillette gefunden und den Diebstahl bemerkt. Sie geht zu Serena in Abteil 4, um die Briefmappe zu suchen. |
+| 00:10 | Priscilla hat in ihrem Abteil eine Paillette gefunden und den Diebstahl bemerkt. Sie geht zu Serena in Abteil 4, um die Briefmappe zu suchen. Im Gang stößt sie an Oskars Klappsitz und entschuldigt sich. Er ist der Letzte, der sie lebend hört. |
 | 00:15 | Edgar will zu Abteil 5, sieht sie in 4 verschwinden und folgt ihr. Er erdrosselt sie und reißt den Anhänger aus ihrem Mantelfutter. |
+| 00:15 | Martin und Mary sehen in Hohenried die Turmuhr, im Spiegel. Das ist ihr Alibi. |
 | 00:20 | Er legt den Anhänger in Martins Abteil. Es soll nach Raubmord aussehen. |
 | 00:30 | Serena kommt zurück und findet eine Tote in ihrem Abteil, zwischen ihrer Beute. |
 | 00:30–00:50 | Sie tauscht die Namensschilder von 4 und 5, ändert Oskars Belegungsplan, bringt Priscillas Koffer nach 4 und zieht selbst in 5 ein. Die Beute opfert sie. |
@@ -113,6 +114,8 @@ Schnee, Stillstand, ein Klopfen ohne Antwort. In Abteil 4 liegt Priscilla. Unter
 
 ## Kapitel 2: Das falsche Abteil
 
+Ausgeschrieben in `kapitel2.md`, mit acht Rätseln. Diese Tabelle ist der erste Entwurf, es gilt das Drehbuch: Der Plan ist mit anderer Tinte überschrieben, und Oskar hat ihn selbst zerrissen. Die Pailletten haben kein eigenes Rätsel mehr. Dazu kommen Adeles Sanduhr (Serenas Alibi bis 00:30) und ein Widerspruch.
+
 Kleinigkeiten passen nicht. Man sammelt sie in Abteil 4 und 5.
 
 | Spur | Rätsel | Was sie zeigt |
@@ -130,6 +133,8 @@ Kleinigkeiten passen nicht. Man sammelt sie in Abteil 4 und 5.
 
 ## Kapitel 3: Zwei, die nichts sagen
 
+Ausgeschrieben in `kapitel3.md`, mit acht Rätseln. Diese Tabelle ist der erste Entwurf, es gilt das Drehbuch: Aus dem Traum vom Schnee ist die Turmuhr von Hohenried im Spiegel geworden (00:15).
+
 Bei der Durchsuchung findet sich der Anhänger in Martins Abteil. Außerdem fehlt dort eine Vorhangkordel. Martin hat das längst bemerkt und verschwiegen.
 
 | Spur | Rätsel | Was sie zeigt |
@@ -140,7 +145,7 @@ Bei der Durchsuchung findet sich der Anhänger in Martins Abteil. Außerdem fehl
 | Der Manschettenknopf in Abteil 2 | Im Bild suchen | Martin war dort |
 | Der Anhänger | Nonogramm mit Farben | Ein Wappen: Krone über einem Zweig |
 
-**Logical 4: Wo war wer um Mitternacht?** Mary und Martin geben sich ein Alibi, das beide ihre Ehe kosten kann.
+**Logical 4: Fünfmal Schritte.** Oskar hat im Gang alles gehört, auch jemanden in Seide. Mary und Martin geben sich ein Alibi, das beide ihre Ehe kosten kann.
 
 **Wendung:** Wer den Anhänger bei Martin versteckt hat, wusste, dass dessen Abteil leer war. Und kein Räuber legt die wertvollste Beute einem anderen ins Bett. **Der Raub war gestellt.**
 
@@ -226,16 +231,17 @@ Der Bahnhof von Weidenau, die Fahnen auf Halbmast. Ignaz öffnet das Telegramm f
 1. Er bringt uns die Geheimschrift selbst bei. (Prolog)
 2. Er meldet als Einziger keinen Diebstahl. (Kapitel 1)
 3. Er sagt „bei der Sängerin“. (Kapitel 1)
-4. Er fragt Oskar beiläufig, ob „etwas Kleines, Silbernes“ gefunden wurde. (Kapitel 2)
+4. Er fragt nach dem silbernen Notizbuch, „rein als Antiquar“. (Kapitel 2)
 5. Er lenkt den Verdacht auf Mary und Martin, bevor jemand anderes davon weiß. (Kapitel 3)
+6. Um Mitternacht raschelt Seide vor Abteil 3. Edgars Morgenrock ist aus Seide. (Kapitel 3)
 
 ## Umfang
 
-37 Rätsel, davon 5 Logicals, dazu das Finale. Das ist mehr als doppelt so viel wie bisher (14). Deshalb Prolog und Kapitel einzeln spielbar, je etwa 30 bis 45 Minuten, mit einer kurzen Zusammenfassung am Anfang.
+40 Rätsel, davon 5 Logicals, dazu das Finale. Das ist mehr als doppelt so viel wie bisher (14). Deshalb Prolog und Kapitel einzeln spielbar, je etwa 30 bis 45 Minuten, mit einer kurzen Zusammenfassung am Anfang.
 
 **Aus dem alten Fall wiederverwendbar:** die Szene Gleis 1 und alle Rätselarten (Nonogramm, Linelog, Logical, Streichhölzer, Uhren, Legen und Drehen, Verschieben, Im Bild suchen, Zählen, Zählerstand). Motive, Zahlen und Texte werden angepasst.
-**Neu zu bauen:** Verschlüsselung, Zahlenschloss, Widerspruch finden (auch fürs Finale).
-**Neue Orte:** Gang des Schlafwagens, Abteil 4, Abteil 5, Speisewagen. Ein Abteil wird einmal gebaut und für alle umdekoriert.
+**Neu zu bauen:** Verschlüsselung, Zahlenschloss, Widerspruch finden (auch fürs Finale), Riegel im Kofferboden, Uhr im Spiegel.
+**Neue Orte:** Gang des Schlafwagens, Abteile 2 bis 5, Speisewagen, Gepäckwagen. Ein Abteil wird einmal gebaut und für alle umdekoriert.
 
 ## Entschieden
 
@@ -245,4 +251,4 @@ Der Bahnhof von Weidenau, die Fahnen auf Halbmast. Ignaz öffnet das Telegramm f
 ## Offen
 
 - Welche Figur bekommt welche Stimme? Texte im Prolog zuerst vom Owner überarbeiten lassen.
-- Die Logicals 3 bis 5 müssen noch ausgearbeitet und mit dem Solver geprüft werden.
+- Logical 5 muss noch ausgearbeitet und mit dem Solver geprüft werden. Logicals 1 bis 4 sind fertig.

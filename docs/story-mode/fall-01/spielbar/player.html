@@ -72,6 +72,20 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zettel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .zettel button { background: #f6e2a4; border: 3px solid transparent; padding: 12px 14px; text-align: left; line-height: 1.35; }
 .zettel button[aria-pressed=true] { border-color: var(--teal); background: #fbeec2; }
+#fetzen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: min(100%, 400px); margin: 0 auto; }
+#fetzen button { border: 0; padding: 0; background: none; min-width: 0; display: block; filter: drop-shadow(0 2px 2px #0005); }
+#fetzen { touch-action: none; user-select: none; } #fetzen button { touch-action: none; } #fetzen svg { display: block; width: 100%; } #fetzen .zieht { z-index: 1; opacity: .85; }
+#fetzen.ganz { gap: 0; }
+#linien { display: grid; justify-content: center; user-select: none; touch-action: none; }
+#linien .z { aspect-ratio: 1; min-width: 0; border: 1px solid #cdbf9f; background: #fbf6ea; padding: 0; display: grid; place-items: center; font: 15px/1 Verdana, sans-serif; }
+#linien .z b { font-weight: 400; pointer-events: none; }
+#linien .offen { background: #f6dfa8; } #linien .voll { background: #2b3f47; border-color: #2b3f47; color: #fff; }
+#linien .voll.nl { border-left-color: #6d8590; } #linien .voll.no { border-top-color: #6d8590; }
+.kofferboden { width: min(100%, 400px); margin: 0 auto; background: #4a2c1c; padding: 14px; position: relative; }
+.kofferboden::after { content: ''; position: absolute; right: 0; width: 14px; background: #2f4d4a; top: calc(14px + (100% - 28px) / 3); height: calc((100% - 28px) / 6); }
+#riegel { position: relative; aspect-ratio: 1; background: #2f4d4a; touch-action: none; }
+#riegel button { position: absolute; border: 3px solid #2f4d4a; background: #a77a52; padding: 0; touch-action: none; transition: left .1s, top .1s; }
+#riegel .messing { background: #e0ac45; } #riegel.auf .messing { transform: translateX(14px); }
 /* matches */
 #holz { width: 100%; background: #d8d3c4; display: block; touch-action: manipulation; }
 #holz .platz { fill: transparent; } #holz g { cursor: pointer; }
@@ -262,6 +276,7 @@ function eingabe (e, box, name, stimmt, falsch) {
   feld.focus();
   return p;
 }
+const zeitStimmt = (s, stunde, minute) => { const m = s.match(/(\d{1,2})\D+(\d{2})/) || s.match(/^\s*(\d{1,2})(\d{2})\s*$/); return !!m && +m[1] % 12 === stunde % 12 && +m[2] === minute; };
 const RAETSEL = {
   suche: (e, c) => new Promise(fertig => { // search in the picture, areas in picture pixels
     const orte = c.orte;
@@ -293,18 +308,19 @@ const RAETSEL = {
     }));
   }),
   nono: (e, cfg) => { // nonogram
-    const L = cfg.bild, n = 10;
-    const zahlen = l => { const r = []; let k = 0; for (const x of [...l, 0]) { if (x) k++; else if (k) { r.push(k); k = 0; } } return r.length ? r : [0]; };
+    const L = cfg.bild, n = L.length, farben = cfg.farben || ['#2b3f47'], K = farben.length, kreuz = K + 1;
+    const zahlen = l => { const r = []; let k = 0, v = 0; for (const x of [...l, 0]) { if (x !== v && k) { r.push([k, v]); k = 0; } v = x; if (x) k++; } return r.length ? r : [[0, 0]]; };
+    const schild = ([k, v]) => el('span', { textContent: k, style: K > 1 && v ? `background:${farben[v - 1]};color:#fff;padding:0 3px` : '' });
     const S = L.map(z => z.map(() => 0));
     const box = el('div', { id: 'nono' }), felder = [], zR = [], zS = [];
     box.append(el('span'));
-    for (let c = 0; c < n; c++) { zS[c] = el('div', { className: 'zahl oben' }, ...zahlen(L.map(z => z[c])).map(x => el('span', { textContent: x }))); box.append(zS[c]); }
+    for (let c = 0; c < n; c++) { zS[c] = el('div', { className: 'zahl oben' }, ...zahlen(L.map(z => z[c])).map(schild)); box.append(zS[c]); }
     const gleich = (a, b) => a.join() === b.join();
     const male = () => {
-      felder.forEach((f, i) => { const v = S[i / n | 0][i % n]; f.classList.toggle('voll', v === 1); f.textContent = v === 2 ? '×' : ''; });
+      felder.forEach((f, i) => { const v = S[i / n | 0][i % n]; f.classList.toggle('voll', v > 0 && v < kreuz); f.style.background = f.style.borderColor = v > 0 && v < kreuz ? farben[v - 1] : ''; f.textContent = v === kreuz ? '×' : ''; });
       let ok = true;
       for (let i = 0; i < n; i++) {
-        const a = gleich(zahlen(S[i].map(v => +(v === 1))), zahlen(L[i])), b = gleich(zahlen(S.map(z => +(z[i] === 1))), zahlen(L.map(z => z[i])));
+        const a = gleich(zahlen(S[i].map(v => v % kreuz)), zahlen(L[i])), b = gleich(zahlen(S.map(z => z[i] % kreuz)), zahlen(L.map(z => z[i])));
         zR[i].classList.toggle('fertig', a); zS[i].classList.toggle('fertig', b);
         ok &&= a && b;
       }
@@ -312,21 +328,21 @@ const RAETSEL = {
     };
     let zieht = null;
     for (let r = 0; r < n; r++) {
-      zR[r] = el('div', { className: 'zahl' }, ...zahlen(L[r]).map(x => el('span', { textContent: x })));
+      zR[r] = el('div', { className: 'zahl' }, ...zahlen(L[r]).map(schild));
       box.append(zR[r]);
       for (let c = 0; c < n; c++) {
         const f = el('button', { className: 'z' + (c === 4 ? ' r5' : '') + (r === 4 ? ' u5' : ''), ariaLabel: `Zeile ${r + 1}, Spalte ${c + 1}` });
         f.dataset.i = r * n + c;
-        f.onclick = ev => { if (ev.detail === 0) { S[r][c] = (S[r][c] + 1) % 3; male(); } };
+        f.onclick = ev => { if (ev.detail === 0) { S[r][c] = (S[r][c] + 1) % (kreuz + 1); male(); } };
         felder.push(f); box.append(f);
       }
     }
     const setze = i => { S[i / n | 0][i % n] = zieht; male(); };
-    box.onpointerdown = ev => { const f = ev.target.closest('.z'); if (!f) return; ev.preventDefault(); const v = S[f.dataset.i / n | 0][f.dataset.i % n]; zieht = ev.button === 2 ? (v === 2 ? 0 : 2) : (v + 1) % 3; setze(+f.dataset.i); };
+    box.onpointerdown = ev => { const f = ev.target.closest('.z'); if (!f) return; ev.preventDefault(); const v = S[f.dataset.i / n | 0][f.dataset.i % n]; zieht = ev.button === 2 ? (v === kreuz ? 0 : kreuz) : (v + 1) % (kreuz + 1); setze(+f.dataset.i); };
     box.onpointermove = ev => { if (zieht === null) return; if (!ev.buttons) { zieht = null; return; } const f = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.z'); if (f && S[f.dataset.i / n | 0][f.dataset.i % n] !== zieht) setze(+f.dataset.i); };
     box.onpointerup = box.onpointercancel = () => { zieht = null; };
     box.oncontextmenu = ev => ev.preventDefault();
-    const p = rahmen(e, `${cfg.frage || e.frage} Einmal klicken füllt, noch einmal setzt ein Kreuz.`, box, null);
+    const p = rahmen(e, `${cfg.frage || e.frage} ${K > 1 ? 'Einmal klicken gibt Gold, zweimal Grün, dreimal ein Kreuz.' : 'Einmal klicken füllt, noch einmal setzt ein Kreuz.'}`, box, null);
     male();
     return p;
   },
@@ -426,7 +442,7 @@ const RAETSEL = {
     const striche = [...Array(60)].map((_, i) => `<path d="M 0 ${i % 5 ? -108 : -98} L 0 -116" stroke="#22262b" stroke-width="${i % 5 ? 1.6 : 6}" transform="rotate(${i * 6})"/>`).join('');
     const box = el('div');
     box.innerHTML = `<svg class="gegenstand" viewBox="-150 -150 300 300" role="img" aria-label="Taschenuhr ohne Zahlen, verdreht. Der kurze Zeiger steht vier kleine Striche hinter einem dicken Strich, der lange Zeiger steht sechs kleine Striche davor."><circle r="142" fill="#d9a441"/><circle r="130" fill="#a87424"/><circle r="124" fill="#f7efdc"/><g transform="rotate(${drehung})">${striche}${hand(66, 5.5, (stunde % 12 + minute / 60) * 30)}${hand(106, 3.5, minute * 6)}</g><circle r="8" fill="#a3392f"/></svg>`;
-    return eingabe(e, box, 'z. B. 21:15', s => { const m = s.match(/(\d{1,2})\D+(\d{2})/) || s.match(/^\s*(\d{1,2})(\d{2})\s*$/); return !!m && +m[1] % 12 === stunde % 12 && +m[2] === minute; }, 'So stehen die Zeiger nicht.');
+    return eingabe(e, box, 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'So stehen die Zeiger nicht.');
   },
   schiebe: (e, cfg) => { // sliding tiles, 0 is the gap
     const box = el('div', { id: 'schiebe' }), stand = [...cfg.start];
@@ -447,6 +463,112 @@ const RAETSEL = {
     male();
     return rahmen(e, e.frage, box, null);
   },
+  fetzen: (e, cfg) => { // nine scraps: a click turns one, dragging it onto another swaps the two
+    const PLAN = '<rect width="300" height="300" fill="#efe4c8"/><path d="M7 7H293V293H7Z M13 13H287V287H13Z" fill="none" stroke="#4b463c" stroke-width="3"/><text x="150" y="50" text-anchor="middle" font-size="25" letter-spacing="3" fill="#4b463c" font-family="Georgia, serif">BELEGUNGSPLAN</text>'
+      + [['1', 'Kommissar Ignaz', '117'], ['2', 'Frau Mary', '204'], ['3', 'Doktor Martin', '188'], ['4', 'Frl. Priscilla', '310', 1], ['5', 'Frl. Serena', '129', 1], ['6', 'Herr Falk', '245']].map(([n, w, k, neu], i) => { const y = 90 + i * 35, f = neu ? 'fill="#5b2a86" stroke="#5b2a86" stroke-width="1.6"' : 'fill="#77726a"'; return `<path d="M22 ${y + 9}H278" stroke="#b9ab90"/><g font-family="'Segoe Print', 'Bradley Hand', cursive" font-size="19"><text x="26" y="${y}" ${f}>${n}</text><text x="56" y="${y}" ${f}>${w}</text><text x="238" y="${y}" fill="#77726a">${k}</text></g>`; }).join('');
+    const BRIEF = '<rect width="300" height="300" fill="#1c1613"/><path d="M14 30 L40 12 L88 20 L130 9 L186 18 L232 8 L286 26 L280 74 L292 120 L282 170 L291 216 L278 284 L226 276 L190 291 L140 280 L92 292 L48 278 L12 288 L20 226 L9 178 L18 130 L8 82 Z" fill="#8a6238"/><path d="M26 40 L46 24 L92 32 L132 20 L184 30 L230 20 L272 36 L268 78 L279 122 L270 168 L278 214 L266 270 L224 264 L188 278 L142 267 L94 279 L52 266 L26 274 L32 224 L21 178 L30 130 L20 84 Z" fill="#e9dcbd"/><g font-family="\'Segoe Script\', \'Brush Script MT\', cursive" font-size="26" fill="#2b2f45"><text x="40" y="74">Niemand darf</text><text x="40" y="118">je erfahren, was</text><text x="40" y="162">wir heute Nacht</text><text x="40" y="206">tun. Vernichte</text><text x="40" y="250">das hier.</text></g>';
+    const motiv = cfg.motiv === 'brief' ? BRIEF : PLAN;
+    const box = el('div', { id: 'fetzen' });
+    const lage = cfg.lage.map((t, i) => ({ t, d: cfg.drehung[i] }));
+    const fertig = () => { male(); if (lage.every((x, k) => x.t === k && !x.d)) { box.classList.add('ganz'); box.geschafft(); } };
+    const drehe = i => { lage[i].d = (lage[i].d + 1) % 4; fertig(); box.children[i].focus(); };
+    const tausche = (i, j) => { [lage[i], lage[j]] = [lage[j], lage[i]]; fertig(); box.children[j].focus(); };
+    const male = () => box.replaceChildren(...lage.map((x, i) => {
+      const b = el('button', { ariaLabel: `Stück auf Platz ${i + 1}. Eingabe dreht, Pfeiltasten tauschen.` });
+      b.innerHTML = `<svg viewBox="${x.t % 3 * 100} ${(x.t / 3 | 0) * 100} 100 100" style="transform:rotate(${x.d * 90}deg)">${motiv}</svg>`;
+      let ab = null;
+      b.onclick = ev => { if (ev.detail === 0) drehe(i); };
+      b.onpointerdown = ev => { ev.preventDefault(); b.setPointerCapture(ev.pointerId); ab = [ev.clientX, ev.clientY]; };
+      b.onpointermove = ev => { if (!ab) return; const dx = ev.clientX - ab[0], dy = ev.clientY - ab[1]; if (Math.hypot(dx, dy) > 8) b.classList.add('zieht'); if (b.classList.contains('zieht')) b.style.transform = `translate(${dx}px, ${dy}px)`; };
+      b.onpointercancel = () => { ab = null; male(); };
+      b.onpointerup = ev => {
+        if (!ab) return;
+        ab = null;
+        if (!b.classList.contains('zieht')) return drehe(i);
+        const j = [...box.children].findIndex(k => { const q = k.getBoundingClientRect(); return k !== b && ev.clientX > q.left && ev.clientX < q.right && ev.clientY > q.top && ev.clientY < q.bottom; });
+        j < 0 ? male() : tausche(i, j);
+      };
+      b.onkeydown = ev => { const j = i + ({ ArrowLeft: i % 3 ? -1 : 0, ArrowRight: i % 3 < 2 ? 1 : 0, ArrowUp: i > 2 ? -3 : 0, ArrowDown: i < 6 ? 3 : 0 }[ev.key] || 0); if (j !== i) { ev.preventDefault(); tausche(i, j); } };
+      return b;
+    }));
+    male();
+    return rahmen(e, e.frage + ' Ein Klick dreht ein Stück. Zieh es auf ein anderes, dann tauschen die beiden den Platz.', box, null);
+  },
+  linien: (e, cfg) => { // linelog: join equal numbers with a path of that length
+    const Z = cfg.zahlen, L = cfg.bild, h = Z.length, w = Z[0].length;
+    const box = el('div', { id: 'linien' });
+    box.style.gridTemplateColumns = `repeat(${w}, minmax(0, 36px))`;
+    const zahl = i => Z[i / w | 0][i % w];
+    let wege = [...Array(w * h).keys()].filter(i => zahl(i) === 1).map(i => [i]); // a 1 is a path of its own
+    const fertig = p => zahl(p.at(-1)) === p.length && zahl(p[0]) === p.length;
+    const felder = [...Array(w * h).keys()].map(i => { const f = el('button', { className: 'z', ariaLabel: `Zeile ${(i / w | 0) + 1}, Spalte ${i % w + 1}${zahl(i) ? ', Zahl ' + zahl(i) : ''}` }); f.dataset.i = i; f.onclick = ev => { if (ev.detail === 0) druck(i, true); }; box.append(f); return f; });
+    const male = () => {
+      felder.forEach((f, i) => { f.className = 'z'; f.innerHTML = zahl(i) ? `<b>${zahl(i)}</b>` : ''; });
+      for (const p of wege) p.forEach((i, k) => {
+        const f = felder[i];
+        f.classList.add(fertig(p) ? 'voll' : 'offen');
+        for (const j of [p[k - 1], p[k + 1]]) if (j !== undefined) f.classList.add({ [-1]: 'nl', 1: 'nr', [-w]: 'no', [w]: 'nu' }[j - i]);
+      });
+      if (wege.every(fertig) && L.flat().every((v, i) => !!v === wege.some(p => p.includes(i)))) box.geschafft();
+    };
+    let zieht = null;
+    const nachbar = (a, b) => Math.abs((a / w | 0) - (b / w | 0)) + Math.abs(a % w - b % w) === 1;
+    const weiter = i => { // extend the current path to cell i, or step back
+      const p = zieht;
+      if (!p || p.at(-1) === i) return;
+      if (p.at(-2) === i) { p.pop(); return male(); }
+      if (fertig(p) || p.length >= zahl(p[0]) || !nachbar(p.at(-1), i) || wege.some(q => q.includes(i))) return;
+      if (zahl(i) && (zahl(i) !== zahl(p[0]) || p.length + 1 !== zahl(i))) return;
+      p.push(i); male();
+    };
+    const druck = (i, taste) => {
+      if (zahl(i) === 1) return;
+      if (taste && zieht && wege.includes(zieht) && nachbar(zieht.at(-1), i) && !wege.some(q => q.includes(i))) return weiter(i);
+      const p = wege.find(q => q.includes(i));
+      if (p && !fertig(p) && p.at(-1) === i) { zieht = p; return; }
+      if (p) { wege = wege.filter(q => q !== p); zieht = null; if (p[0] !== i && p.at(-1) !== i) return male(); }
+      if (zahl(i)) { zieht = [i]; wege.push(zieht); }
+      male();
+    };
+    box.onpointerdown = ev => { const f = ev.target.closest('.z'); if (!f) return; ev.preventDefault(); druck(+f.dataset.i); };
+    box.onpointermove = ev => { if (!zieht || !ev.buttons) return; const f = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#linien .z'); if (f) weiter(+f.dataset.i); };
+    box.onpointerup = box.onpointercancel = () => { if (zieht && zieht.length === 1 && !fertig(zieht)) { wege = wege.filter(q => q !== zieht); male(); } zieht = null; };
+    box.weg = p => { druck(p[0]); p.slice(1).forEach(weiter); zieht = null; }; // for tests
+    const r = rahmen(e, e.frage + ' Zieh mit der Maus oder dem Finger von Zahl zu Zahl. Ein Klick auf eine Linie löscht sie. Eine Eins ist schon fertig.', box, null);
+    male();
+    return r;
+  },
+  riegel: (e, cfg) => { // sliding bars, the brass one has to leave on the right
+    const n = 6, box = el('div', { id: 'riegel' }), S = cfg.riegel.map(([q, f, p, l]) => ({ q, f, p, l }));
+    const zellen = s => [...Array(s.l).keys()].map(k => s.q ? s.f * n + s.p + k : (s.p + k) * n + s.f);
+    const frei = (s, d) => { const k = d < 0 ? s.p - 1 : s.p + s.l; if (k < 0 || k >= n) return false; const c = s.q ? s.f * n + k : k * n + s.f; return !S.some(o => o !== s && zellen(o).includes(c)); };
+    let fertig = false;
+    const male = () => S.forEach(s => Object.assign(s.e.style, s.q ? { left: s.p / n * 100 + '%', top: s.f / n * 100 + '%', width: s.l / n * 100 + '%', height: 100 / n + '%' } : { left: s.f / n * 100 + '%', top: s.p / n * 100 + '%', height: s.l / n * 100 + '%', width: 100 / n + '%' }));
+    const ruecke = (i, d) => { const s = S[i]; if (fertig || !frei(s, d)) return false; s.p += d; male(); if (!i && s.p + s.l === n) { fertig = true; box.classList.add('auf'); box.geschafft(); } return true; };
+    S.forEach((s, i) => {
+      s.e = el('button', { className: (i ? '' : 'messing ') + (s.q ? 'quer' : 'hoch'), ariaLabel: `${i ? 'Riegel ' + i : 'Messingriegel'}, ${s.q ? 'waagerecht' : 'senkrecht'}` });
+      let ab = null;
+      s.e.onpointerdown = ev => { ev.preventDefault(); s.e.focus(); s.e.setPointerCapture(ev.pointerId); ab = { m: s.q ? ev.clientX : ev.clientY, p: s.p, los: false }; };
+      s.e.onpointermove = ev => { if (!ab) return; const g = box.clientWidth / n, z = Math.round(((s.q ? ev.clientX : ev.clientY) - ab.m) / g) + ab.p; while (s.p !== z) { if (!ruecke(i, Math.sign(z - s.p))) break; ab.los = true; } };
+      s.e.onpointerup = ev => { if (ab && !ab.los) { const r = s.e.getBoundingClientRect(), v = s.q ? (ev.clientX - r.left) / r.width : (ev.clientY - r.top) / r.height; ruecke(i, v < .5 ? -1 : 1); } ab = null; };
+      s.e.onkeydown = ev => { const d = { ArrowLeft: s.q ? -1 : 0, ArrowRight: s.q ? 1 : 0, ArrowUp: s.q ? 0 : -1, ArrowDown: s.q ? 0 : 1 }[ev.key]; if (d) { ev.preventDefault(); ruecke(i, d); } };
+      box.append(s.e);
+    });
+    male();
+    box.ruecke = ruecke;
+    const rand = el('div', { className: 'kofferboden' }, box);
+    const p = rahmen(e, e.frage + ' Ziehen oder auf das Ende klicken, zu dem der Riegel soll.', rand, null);
+    box.geschafft = () => rand.geschafft();
+    return p;
+  },
+  spiegeluhr: (e, { stunde, minute }) => { // a tower clock as seen in a mirror
+    const hand = (l, w, a) => `<path d="M ${-w} 14 L ${-w} ${-l + 8} L 0 ${-l} L ${w} ${-l + 8} L ${w} 14 Z" fill="#22262b" transform="rotate(${a})"/>`;
+    const zahlen = [...Array(12)].map((_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${88 * Math.sin(a)}" y="${-88 * Math.cos(a) + 9}" text-anchor="middle" font-size="25" font-family="Georgia, serif" fill="#22262b">${i + 1}</text>`; }).join('');
+    const box = el('div');
+    box.innerHTML = `<svg class="gegenstand" viewBox="-170 -170 340 340" role="img" aria-label="Turmuhr im Spiegel, die Zahlen stehen verkehrt herum. Der kurze Zeiger steht knapp links neben der Zwölf, der lange zeigt nach links."><rect x="-166" y="-166" width="332" height="332" fill="#6a3550"/><rect x="-154" y="-154" width="308" height="308" fill="#24404c"/><g transform="scale(-1 1)"><circle r="130" fill="#8b8778"/><circle r="118" fill="#f1e8d6"/>${zahlen}${hand(56, 5.5, (stunde % 12 + minute / 60) * 30)}${hand(100, 3.5, minute * 6)}</g><circle r="7" fill="#22262b"/><path d="M -154 60 L -60 -154 L -20 -154 L -154 150 Z" fill="#fff" opacity=".10"/></svg>`;
+    return eingabe(e, box, 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'So herum steht sie im Spiegel nicht.');
+  },
+  zeit: (e, { stunde, minute }) => eingabe(e, el('div'), 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'Das geht noch nicht auf.'),
   widerspruch: e => { // pick the two notes that prove it
     const wahl = new Set();
     const box = el('div', { className: 'zettel' }, ...e.karten.map(([, text], i) => {

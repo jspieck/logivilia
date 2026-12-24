@@ -18,7 +18,7 @@
  * @typedef {{ data: Uint8ClampedArray | number[], width: number, height: number }} Source
  * @typedef {{ x: number, y: number, w: number, h: number }} Crop fractions of the picture
  * @typedef {{
- *   width: number, colours: number, crop: Crop,
+ *   size: number, colours: number, crop: Crop,
  *   backgroundMode: string, tolerance: number, enclosed: boolean, picks: { x: number, y: number }[], background: string,
  *   brightness: number, contrast: number, saturation: number,
  *   detail: number, specks: number, outline: boolean, darkShare: number,
@@ -35,8 +35,8 @@ export const WHOLE_PICTURE = { x: 0, y: 0, w: 1, h: 1 };
 
 /** @type {StudioOptions} */
 export const STUDIO_DEFAULTS = {
-  width: 30, // cells; the height follows from the crop
-  colours: 4,
+  size: 30, // cells on the longer side; the shorter one follows from the crop
+  colours: 3,
   crop: WHOLE_PICTURE,
   backgroundMode: 'auto', // 'auto' | 'pick' (from `picks`) | 'none'
   tolerance: 16, // 0-100: how different a colour may be and still be background
@@ -233,23 +233,20 @@ export function subjectBox (source, options) {
 
 /**
  * The source at width x height for display: RGBA with the removed
- * background as a pale checkerboard and everything outside the crop dimmed.
+ * background as a pale checkerboard.
  * @param {Source} source @param {StudioOptions} options
  * @returns {Uint8ClampedArray}
  */
 export function previewPixels (source, options, width, height) {
   const { lab, rgb, alpha } = resample(source, WHOLE_PICTURE, width, height, options);
   const mask = findBackground(lab, alpha, width, height, options);
-  const { crop } = options;
   const pixels = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
-      const outside = x < crop.x * width || y < crop.y * height || x > (crop.x + crop.w) * width || y > (crop.y + crop.h) * height;
       const checker = ((x >> 3) + (y >> 3)) & 1 ? 255 : 226;
       for (let c = 0; c < 3; c++) {
-        const value = mask[i] ? rgb[i * 3 + c] * 0.15 + checker * 0.85 : rgb[i * 3 + c];
-        pixels[i * 4 + c] = outside ? value * 0.45 + 40 : value;
+        pixels[i * 4 + c] = mask[i] ? rgb[i * 3 + c] * 0.15 + checker * 0.85 : rgb[i * 3 + c];
       }
       pixels[i * 4 + 3] = 255;
     }
@@ -325,6 +322,31 @@ function clusterLabels (lab, rgb, mask, count) {
   };
 }
 
+/**
+ * A good number of colours to start with: 1 for black-and-white and grey
+ * pictures, else 2, or 3 if the subject has a third clearly different colour.
+ * @param {Source} source @param {StudioOptions} options
+ */
+export function suggestColours (source, options) {
+  const width = 96;
+  const height = Math.max(8, Math.min(384, Math.round(width * (options.crop.h * source.height) / (options.crop.w * source.width))));
+  const { lab, rgb, alpha } = resample(source, options.crop, width, height, options);
+  const mask = findBackground(lab, alpha, width, height, { ...options, backgroundMode: 'auto' });
+  let subject = 0;
+  let coloured = 0;
+  mask.forEach((isBackground, i) => {
+    if (isBackground) return;
+    subject++;
+    if (Math.hypot(lab[i * 3 + 1], lab[i * 3 + 2]) > 0.05) coloured++;
+  });
+  if (coloured <= subject * 0.1) return 1;
+  const { labels, colors } = clusterLabels(lab, rgb, mask, 3);
+  const shares = colors.map((_, c) => labels.reduce((n, label) => n + (label === c + 1 ? 1 : 0), 0) / subject);
+  const labs = colors.map(labOfHex);
+  const distinct = labs.every((a, i) => labs.every((b, j) => i === j || Math.sqrt(squared(a, b)) > 0.12));
+  return colors.length === 3 && distinct && Math.min(...shares) > 0.03 ? 3 : 2;
+}
+
 /** Areas of up to `size` cells take the colour around them. */
 export function removeSpecks (grid, size) {
   const next = grid.map(row => [...row]);
@@ -380,9 +402,9 @@ function tidyPalette (grid, colors, background, overrides) {
  */
 export function convertImage (source, options) {
   const { crop, detail } = options;
-  const width = options.width;
-  const height = Math.min(MAX_STUDIO_SIZE, Math.max(MIN_STUDIO_SIZE,
-    Math.round(width * (crop.h * source.height) / (crop.w * source.width))));
+  const ratio = (crop.w * source.width) / (crop.h * source.height);
+  const width = Math.max(MIN_STUDIO_SIZE, Math.round(options.size * Math.min(1, ratio)));
+  const height = Math.max(MIN_STUDIO_SIZE, Math.round(options.size / Math.max(1, ratio)));
   const samples = Math.max(3, Math.min(14, Math.round(220 / Math.max(width, height))));
   const w = width * samples;
   const h = height * samples;

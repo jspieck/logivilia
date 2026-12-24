@@ -94,8 +94,8 @@
               <path :d="selection.outline(cell)" class="dashes" />
             </g>
             <g v-if="hover" class="hover-label" :transform="labelAt(hover)">
-              <rect x="-26" y="-11" width="52" height="22" rx="11" />
-              <text>{{ hover.x + 1 }}, {{ hover.y + 1 }}</text>
+              <rect x="-30" y="-11" width="60" height="22" rx="11" />
+              <text>{{ dragText || `${hover.x + 1}, ${hover.y + 1}` }}</text>
             </g>
           </svg>
         </div>
@@ -232,14 +232,14 @@ import ImageStudio from '../studio/ImageStudio.vue'
 import { textColorFor } from '../engine/colors'
 
 const TOOLS = [
-  ...SELECTION_TOOLS,
   { id: 'pen', label: 'editor.tools.pen', icon: 'pencil-outline', title: 'editor.tools.penTitle' },
+  { id: 'free', label: 'editor.tools.free', icon: 'brush-outline', title: 'editor.tools.freeTitle' },
   { id: 'line', label: 'editor.tools.line', icon: 'remove-outline', title: 'editor.tools.lineTitle' },
-  { id: 'rect', label: 'editor.tools.rect', icon: 'square-outline', title: 'editor.tools.rectTitle' },
   { id: 'fill', label: 'editor.tools.fill', icon: 'color-fill-outline', title: 'editor.tools.fillTitle' },
-  { id: 'pick', label: 'editor.tools.pick', icon: 'eyedrop-outline', title: 'editor.tools.pickTitle' }
+  { id: 'pick', label: 'editor.tools.pick', icon: 'eyedrop-outline', title: 'editor.tools.pickTitle' },
+  ...SELECTION_TOOLS
 ]
-const TOOL_KEYS = { a: 'select', z: 'wand', p: 'pen', l: 'line', r: 'rect', f: 'fill', i: 'pick' }
+const TOOL_KEYS = { a: 'select', z: 'wand', p: 'pen', h: 'free', l: 'line', f: 'fill', i: 'pick' }
 const MAX_FILLS = 8
 const DRAFT_KEY = 'logivilia:blocklog-draft'
 
@@ -267,6 +267,7 @@ const sizeInput = ref({ width: 15, height: 15 })
 const tool = ref('pen')
 const selected = ref(1)
 const hover = ref(null)
+const dragText = ref('') // size of the rectangle being drawn
 // Drawing also paints the mirror image: '', 'v' (left and right), 'h' (top and bottom) or 'vh'.
 const mirror = ref('')
 const loadError = ref('')
@@ -458,16 +459,19 @@ const pointer = useGridPointer({
     hover.value = pos
     if (selection.active.value) { selection.move(pos); return }
     if (picked) return
-    if (tool.value === 'pen') {
+    if (tool.value === 'free') {
       picture.value = paint(picture.value, mirrored(lineCells(last, pos)), value)
     } else if (tool.value === 'line') {
       picture.value = paint(beforePicture, mirrored(lineCells(start, pos)), value)
-    } else if (tool.value === 'rect') {
+    } else if (tool.value === 'pen') {
+      // A drag fills a row, a column or a rectangle, as when playing.
       picture.value = paint(beforePicture, mirrored(rectCells(start, pos)), value)
+      dragText.value = `${Math.abs(pos.x - start.x) + 1} × ${Math.abs(pos.y - start.y) + 1}`
     }
     last = pos
   },
   onEnd () {
+    dragText.value = ''
     if (selection.active.value) { selection.end(); return }
     if (picked) { picked = false; return }
     const nextPicture = picture.value

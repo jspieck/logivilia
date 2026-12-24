@@ -23,7 +23,7 @@ const BLUE = [30, 60, 200];
 const inBox = (x, y, x0, y0, x1, y1) => x >= x0 && y >= y0 && x < x1 && y < y1;
 // A square, left half red and right half blue, on a sky with a soft gradient.
 const square = () => picture(100, 100, (x, y) => (inBox(x, y, 30, 30, 70, 70) ? (x < 50 ? RED : BLUE) : [170 + y / 2, 205 + y / 4, 240]));
-const options = patch => ({ ...studio.STUDIO_DEFAULTS, width: 10, colours: 2, ...patch });
+const options = patch => ({ ...studio.STUDIO_DEFAULTS, size: 10, colours: 2, ...patch });
 
 test('the subject is cut out of a gradient background and keeps its colours', () => {
   const { grid, colors } = studio.convertImage(square(), options());
@@ -41,7 +41,7 @@ test('the crop to the subject has a small margin, and the grid follows its shape
   const wide = picture(200, 100, (x, y) => (inBox(x, y, 40, 40, 160, 70) ? RED : [255, 255, 255]));
   const crop = studio.subjectBox(wide, options());
   assert.ok(crop.x > 0.1 && crop.x < 0.2 && crop.y > 0.25 && crop.y < 0.4);
-  const { grid } = studio.convertImage(wide, options({ crop, width: 30 }));
+  const { grid } = studio.convertImage(wide, options({ crop, size: 30 }));
   assert.ok(grid.length < 15, `height ${grid.length}`);
 });
 
@@ -107,6 +107,24 @@ test('a fill that looks like the background becomes background', () => {
   assert.equal(grid[5][6], 1);
 });
 
+test('the longer side has the chosen size, whatever the shape', () => {
+  const plain = (w, h) => studio.convertImage(picture(w, h, () => RED), options({ size: 20, backgroundMode: 'none' })).grid;
+  const size = grid => [grid[0].length, grid.length];
+  assert.deepEqual(size(plain(200, 100)), [20, 10]);
+  assert.deepEqual(size(plain(100, 200)), [10, 20]);
+  assert.deepEqual(size(plain(100, 100)), [20, 20]);
+});
+
+test('colours to start with: 1 for grey pictures, 2 or 3 for colourful ones', () => {
+  const on = (inside) => picture(100, 100, (x, y) => (inBox(x, y, 20, 20, 80, 80) ? inside(x, y) : [255, 255, 255]));
+  const suggest = source => studio.suggestColours(source, options());
+  assert.equal(suggest(on(x => [x, x, x])), 1);
+  assert.equal(suggest(on(() => RED)), 2);
+  assert.equal(suggest(square()), 2);
+  assert.equal(suggest(on(x => (x < 40 ? RED : x < 60 ? BLUE : [40, 160, 60]))), 3);
+  assert.equal(suggest(picture(50, 50, () => [200, 200, 200])), 1);
+});
+
 test('specks up to the given size take the colour around them', () => {
   const grid = [[0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 2, 2], [0, 0, 2, 2]];
   assert.deepEqual(studio.removeSpecks(grid, 1), [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 2, 2], [0, 0, 2, 2]]);
@@ -115,11 +133,11 @@ test('specks up to the given size take the colour around them', () => {
 
 test('every size and colour count gives a grid the editors can store', () => {
   const extreme = picture(300, 20, (x) => [x % 256, (x * 7) % 256, (x * 13) % 256]);
-  for (const width of [5, 100]) {
+  for (const size of [5, 100]) {
     for (const colours of [1, 8]) {
       for (const backgroundMode of ['auto', 'none']) {
-        const { grid, colors } = studio.convertImage(extreme, options({ width, colours, backgroundMode, outline: true }));
-        assert.ok(grid.length >= 5 && grid.length <= 100 && grid.every(row => row.length === width));
+        const { grid, colors } = studio.convertImage(extreme, options({ size, colours, backgroundMode, outline: true }));
+        assert.ok(grid.length >= 5 && grid.length <= 100 && grid.every(row => row.length === size));
         assert.ok(colors.length <= 9 && colors.every(c => /^#[0-9a-f]{6}$/.test(c)));
         assert.ok(Math.max(...grid.flat()) <= colors.length - 1);
       }

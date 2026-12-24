@@ -3,6 +3,7 @@
 // scoped style block: @import '../engine/editor.scss';
 
 .editor-page {
+  width: 100%; // the same width whatever is inside
   max-width: 1280px;
   margin: 0 auto;
   padding: 16px;

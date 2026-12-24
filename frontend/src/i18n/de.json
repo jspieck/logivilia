@@ -682,7 +682,7 @@
     "flipH": "Waagerecht spiegeln",
     "flipV": "Senkrecht spiegeln",
     "clear": "Alles leeren",
-    "help": "Linksklick malt mit der gewählten Farbe, Rechtsklick radiert. Tasten: 1–9 Farbe, 0 Radierer, P Stift, L Linie, R Rechteck, F Füllen, A Auswahl, Z Zauberstab, I Pipette.",
+    "help": "Linksklick malt mit der gewählten Farbe, Rechtsklick radiert. Tasten: 1–9 Farbe, 0 Radierer, P Stift, H Freihand, L Linie, F Füllen, A Auswahl, Z Zauberstab, I Pipette.",
     "check": "Prüfung",
     "showOther": "Zweite Lösung anzeigen",
     "searchingFixes": "Suche Korrekturen …",
@@ -711,11 +711,11 @@
     "testSolved": "Gelöst! Das Rätsel funktioniert.",
     "tools": {
       "pen": "Stift",
-      "penTitle": "Stift (P)",
+      "penTitle": "Stift: Ziehen füllt eine Reihe oder ein Rechteck (P)",
+      "free": "Freihand",
+      "freeTitle": "Freihand zeichnen (H)",
       "line": "Linie",
       "lineTitle": "Linie (L)",
-      "rect": "Rechteck",
-      "rectTitle": "Gefülltes Rechteck (R)",
       "fill": "Füllen",
       "fillTitle": "Fläche füllen (F)",
       "select": "Auswahl",
@@ -805,7 +805,7 @@
   "blocklogEditor": {
     "titleCreate": "Blocklog erstellen",
     "titleEdit": "Blocklog bearbeiten",
-    "help": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach teilt „Zahlen erzeugen“ es in Blöcke. Tasten: P Stift, L Linie, R Rechteck, F Füllen, 0–9 Farbe, A Auswahl, Z Zauberstab, I Pipette.",
+    "help": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach teilt „Zahlen erzeugen“ es in Blöcke. Tasten: P Stift, H Freihand, L Linie, F Füllen, 0–9 Farbe, A Auswahl, Z Zauberstab, I Pipette.",
     "generateTitle": "Zahlen erzeugen",
     "generateText": "Teilt das Bild in Rechtecke und setzt in jedes eine Zahl: seine Fläche. Die Zahlen lassen sich ohne Raten lösen. Änderst du danach das Bild, braucht es neue Zahlen.",
     "maxArea": "Größter Block (Felder)",
@@ -831,8 +831,10 @@
     "cancel": "Abbrechen",
     "accept": "In den Editor übernehmen",
     "source": "Vorlage",
-    "choose": "Eigenes Bild wählen",
-    "chooseHint": "Oder ziehe ein Bild hierher oder füge es mit Strg+V ein. Es bleibt auf deinem Gerät. Nutze nur Bilder, an denen du die Rechte hast.",
+    "choose": "Bild wählen",
+    "chooseOther": "Anderes Bild wählen",
+    "chooseHint": "Oder ziehe ein Bild hierher oder füge es mit Strg+V ein.",
+    "rights": "Es bleibt auf deinem Gerät. Nutze nur Bilder, an denen du die Rechte hast.",
     "failed": "Dieses Bild lässt sich nicht öffnen. Nimm ein PNG, JPG oder WebP.",
     "sourceLabel": "Vorlage mit Zuschnitt",
     "sourceMode": "Klick auf die Vorlage",
@@ -841,20 +843,11 @@
       "pick": "Hintergrund antippen"
     },
     "modeHint": {
-      "crop": "Ziehe einen Rahmen um das, was ins Rätsel soll.",
+      "crop": "Ziehe an den Ecken oder verschiebe den Rahmen. Außerhalb ziehst du einen neuen auf.",
       "pick": "Tippe auf alles, was weg soll. Jeder Tipp nimmt eine Fläche dazu."
     },
     "cropSubject": "Auf Motiv",
     "cropAll": "Ganzes Bild",
-    "samples": "Beispiele",
-    "sample": {
-      "fox": "Fuchs",
-      "owl": "Eule",
-      "lighthouse": "Leuchtturm",
-      "parrot": "Papagei",
-      "balloons": "Ballons",
-      "penguin": "Pinguin"
-    },
     "previewLabel": "Vorschau des Rätsels",
     "showClues": "Zahlen zeigen",
     "presets": "Schnellstart",
@@ -896,7 +889,7 @@
   "linelogEditor": {
     "titleCreate": "Linelog erstellen",
     "titleEdit": "Linelog bearbeiten",
-    "helpPaint": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach erzeugt „Zahlen erzeugen“ die Pfade. Tasten: W Pfad, P Stift, L Linie, R Rechteck, F Füllen, 0–9 Farbe, A Auswahl, Z Zauberstab, I Pipette.",
+    "helpPaint": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach erzeugt „Zahlen erzeugen“ die Pfade. Tasten: W Pfad, P Stift, H Freihand, L Linie, F Füllen, 0–9 Farbe, A Auswahl, Z Zauberstab, I Pipette.",
     "helpPath": "Ziehe Pfade über Felder einer Farbe; die Länge wird zur Zahl an beiden Enden. Ein Pfadende verlängert ihn, ein Klick in die Mitte kürzt ihn, Rechtsklick löscht ihn. Felder ohne Pfad werden zu Einsen.",
     "tools": {
       "path": "Pfad",

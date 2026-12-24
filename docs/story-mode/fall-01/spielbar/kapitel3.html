@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nachtzug nach Weidenau</title>
+<style>
+:root { --ink: #22262b; --paper: #f1e8d6; --paper2: #e3d6bd; --night: #10242c; --teal: #2c4c55; --lamp: #e8a640; --red: #a3392f; --muted: #6a6457; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--night); color: var(--ink); font: 17px/1.5 Georgia, 'Times New Roman', serif; display: flex; flex-direction: column; align-items: center; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+#kopf { width: min(100%, calc((100vh - 60px) * 1.6)); min-width: min(100%, 300px); display: flex; gap: 6px; align-items: center; padding: 8px 10px; color: var(--paper); font-size: 15px; flex-wrap: wrap; }
+#kopf strong { font-weight: 400; margin-right: auto; }
+#kopf button { background: none; border: 1px solid #47646c; padding: 4px 10px; color: var(--paper); min-width: 36px; }
+#kopf button[aria-current=true] { background: var(--lamp); border-color: var(--lamp); color: var(--ink); }
+#wagen { position: relative; width: min(100%, calc((100vh - 60px) * 1.6)); }
+#ausschnitt { overflow: hidden; }
+#buehne { transition: transform .5s; position: relative; aspect-ratio: 1920 / 1200; overflow: hidden; background: #081318; }
+#buehne > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .7s; }
+.kopfbild { position: absolute; background-repeat: no-repeat; }
+#tafel { position: absolute; left: 29.6875%; top: 4.5833%; width: 26.5625%; transform-origin: 50% 0; }
+#tafel.klappt { animation: klapp .5s steps(5); }
+@keyframes klapp { from { transform: scaleY(0); } }
+.stelle { position: absolute; background: none; border: 0; padding: 0; }
+.blick::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border: 3px solid var(--lamp); border-radius: 50%; background: #10242c99; }
+.gefunden { border: 3px solid var(--lamp); }
+#text { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: min(92%, 780px); background: var(--paper); border: 0; text-align: left; padding: 14px 20px 12px; min-height: 104px; box-shadow: 0 3px 0 #0006, 0 10px 24px #0007; display: block; }
+#text .wer { display: block; color: var(--red); font-size: 16px; }
+#text .was { display: block; font-size: 20px; line-height: 1.4; padding-right: 80px; }
+#text.regie .was { font-style: italic; color: #4c4a42; }
+#text .weiter { position: absolute; right: 16px; bottom: 9px; font-size: 15px; color: var(--muted); }
+#notizzettel { position: absolute; right: 3%; top: 5%; max-width: 300px; background: #f6e2a4; padding: 12px 16px; box-shadow: 0 6px 18px #0007; font-size: 16px; }
+#ende { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #081318b8; color: var(--paper); font-size: clamp(19px, 3vw, 32px); padding: 20px; gap: 10px; }
+#ende p { margin: 0; }
+#ende a { margin-top: 14px; background: var(--paper); color: var(--ink); padding: 9px 18px; font-size: 17px; text-decoration: none; }
+#ende button { margin-top: 14px; background: var(--lamp); color: var(--ink); border: 0; padding: 9px 18px; font-size: 17px; }
+#decke { position: fixed; inset: 0; background: #081318c9; display: flex; overflow: auto; padding: 14px; z-index: 5; }
+#blatt { margin: auto; background: var(--paper); width: min(100%, 700px); padding: 20px 24px; box-shadow: 0 14px 40px #000a; }
+#blatt.breit { width: min(100%, 1040px); }
+#blatt h2 { margin: 0 0 4px; font-weight: 400; font-size: 25px; line-height: 1.2; }
+#blatt p { margin: 6px 0 14px; }
+.leiste { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.leiste button { background: var(--paper2); border: 0; padding: 8px 14px; }
+.leiste .haupt { background: var(--teal); color: #fff; }
+.leiste .leise { background: none; color: var(--muted); margin-left: auto; text-decoration: underline; }
+.meldung { min-height: 1.5em; margin: 12px 0 0 !important; color: var(--red); }
+/* nonogram */
+#nono { display: grid; grid-template-columns: auto repeat(10, minmax(0, 36px)); justify-content: center; user-select: none; touch-action: none; }
+#nono .zahl { font: 15px/1.15 Verdana, sans-serif; color: var(--ink); display: flex; gap: 6px; padding: 3px 6px; justify-content: flex-end; align-items: center; }
+#nono .oben { flex-direction: column; gap: 1px; padding: 3px 0; align-items: center; }
+#nono .zahl.fertig { color: #a59c89; }
+#nono .z { aspect-ratio: 1; border: 1px solid #b9ab90; background: #fbf6ea; padding: 0; display: grid; place-items: center; color: #9a8d75; font: 16px/1 Verdana, sans-serif; }
+#nono .z.voll { background: #2b3f47; border-color: #2b3f47; }
+#nono .z.r5 { border-right: 2px solid #6a6457; } #nono .z.u5 { border-bottom: 2px solid #6a6457; }
+/* cipher */
+.karte { background: #fffaf0; padding: 18px; text-align: center; font: 32px/1.3 'Courier New', monospace; letter-spacing: .15em; box-shadow: 0 2px 8px #0003; }
+.antwort { display: flex; gap: 6px; justify-content: center; margin: 18px 0; }
+.antwort button { width: 42px; height: 48px; background: #fbf6ea; border: 0; border-bottom: 3px solid var(--teal); font-size: 25px; padding: 0; }
+.antwort button[aria-pressed=true] { background: #f6dfa8; border-color: var(--lamp); }
+.antwort span { width: 16px; }
+.linie { display: grid; grid-template-columns: repeat(13, 1fr); row-gap: 8px; }
+.linie button { background: linear-gradient(var(--teal), var(--teal)) 0 8px / 100% 4px no-repeat; border: 0; padding: 0; font-size: 19px; min-height: 48px; }
+.linie button::before { content: ''; display: block; width: 14px; height: 14px; margin: 3px auto 4px; border-radius: 50%; border: 3px solid var(--teal); background: var(--paper); }
+/* one word, a time, sliding tiles, two notes */
+.eingabe { display: flex; gap: 8px; justify-content: center; margin-top: 18px; }
+.eingabe input { font: inherit; font-size: 22px; width: min(100%, 260px); padding: 8px 12px; border: 0; border-bottom: 3px solid var(--teal); background: #fbf6ea; color: var(--ink); text-align: center; }
+.gegenstand { display: block; width: min(100%, 330px); margin: 0 auto; }
+#schiebe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: min(100%, 330px); margin: 0 auto; padding: 14px; background: #a9b4b4; border-radius: 50%; aspect-ratio: 1; padding: 56px; }
+#schiebe button { border: 0; padding: 0; background: none; display: block; min-width: 0; } #schiebe svg { display: block; width: 100%; }
+.zettel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.zettel button { background: #f6e2a4; border: 3px solid transparent; padding: 12px 14px; text-align: left; line-height: 1.35; }
+.zettel button[aria-pressed=true] { border-color: var(--teal); background: #fbeec2; }
+#fetzen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: min(100%, 400px); margin: 0 auto; }
+#fetzen button { border: 0; padding: 0; background: none; min-width: 0; display: block; filter: drop-shadow(0 2px 2px #0005); }
+#fetzen { touch-action: none; user-select: none; } #fetzen button { touch-action: none; } #fetzen svg { display: block; width: 100%; } #fetzen .zieht { z-index: 1; opacity: .85; }
+#fetzen.ganz { gap: 0; }
+#linien { display: grid; justify-content: center; user-select: none; touch-action: none; }
+#linien .z { aspect-ratio: 1; min-width: 0; border: 1px solid #cdbf9f; background: #fbf6ea; padding: 0; display: grid; place-items: center; font: 15px/1 Verdana, sans-serif; }
+#linien .z b { font-weight: 400; pointer-events: none; }
+#linien .offen { background: #f6dfa8; } #linien .voll { background: #2b3f47; border-color: #2b3f47; color: #fff; }
+#linien .voll.nl { border-left-color: #6d8590; } #linien .voll.no { border-top-color: #6d8590; }
+.kofferboden { width: min(100%, 400px); margin: 0 auto; background: #4a2c1c; padding: 14px; position: relative; }
+.kofferboden::after { content: ''; position: absolute; right: 0; width: 14px; background: #2f4d4a; top: calc(14px + (100% - 28px) / 3); height: calc((100% - 28px) / 6); }
+#riegel { position: relative; aspect-ratio: 1; background: #2f4d4a; touch-action: none; }
+#riegel button { position: absolute; border: 3px solid #2f4d4a; background: #a77a52; padding: 0; touch-action: none; transition: left .1s, top .1s; }
+#riegel .messing { background: #e0ac45; } #riegel.auf .messing { transform: translateX(14px); }
+/* matches */
+#holz { width: 100%; background: #d8d3c4; display: block; touch-action: manipulation; }
+#holz .platz { fill: transparent; } #holz g { cursor: pointer; }
+#holz.waehlt .leer .platz { fill: #22262b1c; }
+#holz .gewaehlt { filter: drop-shadow(0 5px 3px #0008); transform: translateY(-5px); }
+/* logical */
+.logik { display: grid; grid-template-columns: minmax(230px, 1fr) auto; gap: 22px; }
+.logik ol { margin: 0; padding-left: 22px; font-size: 16px; } .logik li { margin-bottom: 8px; }
+.logik table { border-collapse: collapse; font: 13px/1.2 Verdana, sans-serif; }
+.logik th { font-weight: 400; text-align: right; padding: 2px 6px; }
+.logik th.hoch { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; padding: 6px 2px; height: 100px; }
+.logik td { padding: 0; border: 1px solid #b9ab90; } .logik td button { width: 36px; height: 34px; border: 0; background: #fbf6ea; font-size: 17px; line-height: 1; padding: 0; color: #9a8d75; }
+.logik td button.ja { background: var(--teal); color: #fff; }
+.logik .kante { border-left: 3px solid #6a6457; } .logik .oben td { border-top: 3px solid #6a6457; }
+@media (max-width: 860px) {
+  body { font-size: 16px; }
+  #text { position: relative; left: 0; bottom: 0; transform: none; width: 100%; min-height: 150px; box-shadow: none; }
+  #text .was { font-size: 18px; padding: 0 0 22px; }
+  .zettel { grid-template-columns: 1fr; } #schiebe { padding: 46px; }
+  .logik { grid-template-columns: 1fr; } .logik > div { overflow-x: auto; }
+  #blatt { padding: 16px 14px; } .antwort { gap: 3px; } .antwort button { width: 29px; font-size: 20px; } .antwort span { width: 8px; }
+  #notizzettel { max-width: 60%; font-size: 14px; padding: 8px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { #buehne, #buehne > img { transition: none; } #tafel.klappt { animation: none; } }
+</style>
+</head>
+<body>
+<div id="kopf"><strong id="titel"></strong><span id="szenen"></span><button id="notizen">Notizbuch</button></div>
+<div id="wagen">
+  <div id="ausschnitt"><div id="buehne"></div></div>
+  <button id="text"><span class="wer"></span><span class="was"></span><span class="weiter">Weiter</span></button>
+</div>
+<div id="decke" hidden><div id="blatt" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<script>
+const D = {"titel":"Kapitel 3","blick":[],"raetsel":{"1":{"typ":"wort"},"2":{"typ":"suche","frage":"Sieh dich in Abteil 3 um. Drei Dinge fallen auf.","orte":[[[950,265,200,455]],[[455,750,135,85]],[[1440,800,255,195]]]},"3":{"typ":"nono","bild":[[1,0,0,0,1,1,0,0,0,1],[1,1,0,0,1,1,0,0,1,1],[1,1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,1,1,0],[0,0,0,0,0,0,0,0,0,0],[0,2,2,0,2,0,0,2,2,0],[2,2,2,2,2,2,2,2,2,2],[0,2,2,0,0,2,0,2,2,0],[0,0,0,0,2,2,0,0,0,0]],"farben":["#b9842b","#4f7350"]},"4":{"typ":"fetzen","motiv":"brief","lage":[5,3,8,6,1,0,2,4,7],"drehung":[2,1,0,3,2,1,3,0,1]},"5":{"typ":"widerspruch"},"6":{"typ":"suche","frage":"Sieh dich in Abteil 2 um. Drei Dinge fallen auf.","orte":[[[720,930,80,85]],[[455,565,245,250]],[[190,690,165,115]]]},"7":{"typ":"spiegeluhr","stunde":0,"minute":15},"8":{"typ":"logik","frage":"Wer ging wann durch den Gang, und was hat Oskar gehört?","gruppen":[["Adele","Martin","Priscilla","Serena","Unbekannt"],["23:15","23:50","00:00","00:05","00:10"],["Entschuldigung","Pantoffeln","Seide","Tanzschuhe","Teegeschirr"]],"loesung":[["Adele","23:15","Teegeschirr"],["Martin","23:50","Pantoffeln"],["Priscilla","00:10","Entschuldigung"],["Serena","00:05","Tanzschuhe"],["Unbekannt","00:00","Seide"]]}},"scenes":[{"no":1,"title":"Vorhangkordeln","events":[{"t":"bild","name":"gangfalk"},{"t":"regie","text":"Zwanzig nach drei. Oskar ist durch alle Abteile gegangen und hat an den Fenstern gezählt. Edgar ist auch wieder wach, falls er je geschlafen hat."},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Ich habe immer zwei Abteile zusammengezählt. Das geht schneller."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Es geht vor allem durcheinander."},{"t":"sagt","wer":"Oskar","mood":"verärgert","text":"Die Zahlen stimmen. Ich habe sie gefühlt, nicht gesehen."},{"t":"raetsel","no":1,"title":"Die fehlende Kordel","tipps":["Wo die Summe vier ist, fehlt in beiden Abteilen nichts.","Welches Abteil steckt in beiden Dreiern?"],"frage":"An jedem Fenster sollten zwei Kordeln hängen. Oskar hat gezählt: Eins und Zwei zusammen vier. Zwei und Drei zusammen drei. Drei und Vier zusammen drei. Vier und Fünf zusammen vier. Fünf und Sechs zusammen vier. In welchem Abteil fehlt eine?","loesung":"3"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Die Drei. Doktor Martin."},{"t":"sagt","wer":"Edgar","mood":"normal","text":"Der arme Mann. Und die arme Frau Mary."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Was hat Frau Mary damit zu tun?"},{"t":"sagt","wer":"Edgar","mood":"froh","text":"Gar nichts, gar nichts. Es ist nur selten, dass zwei Fremde so sorgfältig aneinander vorbeisehen."},{"t":"sagt","wer":"Edgar","mood":"normal","text":"Ich will nichts gesagt haben."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Das wollen heute Nacht alle."},{"t":"notiz","text":"In Abteil 3 fehlt eine Vorhangkordel."},{"t":"notiz","text":"Edgar hat uns als Erster auf Mary und Martin gebracht."}]},{"no":2,"title":"Abteil 3","events":[{"t":"bild","name":"drei"},{"t":"regie","text":"Martin lässt uns herein und bleibt vor dem Fenster stehen, etwas zu nah."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Sie stehen vor Ihrem Vorhang, Herr Doktor."},{"t":"sagt","wer":"Martin","mood":"normal","text":"Die Aussicht ist schön."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Es ist drei Uhr früh, und wir stecken in einer Schneewehe."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Sieh dich um. Der Doktor rührt sich so lange nicht."},{"t":"raetsel","no":2,"title":"Beim Doktor","tipps":["Vergleich die beiden Vorhänge. Schau dann auf das Klapptischchen und auf die Kissen."],"stellen":[["Der Vorhang","Rechts hält eine Kordel den Stoff. Links hängt er offen herunter."],["Der Aschenbecher","Hier hat jemand einen Brief verbrannt, aber nicht lange genug."],["Das zweite Kopfkissen","Darunter liegt etwas Goldenes an einer dünnen Kette."]]},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Seit wann wissen Sie das mit der Kordel?"},{"t":"sagt","wer":"Martin","mood":"normal","text":"Seit ich die Leiche gesehen habe."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Und wann wollten Sie es erwähnen?"},{"t":"sagt","wer":"Martin","mood":"normal","text":"Ich hatte gehofft, Sie zählen nicht nach."},{"t":"regie","text":"Ignaz zieht die Kette unter dem Kissen hervor. Daran hängt ein goldener Anhänger, so groß wie eine Walnuss. Das Muster darauf ist fast glatt gerieben."},{"t":"raetsel","no":3,"title":"Der Anhänger","tipps":["Zwei Reihen sind ganz voll, eine goldene und eine grüne. Fang damit an."],"frage":"Goldene Zahlen stehen für Gold, grüne für Emaille. Zwei verschiedene Farben dürfen sich direkt berühren. Was ist auf dem Anhänger?"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Eine Krone über einem Zweig. Hübsch. Woher haben Sie das?"},{"t":"sagt","wer":"Martin","mood":"überrascht","text":"Den habe ich noch nie gesehen!"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Das haben Sie bei dem Ring auch gesagt."},{"t":"sagt","wer":"Martin","mood":"verärgert","text":"Beim Ring war es ja auch …"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Ja?"},{"t":"sagt","wer":"Martin","mood":"normal","text":"Nichts."},{"t":"notiz","text":"Unter Martins zweitem Kopfkissen lag ein goldener Anhänger: eine Krone über einem Zweig."},{"t":"regie","text":"Bleibt der Aschenbecher. Neun verkohlte Schnipsel, und auf jedem steht ein Stück Handschrift."},{"t":"raetsel","no":4,"title":"Der verbrannte Brief","tipps":["Der verbrannte Rand gehört nach außen.","Der Brief beginnt oben links mit ‚Niemand‘."],"frage":"Neun Schnipsel, ein Brief. Setz ihn wieder zusammen."},{"t":"regie","text":"„Niemand darf je erfahren, was wir heute Nacht tun. Vernichte das hier.“ Mehr ist nicht übrig."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Die Kordel. Der Schmuck. Und das."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Wenn Sie mir etwas erzählen möchten, wäre jetzt ein guter Zeitpunkt."},{"t":"sagt","wer":"Martin","mood":"normal","text":"Ich war im Bett."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"In welchem?"},{"t":"regie","text":"Martin sagt nichts. Nebenan, hinter der Wand zur Zwei, knarrt eine Diele."},{"t":"notiz","text":"Verbrannter Brief bei Martin: „Niemand darf je erfahren, was wir heute Nacht tun.“"}]},{"no":3,"title":"Schlecht geträumt","events":[{"t":"bild","name":"aussage"},{"t":"regie","text":"Im Speisewagen setzt Ignaz den Doktor an einen Tisch und Frau Mary an denselben. Beide rücken ein Stück voneinander ab."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Die nächste Frage habe ich allen gestellt. Sie klingt dumm."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Was haben Sie heute Nacht geträumt?"},{"t":"sagt","wer":"Mary","mood":"verärgert","text":"Ist das Ihr Ernst?"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Wer schläft, der träumt. Wer nicht geschlafen hat, muss sich etwas ausdenken."},{"t":"raetsel","no":5,"title":"Derselbe Traum","tipps":["Es geht nicht um das Gefühl im Traum, sondern um einen Gegenstand.","Zwei Leute reden von einer Uhr."],"frage":"Sechs Leute, sechs Träume. Zwei davon haben in Wirklichkeit dasselbe gesehen. Welche Aussagen gehören zusammen?","karten":[[false,"Edgar: „Ich träume nie. Das ist eine Frage der Disziplin.“"],[true,"Martin: „Von einem Turm im Schnee. Er hatte eine Uhr, und alle Zahlen standen verkehrt herum.“"],[false,"Serena: „Von Applaus. Dann kam die Rechnung.“"],[false,"Oskar: „Dass ich den Zug verpasse. Ich saß drin.“"],[true,"Mary: „Von einer Kirche. An der stimmte etwas mit den Ziffern nicht. Es war Viertel vor zwölf.“"],[false,"Adele: „Vom Abwasch. Er war fertig.“"]]},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Zwei Fremde träumen in derselben Nacht von derselben Kirchturmuhr."},{"t":"sagt","wer":"Mary","mood":"normal","text":"Das ist Zufall."},{"t":"sagt","wer":"Martin","mood":"normal","text":"Zufall."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Sogar das sagen Sie gemeinsam."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Frau Mary, ich würde gern Ihr Abteil sehen."},{"t":"notiz","text":"Mary und Martin haben beide eine Kirchturmuhr mit verkehrten Zahlen „geträumt“."}]},{"no":4,"title":"Abteil 2","events":[{"t":"bild","name":"zwei"},{"t":"regie","text":"Marys Abteil ist aufgeräumt wie ein Hotelzimmer, das man gleich verlassen möchte. Sie bleibt an der Tür. Martin auch."},{"t":"raetsel","no":6,"title":"Bei der Frau des Richters","tipps":["Schau auf das Fußende vom Bett, auf das Klapptischchen und auf den Waschtisch."],"stellen":[["Der Manschettenknopf","Am Fußende vom Bett liegt ein Manschettenknopf. Darauf ein M. Mary trägt keine Manschetten."],["Der Reisespiegel","Ein großer Klappspiegel. Vom Bett aus sieht man darin das Fenster."],["Die beiden Gläser","Zwei Gläser. Eins mit Lippenstift, eins ohne."]]},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"M. Das hatten wir heute schon einmal."},{"t":"sagt","wer":"Mary","mood":"normal","text":"Ich heiße Mary."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Und Sie tragen seinen Gürtel."},{"t":"regie","text":"Mary sieht an sich herunter. Ihr Morgenmantel ist pflaumenfarben, der Gürtel ist braun. Martin legt die Hand auf seinen eigenen, aber der ist pflaumenfarben."},{"t":"sagt","wer":"Martin","mood":"normal","text":"Es war dunkel."},{"t":"sagt","wer":"Mary","mood":"verärgert","text":"Martin, bitte."},{"t":"notiz","text":"Ein Manschettenknopf mit M in Abteil 2. Und zwei vertauschte Gürtel."}]},{"no":5,"title":"Viertel vor zwölf","events":[{"t":"bild","name":"zwei"},{"t":"sagt","wer":"Mary","mood":"normal","text":"Er kam um zehn vor zwölf und ging um eins. Er war die ganze Zeit hier."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Und die Turmuhr?"},{"t":"sagt","wer":"Mary","mood":"normal","text":"Die haben wir im Spiegel gesehen. Draußen fuhr ein Dorf vorbei."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Um Viertel vor zwölf war er aber noch gar nicht bei Ihnen."},{"t":"sagt","wer":"Mary","mood":"überrascht","text":"Sie stand auf Viertel vor zwölf. Das weiß ich genau."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Im Spiegel."},{"t":"raetsel","no":7,"title":"Die Uhr im Spiegel","tipps":["Ein Spiegel vertauscht links und rechts. Oben und unten bleiben.","Der lange Zeiger steht im Spiegel links. In Wirklichkeit steht er rechts."],"frage":"So haben die beiden die Turmuhr gesehen. Wie spät war es wirklich?","loesung":"00:15"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Viertel nach zwölf. Im Fahrplan steht: Hohenried, Durchfahrt null Uhr fünfzehn."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Zwischen zehn nach und zwanzig nach wurde Priscilla ermordet. Da lagen Sie beide hier und haben eine Kirche betrachtet."},{"t":"sagt","wer":"Martin","mood":"normal","text":"Ja."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Sie hatten ein Alibi und haben es mir verschwiegen. Dafür hätte ich Sie beinahe verhaftet."},{"t":"regie","text":"Martin setzt sich auf die Bettkante. Er dreht an einem Ring, der nicht mehr da ist."},{"t":"sagt","wer":"Martin","mood":"normal","text":"Helene ist meine Frau. Den Ring hat sie gravieren lassen, weil ich sonst alles verliere."},{"t":"sagt","wer":"Mary","mood":"normal","text":"Und mein Mann ist Richter. Wenn das im Protokoll steht, liest er es als Erster."},{"t":"sagt","wer":"Martin","mood":"normal","text":"Ich hätte es gesagt, bevor es zu spät ist."},{"t":"sagt","wer":"Mary","mood":"normal","text":"Nein, hättest du nicht. Ich auch nicht."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Ich schreibe: Alibi geprüft. Mehr Platz ist in der Zeile nicht."},{"t":"notiz","text":"Um 00:15 Uhr waren Mary und Martin zusammen in Abteil 2. Alibi geprüft."}]},{"no":6,"title":"Fünfmal Schritte","events":[{"t":"bild","name":"gangrichtig"},{"t":"regie","text":"Im Gang. Ignaz stellt sich neben Oskars Klappsitz und schließt die Augen."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Von hier hört man alles. Jede Tür, jeden Schuh."},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Ich höre sogar im Schlaf. Das ist das Einzige, was besser wird."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Wer ging heute Nacht durch diesen Gang?"},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Fünfmal bin ich halb aufgewacht. Wann, weiß ich noch. Und wie es klang."},{"t":"raetsel","no":8,"title":"Fünfmal Schritte","tipps":["Drei Geräusche haben schon einen Namen. Welches bleibt für Serena, wenn sie keine Seide trug?","Zehn Minuten Abstand gibt es nur zweimal. Einmal davon bleibt kein Platz für die Tanzschuhe."],"hinweise":["Adele kam mit dem Teegeschirr.","Das Entschuldigen war Priscilla.","Fünf Minuten nach den Tanzschuhen hat sich jemand entschuldigt.","Martin trug Pantoffeln.","Als die Seide raschelte, war Martin schon seit zehn Minuten vorbei.","Serena trug keine Seide."]},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Um Mitternacht. Zehn Minuten, nachdem der Doktor sein Abteil verlassen hat."},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Die Tür der Drei quietscht. Ich öle sie nicht, dann weiß ich immer, wer es ist."},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Um zehn vor zwölf hat sie gequietscht und um Mitternacht wieder. Ich dachte, der Herr Doktor hat etwas vergessen."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Der Herr Doktor lag vor einem Spiegel."},{"t":"regie","text":"Ignaz macht die Augen auf."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Da hat jemand die Kordel geholt. Er wusste, dass in der Drei niemand ist."},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Woher denn?"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Weil er hinsieht, wenn zwei Fremde so sorgfältig aneinander vorbeisehen."},{"t":"notiz","text":"Um Mitternacht ging jemand in Seide in das leere Abteil 3 und holte die Kordel."}]},{"no":7,"title":"Der teuerste Fehler","events":[{"t":"bild","name":"gangrichtig"},{"t":"regie","text":"Ignaz hält den Anhänger ins Licht. Auf der Rückseite hängt noch ein Faden, dünn und sehr sauber vernäht."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Fräulein Serena schwört, dass sie den nie gestohlen hat. Und auf keiner Liste fehlt er."},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Dann hat ihn der Mörder verloren?"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Er hat ihn unter ein Kissen gelegt. Das nennt man nicht verlieren."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Er ist mehr wert als alles, was auf dem Tablett lag. Kein Räuber verschenkt das beste Stück."},{"t":"sagt","wer":"Oskar","mood":"überrascht","text":"Dann war es gar kein Raub?"},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Es sollte nur so aussehen. Um den Schmuck ist es nie gegangen."},{"t":"regie","text":"Oskar hält sich den Anhänger dicht vor die Augen und fährt dann mit dem Daumen darüber."},{"t":"sagt","wer":"Oskar","mood":"überrascht","text":"Das kenne ich. Krone und Zweig."},{"t":"sagt","wer":"Oskar","mood":"normal","text":"Das ist auf jedem Zug drauf, der nach Weidenau fährt. Unser Wappen, Herr Kommissar. Das vom König."},{"t":"regie","text":"Ignaz sieht zur Tür der Vier. Dahinter liegt eine Näherin in einem geflickten Mantel."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Ich habe die ganze Nacht gefragt, wer sie umgebracht hat."},{"t":"sagt","wer":"Ignaz","mood":"normal","text":"Ich hätte fragen sollen, wer sie war."},{"t":"notiz","text":"Der Raub war gestellt. Der Anhänger trägt das Wappen des Königs von Weidenau."},{"t":"ende","text":["04:35 Uhr.","Noch zwei Stunden und fünfundvierzig Minuten bis Weidenau."]}]}],"src":{},"info":{"poses":["half","open","blink","tilt","tilt_half","tilt_open"],"bilder":{"gangfalk":{},"drei":{},"aussage":{},"zwei":{},"gangrichtig":{}}}};
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const buehne = $('#buehne'), textfeld = $('#text'), decke = $('#decke'), blatt = $('#blatt');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ------------------------------------------------------------------ figures
+// Stop motion: a strip of six poses per head lies over the still picture. Pose
+// "zu" is the picture itself. Everything changes at 8 pictures a second.
+let koepfe = {}, spricht = null;
+const POSE = { zu: -1 };
+D.info.poses.forEach((p, i) => { POSE[p] = i; });
+function zeige (tag, pose) {
+  const k = koepfe[tag];
+  if (!k || k.pose === pose) return;
+  k.pose = pose;
+  k.e.style.visibility = POSE[pose] < 0 ? 'hidden' : 'visible';
+  if (POSE[pose] >= 0) k.e.style.backgroundPosition = `${POSE[pose] / (D.info.poses.length - 1) * 100}% 0`;
+}
+const bereit = Object.fromEntries(Object.entries(D.src).map(([k, s]) => { const i = new Image(); i.src = s; return [k, i.decode().catch(() => {})]; }));
+let bildName = '';
+// On small screens the picture moves in on whoever is speaking.
+const klein = matchMedia('(max-width: 860px)');
+function naeher (tag) {
+  const k = klein.matches && D.info.bilder[bildName]?.[tag];
+  if (k) buehne.style.transformOrigin = `${(k[0] + k[2] / 2) / 19.2}% ${(k[1] + k[3] / 2) / 12}%`;
+  buehne.style.transform = k ? 'scale(2.1)' : '';
+}
+async function bild (name) {
+  if (name === bildName) return;
+  bildName = name;
+  await Promise.all(Object.keys(bereit).filter(k => k === name || k.startsWith(name + '-')).map(k => bereit[k]));
+  if (bildName !== name) return;
+  const alt = [...buehne.children];
+  const neu = el('img', { src: D.src[name], alt: '' });
+  if (alt.length && !ruhig) { neu.style.opacity = 0; }
+  buehne.append(neu);
+  void neu.offsetWidth;
+  neu.style.opacity = 1;
+  koepfe = {};
+  if (alt.length && !ruhig) await sleep(720);
+  alt.forEach(a => a.remove());
+  if (bildName !== name) return;
+  for (const [tag, [x, y, w, h]] of Object.entries(D.info.bilder[name])) {
+    const e = el('div', { className: 'kopfbild' });
+    Object.assign(e.style, { left: x / 19.2 + '%', top: y / 12 + '%', width: w / 19.2 + '%', height: h / 12 + '%', visibility: 'hidden', backgroundImage: `url(${D.src[name + '-' + tag]})`, backgroundSize: D.info.poses.length * 100 + '% 100%' });
+    neu.after(e);
+    koepfe[tag] = { e, pose: 'zu', blinzelt: 10 + Math.random() * 40 | 0 };
+  }
+}
+// What the mouth does for a letter: lips close on m, b, p, open wide on a and o.
+const mund = z => /[aäoáà]/i.test(z) ? 'open' : /[eiuöüylrnsdtgkhjcxzwfvq]/i.test(z) ? 'half' : 'zu';
+setInterval(() => {
+  for (const [tag, k] of Object.entries(koepfe)) {
+    const redet = spricht?.tag === tag;
+    if (redet) {
+      const m = mund(spricht.text[spricht.pos] || '');
+      const m2 = m === k.mund && m === 'half' && spricht.pos % 5 > 2 ? 'zu' : m;
+      k.mund = m;
+      zeige(tag, spricht.neigt ? (m2 === 'zu' ? 'tilt' : 'tilt_' + m2) : m2);
+    } else if (!ruhig && --k.blinzelt <= 0) {
+      zeige(tag, 'blink');
+      if (k.blinzelt < 0) k.blinzelt = 22 + Math.random() * 40 | 0;
+      if (k.blinzelt > 0) k.auf = true;
+    } else zeige(tag, 'zu');
+  }
+}, 125);
+
+// --------------------------------------------------------------------- text
+let warten = null, lauf = 0;
+textfeld.onclick = () => warten?.();
+addEventListener('keydown', e => {
+  if ((e.key === ' ' || e.key === 'Enter') && decke.hidden && !e.target.closest('button, input')) { e.preventDefault(); warten?.(); }
+});
+async function sage (e, nr) {
+  const tag = e.wer?.toLowerCase();
+  naeher(tag);
+  textfeld.hidden = false;
+  textfeld.className = e.wer ? '' : 'regie';
+  $('#text .wer').textContent = e.wer || '';
+  const was = $('#text .was');
+  was.textContent = '';
+  $('#text .weiter').style.visibility = 'hidden';
+  let fertig = false;
+  warten = () => { fertig = true; };
+  if (e.wer) {
+    spricht = { tag, text: e.text, pos: 0, neigt: e.mood === 'überrascht' || e.mood === 'verärgert' };
+    for (let i = 0; i <= e.text.length && !fertig && nr === lauf; i++) {
+      spricht.pos = i;
+      was.textContent = e.text.slice(0, i);
+      const z = e.text[i - 1];
+      if (/[.?!]/.test(z) && i < e.text.length) { spricht.neigt = !spricht.neigt; await sleep(230); } else await sleep(z === ',' || z === ':' ? 150 : 34);
+    }
+    if (nr === lauf) spricht = null;
+  }
+  if (nr !== lauf) return;
+  was.textContent = e.text;
+  $('#text .weiter').style.visibility = '';
+  await new Promise(r => { warten = r; });
+  warten = null;
+}
+
+// -------------------------------------------------------------------- notes
+let notizen = [];
+let zettelUhr;
+function notiz (text) {
+  if (!notizen.includes(text)) notizen.push(text);
+  $('#notizzettel')?.remove();
+  $('#wagen').append(el('div', { id: 'notizzettel', textContent: text }));
+  clearTimeout(zettelUhr);
+  zettelUhr = setTimeout(() => $('#notizzettel')?.remove(), 5000);
+}
+let zurueck;
+function oeffne (...kids) { zurueck = document.activeElement; blatt.className = ''; blatt.replaceChildren(...kids); decke.hidden = false; blatt.focus(); }
+function schliesse () { decke.hidden = true; blatt.replaceChildren(); zurueck?.focus?.(); }
+$('#notizen').onclick = () => {
+  if (!decke.hidden) return;
+  oeffne(el('h2', { textContent: 'Notizbuch' }), notizen.length ? el('ul', {}, ...notizen.map(n => el('li', { textContent: n }))) : el('p', { textContent: 'Noch steht nichts darin.' }),
+    el('div', { className: 'leiste' }, el('button', { className: 'haupt', textContent: 'Schließen', onclick: schliesse })));
+};
+
+// ------------------------------------------------------------------ riddles
+function rahmen (e, frage, inhalt, pruefe, nr) {
+  return new Promise(fertig => {
+    const meldung = el('p', { className: 'meldung', role: 'status' });
+    let tipp = 0;
+    const ende = () => { schliesse(); fertig(); };
+    const leiste = el('div', { className: 'leiste' });
+    inhalt.pruefe = () => { const m = pruefe(); m === true ? geschafft() : meldung.textContent = m; };
+    if (pruefe) leiste.append(el('button', { className: 'haupt', textContent: 'Prüfen', onclick: () => inhalt.pruefe() }));
+    if (e.tipps.length) leiste.append(el('button', { textContent: 'Tipp', onclick: () => { meldung.textContent = e.tipps[Math.min(tipp++, e.tipps.length - 1)]; } }));
+    leiste.append(el('button', { className: 'leise', textContent: 'Überspringen (nur Testfassung)', onclick: ende }));
+    let zu = false;
+    function geschafft () {
+      if (zu) return;
+      zu = true;
+      meldung.textContent = 'Stimmt.'; meldung.style.color = 'var(--teal)';
+      inhalt.style.pointerEvents = 'none';
+      leiste.replaceChildren(el('button', { className: 'haupt', textContent: 'Weiter', onclick: ende }));
+      leiste.firstChild.focus();
+    }
+    inhalt.geschafft = geschafft;
+    inhalt.melde = t => { meldung.textContent = t; };
+    oeffne(el('h2', { textContent: e.title }), el('p', { textContent: frage }), inhalt, meldung, leiste);
+    if (inhalt.classList.contains('logik')) blatt.className = 'breit';
+  });
+}
+function eingabe (e, box, name, stimmt, falsch) {
+  const feld = el('input', { ariaLabel: name, placeholder: name, autocomplete: 'off', spellcheck: false });
+  feld.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); box.pruefe(); } };
+  box.append(el('div', { className: 'eingabe' }, feld));
+  const p = rahmen(e, e.frage, box, () => !feld.value.trim() ? 'Schreib deine Antwort in das Feld.' : stimmt(feld.value) || falsch);
+  feld.focus();
+  return p;
+}
+const zeitStimmt = (s, stunde, minute) => { const m = s.match(/(\d{1,2})\D+(\d{2})/) || s.match(/^\s*(\d{1,2})(\d{2})\s*$/); return !!m && +m[1] % 12 === stunde % 12 && +m[2] === minute; };
+const RAETSEL = {
+  suche: (e, c) => new Promise(fertig => { // search in the picture, areas in picture pixels
+    const orte = c.orte;
+    const gefunden = new Set();
+    let tipp = 0;
+    const flaechen = [];
+    textfeld.hidden = false; textfeld.className = 'regie';
+    $('#text .wer').textContent = e.title;
+    const was = t => { $('#text .was').textContent = t; };
+    const knopf = $('#text .weiter');
+    knopf.textContent = 'Tipp'; knopf.style.visibility = '';
+    was(c.frage);
+    const ende = () => { flaechen.forEach(f => f.remove()); buehne.onclick = null; knopf.textContent = 'Weiter'; warten = null; fertig(); };
+    abbruch = ende;
+    warten = () => was(e.tipps[Math.min(tipp++, e.tipps.length - 1)]);
+    buehne.onclick = ev => { if (ev.target.closest('.stelle')) return; was('Hier fällt nichts auf.'); };
+    e.stellen.forEach(([name, text], i) => orte[i].forEach(([x, y, w, h]) => {
+      const b = el('button', { className: 'stelle', ariaLabel: `Stelle ${i + 1}` });
+      Object.assign(b.style, { left: x / 19.2 + '%', top: y / 12 + '%', width: w / 19.2 + '%', height: h / 12 + '%', zIndex: 2 });
+      b.onclick = async () => {
+        if (gefunden.has(i)) return was(text);
+        gefunden.add(i);
+        b.classList.add('gefunden');
+        was(`${text} (${gefunden.size} von 3)`);
+        if (gefunden.size === 3) { buehne.onclick = null; knopf.textContent = 'Weiter'; warten = ende; }
+      };
+      flaechen.push(b);
+      buehne.append(b);
+    }));
+  }),
+  nono: (e, cfg) => { // nonogram
+    const L = cfg.bild, n = L.length, farben = cfg.farben || ['#2b3f47'], K = farben.length, kreuz = K + 1;
+    const zahlen = l => { const r = []; let k = 0, v = 0; for (const x of [...l, 0]) { if (x !== v && k) { r.push([k, v]); k = 0; } v = x; if (x) k++; } return r.length ? r : [[0, 0]]; };
+    const schild = ([k, v]) => el('span', { textContent: k, style: K > 1 && v ? `background:${farben[v - 1]};color:#fff;padding:0 3px` : '' });
+    const S = L.map(z => z.map(() => 0));
+    const box = el('div', { id: 'nono' }), felder = [], zR = [], zS = [];
+    box.append(el('span'));
+    for (let c = 0; c < n; c++) { zS[c] = el('div', { className: 'zahl oben' }, ...zahlen(L.map(z => z[c])).map(schild)); box.append(zS[c]); }
+    const gleich = (a, b) => a.join() === b.join();
+    const male = () => {
+      felder.forEach((f, i) => { const v = S[i / n | 0][i % n]; f.classList.toggle('voll', v > 0 && v < kreuz); f.style.background = f.style.borderColor = v > 0 && v < kreuz ? farben[v - 1] : ''; f.textContent = v === kreuz ? '×' : ''; });
+      let ok = true;
+      for (let i = 0; i < n; i++) {
+        const a = gleich(zahlen(S[i].map(v => v % kreuz)), zahlen(L[i])), b = gleich(zahlen(S.map(z => z[i] % kreuz)), zahlen(L.map(z => z[i])));
+        zR[i].classList.toggle('fertig', a); zS[i].classList.toggle('fertig', b);
+        ok &&= a && b;
+      }
+      if (ok) box.geschafft();
+    };
+    let zieht = null;
+    for (let r = 0; r < n; r++) {
+      zR[r] = el('div', { className: 'zahl' }, ...zahlen(L[r]).map(schild));
+      box.append(zR[r]);
+      for (let c = 0; c < n; c++) {
+        const f = el('button', { className: 'z' + (c === 4 ? ' r5' : '') + (r === 4 ? ' u5' : ''), ariaLabel: `Zeile ${r + 1}, Spalte ${c + 1}` });
+        f.dataset.i = r * n + c;
+        f.onclick = ev => { if (ev.detail === 0) { S[r][c] = (S[r][c] + 1) % (kreuz + 1); male(); } };
+        felder.push(f); box.append(f);
+      }
+    }
+    const setze = i => { S[i / n | 0][i % n] = zieht; male(); };
+    box.onpointerdown = ev => { const f = ev.target.closest('.z'); if (!f) return; ev.preventDefault(); const v = S[f.dataset.i / n | 0][f.dataset.i % n]; zieht = ev.button === 2 ? (v === kreuz ? 0 : kreuz) : (v + 1) % (kreuz + 1); setze(+f.dataset.i); };
+    box.onpointermove = ev => { if (zieht === null) return; if (!ev.buttons) { zieht = null; return; } const f = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.z'); if (f && S[f.dataset.i / n | 0][f.dataset.i % n] !== zieht) setze(+f.dataset.i); };
+    box.onpointerup = box.onpointercancel = () => { zieht = null; };
+    box.oncontextmenu = ev => ev.preventDefault();
+    const p = rahmen(e, `${cfg.frage || e.frage} ${K > 1 ? 'Einmal klicken gibt Gold, zweimal Grün, dreimal ein Kreuz.' : 'Einmal klicken füllt, noch einmal setzt ein Kreuz.'}`, box, null);
+    male();
+    return p;
+  },
+  schrift: (e, cfg) => { // cipher
+    const { geheim, loesung } = cfg;
+    const box = el('div'), antwort = el('div', { className: 'antwort' }), felder = [];
+    let da = 0;
+    const waehle = i => { da = i; felder.forEach((f, k) => f.ariaPressed = k === i); };
+    for (const z of geheim) {
+      if (z === ' ') { antwort.append(el('span')); continue; }
+      const i = felder.length;
+      felder.push(el('button', { ariaLabel: `Buchstabe ${i + 1}`, onclick: () => waehle(i) }));
+      antwort.append(felder[i]);
+    }
+    const tippe = b => { felder[da].textContent = b; waehle(Math.min(da + 1, felder.length - 1)); };
+    const linie = el('div', { className: 'linie' }, ...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(b => el('button', { textContent: b, onclick: () => tippe(b) })));
+    box.append(el('div', { className: 'karte', textContent: geheim }), antwort, linie);
+    const taste = ev => {
+      if (!box.isConnected) return removeEventListener('keydown', taste);
+      if (/^[a-z]$/i.test(ev.key) && !ev.ctrlKey && !ev.metaKey) tippe(ev.key.toUpperCase());
+      if (ev.key === 'Backspace') { if (!felder[da].textContent && da) waehle(da - 1); felder[da].textContent = ''; }
+    };
+    addEventListener('keydown', taste);
+    waehle(0);
+    return rahmen(e, cfg.frage, box,
+      () => felder.map(f => f.textContent).join('') === loesung.replace(' ', '') || 'Das ergibt noch keinen Gruß.');
+  },
+  holz: e => { // matches
+    const ns = 'http://www.w3.org/2000/svg';
+    const S = { a: [0, 0, 1, 0], b: [1, 0, 1, 1], c: [1, 1, 1, 2], d: [0, 2, 1, 2], e: [0, 1, 0, 2], g: [0, 0, 0, 1], f: [0, 1, 1, 1] };
+    const Z = { 0: 'abcdeg', 1: 'bc', 2: 'abdef', 3: 'abcdf', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+    const teile = [[40, 'abcdefg', 'bc'], [175, 'hv', 'hv'], [285, 'abcdefg', 'bc'], [560, 'abcdefg', 'abcdf']];
+    const svg = document.createElementNS(ns, 'svg');
+    svg.id = 'holz'; svg.setAttribute('viewBox', '0 0 700 270');
+    const plaetze = [];
+    const holz = (x1, y1, x2, y2) => {
+      const g = document.createElementNS(ns, 'g'), w = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, l = Math.hypot(x2 - x1, y2 - y1);
+      g.innerHTML = `<g transform="translate(${x1} ${y1}) rotate(${w})"><rect class="platz" x="6" y="-13" width="${l - 12}" height="26"/><g class="s"><rect x="8" y="-4" width="${l - 18}" height="8" fill="#d9b878"/><rect x="8" y="1" width="${l - 18}" height="3" fill="#b9935a"/><ellipse cx="${l - 11}" cy="0" rx="9" ry="6.5" fill="#a3392f"/></g></g>`;
+      svg.append(g);
+      return g;
+    };
+    teile.forEach(([x, alle, an], t) => [...alle].forEach(s => {
+      const g = s === 'h' ? holz(x, 135, x + 80, 135) : s === 'v' ? holz(x + 40, 175, x + 40, 95) : holz(x + S[s][0] * 85, 45 + S[s][1] * 90, x + S[s][2] * 85, 45 + S[s][3] * 90);
+      const p = { g, t, s, an: an.includes(s) };
+      g.setAttribute('tabindex', 0); g.setAttribute('role', 'button');
+      g.onclick = () => klick(p);
+      g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); klick(p); } };
+      plaetze.push(p);
+    }));
+    for (const y of [120, 152]) holz(428, y, 508, y).setAttribute('style', 'pointer-events:none');
+    const start = plaetze.map(p => p.an);
+    let wahl = null, gelegt = false;
+    const male = () => { svg.classList.toggle('waehlt', !!wahl); plaetze.forEach(p => { p.g.querySelector('.s').style.display = p.an ? '' : 'none'; p.g.classList.toggle('leer', !p.an); p.g.classList.toggle('gewaehlt', p === wahl); p.g.setAttribute('aria-label', p.an ? 'Streichholz' : 'Freier Platz'); }); };
+    const lies = t => { const s = plaetze.filter(p => p.t === t && p.an).map(p => p.s).sort().join(''); return t === 1 ? { h: '-', hv: '+' }[s] : Object.keys(Z).find(k => Z[k] === s); };
+    const klick = p => {
+      if (gelegt) { plaetze.forEach((q, i) => { q.an = start[i]; }); gelegt = false; wahl = null; svg.melde('Zurück auf Anfang. Nur ein Hölzchen darf wandern.'); return male(); }
+      if (p.an) wahl = wahl === p ? null : p;
+      else if (wahl) {
+        wahl.an = false; p.an = true; wahl = null; gelegt = true;
+        const [a, o, b, c] = [0, 1, 2, 3].map(lies);
+        male();
+        if (a && o && b && c && (o === '+' ? +a + +b : a - b) === +c) return svg.geschafft();
+        return svg.melde('So stimmt es nicht. Ein Klick legt das Hölzchen zurück.');
+      }
+      male();
+    };
+    male();
+    return rahmen(e, 'Lege genau ein Hölzchen um, damit die Rechnung stimmt. Erst das Hölzchen anklicken, dann den neuen Platz.', svg, null);
+  },
+  logik: (e, cfg) => { // logical: three groups of five
+    const [P, G, K] = cfg.gruppen;
+    const richtig = Object.fromEntries(cfg.loesung.map(([p, g, k]) => [p, [G.indexOf(g), K.indexOf(k)]]));
+    const wert = {};
+    const zelle = (r, c, kante) => { const b = el('button', { ariaLabel: `${r}, ${c}: leer` }); b.onclick = () => { const v = wert[r + c] = ((wert[r + c] || 0) + 1) % 3; b.textContent = ['', '×', '●'][v]; b.className = v === 2 ? 'ja' : ''; b.ariaLabel = `${r}, ${c}: ${['leer', 'nein', 'ja'][v]}`; }; return el('td', { className: kante ? 'kante' : '' }, b); };
+    const t = el('table', {}, el('tr', {}, el('th'), ...G.map(g => el('th', { className: 'hoch', textContent: g })), ...K.map(k => el('th', { className: 'hoch', textContent: k }))),
+      ...P.map(p => el('tr', {}, el('th', { textContent: p }), ...G.map(g => zelle(p, g)), ...K.map((k, i) => zelle(p, k, !i)))),
+      ...G.map((g, i) => el('tr', { className: i ? '' : 'oben' }, el('th', { textContent: g }), ...G.map(() => el('td', { style: 'border:0' })), ...K.map((k, j) => zelle(g, k, !j)))));
+    const box = el('div', { className: 'logik' }, el('ol', {}, ...e.hinweise.map(h => el('li', { textContent: h }))), el('div', {}, t));
+    return rahmen(e, cfg.frage + ' Einmal klicken heißt nein, zweimal klicken heißt ja.', box, () => {
+      const ja = (p, liste) => liste.map((x, i) => wert[p + x] === 2 ? i : -1).filter(i => i >= 0);
+      let offen = false;
+      for (const p of P) for (const [j, liste] of [G, K].entries()) { const w = ja(p, liste); if (w.some(i => i !== richtig[p][j])) return 'Da ist noch ein Wurm drin.'; if (!w.length) offen = true; }
+      return offen ? 'Bis hierher stimmt alles. Es fehlt noch etwas.' : true;
+    });
+  },
+  wort: (e, cfg) => { // one word or number, with a picture if there is one
+    const box = el('div');
+    if (cfg.ring) {
+      const n = cfg.ring.length;
+      box.innerHTML = `<svg class="gegenstand" viewBox="0 0 300 300" role="img" aria-label="Ring, innen steht rundherum: ${[...cfg.ring].join(' ')}"><circle cx="150" cy="150" r="118" fill="none" stroke="#d9a441" stroke-width="52"/><circle cx="150" cy="150" r="143" fill="none" stroke="#f3cf7a" stroke-width="5"/><circle cx="150" cy="150" r="93" fill="none" stroke="#a87424" stroke-width="4"/>${[...cfg.ring].map((b, i) => `<text x="150" y="42" text-anchor="middle" font-size="27" font-family="Georgia, serif" fill="#5a3710" transform="rotate(${i * 360 / n + 10} 150 150)">${b}</text>`).join('')}</svg>`;
+    }
+    const rein = s => s.toUpperCase().trim().replace(/^(EIN|EINE|DER|DIE|DAS) /, '').replace(/[\s.!]/g, '');
+    return eingabe(e, box, 'Antwort', s => rein(s) === rein(e.loesung), 'Das ist es nicht.');
+  },
+  uhr: (e, { minute, stunde, drehung }) => { // a watch without numbers, turned by some angle
+    const hand = (l, w, a) => `<path d="M ${-w} 14 L ${-w} ${-l + 8} L 0 ${-l} L ${w} ${-l + 8} L ${w} 14 Z" fill="#22262b" transform="rotate(${a})"/>`;
+    const striche = [...Array(60)].map((_, i) => `<path d="M 0 ${i % 5 ? -108 : -98} L 0 -116" stroke="#22262b" stroke-width="${i % 5 ? 1.6 : 6}" transform="rotate(${i * 6})"/>`).join('');
+    const box = el('div');
+    box.innerHTML = `<svg class="gegenstand" viewBox="-150 -150 300 300" role="img" aria-label="Taschenuhr ohne Zahlen, verdreht. Der kurze Zeiger steht vier kleine Striche hinter einem dicken Strich, der lange Zeiger steht sechs kleine Striche davor."><circle r="142" fill="#d9a441"/><circle r="130" fill="#a87424"/><circle r="124" fill="#f7efdc"/><g transform="rotate(${drehung})">${striche}${hand(66, 5.5, (stunde % 12 + minute / 60) * 30)}${hand(106, 3.5, minute * 6)}</g><circle r="8" fill="#a3392f"/></svg>`;
+    return eingabe(e, box, 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'So stehen die Zeiger nicht.');
+  },
+  schiebe: (e, cfg) => { // sliding tiles, 0 is the gap
+    const box = el('div', { id: 'schiebe' }), stand = [...cfg.start];
+    const motiv = '<rect width="300" height="300" fill="#e3c3b2"/><circle cx="150" cy="150" r="138" fill="#6a3550"/><circle cx="150" cy="150" r="122" fill="#d9b8a6"/><path d="M 72 214 L 72 88 L 108 88 L 150 152 L 192 88 L 228 88 L 228 214 L 194 214 L 194 142 L 150 208 L 106 142 L 106 214 Z" fill="#6a3550"/><path d="M 0 0 L 60 0 L 0 60 Z M 300 0 L 240 0 L 300 60 Z M 0 300 L 60 300 L 0 240 Z" fill="#4b2338"/>';
+    const male = () => {
+      box.replaceChildren(...stand.map((t, i) => {
+        const b = el('button', { ariaLabel: t ? `Plättchen ${t}` : 'Lücke', disabled: !t });
+        if (t) b.innerHTML = `<svg viewBox="${(t - 1) % 3 * 100} ${Math.floor((t - 1) / 3) * 100} 100 100">${motiv}</svg>`;
+        b.onclick = () => {
+          const l = stand.indexOf(0);
+          if (Math.abs(i % 3 - l % 3) + Math.abs((i / 3 | 0) - (l / 3 | 0)) !== 1) return;
+          stand[l] = t; stand[i] = 0; male(); box.children[l].focus();
+          if (stand.every((x, k) => x === (k + 1) % 9)) box.geschafft();
+        };
+        return b;
+      }));
+    };
+    male();
+    return rahmen(e, e.frage, box, null);
+  },
+  fetzen: (e, cfg) => { // nine scraps: a click turns one, dragging it onto another swaps the two
+    const PLAN = '<rect width="300" height="300" fill="#efe4c8"/><path d="M7 7H293V293H7Z M13 13H287V287H13Z" fill="none" stroke="#4b463c" stroke-width="3"/><text x="150" y="50" text-anchor="middle" font-size="25" letter-spacing="3" fill="#4b463c" font-family="Georgia, serif">BELEGUNGSPLAN</text>'
+      + [['1', 'Kommissar Ignaz', '117'], ['2', 'Frau Mary', '204'], ['3', 'Doktor Martin', '188'], ['4', 'Frl. Priscilla', '310', 1], ['5', 'Frl. Serena', '129', 1], ['6', 'Herr Falk', '245']].map(([n, w, k, neu], i) => { const y = 90 + i * 35, f = neu ? 'fill="#5b2a86" stroke="#5b2a86" stroke-width="1.6"' : 'fill="#77726a"'; return `<path d="M22 ${y + 9}H278" stroke="#b9ab90"/><g font-family="'Segoe Print', 'Bradley Hand', cursive" font-size="19"><text x="26" y="${y}" ${f}>${n}</text><text x="56" y="${y}" ${f}>${w}</text><text x="238" y="${y}" fill="#77726a">${k}</text></g>`; }).join('');
+    const BRIEF = '<rect width="300" height="300" fill="#1c1613"/><path d="M14 30 L40 12 L88 20 L130 9 L186 18 L232 8 L286 26 L280 74 L292 120 L282 170 L291 216 L278 284 L226 276 L190 291 L140 280 L92 292 L48 278 L12 288 L20 226 L9 178 L18 130 L8 82 Z" fill="#8a6238"/><path d="M26 40 L46 24 L92 32 L132 20 L184 30 L230 20 L272 36 L268 78 L279 122 L270 168 L278 214 L266 270 L224 264 L188 278 L142 267 L94 279 L52 266 L26 274 L32 224 L21 178 L30 130 L20 84 Z" fill="#e9dcbd"/><g font-family="\'Segoe Script\', \'Brush Script MT\', cursive" font-size="26" fill="#2b2f45"><text x="40" y="74">Niemand darf</text><text x="40" y="118">je erfahren, was</text><text x="40" y="162">wir heute Nacht</text><text x="40" y="206">tun. Vernichte</text><text x="40" y="250">das hier.</text></g>';
+    const motiv = cfg.motiv === 'brief' ? BRIEF : PLAN;
+    const box = el('div', { id: 'fetzen' });
+    const lage = cfg.lage.map((t, i) => ({ t, d: cfg.drehung[i] }));
+    const fertig = () => { male(); if (lage.every((x, k) => x.t === k && !x.d)) { box.classList.add('ganz'); box.geschafft(); } };
+    const drehe = i => { lage[i].d = (lage[i].d + 1) % 4; fertig(); box.children[i].focus(); };
+    const tausche = (i, j) => { [lage[i], lage[j]] = [lage[j], lage[i]]; fertig(); box.children[j].focus(); };
+    const male = () => box.replaceChildren(...lage.map((x, i) => {
+      const b = el('button', { ariaLabel: `Stück auf Platz ${i + 1}. Eingabe dreht, Pfeiltasten tauschen.` });
+      b.innerHTML = `<svg viewBox="${x.t % 3 * 100} ${(x.t / 3 | 0) * 100} 100 100" style="transform:rotate(${x.d * 90}deg)">${motiv}</svg>`;
+      let ab = null;
+      b.onclick = ev => { if (ev.detail === 0) drehe(i); };
+      b.onpointerdown = ev => { ev.preventDefault(); b.setPointerCapture(ev.pointerId); ab = [ev.clientX, ev.clientY]; };
+      b.onpointermove = ev => { if (!ab) return; const dx = ev.clientX - ab[0], dy = ev.clientY - ab[1]; if (Math.hypot(dx, dy) > 8) b.classList.add('zieht'); if (b.classList.contains('zieht')) b.style.transform = `translate(${dx}px, ${dy}px)`; };
+      b.onpointercancel = () => { ab = null; male(); };
+      b.onpointerup = ev => {
+        if (!ab) return;
+        ab = null;
+        if (!b.classList.contains('zieht')) return drehe(i);
+        const j = [...box.children].findIndex(k => { const q = k.getBoundingClientRect(); return k !== b && ev.clientX > q.left && ev.clientX < q.right && ev.clientY > q.top && ev.clientY < q.bottom; });
+        j < 0 ? male() : tausche(i, j);
+      };
+      b.onkeydown = ev => { const j = i + ({ ArrowLeft: i % 3 ? -1 : 0, ArrowRight: i % 3 < 2 ? 1 : 0, ArrowUp: i > 2 ? -3 : 0, ArrowDown: i < 6 ? 3 : 0 }[ev.key] || 0); if (j !== i) { ev.preventDefault(); tausche(i, j); } };
+      return b;
+    }));
+    male();
+    return rahmen(e, e.frage + ' Ein Klick dreht ein Stück. Zieh es auf ein anderes, dann tauschen die beiden den Platz.', box, null);
+  },
+  linien: (e, cfg) => { // linelog: join equal numbers with a path of that length
+    const Z = cfg.zahlen, L = cfg.bild, h = Z.length, w = Z[0].length;
+    const box = el('div', { id: 'linien' });
+    box.style.gridTemplateColumns = `repeat(${w}, minmax(0, 36px))`;
+    const zahl = i => Z[i / w | 0][i % w];
+    let wege = [...Array(w * h).keys()].filter(i => zahl(i) === 1).map(i => [i]); // a 1 is a path of its own
+    const fertig = p => zahl(p.at(-1)) === p.length && zahl(p[0]) === p.length;
+    const felder = [...Array(w * h).keys()].map(i => { const f = el('button', { className: 'z', ariaLabel: `Zeile ${(i / w | 0) + 1}, Spalte ${i % w + 1}${zahl(i) ? ', Zahl ' + zahl(i) : ''}` }); f.dataset.i = i; f.onclick = ev => { if (ev.detail === 0) druck(i, true); }; box.append(f); return f; });
+    const male = () => {
+      felder.forEach((f, i) => { f.className = 'z'; f.innerHTML = zahl(i) ? `<b>${zahl(i)}</b>` : ''; });
+      for (const p of wege) p.forEach((i, k) => {
+        const f = felder[i];
+        f.classList.add(fertig(p) ? 'voll' : 'offen');
+        for (const j of [p[k - 1], p[k + 1]]) if (j !== undefined) f.classList.add({ [-1]: 'nl', 1: 'nr', [-w]: 'no', [w]: 'nu' }[j - i]);
+      });
+      if (wege.every(fertig) && L.flat().every((v, i) => !!v === wege.some(p => p.includes(i)))) box.geschafft();
+    };
+    let zieht = null;
+    const nachbar = (a, b) => Math.abs((a / w | 0) - (b / w | 0)) + Math.abs(a % w - b % w) === 1;
+    const weiter = i => { // extend the current path to cell i, or step back
+      const p = zieht;
+      if (!p || p.at(-1) === i) return;
+      if (p.at(-2) === i) { p.pop(); return male(); }
+      if (fertig(p) || p.length >= zahl(p[0]) || !nachbar(p.at(-1), i) || wege.some(q => q.includes(i))) return;
+      if (zahl(i) && (zahl(i) !== zahl(p[0]) || p.length + 1 !== zahl(i))) return;
+      p.push(i); male();
+    };
+    const druck = (i, taste) => {
+      if (zahl(i) === 1) return;
+      if (taste && zieht && wege.includes(zieht) && nachbar(zieht.at(-1), i) && !wege.some(q => q.includes(i))) return weiter(i);
+      const p = wege.find(q => q.includes(i));
+      if (p && !fertig(p) && p.at(-1) === i) { zieht = p; return; }
+      if (p) { wege = wege.filter(q => q !== p); zieht = null; if (p[0] !== i && p.at(-1) !== i) return male(); }
+      if (zahl(i)) { zieht = [i]; wege.push(zieht); }
+      male();
+    };
+    box.onpointerdown = ev => { const f = ev.target.closest('.z'); if (!f) return; ev.preventDefault(); druck(+f.dataset.i); };
+    box.onpointermove = ev => { if (!zieht || !ev.buttons) return; const f = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#linien .z'); if (f) weiter(+f.dataset.i); };
+    box.onpointerup = box.onpointercancel = () => { if (zieht && zieht.length === 1 && !fertig(zieht)) { wege = wege.filter(q => q !== zieht); male(); } zieht = null; };
+    box.weg = p => { druck(p[0]); p.slice(1).forEach(weiter); zieht = null; }; // for tests
+    const r = rahmen(e, e.frage + ' Zieh mit der Maus oder dem Finger von Zahl zu Zahl. Ein Klick auf eine Linie löscht sie. Eine Eins ist schon fertig.', box, null);
+    male();
+    return r;
+  },
+  riegel: (e, cfg) => { // sliding bars, the brass one has to leave on the right
+    const n = 6, box = el('div', { id: 'riegel' }), S = cfg.riegel.map(([q, f, p, l]) => ({ q, f, p, l }));
+    const zellen = s => [...Array(s.l).keys()].map(k => s.q ? s.f * n + s.p + k : (s.p + k) * n + s.f);
+    const frei = (s, d) => { const k = d < 0 ? s.p - 1 : s.p + s.l; if (k < 0 || k >= n) return false; const c = s.q ? s.f * n + k : k * n + s.f; return !S.some(o => o !== s && zellen(o).includes(c)); };
+    let fertig = false;
+    const male = () => S.forEach(s => Object.assign(s.e.style, s.q ? { left: s.p / n * 100 + '%', top: s.f / n * 100 + '%', width: s.l / n * 100 + '%', height: 100 / n + '%' } : { left: s.f / n * 100 + '%', top: s.p / n * 100 + '%', height: s.l / n * 100 + '%', width: 100 / n + '%' }));
+    const ruecke = (i, d) => { const s = S[i]; if (fertig || !frei(s, d)) return false; s.p += d; male(); if (!i && s.p + s.l === n) { fertig = true; box.classList.add('auf'); box.geschafft(); } return true; };
+    S.forEach((s, i) => {
+      s.e = el('button', { className: (i ? '' : 'messing ') + (s.q ? 'quer' : 'hoch'), ariaLabel: `${i ? 'Riegel ' + i : 'Messingriegel'}, ${s.q ? 'waagerecht' : 'senkrecht'}` });
+      let ab = null;
+      s.e.onpointerdown = ev => { ev.preventDefault(); s.e.focus(); s.e.setPointerCapture(ev.pointerId); ab = { m: s.q ? ev.clientX : ev.clientY, p: s.p, los: false }; };
+      s.e.onpointermove = ev => { if (!ab) return; const g = box.clientWidth / n, z = Math.round(((s.q ? ev.clientX : ev.clientY) - ab.m) / g) + ab.p; while (s.p !== z) { if (!ruecke(i, Math.sign(z - s.p))) break; ab.los = true; } };
+      s.e.onpointerup = ev => { if (ab && !ab.los) { const r = s.e.getBoundingClientRect(), v = s.q ? (ev.clientX - r.left) / r.width : (ev.clientY - r.top) / r.height; ruecke(i, v < .5 ? -1 : 1); } ab = null; };
+      s.e.onkeydown = ev => { const d = { ArrowLeft: s.q ? -1 : 0, ArrowRight: s.q ? 1 : 0, ArrowUp: s.q ? 0 : -1, ArrowDown: s.q ? 0 : 1 }[ev.key]; if (d) { ev.preventDefault(); ruecke(i, d); } };
+      box.append(s.e);
+    });
+    male();
+    box.ruecke = ruecke;
+    const rand = el('div', { className: 'kofferboden' }, box);
+    const p = rahmen(e, e.frage + ' Ziehen oder auf das Ende klicken, zu dem der Riegel soll.', rand, null);
+    box.geschafft = () => rand.geschafft();
+    return p;
+  },
+  spiegeluhr: (e, { stunde, minute }) => { // a tower clock as seen in a mirror
+    const hand = (l, w, a) => `<path d="M ${-w} 14 L ${-w} ${-l + 8} L 0 ${-l} L ${w} ${-l + 8} L ${w} 14 Z" fill="#22262b" transform="rotate(${a})"/>`;
+    const zahlen = [...Array(12)].map((_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${88 * Math.sin(a)}" y="${-88 * Math.cos(a) + 9}" text-anchor="middle" font-size="25" font-family="Georgia, serif" fill="#22262b">${i + 1}</text>`; }).join('');
+    const box = el('div');
+    box.innerHTML = `<svg class="gegenstand" viewBox="-170 -170 340 340" role="img" aria-label="Turmuhr im Spiegel, die Zahlen stehen verkehrt herum. Der kurze Zeiger steht knapp links neben der Zwölf, der lange zeigt nach links."><rect x="-166" y="-166" width="332" height="332" fill="#6a3550"/><rect x="-154" y="-154" width="308" height="308" fill="#24404c"/><g transform="scale(-1 1)"><circle r="130" fill="#8b8778"/><circle r="118" fill="#f1e8d6"/>${zahlen}${hand(56, 5.5, (stunde % 12 + minute / 60) * 30)}${hand(100, 3.5, minute * 6)}</g><circle r="7" fill="#22262b"/><path d="M -154 60 L -60 -154 L -20 -154 L -154 150 Z" fill="#fff" opacity=".10"/></svg>`;
+    return eingabe(e, box, 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'So herum steht sie im Spiegel nicht.');
+  },
+  zeit: (e, { stunde, minute }) => eingabe(e, el('div'), 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'Das geht noch nicht auf.'),
+  widerspruch: e => { // pick the two notes that prove it
+    const wahl = new Set();
+    const box = el('div', { className: 'zettel' }, ...e.karten.map(([, text], i) => {
+      const b = el('button', { textContent: text, ariaPressed: 'false' });
+      b.onclick = () => {
+        if (wahl.has(i)) wahl.delete(i);
+        else { if (wahl.size === 2) { const alt = [...wahl][0]; wahl.delete(alt); box.children[alt].ariaPressed = 'false'; } wahl.add(i); }
+        b.ariaPressed = String(wahl.has(i));
+      };
+      return b;
+    }));
+    return rahmen(e, e.frage, box, () => wahl.size < 2 ? 'Es müssen zwei Notizen sein.' : [...wahl].every(i => e.karten[i][0]) || 'Die beiden vertragen sich gut.');
+  }
+};
+let abbruch = null;
+
+// --------------------------------------------------------------------- flow
+async function spiele (ab) {
+  const nr = ++lauf;
+  spricht = null; warten = null; abbruch = null;
+  schliesse();
+  buehne.onclick = null;
+  $('#notizzettel')?.remove();
+  document.querySelectorAll('.stelle, #ende').forEach(x => x.remove());
+  $('#text .weiter').textContent = 'Weiter';
+  for (let s = ab; s < D.scenes.length; s++) {
+    const sz = D.scenes[s];
+    $('#titel').textContent = `Szene ${sz.no}: ${sz.title}`;
+    [...$('#szenen').children].forEach((b, i) => b.setAttribute('aria-current', i === s));
+    document.querySelectorAll('.stelle').forEach(x => x.remove());
+    textfeld.hidden = true;
+    naeher();
+    for (const e of sz.events) {
+      if (e.t !== 'sagt' && e.t !== 'notiz') naeher();
+      if (e.t === 'regie') {
+        await sage(e, nr);
+      } else if (e.t === 'bild') { textfeld.hidden = true; await bild(e.name); } else if (e.t === 'sagt') await sage(e, nr);
+      else if (e.t === 'notiz') notiz(e.text);
+      else if (e.t === 'raetsel') {
+        textfeld.hidden = true;
+        const cfg = D.raetsel[e.no];
+        await RAETSEL[cfg.typ](e, cfg);
+        if (nr !== lauf) return;
+        if (cfg.tafel) { buehne.append(el('img', { id: 'tafel', src: D.src.tafel, alt: 'Weidenau ab 22:10', className: 'klappt', style: 'inset:auto;left:29.6875%;top:4.5833%;width:26.5625%;height:auto' })); if (!ruhig) await sleep(700); }
+      } else if (e.t === 'blick') {
+        const [x, y, w, h] = D.blick.find(b => e.ziel.includes(b[0]))[1];
+        const b = el('button', { className: 'stelle blick', ariaLabel: `${e.ziel} ansehen` });
+        Object.assign(b.style, { left: x / 19.2 + '%', top: y / 12 + '%', width: w / 19.2 + '%', height: h / 12 + '%', zIndex: 2 });
+        buehne.append(b);
+        let gesehen = false;
+        textfeld.hidden = false; textfeld.className = 'regie';
+        $('#text .wer').textContent = ''; $('#text .was').textContent = 'Hier ist noch etwas zu sehen.';
+        await new Promise(r => { warten = r; b.onclick = () => { gesehen = true; r(); }; });
+        b.remove();
+        if (nr !== lauf) return;
+        if (gesehen) for (const l of e.lines) { await sage(l, nr); if (nr !== lauf) return; }
+      } else if (e.t === 'ende') {
+        textfeld.hidden = true;
+        buehne.append(el('div', { id: 'ende' }, ...e.text.map(t => el('p', { textContent: t })), D.weiter ? el('a', { href: D.weiter[0], textContent: D.weiter[1] }) : '', el('button', { textContent: 'Noch einmal von vorn', onclick: () => { notizen = []; spiele(0); } })));
+      }
+      if (nr !== lauf) return;
+    }
+  }
+}
+document.title = `Nachtzug nach Weidenau: ${D.titel}`;
+D.scenes.forEach((s, i) => $('#szenen').append(el('button', { textContent: s.no, title: s.title, ariaLabel: `Szene ${s.no}: ${s.title}`, onclick: () => spiele(i) }), ' '));
+spiele(0);
+</script>
+</body>
+</html>

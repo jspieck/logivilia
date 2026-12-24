@@ -682,7 +682,7 @@
     "flipH": "Flip horizontally",
     "flipV": "Flip vertically",
     "clear": "Clear all",
-    "help": "Left-click paints with the selected colour, right-click erases. Keys: 1–9 colour, 0 eraser, P pen, L line, R rectangle, F fill, A select, Z magic wand, I colour picker.",
+    "help": "Left-click paints with the selected colour, right-click erases. Keys: 1–9 colour, 0 eraser, P pen, H freehand, L line, F fill, A select, Z magic wand, I colour picker.",
     "check": "Check",
     "showOther": "Show second solution",
     "searchingFixes": "Searching for fixes …",
@@ -711,11 +711,11 @@
     "testSolved": "Solved! The puzzle works.",
     "tools": {
       "pen": "Pen",
-      "penTitle": "Pen (P)",
+      "penTitle": "Pen: dragging fills a row or a rectangle (P)",
+      "free": "Freehand",
+      "freeTitle": "Draw freehand (H)",
       "line": "Line",
       "lineTitle": "Line (L)",
-      "rect": "Rectangle",
-      "rectTitle": "Filled rectangle (R)",
       "fill": "Fill",
       "fillTitle": "Fill area (F)",
       "select": "Select",
@@ -805,7 +805,7 @@
   "blocklogEditor": {
     "titleCreate": "Create a blocklog",
     "titleEdit": "Edit blocklog",
-    "help": "Paint the picture: left click with the chosen colour, right click erases. Then “Generate numbers” cuts it into blocks. Keys: P pen, L line, R rectangle, F fill, 0–9 colour, A select, Z magic wand, I colour picker.",
+    "help": "Paint the picture: left click with the chosen colour, right click erases. Then “Generate numbers” cuts it into blocks. Keys: P pen, H freehand, L line, F fill, 0–9 colour, A select, Z magic wand, I colour picker.",
     "generateTitle": "Generate numbers",
     "generateText": "Cuts the picture into rectangles and puts a number in each: its area. The numbers can be solved without guessing. Changing the picture means new numbers.",
     "maxArea": "Largest block (cells)",
@@ -832,7 +832,9 @@
     "accept": "Use in the editor",
     "source": "Picture",
     "choose": "Choose a picture",
-    "chooseHint": "Or drop a picture here, or paste one with Ctrl+V. It stays on your device. Only use pictures you have the rights to.",
+    "chooseOther": "Choose another picture",
+    "chooseHint": "Or drop a picture here, or paste one with Ctrl+V.",
+    "rights": "It stays on your device. Only use pictures you have the rights to.",
     "failed": "This picture cannot be opened. Try a PNG, JPG or WebP.",
     "sourceLabel": "Picture with crop frame",
     "sourceMode": "Clicking the picture",
@@ -841,20 +843,11 @@
       "pick": "Tap background"
     },
     "modeHint": {
-      "crop": "Drag a frame around what should be in the puzzle.",
+      "crop": "Drag the corners or move the frame. Drag outside it to draw a new one.",
       "pick": "Tap everything that should go. Each tap adds an area."
     },
     "cropSubject": "Fit subject",
     "cropAll": "Whole picture",
-    "samples": "Examples",
-    "sample": {
-      "fox": "Fox",
-      "owl": "Owl",
-      "lighthouse": "Lighthouse",
-      "parrot": "Parrot",
-      "balloons": "Balloons",
-      "penguin": "Penguin"
-    },
     "previewLabel": "Preview of the puzzle",
     "showClues": "Show numbers",
     "presets": "Quick start",
@@ -896,7 +889,7 @@
   "linelogEditor": {
     "titleCreate": "Create a linelog",
     "titleEdit": "Edit linelog",
-    "helpPaint": "Paint the picture: left-click with the selected colour, right-click erases. Then \"Generate numbers\" creates the paths. Keys: W path, P pen, L line, R rectangle, F fill, 0–9 colour, A select, Z magic wand, I colour picker.",
+    "helpPaint": "Paint the picture: left-click with the selected colour, right-click erases. Then \"Generate numbers\" creates the paths. Keys: W path, P pen, H freehand, L line, F fill, 0–9 colour, A select, Z magic wand, I colour picker.",
     "helpPath": "Drag paths over cells of one colour; the length becomes the number at both ends. Dragging from a path end extends it, clicking in the middle cuts it, right-click deletes it. Cells without a path become 1s.",
     "tools": {
       "path": "Path",

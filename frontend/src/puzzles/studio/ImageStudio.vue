@@ -3,35 +3,40 @@
     <header class="studio-head">
       <h1 class="page-title">{{ $t('studio.title') }}</h1>
       <button type="button" class="button" @click="$emit('close')">{{ $t('studio.cancel') }}</button>
-      <button type="button" class="button is-primary" :disabled="!hasPicture" @click="accept">{{ $t('studio.accept') }}</button>
+      <button v-if="source" type="button" class="button is-primary" :disabled="!hasPicture" @click="accept">{{ $t('studio.accept') }}</button>
     </header>
 
-    <div class="studio-layout">
+    <p v-if="failed" class="error-text failed" role="alert">{{ $t('studio.failed') }}</p>
+
+    <label v-if="!source" class="dropzone">
+      <ion-icon name="image-outline"></ion-icon>
+      <span class="button is-primary">{{ $t('studio.choose') }}</span>
+      <span>{{ $t('studio.chooseHint') }}</span>
+      <span class="muted">{{ $t('studio.rights') }}</span>
+      <input type="file" accept="image/*" :aria-label="$t('studio.choose')" @change="chooseFile">
+    </label>
+
+    <!-- Nothing here may change its height while a slider moves: every text
+         and control has its room reserved. -->
+    <div v-else class="studio-layout">
       <!-- Source -->
       <section class="card source">
         <h2>{{ $t('studio.source') }}</h2>
-        <label class="button is-primary choose">
-          <span>{{ $t('studio.choose') }}</span>
-          <input type="file" accept="image/*" @change="chooseFile">
-        </label>
-        <p class="muted">{{ $t('studio.chooseHint') }}</p>
-        <p v-if="failed" class="error-text" role="alert">{{ $t('studio.failed') }}</p>
-        <canvas ref="sourceCanvas" class="source-canvas" :aria-label="$t('studio.sourceLabel')"
-                @pointerdown="sourceDown" @pointermove="sourceMove" @pointerup="sourceUp" @pointercancel="sourceUp"></canvas>
+        <canvas ref="sourceCanvas" class="source-canvas" :style="{ cursor }" :aria-label="$t('studio.sourceLabel')"
+                @pointerdown="sourceDown" @pointermove="sourceMove" @pointerup="sourceUp" @pointercancel="cropDrag = null; paintSource()"></canvas>
         <div class="tool-group segments" role="group" :aria-label="$t('studio.sourceMode')">
           <button v-for="mode in ['crop', 'pick']" :key="mode" type="button" class="tool" :class="{ active: sourceMode === mode }"
                   :aria-pressed="sourceMode === mode" @click="sourceMode = mode">{{ $t(`studio.mode.${mode}`) }}</button>
         </div>
-        <p class="muted">{{ $t(`studio.modeHint.${sourceMode}`) }}</p>
+        <p class="muted mode-hint">{{ $t(`studio.modeHint.${sourceMode}`) }}</p>
         <div class="button-row">
           <button type="button" class="button is-small" @click="cropToSubject">{{ $t('studio.cropSubject') }}</button>
           <button type="button" class="button is-small" @click="set({ crop: WHOLE_PICTURE })">{{ $t('studio.cropAll') }}</button>
         </div>
-        <div class="field-label">{{ $t('studio.samples') }}</div>
-        <div class="button-row">
-          <button v-for="sample in SAMPLES" :key="sample.id" type="button" class="button is-small"
-                  @click="openSample(sample)">{{ $t(`studio.sample.${sample.id}`) }}</button>
-        </div>
+        <label class="button is-small choose">
+          <span>{{ $t('studio.chooseOther') }}</span>
+          <input type="file" accept="image/*" :aria-label="$t('studio.chooseOther')" @change="chooseFile">
+        </label>
       </section>
 
       <!-- Result -->
@@ -40,7 +45,7 @@
           <div ref="stage" class="stage"><canvas ref="gridCanvas" role="img" :aria-label="$t('studio.previewLabel')"></canvas></div>
           <div class="result-foot">
             <p class="status" :class="statusClass" aria-live="polite">{{ statusText }}</p>
-            <button v-if="analysis.status === 'ambiguous' && !harden.busy.value" type="button" class="button is-small"
+            <button v-if="type === 'nonogram'" type="button" class="button is-small" :disabled="analysis.status !== 'ambiguous' || !!harden.busy.value"
                     @click="harden.run({ kind: 'unique', type: 'nonogram', grid: result.grid })">{{ $t('editor.makeUnique') }}</button>
             <label v-if="type === 'nonogram'" class="checkbox-line"><input v-model="showClues" type="checkbox"> {{ $t('studio.showClues') }}</label>
           </div>
@@ -50,7 +55,7 @@
           <button v-for="(preset, i) in PRESETS" :key="preset.id" type="button" class="preset" @click="set({ ...preset.options, overrides: {} })">
             <span class="thumb"><canvas :ref="el => { thumbs[i] = el }" aria-hidden="true"></canvas></span>
             <strong>{{ $t(`studio.preset.${preset.id}`) }}</strong>
-            <span v-if="presetResults[i]" class="muted">{{ sizeOf(presetResults[i]) }}, {{ coloursOf(presetResults[i]) }}</span>
+            <span class="muted preset-size">{{ presetResults[i] ? `${sizeOf(presetResults[i])}, ${coloursOf(presetResults[i])}` : '' }}</span>
           </button>
         </div>
       </section>
@@ -62,7 +67,7 @@
           <button type="button" class="tool" @click="resetOptions">{{ $t('studio.reset') }}</button>
         </div>
         <label class="slider main"><span>{{ $t('studio.size') }}</span><span class="value">{{ sizeOf(result) }}</span>
-          <input type="range" :min="MIN_STUDIO_SIZE" :max="MAX_STUDIO_SIZE" :value="options.width" @input="set({ width: Number($event.target.value) })">
+          <input type="range" :min="MIN_STUDIO_SIZE" :max="MAX_STUDIO_SIZE" :value="options.size" @input="set({ size: Number($event.target.value) })">
         </label>
         <label class="slider main"><span>{{ $t('overview.colors') }}</span><span class="value">{{ options.colours }}</span>
           <input type="range" min="1" :max="MAX_STUDIO_COLOURS" :value="options.colours" @input="set({ colours: Number($event.target.value), overrides: {} })">
@@ -79,7 +84,7 @@
           <button v-for="mode in ['auto', 'pick', 'none']" :key="mode" type="button" class="tool" :class="{ active: options.backgroundMode === mode }"
                   :aria-pressed="options.backgroundMode === mode" @click="setBackgroundMode(mode)">{{ $t(`studio.backgroundMode.${mode}`) }}</button>
         </div>
-        <template v-if="options.backgroundMode !== 'none'">
+        <fieldset :disabled="options.backgroundMode === 'none'">
           <label class="slider"><span>{{ $t('studio.tolerance') }}</span><span class="value">{{ options.tolerance }}</span>
             <input type="range" min="0" max="100" :value="options.tolerance" @input="set({ tolerance: Number($event.target.value) })">
           </label>
@@ -87,14 +92,14 @@
           <label class="checkbox-line">
             <input type="color" :value="options.background" @input="set({ background: $event.target.value })"> {{ $t('studio.newBackground') }}
           </label>
-        </template>
+        </fieldset>
 
         <hr>
         <details>
           <summary>{{ $t('studio.fine') }}</summary>
-          <label v-for="slider in fineSliders" :key="slider.id" class="slider">
+          <label v-for="slider in FINE_SLIDERS" :key="slider.id" class="slider">
             <span>{{ $t(`studio.${slider.id}`) }}</span><span class="value">{{ options[slider.id] }}{{ slider.unit }}</span>
-            <input type="range" :min="slider.min" :max="slider.max" :value="options[slider.id]" @input="set({ [slider.id]: Number($event.target.value) })">
+            <input type="range" :min="slider.min" :max="slider.max" :value="options[slider.id]" :disabled="slider.id === 'darkShare' && options.colours > 1" @input="set({ [slider.id]: Number($event.target.value) })">
           </label>
           <label class="checkbox-line"><input type="checkbox" :checked="options.outline" @change="set({ outline: $event.target.checked })"> {{ $t('studio.outline') }}</label>
         </details>
@@ -112,20 +117,15 @@
 //
 // accept: { grid, colors } (colors: fill colours, then the background)
 
-import { ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, shallowRef, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  STUDIO_DEFAULTS, WHOLE_PICTURE, MIN_STUDIO_SIZE, MAX_STUDIO_SIZE, MAX_STUDIO_COLOURS, convertImage, subjectBox, previewPixels
+  STUDIO_DEFAULTS, WHOLE_PICTURE, MIN_STUDIO_SIZE, MAX_STUDIO_SIZE, MAX_STUDIO_COLOURS,
+  convertImage, subjectBox, suggestColours, previewPixels
 } from '@shared/puzzles/imageStudio.js'
 import { useHarden } from '../engine/useHarden'
 import { drawGrid, drawSource } from './draw'
-import { loadPicture, loadPictureFile } from './loadPicture'
-import fox from '@/assets/studio/fuchs.svg?url'
-import owl from '@/assets/studio/eule.svg?url'
-import lighthouse from '@/assets/studio/leuchtturm.svg?url'
-import parrot from '@/assets/studio/papagei.svg?url'
-import balloons from '@/assets/studio/ballons.svg?url'
-import penguin from '@/assets/studio/pinguin.svg?url'
+import { loadPictureFile } from './loadPicture'
 
 const props = defineProps({
   type: { type: String, required: true },
@@ -134,15 +134,11 @@ const props = defineProps({
 const emit = defineEmits(['accept', 'close'])
 const { t } = useI18n()
 
-const SAMPLES = [
-  { id: 'fox', url: fox }, { id: 'owl', url: owl }, { id: 'lighthouse', url: lighthouse },
-  { id: 'parrot', url: parrot }, { id: 'balloons', url: balloons }, { id: 'penguin', url: penguin }
-]
 const PRESETS = [
-  { id: 'simple', options: { width: 15, colours: 1, detail: 40, specks: 2, darkShare: 90 } },
-  { id: 'balanced', options: { width: 25, colours: 3, detail: 45, specks: 2 } },
-  { id: 'detailed', options: { width: 45, colours: 5, detail: 65, specks: 1 } },
-  { id: 'blackWhite', options: { width: 30, colours: 1, detail: 65, specks: 1, darkShare: 70 } }
+  { id: 'simple', options: { size: 15, colours: 1, detail: 40, specks: 2, darkShare: 90 } },
+  { id: 'balanced', options: { size: 25, colours: 3, detail: 45, specks: 2 } },
+  { id: 'detailed', options: { size: 45, colours: 5, detail: 65, specks: 1 } },
+  { id: 'blackWhite', options: { size: 30, colours: 1, detail: 65, specks: 1, darkShare: 70 } }
 ]
 const FINE_SLIDERS = [
   { id: 'darkShare', min: 20, max: 100, unit: ' %' },
@@ -153,8 +149,7 @@ const FINE_SLIDERS = [
   { id: 'saturation', min: -100, max: 100, unit: '' }
 ]
 
-// A white pixel until the first picture is there.
-const source = shallowRef({ data: new Uint8ClampedArray([255, 255, 255, 255]), width: 1, height: 1 })
+const source = shallowRef(null) // { data, width, height } once a picture is chosen
 const options = ref({ ...STUDIO_DEFAULTS })
 const result = shallowRef({ grid: [[0]], colors: ['#ffffff'], origins: [] })
 const presetResults = shallowRef([])
@@ -162,7 +157,6 @@ const sourceMode = ref('crop')
 const showClues = ref(false)
 const failed = ref(false)
 
-const fineSliders = computed(() => FINE_SLIDERS.filter(s => s.id !== 'darkShare' || options.value.colours === 1))
 const hasPicture = computed(() => result.value.grid.some(row => row.some(Boolean)))
 const sizeOf = ({ grid }) => t('nonogram.sizeValue', { width: grid[0].length, height: grid.length })
 const coloursOf = ({ colors }) => t('studio.colourCount', { n: colors.length - 1 }, colors.length - 1)
@@ -183,6 +177,7 @@ function set (patch) {
 
 function convert () {
   result.value = convertImage(source.value, options.value)
+  sourcePixels = null
   paintSource()
   clearTimeout(presetTimer)
   presetTimer = setTimeout(updatePresets, 250)
@@ -206,31 +201,29 @@ function setBackgroundMode (backgroundMode) {
 }
 
 const cropToSubject = () => set({ crop: subjectBox(source.value, options.value) })
-const resetOptions = () => set({ ...STUDIO_DEFAULTS, crop: subjectBox(source.value, STUDIO_DEFAULTS) })
+// Cropped to the subject, with as many colours as suit the picture.
+function startOptions (picture) {
+  const start = { ...STUDIO_DEFAULTS, crop: subjectBox(picture, STUDIO_DEFAULTS) }
+  return { ...start, colours: suggestColours(picture, start) }
+}
+const resetOptions = () => set(startOptions(source.value))
 
 // ---------------------------------------------------------------------------
 // Pictures
 // ---------------------------------------------------------------------------
 
-function open (picture) {
+async function open (picture) {
   source.value = picture
   sourceMode.value = 'crop'
   failed.value = false
-  const { width, colours } = options.value
-  set({ ...STUDIO_DEFAULTS, width, colours, crop: subjectBox(picture, STUDIO_DEFAULTS) })
+  await nextTick() // the canvases appear with the first picture
+  set({ ...startOptions(picture), size: options.value.size })
 }
 
 async function openFile (file) {
   if (!file) return
   try {
     open(await loadPictureFile(file))
-  } catch {
-    failed.value = true
-  }
-}
-async function openSample (sample) {
-  try {
-    open(await loadPicture(sample.url))
   } catch {
     failed.value = true
   }
@@ -246,35 +239,78 @@ function onPaste (event) {
 }
 
 // ---------------------------------------------------------------------------
-// Pointer on the source: drag a crop, or tap background
+// Pointer on the source: the crop frame, or tapping background. Dragging a
+// corner resizes the frame, dragging inside moves it, anywhere else draws a
+// new one. The puzzle follows once the frame is let go.
 // ---------------------------------------------------------------------------
 
-let cropFrom = null
+const MIN_CROP = 0.05
+const cropDrag = shallowRef(null) // { kind, from, start, crop } while dragging
+const cursor = ref('crosshair')
 
 function pointOf (event) {
   const box = event.currentTarget.getBoundingClientRect()
   const inside = value => Math.min(0.999, Math.max(0, value))
-  return { x: inside((event.clientX - box.left) / box.width), y: inside((event.clientY - box.top) / box.height) }
+  return {
+    x: inside((event.clientX - box.left) / box.width),
+    y: inside((event.clientY - box.top) / box.height),
+    // How close to a corner counts as on it.
+    reach: { x: (event.pointerType === 'touch' ? 22 : 10) / box.width, y: (event.pointerType === 'touch' ? 22 : 10) / box.height }
+  }
 }
+
+/** What a press at this point would do: `fixed` is the corner opposite the one grabbed. */
+function gripAt ({ x, y, reach }) {
+  const { crop } = options.value
+  const right = crop.x + crop.w
+  const bottom = crop.y + crop.h
+  for (const [cx, cy, fx, fy, cursorName] of [
+    [crop.x, crop.y, right, bottom, 'nwse-resize'], [right, bottom, crop.x, crop.y, 'nwse-resize'],
+    [right, crop.y, crop.x, bottom, 'nesw-resize'], [crop.x, bottom, right, crop.y, 'nesw-resize']
+  ]) {
+    if (Math.abs(x - cx) < reach.x && Math.abs(y - cy) < reach.y) return { kind: 'draw', from: { x: fx, y: fy }, cursor: cursorName }
+  }
+  // The whole picture cannot be moved: a drag there draws a frame.
+  const movable = crop.w < 0.98 || crop.h < 0.98
+  if (movable && x > crop.x && x < right && y > crop.y && y < bottom) return { kind: 'move', from: { x, y }, cursor: 'move' }
+  return { kind: 'draw', from: { x, y }, cursor: 'crosshair' }
+}
+
 function sourceDown (event) {
+  if (event.button) return
   const point = pointOf(event)
   if (sourceMode.value === 'pick') {
     const picks = options.value.backgroundMode === 'pick' ? options.value.picks : []
-    set({ backgroundMode: 'pick', picks: [...picks, point] })
+    set({ backgroundMode: 'pick', picks: [...picks, { x: point.x, y: point.y }] })
     return
   }
   event.currentTarget.setPointerCapture(event.pointerId)
-  cropFrom = point
+  cropDrag.value = { ...gripAt(point), start: options.value.crop, crop: null }
 }
 function sourceMove (event) {
-  if (!cropFrom) return
-  const to = pointOf(event)
-  const crop = {
-    x: Math.min(cropFrom.x, to.x), y: Math.min(cropFrom.y, to.y), w: Math.abs(cropFrom.x - to.x), h: Math.abs(cropFrom.y - to.y)
+  const point = pointOf(event)
+  const drag = cropDrag.value
+  if (!drag) {
+    cursor.value = sourceMode.value === 'pick' ? 'crosshair' : gripAt(point).cursor
+    return
   }
-  if (crop.w > 0.05 && crop.h > 0.05) set({ crop })
+  const { from, start } = drag
+  const crop = drag.kind === 'move'
+    ? {
+        ...start,
+        x: Math.min(1 - start.w, Math.max(0, start.x + point.x - from.x)),
+        y: Math.min(1 - start.h, Math.max(0, start.y + point.y - from.y))
+      }
+    : { x: Math.min(from.x, point.x), y: Math.min(from.y, point.y), w: Math.abs(from.x - point.x), h: Math.abs(from.y - point.y) }
+  cropDrag.value = { ...drag, crop }
+  paintSource()
 }
-const sourceUp = () => { cropFrom = null }
+function sourceUp () {
+  const crop = cropDrag.value?.crop
+  cropDrag.value = null
+  if (crop && crop.w >= MIN_CROP && crop.h >= MIN_CROP) set({ crop })
+  else if (crop) paintSource() // too small, back to the old frame
+}
 
 // ---------------------------------------------------------------------------
 // Solution check (nonograms), in the editor's kind of worker
@@ -339,27 +375,38 @@ const gridCanvas = ref(null)
 const stage = ref(null)
 const thumbs = []
 
+function cropRatio () {
+  const { crop } = options.value
+  return source.value ? (crop.w * source.value.width) / (crop.h * source.value.height) : 0
+}
+
 function paintGrid () {
   if (!stage.value?.clientWidth) return // hidden
   drawGrid(gridCanvas.value, { grid: harden.live.value?.grid || result.value.grid, colors: result.value.colors }, {
     maxWidth: stage.value.clientWidth,
     maxHeight: stage.value.clientHeight,
+    ratio: cropRatio(),
     clues: showClues.value,
     marks: analysis.value.status === 'ambiguous' ? analysis.value.cells : []
   })
 }
+let sourcePixels = null // kept while only the crop frame moves
+
 function paintSource () {
   const room = sourceCanvas.value?.parentElement.clientWidth
-  if (!room) return
+  if (!room || !source.value) return
   const { width, height } = source.value
   const scale = Math.min((room - 30) / width, 320 / height)
   const w = Math.max(1, Math.round(width * scale))
   const h = Math.max(1, Math.round(height * scale))
-  drawSource(sourceCanvas.value, previewPixels(source.value, options.value, w, h), w, h, options.value)
+  if (sourcePixels?.width !== w || sourcePixels.height !== h) {
+    sourcePixels = { data: previewPixels(source.value, options.value, w, h), width: w, height: h }
+  }
+  drawSource(sourceCanvas.value, sourcePixels.data, w, h, { ...options.value, crop: cropDrag.value?.crop || options.value.crop })
 }
 function paintPresets () {
   presetResults.value.forEach((preset, i) => {
-    if (thumbs[i]) drawGrid(thumbs[i], preset, { maxWidth: 110, maxHeight: 100, lines: false })
+    if (thumbs[i]) drawGrid(thumbs[i], preset, { maxWidth: 110, maxHeight: 100, ratio: cropRatio(), lines: false })
   })
 }
 watch([analysis, showClues, harden.live], paintGrid)
@@ -367,10 +414,9 @@ watch([analysis, showClues, harden.live], paintGrid)
 let resizeObserver = null
 onMounted(() => {
   resizeObserver = new ResizeObserver(() => { paintGrid(); paintSource() })
-  resizeObserver.observe(stage.value)
   window.addEventListener('paste', onPaste)
-  openSample(SAMPLES[0])
 })
+watch(stage, (el) => { if (el) resizeObserver.observe(el) }, { flush: 'post' })
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   window.removeEventListener('paste', onPaste)
@@ -415,7 +461,42 @@ function accept () {
   gap: 10px;
 }
 
-.choose {
+.failed { margin-bottom: 10px; }
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 420px;
+  padding: 24px;
+  border: 2px dashed var(--lv-border-strong, #d1d5db);
+  border-radius: 14px;
+  background: var(--lv-surface, #ffffff);
+  color: var(--lv-text, #374151);
+  text-align: center;
+
+  ion-icon { font-size: 52px; color: var(--lv-muted, #6b7280); }
+  &:hover { border-color: #7957d5; }
+}
+
+.mode-hint { min-height: 3em; }
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+
+  &:disabled { opacity: 0.45; }
+}
+
+.choose, .dropzone {
   position: relative;
 
   input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
@@ -426,7 +507,6 @@ function accept () {
   align-self: center;
   max-width: 100%;
   touch-action: none;
-  cursor: crosshair;
 }
 
 .segments .tool { flex: 1; justify-content: center; }
@@ -458,7 +538,15 @@ function accept () {
   gap: 6px 14px;
   margin-top: 12px;
 
-  .status { flex: 1 1 220px; font-weight: 600; }
+  // Two lines for the longest text, so the variants below stay put.
+  .status {
+    flex-basis: 100%;
+    min-height: 3em;
+    line-height: 1.5;
+    font-weight: 600;
+
+    @media (max-width: 760px) { min-height: 6em; }
+  }
   .ok { color: var(--lv-success-text, #15803d); }
   .bad { color: var(--lv-danger-text, #b91c1c); }
   .checkbox-line { margin: 0; }
@@ -486,6 +574,8 @@ function accept () {
   &:hover { border-color: #7957d5; }
 }
 
+.preset-size { min-height: 1.5em; white-space: nowrap; font-size: 13px; }
+
 .thumb { height: 102px; display: flex; align-items: center; }
 
 .settings-head { display: flex; justify-content: space-between; align-items: center; h2 { margin: 0; } }
@@ -504,7 +594,15 @@ function accept () {
   input { grid-column: 1 / -1; width: 100%; height: 28px; accent-color: #7957d5; }
 }
 
-.palette-row { display: flex; flex-wrap: wrap; gap: 6px; }
+// One row for all eight colours.
+.palette-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+  min-height: 34px;
+
+  input[type='color'] { width: 100%; }
+}
 
 input[type='color'] {
   width: 38px;
