@@ -17,14 +17,13 @@ import { fullyFormalized } from './logical.js';
 import { solveNonogram } from './nonogramSolver.js';
 import { solveLinelog } from './linelogSolver.js';
 import { solveLogical } from './logicalSolver.js';
+import { solveBlocklog } from './blocklogSolver.js';
+import { nonogramScore, linelogScore, blocklogScore, logicalScore, puzzleScore, difficultyLevel } from './difficultyScore.js';
 import { toNumberGrid } from './grid.js';
 import { translationFits } from './logicalTranslation.js';
 import { tilesOf } from './tiles.js';
 
 const REPORT_MILLIS = 4000;
-
-/** Size class 0 (small), 1, 2 (large) by cell count. */
-const sizeClass = cells => (cells <= 100 ? 0 : cells <= 225 ? 1 : 2);
 
 /**
  * @typedef {{ unique: boolean | null, status: string, technique?: string,
@@ -38,11 +37,14 @@ export function solverReport (type, data) {
   const started = Date.now();
   const done = report => ({ ...report, millis: Date.now() - started });
 
-  // Mosaic: the save check per tile (no technique or difficulty estimate).
+  // Mosaic: the save check per tile, and the difficulty of its hardest tile.
   if ((type === 'nonogram' || type === 'linelog') && tilesOf(data)) {
     const plugin = /** @type {any} */ (type === 'nonogram' ? nonogram : linelog);
     const problem = plugin.checkSolvable(data);
-    if (!problem) return done({ unique: true, status: 'unique', difficulty: null });
+    if (!problem) {
+      const score = puzzleScore(type, data, { maxMillis: REPORT_MILLIS });
+      return done({ unique: true, status: 'unique', difficulty: score === null ? null : difficultyLevel(score) });
+    }
     const status = problem.code === 'PUZZLE_TOO_COMPLEX' ? 'too-complex' : problem.code === 'PUZZLE_NOT_UNIQUE' ? 'ambiguous' : 'invalid';
     return done({ unique: status === 'too-complex' ? null : false, status, difficulty: null });
   }
@@ -56,20 +58,23 @@ export function solverReport (type, data) {
     if (r.solutions.length !== 1) {
       return done({ unique: false, status: r.solutions.length ? 'ambiguous' : 'none', technique: r.technique, steps: r.steps, difficulty: null });
     }
-    const cells = solution.length * (solution[0] ? solution[0].length : 0);
-    const difficulty = r.technique === 'line' ? 1 + sizeClass(cells) : r.technique === 'contradiction' ? 4 : 5;
-    return done({ unique: true, status: 'unique', technique: r.technique, steps: r.steps, difficulty });
+    return done({ unique: true, status: 'unique', technique: r.technique, steps: r.steps, difficulty: difficultyLevel(nonogramScore(r)) });
   }
 
   if (type === 'linelog') {
     const solution = toNumberGrid(Array.isArray(data.solution) ? data.solution : []);
-    const r = solveLinelog(linelog.computeClues(data), { target: solution, maxMillis: REPORT_MILLIS });
+    const r = solveLinelog(linelog.computeClues(data), { target: solution, maxMillis: REPORT_MILLIS, countRoutes: true });
     const base = { nodes: r.nodes, guesses: r.guesses };
     if (r.status === 'too-complex') return done({ unique: null, status: r.status, ...base, difficulty: 5 });
     if (r.status !== 'unique') return done({ unique: false, status: r.status, ...base, difficulty: null });
-    const cells = solution.length * (solution[0] ? solution[0].length : 0);
-    const difficulty = !r.guesses ? 1 + sizeClass(cells) : r.guesses <= 3 ? 4 : 5;
-    return done({ unique: true, status: 'unique', technique: r.guesses ? 'search' : 'logic', ...base, difficulty });
+    return done({ unique: true, status: 'unique', technique: r.guesses ? 'search' : 'logic', ...base, difficulty: difficultyLevel(linelogScore(r)) });
+  }
+
+  if (type === 'blocklog') {
+    const r = solveBlocklog(/** @type {any} */ (data), { maxMillis: REPORT_MILLIS });
+    if (r.status === 'too-complex') return done({ unique: null, status: r.status, difficulty: 5 });
+    if (r.status !== 'unique') return done({ unique: false, status: r.status, difficulty: null });
+    return done({ unique: true, status: 'unique', technique: r.logicalOnly ? 'logic' : 'search', difficulty: difficultyLevel(blocklogScore(r)) });
   }
 
   if (type === 'logical') {
@@ -84,11 +89,7 @@ export function solverReport (type, data) {
     const base = { technique: r.technique, steps: r.steps, nodes: r.nodes, formalized };
     if (!r.complete) return done({ unique: null, status: 'too-complex', ...base, difficulty: 5 });
     if (r.solutions.length !== 1) return done({ unique: false, status: r.solutions.length ? 'ambiguous' : 'none', ...base, difficulty: null });
-    const n = attributes[0] && Array.isArray(attributes[0].values) ? attributes[0].values.length : 0;
-    const cells = attributes.length * n;
-    const difficulty = r.technique === 'elimination' ? (cells <= 12 ? 1 : cells <= 20 ? 2 : 3)
-      : r.technique === 'contradiction' ? 4 : 5;
-    return done({ unique: true, status: 'unique', ...base, difficulty });
+    return done({ unique: true, status: 'unique', ...base, difficulty: difficultyLevel(logicalScore(r)) });
   }
 
   return done({ unique: null, status: 'invalid', difficulty: null });

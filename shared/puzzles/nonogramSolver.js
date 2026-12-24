@@ -237,6 +237,8 @@ export function solveLine (masks, blocks) {
  * @property {boolean} counting whether rounds and probes are counted (not during the search)
  * @property {number} rounds line-logic sweeps outside of probe trials (difficultyScore.js)
  * @property {number} probes probing breakthroughs: cells narrowed by assuming colours
+ * @property {number} deductions line passes that decided something, outside of probe trials
+ * @property {number} probeChain line passes inside the trials that led to a breakthrough
  * @property {number} deadline Date.now() value after which the solver gives up
  * @property {boolean} timedOut
  */
@@ -269,8 +271,10 @@ function propagate (cells, ctx, dirtyRows, dirtyCols, trail = null) {
       if (!next) {
         return false;
       }
+      let news = false;
       for (let x = 0; x < width; x++) {
         if (next[x] !== line[x]) {
+          news = true;
           if (trail) {
             trail.push(y, x, line[x]);
           }
@@ -278,6 +282,7 @@ function propagate (cells, ctx, dirtyRows, dirtyCols, trail = null) {
           dirtyCols.add(x);
         }
       }
+      if (news && ctx.counting && !trail) ctx.deductions += 1;
     }
     for (const x of dirtyCols) {
       dirtyCols.delete(x);
@@ -287,8 +292,10 @@ function propagate (cells, ctx, dirtyRows, dirtyCols, trail = null) {
       if (!next) {
         return false;
       }
+      let news = false;
       for (let y = 0; y < height; y++) {
         if (next[y] !== line[y]) {
+          news = true;
           if (trail) {
             trail.push(y, x, line[y]);
           }
@@ -296,6 +303,7 @@ function propagate (cells, ctx, dirtyRows, dirtyCols, trail = null) {
           dirtyRows.add(y);
         }
       }
+      if (news && ctx.counting && !trail) ctx.deductions += 1;
     }
   }
   return true;
@@ -373,6 +381,7 @@ function probe (cells, ctx) {
         hits.clear();
         lastTrial.clear();
         let successes = 0;
+        const linesBefore = ctx.lines;
         while (options) {
           const colour = lowestColour(options);
           options &= ~(1 << colour);
@@ -394,6 +403,7 @@ function probe (cells, ctx) {
         if (!successes) {
           return null;
         }
+        const chain = ctx.lines - linesBefore;
         // Cells some successful trial left alone keep all their colours, so
         // only cells changed in every successful trial can be narrowed.
         const dirtyRows = new Set();
@@ -415,6 +425,7 @@ function probe (cells, ctx) {
           changed = true;
           changedAny = true;
           ctx.probes += 1;
+          ctx.probeChain += chain;
           version += 1;
           if (!propagate(cells, ctx, dirtyRows, dirtyCols)) {
             return null;
@@ -491,7 +502,7 @@ export function solveNonogram ({ rowClues, columnClues }, { limit = 2, maxNodes 
   /** @type {Context} */
   const ctx = {
     rowClues, columnClues, lines: 0, nodes: 0, deadline: startedAt + maxMillis, timedOut: false,
-    counting: true, rounds: 0, probes: 0
+    counting: true, rounds: 0, probes: 0, deductions: 0, probeChain: 0
   };
   const all = n => new Set(Array.from({ length: n }, (_, i) => i));
   const cells = Array.from({ length: height }, () => new Array(width).fill(full));
@@ -502,9 +513,11 @@ export function solveNonogram ({ rowClues, columnClues }, { limit = 2, maxNodes 
     technique,
     steps,
     complete,
-    // Effort counters for the open-ended difficulty score (difficultyScore.js).
+    // Effort counters for the difficulty (difficultyScore.js).
+    deductions: ctx.deductions,
     rounds: ctx.rounds,
     probes: ctx.probes,
+    probeChain: ctx.probeChain,
     nodes: ctx.nodes
   });
 

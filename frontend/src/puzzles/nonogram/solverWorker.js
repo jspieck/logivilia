@@ -14,7 +14,7 @@ self.onmessage = ({ data }) => {
     if (kind === 'fixes') {
       result = tiles ? suggestTileFixes(grid, tiles, cells, { colourCount, backgrounds }) : suggestFixes(grid, cells, { colourCount })
     } else {
-      result = tiles ? analyzeTiles(grid, tiles, { colourCount, backgrounds }) : analyze(grid, { colourCount })
+      result = tiles ? analyzeTiles(grid, tiles, { backgrounds }) : analyze(grid)
     }
     self.postMessage({ id, result })
   } catch (error) {

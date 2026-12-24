@@ -131,6 +131,33 @@
   pointer-events: none;
 }
 
+// Selected cells (engine/useSelection.js): white under purple dashes, so the
+// outline shows on every colour.
+.selection {
+  pointer-events: none;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+
+  .dashes { stroke: #7957d5; stroke-dasharray: 5 4; }
+}
+
+.mirror {
+  padding: 0 7px;
+  color: var(--lv-text, #374151);
+
+  ion-icon { font-size: 18px; }
+
+  select {
+    height: 30px;
+    border: none;
+    background: var(--lv-surface, #ffffff);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+  }
+}
+
 .hover-label {
   pointer-events: none;
 
@@ -176,6 +203,13 @@
   .input { margin-top: 3px; }
 }
 
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
 .size-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -204,8 +238,6 @@
     cursor: pointer;
   }
 }
-
-.file-input { font-size: 13px; }
 
 .actions {
   display: flex;

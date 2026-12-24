@@ -82,14 +82,20 @@ const copyState = s => ({ candidates: s.candidates.map(list => list.slice()), ow
 
 /**
  * Applies the logic until nothing changes. Returns false on a contradiction.
- * `order` (optional) collects the clue indexes in the order they got placed.
+ * `order` (optional) collects the clue indexes in the order they got placed,
+ * `effort` (optional) counts the deductions: once per sweep for each number
+ * that lost candidates, gained cells or got placed.
+ * @param {any} state @param {number} width @param {number} height @param {Clue[]} clues
+ * @param {number[] | null} [order] @param {{ deductions: number } | null} [effort]
  */
-function propagate (state, width, height, clues, order) {
+function propagate (state, width, height, clues, order = null, effort = null) {
   const { candidates, owner, placed } = state;
   const cellCount = width * height;
   let changed = true;
   while (changed) {
     changed = false;
+    /** @type {Set<number>} */
+    const news = new Set();
 
     // Drop candidates over cells another number owns.
     for (let i = 0; i < clues.length; i++) {
@@ -97,7 +103,7 @@ function propagate (state, width, height, clues, order) {
       const before = candidates[i].length;
       candidates[i] = candidates[i].filter(rect => cellsOf(rect, width).every(c => owner[c] === -1 || owner[c] === i));
       if (!candidates[i].length) return false;
-      if (candidates[i].length !== before) changed = true;
+      if (candidates[i].length !== before) { changed = true; news.add(i); }
     }
 
     // Who can still reach each open cell.
@@ -123,8 +129,8 @@ function propagate (state, width, height, clues, order) {
         const before = candidates[i].length;
         candidates[i] = candidates[i].filter(rect => covers(rect, x, y));
         if (!candidates[i].length) return false;
-        if (owner[c] === -1) { owner[c] = i; changed = true; }
-        if (candidates[i].length !== before) changed = true;
+        if (owner[c] === -1) { owner[c] = i; changed = true; news.add(i); }
+        if (candidates[i].length !== before) { changed = true; news.add(i); }
       }
     }
 
@@ -140,15 +146,17 @@ function propagate (state, width, height, clues, order) {
       for (let y = y0; y < y1; y++) {
         for (let x = x0; x < x1; x++) {
           const c = y * width + x;
-          if (owner[c] === -1) { owner[c] = i; changed = true; } else if (owner[c] !== i) return false;
+          if (owner[c] === -1) { owner[c] = i; changed = true; news.add(i); } else if (owner[c] !== i) return false;
         }
       }
       if (list.length === 1) {
         placed[i] = true;
         if (order) order.push(i);
         changed = true;
+        news.add(i);
       }
     }
+    if (effort) effort.deductions += news.size;
   }
   return true;
 }
@@ -161,9 +169,10 @@ const isDone = state => state.placed.every(Boolean);
  * @param {{ width: number | string, height: number | string, information: any[][] }} puzzle
  * @param {{ limit?: number, maxNodes?: number, maxMillis?: number }} [options]
  * @returns {{ status: 'unique' | 'ambiguous' | 'none' | 'too-complex', logicalOnly: boolean,
- *   layouts: Rect[][], order: number[], clues: Clue[] }}
+ *   layouts: Rect[][], order: number[], clues: Clue[], deductions: number, nodes: number }}
  *   layouts: up to `limit` (default 2) layouts, rects in the order of `clues`;
- *   order: clue indexes in the order logic alone places them (for hints).
+ *   order: clue indexes in the order logic alone places them (for hints);
+ *   deductions, nodes: logic steps and search nodes (difficultyScore.js).
  */
 export function solveBlocklog (puzzle, options = {}) {
   const width = Number(puzzle.width);
@@ -172,13 +181,13 @@ export function solveBlocklog (puzzle, options = {}) {
   const limit = options.limit ?? 2;
   const maxNodes = options.maxNodes ?? 200000;
   const deadline = Date.now() + (options.maxMillis ?? 5000);
-  const result = { status: /** @type {any} */ ('none'), logicalOnly: false, layouts: /** @type {Rect[][]} */ ([]), order: /** @type {number[]} */ ([]), clues };
+  const result = { status: /** @type {any} */ ('none'), logicalOnly: false, layouts: /** @type {Rect[][]} */ ([]), order: /** @type {number[]} */ ([]), clues, deductions: 0, nodes: 0 };
 
   const area = clues.reduce((sum, c) => sum + c.n, 0);
   if (!clues.length || area !== width * height) return result;
 
   const start = initialState(width, height, clues);
-  if (!propagate(start, width, height, clues, result.order)) return result;
+  if (!propagate(start, width, height, clues, result.order, result)) return result;
   if (isDone(start)) {
     result.status = 'unique';
     result.logicalOnly = true;
@@ -205,6 +214,7 @@ export function solveBlocklog (puzzle, options = {}) {
     }
   };
   search(start);
+  result.nodes = nodes;
 
   if (result.layouts.length >= 2) result.status = 'ambiguous';
   else if (aborted) result.status = 'too-complex';

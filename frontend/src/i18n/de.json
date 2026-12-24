@@ -667,8 +667,8 @@
     "newAllTime": "Neuer Allzeit-Rekord!",
     "newMine": "Neuer persönlicher Rekord!",
     "toRecord": "{percent} % des Allzeit-Rekords",
-    "explainNonogram": "Ohne Obergrenze: Größe × Farben × Runden Zeilenlogik × wie oft der Löser feststeckt und ausprobieren muss. Zählt ab dem Speichern.",
-    "explainLinelog": "Ohne Obergrenze: Länge der Pfade × Farben × wie oft der Löser zwischen mehreren Wegen wählen muss. Zählt ab dem Speichern."
+    "explainNonogram": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Schritte er braucht, wie oft man eine Annahme widerlegen muss und wie lang die Kette bis zum Widerspruch ist. Größe und Farben zählen nicht extra, bei Mosaiken zählt das schwerste Teil. Gilt ab dem Speichern.",
+    "explainLinelog": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Pfade zu finden sind, wie viele Wege für jeden infrage kommen und wie oft man zwischen mehreren wählen muss. Größe und Farben zählen nicht extra, bei Mosaiken zählt das schwerste Teil. Gilt ab dem Speichern."
   },
   "editor": {
     "titleEdit": "Nonogramm bearbeiten",
@@ -682,7 +682,7 @@
     "flipH": "Waagerecht spiegeln",
     "flipV": "Senkrecht spiegeln",
     "clear": "Alles leeren",
-    "help": "Linksklick malt mit der gewählten Farbe, Rechtsklick radiert. Tasten: 1–9 Farbe, 0 Radierer, P Stift, L Linie, R Rechteck, F Füllen.",
+    "help": "Linksklick malt mit der gewählten Farbe, Rechtsklick radiert. Tasten: 1–9 Farbe, 0 Radierer, P Stift, L Linie, R Rechteck, F Füllen, A Auswahl, Z Zauberstab, I Pipette.",
     "check": "Prüfung",
     "showOther": "Zweite Lösung anzeigen",
     "searchingFixes": "Suche Korrekturen …",
@@ -699,7 +699,6 @@
     "background": "Hintergrund",
     "addColour": "Farbe",
     "importTitle": "Bild importieren",
-    "importText": "Ein eigenes Bild oder Foto wird auf die Rastergröße verkleinert und auf wenige Farben reduziert. Nutze nur Bilder, an denen du die Rechte hast.",
     "stopTest": "Probespiel beenden",
     "test": "Probespielen",
     "saving": "Speichern …",
@@ -708,7 +707,7 @@
     "loginToPublish": "Zum Veröffentlichen bitte einloggen. Dein Entwurf bleibt in diesem Browser gespeichert.",
     "verifyToPublish": "Bestätige zuerst deine E-Mail-Adresse, um Rätsel zu veröffentlichen.",
     "testTitle": "Probespiel",
-    "testText": "So sehen Spieler dein Rätsel. Nichts wird gespeichert. Änderungen am Bild gelten nach „Probespiel beenden“ und erneutem Start.",
+    "testText": "So sehen Spieler dein Rätsel. Nichts wird gespeichert. Änderungen am Bild gelten nach „Zurück zum Editor“ und erneutem Start.",
     "testSolved": "Gelöst! Das Rätsel funktioniert.",
     "tools": {
       "pen": "Stift",
@@ -718,7 +717,13 @@
       "rect": "Rechteck",
       "rectTitle": "Gefülltes Rechteck (R)",
       "fill": "Füllen",
-      "fillTitle": "Fläche füllen (F)"
+      "fillTitle": "Fläche füllen (F)",
+      "select": "Auswahl",
+      "selectTitle": "Felder auswählen und verschieben (A)",
+      "wand": "Zauberstab",
+      "wandTitle": "Zusammenhängende Fläche auswählen (Z)",
+      "pick": "Pipette",
+      "pickTitle": "Farbe eines Feldes übernehmen (I)"
     },
     "status": {
       "checking": "Wird geprüft …",
@@ -728,7 +733,6 @@
       "ambiguous": "Nicht eindeutig: {n} Felder können auch anders gelöst werden (rot markiert).",
       "tooComplex": "Zu komplex, um die Eindeutigkeit rechtzeitig zu prüfen. Vereinfache das Bild."
     },
-    "importFailed": "Das Bild konnte nicht gelesen werden.",
     "needName": "Gib dem Rätsel einen Namen.",
     "needUnique": "Veröffentlichen geht, sobald das Rätsel eindeutig lösbar ist.",
     "cannotEdit": "Dieses Rätsel kann hier nicht bearbeitet werden.",
@@ -741,12 +745,67 @@
       "error": "Entwurf konnte nicht auf dem Server gespeichert werden; er ist vorerst in diesem Browser gesichert."
     },
     "locked": "Dieses Rätsel ist veröffentlicht und kann nicht mehr bearbeitet werden. Für Änderungen wende dich bitte an einen Admin.",
-    "backToEditor": "Zurück zum Editor"
+    "backToEditor": "Zurück zum Editor",
+    "mirror": {
+      "title": "Beim Malen spiegeln",
+      "off": "Spiegeln aus",
+      "v": "Links und rechts",
+      "h": "Oben und unten",
+      "vh": "Alle vier Seiten"
+    },
+    "selection": {
+      "count": "{n} Feld | {n} Felder",
+      "duplicate": "Duplizieren",
+      "flip": "Spiegeln",
+      "rotate": "Drehen",
+      "sameColour": "Gleiche Farbe",
+      "invert": "Umkehren",
+      "erase": "Leeren",
+      "clear": "Aufheben",
+      "add": "Mehr auswählen",
+      "addTitle": "Weitere Felder zur Auswahl hinzufügen (oder Umschalt halten)",
+      "helpSelect": "Ziehe ein Rechteck auf. Umschalt fügt hinzu, Alt nimmt weg. Ziehst du die Auswahl selbst, verschiebt sie sich.",
+      "helpWand": "Klicke auf eine Fläche. Umschalt fügt weitere hinzu, Alt nimmt weg."
+    },
+    "makeUnique": "Eindeutig machen",
+    "makeUniqueTitle": "Ändert einzelne strittige Felder, bis nur eine Lösung bleibt",
+    "makingUnique": "Wird eindeutig gemacht …",
+    "makeUniqueFailed": "Das ließ sich nicht eindeutig machen. Ändere das Bild oder probiere eine andere Größe.",
+    "harden": {
+      "title": "Schwerer machen",
+      "text": {
+        "nonogram": "Verschiebt einzelne Felder am Rand der Flächen, bis das Rätsel mehr Nachdenken braucht. Die Lösung bleibt eindeutig.",
+        "linelog": "Sucht schwerere Zahlen für dasselbe Bild. Alle Pfade werden dabei neu gelegt, die Lösung bleibt eindeutig.",
+        "blocklog": "Sucht schwerere Zahlen für dasselbe Bild. Raten ist weiterhin nicht nötig."
+      },
+      "share": "So viel darf sich ändern",
+      "shareValue": "{n} % der Felder",
+      "guess": "Auch Raten erlauben",
+      "start": "Schwerer machen",
+      "stop": "Anhalten",
+      "searching": "Suche läuft …",
+      "running": "Bisher {score} Punkte …",
+      "done": "Von {from} auf {to} Punkte.",
+      "changed": "{n} Feld geändert. | {n} Felder geändert.",
+      "none": {
+        "nonogram": "Schwerer ging es damit nicht. Erlaube mehr Änderungen oder starte noch einmal.",
+        "linelog": "Keine schwereren Zahlen gefunden.",
+        "blocklog": "Keine schwereren Zahlen gefunden."
+      },
+      "notReady": {
+        "nonogram": "Dafür muss das Rätsel zuerst eindeutig sein.",
+        "linelog": "Dafür muss das Rätsel zuerst eindeutig sein.",
+        "blocklog": "Dafür braucht das Rätsel zuerst Zahlen."
+      },
+      "compare": "Vergleich",
+      "before": "Vorher",
+      "after": "Nachher"
+    }
   },
   "blocklogEditor": {
     "titleCreate": "Blocklog erstellen",
     "titleEdit": "Blocklog bearbeiten",
-    "help": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach teilt „Zahlen erzeugen“ es in Blöcke. Tasten: P Stift, L Linie, R Rechteck, F Füllen, 0–9 Farbe.",
+    "help": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach teilt „Zahlen erzeugen“ es in Blöcke. Tasten: P Stift, L Linie, R Rechteck, F Füllen, 0–9 Farbe, A Auswahl, Z Zauberstab, I Pipette.",
     "generateTitle": "Zahlen erzeugen",
     "generateText": "Teilt das Bild in Rechtecke und setzt in jedes eine Zahl: seine Fläche. Die Zahlen lassen sich ohne Raten lösen. Änderst du danach das Bild, braucht es neue Zahlen.",
     "maxArea": "Größter Block (Felder)",
@@ -767,10 +826,77 @@
       "ready": "Eindeutig und ohne Raten lösbar."
     }
   },
+  "studio": {
+    "title": "Bild in Rätsel verwandeln",
+    "cancel": "Abbrechen",
+    "accept": "In den Editor übernehmen",
+    "source": "Vorlage",
+    "choose": "Eigenes Bild wählen",
+    "chooseHint": "Oder ziehe ein Bild hierher oder füge es mit Strg+V ein. Es bleibt auf deinem Gerät. Nutze nur Bilder, an denen du die Rechte hast.",
+    "failed": "Dieses Bild lässt sich nicht öffnen. Nimm ein PNG, JPG oder WebP.",
+    "sourceLabel": "Vorlage mit Zuschnitt",
+    "sourceMode": "Klick auf die Vorlage",
+    "mode": {
+      "crop": "Zuschneiden",
+      "pick": "Hintergrund antippen"
+    },
+    "modeHint": {
+      "crop": "Ziehe einen Rahmen um das, was ins Rätsel soll.",
+      "pick": "Tippe auf alles, was weg soll. Jeder Tipp nimmt eine Fläche dazu."
+    },
+    "cropSubject": "Auf Motiv",
+    "cropAll": "Ganzes Bild",
+    "samples": "Beispiele",
+    "sample": {
+      "fox": "Fuchs",
+      "owl": "Eule",
+      "lighthouse": "Leuchtturm",
+      "parrot": "Papagei",
+      "balloons": "Ballons",
+      "penguin": "Pinguin"
+    },
+    "previewLabel": "Vorschau des Rätsels",
+    "showClues": "Zahlen zeigen",
+    "presets": "Schnellstart",
+    "preset": {
+      "simple": "Einfach",
+      "balanced": "Ausgewogen",
+      "detailed": "Detailreich",
+      "blackWhite": "Schwarz-Weiß"
+    },
+    "colourCount": "{n} Farbe | {n} Farben",
+    "settings": "Umwandlung",
+    "reset": "Zurücksetzen",
+    "size": "Größe",
+    "changeColour": "Farbe {n} ändern",
+    "paletteHint": "Klicke auf eine Farbe, um sie zu ändern. Zwei gleiche Farben werden zu einer.",
+    "background": "Hintergrund entfernen",
+    "backgroundMode": {
+      "auto": "Automatisch",
+      "pick": "Antippen",
+      "none": "Aus"
+    },
+    "tolerance": "Toleranz",
+    "enclosed": "Auch eingeschlossene Flächen",
+    "newBackground": "Neue Hintergrundfarbe",
+    "fine": "Feineinstellung",
+    "darkShare": "Dunkler Anteil",
+    "detail": "Feine Linien erhalten",
+    "specks": "Kleine Flecken entfernen",
+    "brightness": "Helligkeit",
+    "contrast": "Kontrast",
+    "saturation": "Sättigung",
+    "outline": "Dunkle Kontur ums Motiv",
+    "unique": "Genau eine Lösung. Schwierigkeit {n} von 5.",
+    "ambiguous": "Mehrere Lösungen möglich, {n} Feld ist strittig. | Mehrere Lösungen möglich, {n} Felder sind strittig.",
+    "empty": "Hier ist nichts zu sehen. Senke die Toleranz oder ändere die Hintergrundfarbe.",
+    "tooComplex": "Zu groß für die Prüfung in einem Stück. Nimm eine kleinere Größe oder teile das Bild im Editor in ein Mosaik.",
+    "numbersLater": "Die Zahlen erzeugst du danach im Editor."
+  },
   "linelogEditor": {
     "titleCreate": "Linelog erstellen",
     "titleEdit": "Linelog bearbeiten",
-    "helpPaint": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach erzeugt „Zahlen erzeugen“ die Pfade. Tasten: W Pfad, P Stift, L Linie, R Rechteck, F Füllen, 0–9 Farbe.",
+    "helpPaint": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach erzeugt „Zahlen erzeugen“ die Pfade. Tasten: W Pfad, P Stift, L Linie, R Rechteck, F Füllen, 0–9 Farbe, A Auswahl, Z Zauberstab, I Pipette.",
     "helpPath": "Ziehe Pfade über Felder einer Farbe; die Länge wird zur Zahl an beiden Enden. Ein Pfadende verlängert ihn, ein Klick in die Mitte kürzt ihn, Rechtsklick löscht ihn. Felder ohne Pfad werden zu Einsen.",
     "tools": {
       "path": "Pfad",
@@ -836,7 +962,7 @@
     },
     "uniqueNote": "Ob die Hinweise genau eine Lösung ergeben, wird nicht automatisch geprüft. Löse dein Rätsel im Probespiel selbst.",
     "needFix": "Vor dem Veröffentlichen fehlt noch etwas (siehe Prüfung).",
-    "testText": "So sehen Spieler dein Rätsel. Nichts wird gespeichert. Änderungen gelten nach „Probespiel beenden“ und erneutem Start.",
+    "testText": "So sehen Spieler dein Rätsel. Nichts wird gespeichert. Änderungen gelten nach „Zurück zum Editor“ und erneutem Start.",
     "orderHelp": "Geordnete Kategorien lassen sich in Regeln vergleichen (vor, nach, neben, Abstand).",
     "orderInvalid": "Diese Werte lassen sich nicht ordnen: Zahlen-Kategorien brauchen in jedem Wert eine Zahl, alle verschieden.",
     "order": {

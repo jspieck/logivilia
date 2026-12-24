@@ -308,6 +308,10 @@ export interface SolveResult<T extends PuzzleType> {
   rounds?: number;
   /** Nonogram: cells narrowed by probing (assume a colour, find a contradiction). */
   probes?: number;
+  /** Nonogram: line passes that decided something, the steps of its difficulty (difficultyScore.js). */
+  deductions?: number;
+  /** Nonogram: line passes inside the assumptions behind `probes`. */
+  probeChain?: number;
   /** Nonogram: search nodes (0 when no guessing was needed). */
   nodes?: number;
 }

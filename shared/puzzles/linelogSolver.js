@@ -25,20 +25,26 @@
  * @property {number[][][]} [otherPaths]
  * @property {number} nodes           search nodes used
  * @property {number} guesses         branch points with more than one option
+ * @property {number[]} [routes]      with `countRoutes`: for every pair of numbers, how many
+ *   routes the empty grid allows (at most ROUTE_CAP)
  */
 
 const TOO_COMPLEX = new Error('too complex');
 const FIRST_CAP = 400;
+/** Most routes counted per number for the difficulty, and the steps spent looking for them. */
+export const ROUTE_CAP = 64;
+const ROUTE_STEPS = 5000;
 
 /**
  * @param {LinelogClues} clues
- * @param {{ maxNodes?: number, maxMillis?: number, target?: number[][], layoutOnly?: boolean }} [options]
+ * @param {{ maxNodes?: number, maxMillis?: number, target?: number[][], layoutOnly?: boolean, countRoutes?: boolean }} [options]
  *   target: the intended picture; "unique" then means no solution gives a
  *   different picture. layoutOnly (with target): only find paths that draw
  *   the target (status 'unique' if found, 'none' if there are none).
+ *   countRoutes: also fill in `routes` of a unique puzzle (for its difficulty).
  * @returns {LinelogSolveResult}
  */
-export function solveLinelog (clues, { maxNodes = 5e7, maxMillis = 5000, target, layoutOnly = false } = {}) {
+export function solveLinelog (clues, { maxNodes = 5e7, maxMillis = 5000, target, layoutOnly = false, countRoutes = false } = {}) {
   const width = Number(clues.width);
   const height = Number(clues.height);
   const size = width * height;
@@ -301,6 +307,38 @@ export function solveLinelog (clues, { maxNodes = 5e7, maxMillis = 5000, target,
     return false;
   }
 
+  /**
+   * Routes from the end of `path` in the empty grid with the fewest of them:
+   * a player starts at the tighter end. Bounded by steps, not by time, so
+   * the count is the same on every computer.
+   */
+  function routeCount (path) {
+    return Math.min(...[path[0], path[path.length - 1]].map(([x, y]) => {
+      const s = y * width + x;
+      const n = num[s];
+      const partners = partnerDistances(s);
+      const routeStamp = stamp;
+      let steps = 0;
+      let count = 0;
+      onPath[s] = 1;
+      const walk = (cell, remaining) => {
+        if (++steps > ROUTE_STEPS || count >= ROUTE_CAP) return;
+        for (const next of neighbours[cell]) {
+          if (remaining === 1) {
+            if (partners.includes(next)) count += 1;
+          } else if (num[next] === 0 && !onPath[next] && reachStamp[next] === routeStamp && reach[next] <= remaining - 1) {
+            onPath[next] = 1;
+            walk(next, remaining - 1);
+            onPath[next] = 0;
+          }
+        }
+      };
+      walk(s, n - 1);
+      onPath[s] = 0;
+      return steps > ROUTE_STEPS ? ROUTE_CAP : Math.min(count, ROUTE_CAP);
+    }));
+  }
+
   /** @type {LinelogSolveResult['status']} */
   let status;
   try {
@@ -325,6 +363,7 @@ export function solveLinelog (clues, { maxNodes = 5e7, maxMillis = 5000, target,
   }
   /** @type {LinelogSolveResult} */
   const result = { status, nodes, guesses };
+  if (countRoutes && status === 'unique' && firstPaths) result.routes = /** @type {number[][][]} */ (firstPaths).map(path => routeCount(path));
   // (Set inside search(), which TypeScript cannot see.)
   const found = /** @type {{ first: number[][] | null, firstPaths: number[][][] | null, other: number[][] | null, otherPaths: number[][][] | null }} */ ({ first, firstPaths, other, otherPaths });
   if (found.first && found.firstPaths) { result.solution = found.first; result.paths = found.firstPaths; }

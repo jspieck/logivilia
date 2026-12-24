@@ -7,7 +7,7 @@
 // each path shows its length at both ends.
 
 import { solveLinelog } from './linelogSolver.js';
-import { linelogScore, pathLengths } from './difficultyScore.js';
+import { linelogScore, difficultyLevel } from './difficultyScore.js';
 import { tileLayout, sliceGrid, combineTileAnalyses, analyzeEachTile, tileIndexAt } from './tiles.js';
 
 /** Default for the longest number the generator makes. */
@@ -105,16 +105,6 @@ const cluesOf = (picture, paths) => {
   return { width, height, ...informationOf(picture, paths) };
 };
 
-/** Suggested difficulty 1-5 from size, longest number and how much guessing it needs. */
-export function suggestDifficulty ({ width, height, maxNumber, guesses }) {
-  const area = width * height;
-  let difficulty = area <= 150 ? 1 : area <= 400 ? 2 : 3;
-  if (guesses > 0) difficulty += 1;
-  if (guesses > 20) difficulty += 1;
-  if (maxNumber >= 15) difficulty += 1;
-  return Math.min(5, Math.max(1, difficulty));
-}
-
 const sameCells = (a, b) => a.length === b.length &&
   (a.every((c, i) => c[0] === b[i][0] && c[1] === b[i][1]) ||
    a.every((c, i) => c[0] === b[b.length - 1 - i][0] && c[1] === b[b.length - 1 - i][1]));
@@ -129,10 +119,9 @@ const sameCells = (a, b) => a.length === b.length &&
  *   conflicts: indices of the draft's paths that the other solution does not use.
  */
 export function analyze (picture, paths, { maxMillis = 3000 } = {}) {
-  const { width, height } = sizeOf(picture);
   if (!picture.some(row => row.some(Boolean))) return { status: 'empty' };
   const clues = cluesOf(picture, paths);
-  const result = solveLinelog(clues, { target: picture, maxMillis });
+  const result = solveLinelog(clues, { target: picture, maxMillis, countRoutes: true });
   if (result.status === 'ambiguous') {
     const other = /** @type {number[][]} */ (result.other);
     const otherPaths = /** @type {number[][][]} */ (result.otherPaths);
@@ -143,16 +132,13 @@ export function analyze (picture, paths, { maxMillis = 3000 } = {}) {
   }
   if (result.status === 'unique') {
     const maxNumber = Math.max(1, ...paths.map(p => p.length));
+    const score = linelogScore(result);
     return {
       status: 'unique',
       maxNumber,
       guesses: result.guesses,
-      difficulty: suggestDifficulty({ width, height, maxNumber, guesses: result.guesses }),
-      score: linelogScore({
-        lengths: pathLengths(informationOf(picture, paths).information),
-        colours: new Set(picture.flat().filter(v => v)).size,
-        guesses: result.guesses
-      })
+      difficulty: difficultyLevel(score),
+      score
     };
   }
   // 'none' cannot happen (the draft's own paths solve it); treat it like a timeout.
@@ -287,9 +273,6 @@ export function analyzeTiles (picture, paths, size, { maxMillis = 8000 } = {}) {
   const combined = combineTileAnalyses(tiles, results, picture);
   if (combined.status === 'unique') {
     combined.maxNumber = Math.max(1, ...paths.map(p => p.length));
-    combined.difficulty = suggestDifficulty({
-      width: size.width, height: size.height, maxNumber: combined.maxNumber, guesses: Math.max(0, ...results.map(r => r?.guesses || 0))
-    });
   }
   if (combined.status === 'ambiguous') {
     const ambiguous = new Set(combined.ambiguousTiles);

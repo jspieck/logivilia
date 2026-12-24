@@ -247,8 +247,8 @@ export function combineTileAnalyses (tiles, results, picture) {
     difficulty: Math.max(1, ...unique.map(r => r.difficulty || 1)),
     technique: unique.find(r => r.technique && r.technique !== 'line')?.technique || 'line',
     guesses: unique.reduce((sum, r) => sum + (r.guesses || 0), 0),
-    // Open-ended difficulty score (difficultyScore.js): a mosaic adds up its tiles.
-    score: unique.reduce((sum, r) => sum + (r.score || 0), 0)
+    // Difficulty score (difficultyScore.js): a mosaic is as hard as its hardest tile.
+    score: Math.max(0, ...unique.map(r => r.score || 0))
   };
 }
 

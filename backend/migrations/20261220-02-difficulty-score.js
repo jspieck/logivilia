@@ -9,7 +9,7 @@ const { ensureColumn, ensureIndex, removeColumnIfExists } = require('./helpers')
 // Per puzzle; the seed puzzles need well under a second each.
 const MAX_MILLIS = 3000;
 
-/** Scores every nonogram and linelog without one. Also used by seed/index.js. */
+/** Scores every nonogram and linelog without one. Also used by seed/index.js and 20261224-01. */
 async function backfillScores (qi) {
   const { sequelize } = qi;
   const q = name => qi.quoteIdentifier(name);

@@ -6,7 +6,7 @@
 
 import { lineClues, column } from './grid.js';
 import { solveNonogram } from './nonogramSolver.js';
-import { nonogramScore } from './difficultyScore.js';
+import { nonogramScore, difficultyLevel } from './difficultyScore.js';
 import { tileLayout, sliceGrid, combineTileAnalyses, analyzeEachTile, tileIndexAt, swapBackground, swapValue } from './tiles.js';
 
 export const MIN_SIZE = 2;
@@ -197,18 +197,6 @@ export function quantizeImage (pixels, width, height, colourCount) {
 // ---------------------------------------------------------------------------
 
 /**
- * Suggested difficulty 1-5 from size, colours and the technique needed.
- * @param {{ width: number, height: number, colourCount: number, technique: string }} info
- */
-export function suggestDifficulty ({ width, height, colourCount, technique }) {
-  const cells = width * height;
-  let level = cells <= 100 ? 1 : cells <= 225 ? 2 : cells <= 625 ? 3 : 4;
-  if (technique === 'contradiction') level += 1;
-  if (colourCount >= 3) level += 1;
-  return Math.min(5, Math.max(1, level));
-}
-
-/**
  * Checks a drawing as a puzzle.
  * @returns {{ status: 'empty' } |
  *   { status: 'unique', technique: string, difficulty: number, score: number } |
@@ -216,9 +204,7 @@ export function suggestDifficulty ({ width, height, colourCount, technique }) {
  *   { status: 'too-complex' }}
  *   cells: where the drawing and another valid solution differ.
  */
-export function analyze (grid, { colourCount = 1, maxMillis = 3000 } = {}) {
-  const height = grid.length;
-  const width = height ? grid[0].length : 0;
+export function analyze (grid, { maxMillis = 3000 } = {}) {
   if (!grid.some(row => row.some(v => v !== 0))) return { status: 'empty' };
   const result = solveNonogram(cluesOf(grid), { limit: 2, maxMillis });
   if (!result.complete) return { status: 'too-complex' };
@@ -229,14 +215,8 @@ export function analyze (grid, { colourCount = 1, maxMillis = 3000 } = {}) {
     grid.forEach((row, y) => row.forEach((v, x) => { if (other[y][x] !== v) cells.push({ x, y }); }));
     return { status: 'ambiguous', cells, other };
   }
-  const technique = result.technique === 'search' ? 'search' : result.technique;
-  const colours = new Set(grid.flat().filter(v => v)).size;
-  return {
-    status: 'unique',
-    technique,
-    difficulty: suggestDifficulty({ width, height, colourCount, technique }),
-    score: nonogramScore({ width, height, colours, ...result })
-  };
+  const score = nonogramScore(result);
+  return { status: 'unique', technique: result.technique, difficulty: difficultyLevel(score), score };
 }
 
 /**
@@ -299,13 +279,13 @@ function rank (fixes) {
  * `backgrounds`: each tile's background value (tiles.js), or null for none;
  * every tile is checked in its own encoding, results come back in the picture's.
  */
-export function analyzeTiles (grid, size, { colourCount = 1, maxMillis = 8000, backgrounds = null } = {}) {
+export function analyzeTiles (grid, size, { maxMillis = 8000, backgrounds = null } = {}) {
   const width = grid.length ? grid[0].length : 0;
   const tiles = tileLayout(width, grid.length, size);
   const bOf = tile => (backgrounds ? Number(backgrounds[tile.index]) || 0 : 0);
   const results = analyzeEachTile(tiles, (tile, millis) => {
     const b = bOf(tile);
-    const result = analyze(swapBackground(sliceGrid(grid, tile), b), { colourCount, maxMillis: millis });
+    const result = analyze(swapBackground(sliceGrid(grid, tile), b), { maxMillis: millis });
     return result.status === 'ambiguous' ? { ...result, other: swapBackground(result.other, b) } : result;
   }, { total: maxMillis });
   return combineTileAnalyses(tiles, results, grid);

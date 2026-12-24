@@ -52,33 +52,53 @@ before(async () => {
 after(() => sequelize.close());
 
 describe('formula', () => {
-  test('grows with size, rounds, probes and search, with no upper limit', () => {
-    const base = { width: 10, height: 10, colours: 1, rounds: 4 };
+  test('nonogram: steps, contradictions, their chains and search count; nothing else does', () => {
+    const base = { deductions: 30 };
     const plain = score.nonogramScore(base);
-    assert.equal(plain, 400);
-    assert.ok(score.nonogramScore({ ...base, width: 20, height: 20 }) > plain);
-    assert.ok(score.nonogramScore({ ...base, colours: 3 }) > plain);
-    assert.ok(score.nonogramScore({ ...base, rounds: 9 }) > plain);
-    assert.ok(score.nonogramScore({ ...base, probes: 3 }) > plain);
-    assert.ok(score.nonogramScore({ ...base, nodes: 100 }) > score.nonogramScore({ ...base, probes: 3 }));
-    // Big and hard: far past millions.
-    assert.ok(score.nonogramScore({ width: 100, height: 100, colours: 8, rounds: 500, probes: 2000, nodes: 1e5 }) > 1e12);
+    assert.equal(plain, 300);
+    assert.equal(score.nonogramScore({ ...base, width: 50, height: 50, colours: 8, rounds: 20 }), plain);
+    assert.ok(score.nonogramScore({ ...base, deductions: 40 }) > plain);
+    const stuck = score.nonogramScore({ ...base, probes: 1, probeChain: 10 });
+    assert.ok(stuck > plain);
+    assert.ok(score.nonogramScore({ ...base, probes: 1, probeChain: 40 }) > stuck);
+    assert.ok(score.nonogramScore({ ...base, nodes: 4 }) > plain);
   });
 
-  test('linelog: longer paths and more guessing score higher', () => {
-    const plain = score.linelogScore({ lengths: [3, 3, 1], colours: 1 });
-    assert.ok(score.linelogScore({ lengths: [6, 1], colours: 1 }) > score.linelogScore({ lengths: [3, 3, 1], colours: 1 }) - 1);
-    assert.ok(score.linelogScore({ lengths: [3, 3, 1], colours: 1, guesses: 2 }) === plain * 3);
-    assert.deepEqual(score.pathLengths([[3, 0, 3], [1, 0, 0], [2, 2, 0]]).sort(), [1, 2, 3]);
+  test('linelog: more possible routes and more choices score higher', () => {
+    const plain = score.linelogScore({ routes: [1, 1, 1] });
+    assert.equal(plain, 60);
+    assert.ok(score.linelogScore({ routes: [1, 8, 1] }) > plain);
+    assert.ok(score.linelogScore({ routes: [1, 1, 1], guesses: 2 }) > plain);
   });
 
-  test('the seed puzzles: starters low, the hard ones in the millions', () => {
-    const scoreOf = (name, width) => score.puzzleScore('nonogram', nonograms.find(n => n.name === name && (!width || n.width === width)));
-    assert.equal(scoreOf('Glocke'), 50);
-    assert.ok(scoreOf('Schlüssel', 25) > 1e7);
-    assert.ok(scoreOf('Fredi') > scoreOf('Glocke'));
-    const linelog = score.puzzleScore('linelog', linelogs.find(l => l.name === 'Fruchtiges Duo'));
-    assert.ok(linelog > 1e6, String(linelog));
+  test('logical: the node that reads off the table is no search', () => {
+    assert.equal(score.logicalScore({ deductions: 10, nodes: 1 }), 200);
+    assert.ok(score.logicalScore({ deductions: 10, nodes: 2 }) > 200);
+    assert.ok(score.logicalScore({ deductions: 10, contradictions: 1, chain: 5, nodes: 1 }) > 200);
+  });
+
+  test('levels 1-5', () => {
+    assert.deepEqual([0, 349, 350, 700, 1300, 3000, 1e9].map(score.difficultyLevel), [1, 1, 2, 3, 4, 5, 5]);
+  });
+
+  test('a mosaic is as hard as its hardest tile', () => {
+    const easy = nonograms.find(n => n.name === 'Glocke');
+    const hard = nonograms.find(n => n.name === 'Kläffer');
+    const solution = grid(easy).map((row, y) => [...row, ...grid(hard)[y], ...row]);
+    const mosaic = { width: 15, height: 5, numColor: 2, colors: ['#111111', '#222222', '#ffffff'], solution, tiles: { width: 5, height: 5 } };
+    assert.equal(score.puzzleScore('nonogram', mosaic),
+      Math.max(score.puzzleScore('nonogram', easy), score.puzzleScore('nonogram', hard)));
+  });
+
+  test('the seed puzzles: starters low, the hard ones far above', () => {
+    const levelOf = (type, list, name, width) =>
+      score.difficultyLevel(score.puzzleScore(type, list.find(n => n.name === name && (!width || n.width === width))));
+    assert.equal(levelOf('nonogram', nonograms, 'Glocke'), 1);
+    assert.equal(levelOf('nonogram', nonograms, 'Schlüssel', 25), 5);
+    // 10x10 with contradictions beats 15x15 that falls line by line.
+    assert.ok(levelOf('nonogram', nonograms, 'Pika') > levelOf('nonogram', nonograms, 'Bus'));
+    assert.equal(levelOf('linelog', linelogs, 'Elefant'), 1);
+    assert.equal(levelOf('linelog', linelogs, 'Fruchtiges Duo'), 5);
     assert.equal(score.puzzleScore('logical', {}), null);
   });
 
@@ -109,7 +129,7 @@ describe('server', () => {
 
     const easy = await api().post('/api/puzzles').set('Authorization', creator.auth).send(seedNonogram('Glocke'));
     easyId = easy.body.id;
-    assert.equal(easy.body.score, 50);
+    assert.equal(easy.body.score, score.puzzleScore('nonogram', seedNonogram('Glocke')));
 
     await Puzzle.update({ score: 7 }, { where: { id: easyId } });
     const renamed = await api().put(`/api/puzzles/${easyId}`).set('Authorization', creator.auth).send({ name: 'Glöckchen' });
@@ -139,6 +159,13 @@ describe('server', () => {
     await Puzzle.update({ score: null }, { where: { id: hardId } });
     const { backfillScores } = require('../migrations/20261220-02-difficulty-score');
     await backfillScores(sequelize.getQueryInterface());
+    const row = await Puzzle.findByPk(hardId);
+    assert.equal(Number(row.score), score.puzzleScore('nonogram', seedNonogram('Fredi')));
+  });
+
+  test('the rescoring migration replaces old scores', async () => {
+    await Puzzle.update({ score: 27000 }, { where: { id: hardId } });
+    await require('../migrations/20261224-01-rescore-difficulty').up(sequelize.getQueryInterface());
     const row = await Puzzle.findByPk(hardId);
     assert.equal(Number(row.score), score.puzzleScore('nonogram', seedNonogram('Fredi')));
   });

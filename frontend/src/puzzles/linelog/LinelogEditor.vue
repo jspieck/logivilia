@@ -1,10 +1,12 @@
 <template>
   <div class="editor-page">
-    <h1 class="page-title">{{ editId ? $t('linelogEditor.titleEdit') : $t('linelogEditor.titleCreate') }}</h1>
+    <h1 v-if="loadError || playing" class="page-title">{{ editId ? $t('linelogEditor.titleEdit') : $t('linelogEditor.titleCreate') }}</h1>
+    <EditorHead v-else-if="!importing" :title="editId ? $t('linelogEditor.titleEdit') : $t('linelogEditor.titleCreate')" :editing="!!editId" :can-test="hasPicture" :can-save="canSave" :saving="saving"
+                :blocker="saveBlocker" :error="saveError" :draft-status="draftStatus" @import="openStudio" @test="togglePlay" @save="save" />
     <div v-if="loadError" class="notification is-danger">{{ loadError }}</div>
 
-    <!-- Hidden (not destroyed) while test-playing: the drawing stays as it is. -->
-    <div v-else v-show="!playing" class="editor-layout">
+    <!-- Hidden (not destroyed) while test-playing or importing: the drawing stays as it is. -->
+    <div v-else v-show="!playing && !importing" class="editor-layout">
       <!-- Drawing -->
       <section class="card canvas-card">
         <div class="toolbar">
@@ -18,10 +20,10 @@
           <div v-if="tool !== 'path'" class="tool-group palette" role="radiogroup" :aria-label="$t('nonogram.colour')">
             <button v-for="(colour, i) in fills" :key="i" class="swatch" :style="{ backgroundColor: colour }"
                     :class="{ active: selected === i + 1 }" :title="$t('nonogram.colourN', { n: i + 1 })"
-                    role="radio" :aria-checked="selected === i + 1" @click="selected = i + 1"></button>
+                    role="radio" :aria-checked="selected === i + 1" @click="pickColour(i + 1)"></button>
             <button class="swatch eraser" :style="{ backgroundColor: background }" :class="{ active: selected === 0 }"
                     :title="$t('editor.eraser')" role="radio" :aria-checked="selected === 0"
-                    @click="selected = 0"><ion-icon name="close-outline"></ion-icon></button>
+                    @click="pickColour(0)"><ion-icon name="close-outline"></ion-icon></button>
           </div>
 
           <div class="tool-group">
@@ -43,11 +45,20 @@
             <button class="tool" :title="$t('editor.clear')" @click="clearAll"><ion-icon name="trash-outline"></ion-icon></button>
           </div>
 
+          <label v-if="tool !== 'path'" class="tool-group mirror" :title="$t('editor.mirror.title')">
+            <ion-icon name="git-compare-outline"></ion-icon>
+            <select v-model="mirror" :aria-label="$t('editor.mirror.title')">
+              <option v-for="mode in ['', 'v', 'h', 'vh']" :key="mode" :value="mode">{{ $t(`editor.mirror.${mode || 'off'}`) }}</option>
+            </select>
+          </label>
+
           <div class="tool-group">
             <button class="tool" :title="$t('nonogram.zoomOut')" @click="zoom.zoomOut"><ion-icon name="remove-outline"></ion-icon></button>
             <button class="tool" :title="$t('nonogram.zoomIn')" @click="zoom.zoomIn"><ion-icon name="add-outline"></ion-icon></button>
           </div>
         </div>
+
+        <SelectionBar :selection="selection" :tool="tool" />
 
         <div ref="gridArea" class="grid-area">
           <svg class="editor-svg main-grid" :width="width * cell + 2" :height="height * cell + 2" v-on="gridHandlers">
@@ -91,6 +102,10 @@
               </template>
             </template>
 
+            <g v-if="selection.count.value" class="selection">
+              <path :d="selection.outline(cell)" />
+              <path :d="selection.outline(cell)" class="dashes" />
+            </g>
             <g v-if="drawing" class="hover-label" :transform="labelAt(drawing[drawing.length - 1])">
               <rect x="-20" y="-11" width="40" height="22" rx="11" />
               <text>{{ drawing.length }}</text>
@@ -149,6 +164,8 @@
           <p v-if="generateNote" class="muted">{{ generateNote }}</p>
         </section>
 
+        <HardenCard type="linelog" :harden="harden" :ready="analysis.status === 'unique'" @run="runHarden" />
+
         <section class="card">
           <h2>{{ $t('editor.puzzle') }}</h2>
           <label class="field-label">{{ $t('overview.name') }}
@@ -186,38 +203,10 @@
         </section>
 
         <MosaicSettings :mosaic="mosaic" type="linelog" @change="onMosaicChange" />
-
-        <section class="card">
-          <h2>{{ $t('editor.importTitle') }}</h2>
-          <p class="muted">{{ $t('editor.importText') }}</p>
-          <div class="size-row">
-            <label class="field-label">{{ $t('overview.width') }}
-              <input v-model.number="importOptions.width" class="input" type="number" :min="MIN_SIZE" :max="MAX_SIZE">
-            </label>
-            <label class="field-label">{{ $t('overview.colors') }}
-              <select v-model.number="importOptions.colours" class="input">
-                <option v-for="n in 6" :key="n" :value="n">{{ n }}</option>
-              </select>
-            </label>
-          </div>
-          <input ref="fileInput" type="file" accept="image/*" class="file-input" @change="importImage">
-          <p v-if="importError" class="error-text">{{ importError }}</p>
-        </section>
-
-        <section class="card actions">
-          <button class="button" :disabled="!hasPicture" @click="togglePlay">{{ playing ? $t('editor.stopTest') : $t('editor.test') }}</button>
-          <button class="button is-primary" :disabled="!canSave || saving" @click="save">
-            {{ saving ? $t('editor.saving') : editId ? $t('editor.saveChanges') : isAdmin ? $t('editor.publish') : $t('editor.submit') }}
-          </button>
-          <p v-if="!editId && !isAdmin" class="muted">{{ $t('editor.reviewNotice') }}</p>
-          <p v-if="draftStatus" class="muted draft-status">{{ $t(`editor.draft.${draftStatus}`) }}</p>
-          <p v-if="!store.isUserLoggedIn" class="muted">{{ $t('editor.loginToPublish') }}</p>
-          <p v-else-if="store.user && store.user.emailVerified === false" class="muted">{{ $t('editor.verifyToPublish') }}</p>
-          <p v-else-if="saveBlocker" class="muted">{{ saveBlocker }}</p>
-          <p v-if="saveError" class="error-text">{{ saveError }}</p>
-        </section>
       </aside>
     </div>
+
+    <ImageStudio v-if="studioOpened" v-show="importing" type="linelog" :visible="importing" @accept="acceptImport" @close="importing = false" />
 
     <section v-if="playing" ref="playCard" class="card play-card">
       <div class="play-head">
@@ -253,7 +242,7 @@ import { apiErrorMessage } from '@/i18n'
 import PuzzleService from '@/services/PuzzleService'
 import {
   MIN_SIZE, MAX_SIZE, blankGrid, lineCells, rectCells, paint, floodFill, resize, shift,
-  flipHorizontal, flipVertical, removeColour, quantizeImage
+  flipHorizontal, flipVertical, removeColour
 } from '@shared/puzzles/nonogramEditor.js'
 import {
   DEFAULT_MAX_NUMBER, cleanPaths, informationOf, mapPaths, pathTransforms
@@ -268,15 +257,25 @@ import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
 import { useZoom } from '../engine/useZoom'
 import { useDraft } from '../engine/useDraft'
+import { useSelection, SELECTION_TOOLS } from '../engine/useSelection'
+import { useHarden } from '../engine/useHarden'
+import { mirrorCells, transformPaths } from '@shared/puzzles/gridSelection.js'
+import EditorHead from '../engine/EditorHead.vue'
+import SelectionBar from '../engine/SelectionBar.vue'
+import HardenCard from '../engine/HardenCard.vue'
+import ImageStudio from '../studio/ImageStudio.vue'
 import { textColorFor } from '../engine/colors'
 
 const TOOLS = [
+  ...SELECTION_TOOLS,
   { id: 'path', label: 'linelogEditor.tools.path', icon: 'git-commit-outline', title: 'linelogEditor.tools.pathTitle' },
   { id: 'pen', label: 'editor.tools.pen', icon: 'pencil-outline', title: 'editor.tools.penTitle' },
   { id: 'line', label: 'editor.tools.line', icon: 'remove-outline', title: 'editor.tools.lineTitle' },
   { id: 'rect', label: 'editor.tools.rect', icon: 'square-outline', title: 'editor.tools.rectTitle' },
-  { id: 'fill', label: 'editor.tools.fill', icon: 'color-fill-outline', title: 'editor.tools.fillTitle' }
+  { id: 'fill', label: 'editor.tools.fill', icon: 'color-fill-outline', title: 'editor.tools.fillTitle' },
+  { id: 'pick', label: 'editor.tools.pick', icon: 'eyedrop-outline', title: 'editor.tools.pickTitle' }
 ]
+const TOOL_KEYS = { w: 'path', a: 'select', z: 'wand', p: 'pen', l: 'line', r: 'rect', f: 'fill', i: 'pick' }
 const MAX_FILLS = 8
 const DRAFT_KEY = 'logivilia:linelog-draft'
 
@@ -302,6 +301,8 @@ const sizeInput = ref({ width: 15, height: 15 })
 const tool = ref('pen')
 const selected = ref(1)
 const hover = ref(null)
+// Drawing also paints the mirror image: '', 'v' (left and right), 'h' (top and bottom) or 'vh'.
+const mirror = ref('')
 const loadError = ref('')
 
 const width = computed(() => picture.value[0]?.length || 0)
@@ -431,10 +432,10 @@ const livePaths = computed(() => {
   return drawing.value && drawing.value.length > 1 ? [...list, drawing.value] : list
 })
 const otherShown = computed(() => analysis.value.status === 'ambiguous' && showOther.value)
-const shownPicture = computed(() => (otherShown.value ? analysis.value.other : picture.value))
-const displayPaths = computed(() => (otherShown.value ? analysis.value.otherPaths.filter(p => p.length > 1) : livePaths.value))
+const shownPicture = computed(() => selection.preview.value || (otherShown.value ? analysis.value.other : picture.value))
+const displayPaths = computed(() => (selection.preview.value ? [] : otherShown.value ? analysis.value.otherPaths.filter(p => p.length > 1) : livePaths.value))
 // The numbers are the same for every solution, so they come from the draft.
-const shownNumbers = computed(() => informationOf(picture.value, livePaths.value).information)
+const shownNumbers = computed(() => (selection.preview.value ? [] : informationOf(picture.value, livePaths.value).information))
 
 const onesCount = computed(() => informationOf(picture.value, paths.value).information.flat().filter(n => n === 1).length)
 const maxNumber = computed(() => Math.max(hasPicture.value ? 1 : 0, ...paths.value.map(p => p.length)))
@@ -481,6 +482,7 @@ function commit (nextPicture, nextPaths, { force = false } = {}) {
 
 function restore (json) {
   const state = JSON.parse(json)
+  selection.clear()
   picture.value = state.picture
   paths.value = state.paths
   mosaic.restore(state.tiles)
@@ -508,6 +510,7 @@ let beforePaths = null
 let start = null
 let last = null
 let value = 0
+let picked = false // this press was the colour picker's
 
 const same = (a, b) => a[0] === b[0] && a[1] === b[1]
 const pathIndexAt = cellXY => paths.value.findIndex(path => path.some(c => same(c, cellXY)))
@@ -569,12 +572,37 @@ function extendPath (pos) {
   drawing.value = [...cells]
 }
 
+// Cells to paint, with their mirror images.
+const mirrored = cells => mirrorCells(cells, width.value, height.value, mirror.value)
+
+const selection = useSelection({
+  grid: picture,
+  tool,
+  enabled: () => !playing.value && !importing.value,
+  commit (next, move) {
+    commit(next, move ? transformPaths(paths.value, width.value, move.selected, move.moved, move.map, { copy: move.copy }) : paths.value)
+  }
+})
+
+// A colour for drawing; selected cells take it at once.
+function pickColour (value) {
+  selected.value = value
+  selection.recolour(value)
+}
+
 const pointer = useGridPointer({
   cellSize: cell,
   width,
   height,
   enabled: () => !playing.value,
   onStart (pos, event) {
+    if (selection.active.value) { selection.start(pos, event); return }
+    if (tool.value === 'pick') {
+      selected.value = picture.value[pos.y][pos.x]
+      tool.value = 'pen'
+      picked = true
+      return
+    }
     beforePicture = picture.value
     beforePaths = paths.value
     start = pos
@@ -586,22 +614,26 @@ const pointer = useGridPointer({
     value = event.button === 2 ? 0 : selected.value
     picture.value = tool.value === 'fill'
       ? floodFill(beforePicture, pos.x, pos.y, value)
-      : paint(beforePicture, [pos], value)
+      : paint(beforePicture, mirrored([pos]), value)
   },
   onMove (pos) {
     hover.value = pos
+    if (selection.active.value) { selection.move(pos); return }
+    if (picked) return
     if (tool.value === 'path') {
       extendPath(pos)
     } else if (tool.value === 'pen') {
-      picture.value = paint(picture.value, lineCells(last, pos), value)
+      picture.value = paint(picture.value, mirrored(lineCells(last, pos)), value)
     } else if (tool.value === 'line') {
-      picture.value = paint(beforePicture, lineCells(start, pos), value)
+      picture.value = paint(beforePicture, mirrored(lineCells(start, pos)), value)
     } else if (tool.value === 'rect') {
-      picture.value = paint(beforePicture, rectCells(start, pos), value)
+      picture.value = paint(beforePicture, mirrored(rectCells(start, pos)), value)
     }
     last = pos
   },
   onEnd () {
+    if (selection.active.value) { selection.end(); return }
+    if (picked) { picked = false; return }
     const nextPicture = picture.value
     let nextPaths = paths.value
     if (drawing.value && drawing.value.length > 1) nextPaths = [...nextPaths, drawing.value]
@@ -659,45 +691,41 @@ function removeFill (i) {
 }
 
 // ---------------------------------------------------------------------------
-// Image import
+// Image import (studio/ImageStudio.vue)
 // ---------------------------------------------------------------------------
 
-const fileInput = ref(null)
-const importOptions = ref({ width: 20, colours: 2 })
-const importError = ref('')
+const importing = ref(false)
+const studioOpened = ref(false) // stays mounted after the first visit, with its picture
 
-function importImage (event) {
-  importError.value = ''
-  const file = event.target.files?.[0]
-  if (!file) return
-  const url = URL.createObjectURL(file)
-  const image = new Image()
-  image.onload = () => {
-    URL.revokeObjectURL(url)
-    const w = clampSize(importOptions.value.width)
-    const h = clampSize(Math.round(w * image.naturalHeight / image.naturalWidth))
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = h
-    const context = canvas.getContext('2d', { willReadFrequently: true })
-    context.imageSmoothingEnabled = true
-    context.imageSmoothingQuality = 'high'
-    context.drawImage(image, 0, 0, w, h)
-    const { grid: imported, colors } = quantizeImage(context.getImageData(0, 0, w, h).data, w, h, importOptions.value.colours)
-    fills.value = colors.slice(0, -1).length ? colors.slice(0, -1) : ['#000000']
-    background.value = colors[colors.length - 1]
-    selected.value = 1
-    commit(imported, [], { force: true })
-    syncSizeInput()
-    nextTick(fitToScreen)
-    if (fileInput.value) fileInput.value.value = ''
-  }
-  image.onerror = () => {
-    URL.revokeObjectURL(url)
-    importError.value = t('editor.importFailed')
-  }
-  image.src = url
+function openStudio () {
+  studioOpened.value = true
+  importing.value = true
 }
+
+function acceptImport ({ grid: imported, colors }) {
+  importing.value = false
+  selection.clear()
+  fills.value = colors.length > 1 ? colors.slice(0, -1) : ['#000000']
+  background.value = colors[colors.length - 1]
+  selected.value = 1
+  commit(imported, [], { force: true })
+  syncSizeInput()
+}
+watch(importing, (on) => { if (!on) nextTick(fitToScreen) })
+
+// ---------------------------------------------------------------------------
+// "Schwerer machen": other numbers for the same picture (engine/useHarden.js)
+// ---------------------------------------------------------------------------
+
+const harden = useHarden({
+  key: () => snapshot(),
+  apply (step) {
+    commit(picture.value, step.paths)
+  }
+})
+const runHarden = () => harden.run({
+  kind: 'harden', type: 'linelog', picture: picture.value, paths: paths.value, tiles: tilesForWorker()
+})
 
 // ---------------------------------------------------------------------------
 // Test play
@@ -811,6 +839,7 @@ function fitToScreen () {
 
 function onKey (event) {
   if (event.target.closest?.('input, textarea, select, [contenteditable]')) return
+  if (playing.value || importing.value || selection.onKey(event)) return
   const ctrl = event.ctrlKey || event.metaKey
   const key = event.key.toLowerCase()
   if (ctrl && key === 'z') {
@@ -820,10 +849,10 @@ function onKey (event) {
     event.preventDefault()
     redo()
   } else if (!ctrl && /^[0-9]$/.test(key) && Number(key) <= fills.value.length) {
-    selected.value = Number(key)
+    pickColour(Number(key))
     if (tool.value === 'path') tool.value = 'pen'
-  } else if (!ctrl && { w: 1, p: 1, l: 1, r: 1, f: 1 }[key]) {
-    tool.value = { w: 'path', p: 'pen', l: 'line', r: 'rect', f: 'fill' }[key]
+  } else if (!ctrl && TOOL_KEYS[key]) {
+    tool.value = TOOL_KEYS[key]
   }
 }
 

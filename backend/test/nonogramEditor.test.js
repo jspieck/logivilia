@@ -110,11 +110,9 @@ describe('analysis', () => {
     }
   });
 
-  test('suggested difficulty grows with size, technique and colours', () => {
-    const d = info => ed.suggestDifficulty({ width: 10, height: 10, colourCount: 1, technique: 'line', ...info });
-    assert.equal(d({}), 1);
-    assert.equal(d({ width: 20, height: 20 }), 3);
-    assert.equal(d({ technique: 'contradiction' }), 2);
-    assert.equal(d({ width: 30, height: 30, technique: 'contradiction', colourCount: 3 }), 5);
+  test('suggested difficulty: a big or colourful drawing alone is not harder', () => {
+    const full = (n, value) => Array.from({ length: n }, (_, y) => new Array(n).fill(0).map((_, x) => value(x, y)));
+    assert.equal(ed.analyze(full(10, () => 1)).score, ed.analyze(full(10, () => 3)).score);
+    assert.equal(ed.analyze(full(12, () => 1)).difficulty, 1);
   });
 });

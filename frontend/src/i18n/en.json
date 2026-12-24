@@ -667,8 +667,8 @@
     "newAllTime": "New all-time record!",
     "newMine": "New personal record!",
     "toRecord": "{percent} % of the all-time record",
-    "explainNonogram": "No upper limit: size × colours × rounds of line logic × how often the solver gets stuck and has to try things out. Counts once saved.",
-    "explainLinelog": "No upper limit: path lengths × colours × how often the solver has to choose between several routes. Counts once saved."
+    "explainNonogram": "No upper limit: only the solving counts – how many steps it takes, how often an assumption has to be disproved and how long the chain to the contradiction is. Size and colours do not count extra; a mosaic counts its hardest tile. Counts once saved.",
+    "explainLinelog": "No upper limit: only the solving counts – how many paths there are to find, how many routes each could take and how often you have to choose between several. Size and colours do not count extra; a mosaic counts its hardest tile. Counts once saved."
   },
   "editor": {
     "titleEdit": "Edit nonogram",
@@ -682,7 +682,7 @@
     "flipH": "Flip horizontally",
     "flipV": "Flip vertically",
     "clear": "Clear all",
-    "help": "Left-click paints with the selected colour, right-click erases. Keys: 1–9 colour, 0 eraser, P pen, L line, R rectangle, F fill.",
+    "help": "Left-click paints with the selected colour, right-click erases. Keys: 1–9 colour, 0 eraser, P pen, L line, R rectangle, F fill, A select, Z magic wand, I colour picker.",
     "check": "Check",
     "showOther": "Show second solution",
     "searchingFixes": "Searching for fixes …",
@@ -699,7 +699,6 @@
     "background": "Background",
     "addColour": "Colour",
     "importTitle": "Import image",
-    "importText": "Your own image or photo is scaled down to the grid size and reduced to a few colours. Only use images you hold the rights to.",
     "stopTest": "Stop test play",
     "test": "Test play",
     "saving": "Saving …",
@@ -708,7 +707,7 @@
     "loginToPublish": "Please log in to publish. Your draft stays saved in this browser.",
     "verifyToPublish": "Confirm your e-mail address first to publish puzzles.",
     "testTitle": "Test play",
-    "testText": "This is how players will see your puzzle. Nothing is saved. Changes to the picture apply after “Stop test play” and starting again.",
+    "testText": "This is how players will see your puzzle. Nothing is saved. Changes to the picture apply after “Back to the editor” and starting again.",
     "testSolved": "Solved! The puzzle works.",
     "tools": {
       "pen": "Pen",
@@ -718,7 +717,13 @@
       "rect": "Rectangle",
       "rectTitle": "Filled rectangle (R)",
       "fill": "Fill",
-      "fillTitle": "Fill area (F)"
+      "fillTitle": "Fill area (F)",
+      "select": "Select",
+      "selectTitle": "Select and move cells (A)",
+      "wand": "Magic wand",
+      "wandTitle": "Select a connected area (Z)",
+      "pick": "Colour picker",
+      "pickTitle": "Pick up the colour of a cell (I)"
     },
     "status": {
       "checking": "Checking …",
@@ -728,7 +733,6 @@
       "ambiguous": "Not unique: {n} cells can also be solved differently (marked red).",
       "tooComplex": "Too complex to check uniqueness in time. Simplify the picture."
     },
-    "importFailed": "The image could not be read.",
     "needName": "Give the puzzle a name.",
     "needUnique": "You can publish as soon as the puzzle is uniquely solvable.",
     "cannotEdit": "This puzzle cannot be edited here.",
@@ -741,12 +745,67 @@
       "error": "The draft could not be saved on the server; it is kept in this browser for now."
     },
     "locked": "This puzzle is published and can no longer be edited. Please contact an admin for changes.",
-    "backToEditor": "Back to the editor"
+    "backToEditor": "Back to the editor",
+    "mirror": {
+      "title": "Mirror while drawing",
+      "off": "Mirror off",
+      "v": "Left and right",
+      "h": "Top and bottom",
+      "vh": "All four sides"
+    },
+    "selection": {
+      "count": "{n} cell | {n} cells",
+      "duplicate": "Duplicate",
+      "flip": "Flip",
+      "rotate": "Rotate",
+      "sameColour": "Same colour",
+      "invert": "Invert",
+      "erase": "Clear cells",
+      "clear": "Deselect",
+      "add": "Select more",
+      "addTitle": "Add more cells to the selection (or hold Shift)",
+      "helpSelect": "Drag out a rectangle. Shift adds, Alt removes. Drag the selection itself to move it.",
+      "helpWand": "Click an area. Shift adds more, Alt removes."
+    },
+    "makeUnique": "Make unique",
+    "makeUniqueTitle": "Changes single disputed cells until only one solution is left",
+    "makingUnique": "Making it unique …",
+    "makeUniqueFailed": "This could not be made unique. Change the picture or try another size.",
+    "harden": {
+      "title": "Make it harder",
+      "text": {
+        "nonogram": "Moves single cells along the edges of the shapes until the puzzle takes more thought. It keeps exactly one solution.",
+        "linelog": "Looks for harder numbers for the same picture. All paths are laid out anew, and there is still exactly one solution.",
+        "blocklog": "Looks for harder numbers for the same picture. It still never needs guessing."
+      },
+      "share": "How much may change",
+      "shareValue": "{n}% of the cells",
+      "guess": "Allow guessing too",
+      "start": "Make it harder",
+      "stop": "Stop",
+      "searching": "Searching …",
+      "running": "{score} points so far …",
+      "done": "From {from} to {to} points.",
+      "changed": "{n} cell changed. | {n} cells changed.",
+      "none": {
+        "nonogram": "It did not get any harder this way. Allow more changes or try again.",
+        "linelog": "No harder numbers found.",
+        "blocklog": "No harder numbers found."
+      },
+      "notReady": {
+        "nonogram": "The puzzle has to be unique first.",
+        "linelog": "The puzzle has to be unique first.",
+        "blocklog": "The puzzle needs numbers first."
+      },
+      "compare": "Compare",
+      "before": "Before",
+      "after": "After"
+    }
   },
   "blocklogEditor": {
     "titleCreate": "Create a blocklog",
     "titleEdit": "Edit blocklog",
-    "help": "Paint the picture: left click with the chosen colour, right click erases. Then “Generate numbers” cuts it into blocks. Keys: P pen, L line, R rectangle, F fill, 0–9 colour.",
+    "help": "Paint the picture: left click with the chosen colour, right click erases. Then “Generate numbers” cuts it into blocks. Keys: P pen, L line, R rectangle, F fill, 0–9 colour, A select, Z magic wand, I colour picker.",
     "generateTitle": "Generate numbers",
     "generateText": "Cuts the picture into rectangles and puts a number in each: its area. The numbers can be solved without guessing. Changing the picture means new numbers.",
     "maxArea": "Largest block (cells)",
@@ -767,10 +826,77 @@
       "ready": "Unique and solvable without guessing."
     }
   },
+  "studio": {
+    "title": "Turn a picture into a puzzle",
+    "cancel": "Cancel",
+    "accept": "Use in the editor",
+    "source": "Picture",
+    "choose": "Choose a picture",
+    "chooseHint": "Or drop a picture here, or paste one with Ctrl+V. It stays on your device. Only use pictures you have the rights to.",
+    "failed": "This picture cannot be opened. Try a PNG, JPG or WebP.",
+    "sourceLabel": "Picture with crop frame",
+    "sourceMode": "Clicking the picture",
+    "mode": {
+      "crop": "Crop",
+      "pick": "Tap background"
+    },
+    "modeHint": {
+      "crop": "Drag a frame around what should be in the puzzle.",
+      "pick": "Tap everything that should go. Each tap adds an area."
+    },
+    "cropSubject": "Fit subject",
+    "cropAll": "Whole picture",
+    "samples": "Examples",
+    "sample": {
+      "fox": "Fox",
+      "owl": "Owl",
+      "lighthouse": "Lighthouse",
+      "parrot": "Parrot",
+      "balloons": "Balloons",
+      "penguin": "Penguin"
+    },
+    "previewLabel": "Preview of the puzzle",
+    "showClues": "Show numbers",
+    "presets": "Quick start",
+    "preset": {
+      "simple": "Simple",
+      "balanced": "Balanced",
+      "detailed": "Detailed",
+      "blackWhite": "Black and white"
+    },
+    "colourCount": "{n} colour | {n} colours",
+    "settings": "Conversion",
+    "reset": "Reset",
+    "size": "Size",
+    "changeColour": "Change colour {n}",
+    "paletteHint": "Click a colour to change it. Two equal colours become one.",
+    "background": "Remove background",
+    "backgroundMode": {
+      "auto": "Automatic",
+      "pick": "Tap",
+      "none": "Off"
+    },
+    "tolerance": "Tolerance",
+    "enclosed": "Enclosed areas too",
+    "newBackground": "New background colour",
+    "fine": "Fine-tuning",
+    "darkShare": "Dark share",
+    "detail": "Keep thin lines",
+    "specks": "Remove small specks",
+    "brightness": "Brightness",
+    "contrast": "Contrast",
+    "saturation": "Saturation",
+    "outline": "Dark outline around the subject",
+    "unique": "Exactly one solution. Difficulty {n} of 5.",
+    "ambiguous": "More than one solution, {n} cell is disputed. | More than one solution, {n} cells are disputed.",
+    "empty": "There is nothing to see here. Lower the tolerance or change the background colour.",
+    "tooComplex": "Too big to check in one piece. Pick a smaller size, or split the picture into a mosaic in the editor.",
+    "numbersLater": "You generate the numbers afterwards in the editor."
+  },
   "linelogEditor": {
     "titleCreate": "Create a linelog",
     "titleEdit": "Edit linelog",
-    "helpPaint": "Paint the picture: left-click with the selected colour, right-click erases. Then \"Generate numbers\" creates the paths. Keys: W path, P pen, L line, R rectangle, F fill, 0–9 colour.",
+    "helpPaint": "Paint the picture: left-click with the selected colour, right-click erases. Then \"Generate numbers\" creates the paths. Keys: W path, P pen, L line, R rectangle, F fill, 0–9 colour, A select, Z magic wand, I colour picker.",
     "helpPath": "Drag paths over cells of one colour; the length becomes the number at both ends. Dragging from a path end extends it, clicking in the middle cuts it, right-click deletes it. Cells without a path become 1s.",
     "tools": {
       "path": "Path",
@@ -836,7 +962,7 @@
     },
     "uniqueNote": "Whether the clues lead to exactly one solution is not checked automatically. Solve your puzzle yourself in test play.",
     "needFix": "Something is still missing before publishing (see Check).",
-    "testText": "This is how players will see your puzzle. Nothing is saved. Changes apply after “Stop test play” and starting again.",
+    "testText": "This is how players will see your puzzle. Nothing is saved. Changes apply after “Back to the editor” and starting again.",
     "orderHelp": "Ordered categories can be compared in rules (before, after, next to, differs by).",
     "orderInvalid": "These values cannot be ordered: numeric categories need a number in every value, all different.",
     "order": {

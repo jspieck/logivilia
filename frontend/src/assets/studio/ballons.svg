@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50">
+  <rect width="50" height="50" fill="#fff"/>
+  <defs>
+    <clipPath id="b1"><path d="M21 3 C33 3 35 15 29.5 25 L25.5 30 L16.5 30 L12.5 25 C7 15 9 3 21 3 Z"/></clipPath>
+    <clipPath id="b2"><path d="M40 6 C46 6 47 12 44.5 16.5 L42.3 19.5 L37.7 19.5 L35.5 16.5 C33 12 34 6 40 6 Z"/></clipPath>
+  </defs>
+  <!-- big balloon -->
+  <g clip-path="url(#b1)">
+    <rect x="0" y="0" width="50" height="50" fill="#DC2626"/>
+    <ellipse cx="21" cy="15" rx="7.5" ry="16" fill="#FACC15"/>
+    <ellipse cx="21" cy="15" rx="3.2" ry="16" fill="#DC2626"/>
+  </g>
+  <path d="M16.8 30 L18 34.5 M25.2 30 L24 34.5" stroke="#78350F" stroke-width="0.9"/>
+  <rect x="17.3" y="34.3" width="7.4" height="4" fill="#78350F"/>
+  <!-- small balloon -->
+  <g clip-path="url(#b2)">
+    <rect x="0" y="0" width="50" height="50" fill="#2563EB"/>
+    <rect x="33" y="10" width="14" height="2.6" fill="#FACC15"/>
+  </g>
+  <path d="M38 19.5 L38.6 22 M42 19.5 L41.4 22" stroke="#78350F" stroke-width="0.9"/>
+  <rect x="38.2" y="22" width="3.6" height="2.4" fill="#78350F"/>
+  <!-- hills -->
+  <path d="M0 50 L0 42 Q12 36 24 42 Q36 47 50 39 L50 50 Z" fill="#15803D"/>
+  <path d="M8 50 Q20 44 32 50 Z" fill="#78350F"/>
+</svg>

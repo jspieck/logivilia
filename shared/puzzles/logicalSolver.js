@@ -495,7 +495,7 @@ function context (attributes) {
     });
     for (const list of byText.values()) if (list.length > 1) dups.push(list);
   });
-  return { dups };
+  return { dups, deductions: 0, contradictions: 0, chain: 0 };
 }
 
 /**
@@ -534,11 +534,14 @@ function propagate (dom, m, n, rules, ctx) {
       let alive = 0;
       for (const sub of rule.rules) {
         const trial = dom.slice();
+        const before = ctx.deductions;
         try {
           propagate(trial, m, n, [sub], ctx);
         } catch (e) {
           if (!(e instanceof Contradiction)) throw e;
           continue;
+        } finally {
+          ctx.deductions = before; // the whole rule is one step
         }
         alive++;
         for (let i = 0; i < union.length; i++) union[i] |= trial[i];
@@ -609,7 +612,16 @@ function propagate (dom, m, n, rules, ctx) {
       }
     }
 
-    for (const rule of rules) apply(rule);
+    // `ctx.deductions` counts what a solver would call a step: the table's own
+    // logic, or one clue, telling something new.
+    let news = changed;
+    if (news) ctx.deductions++;
+    for (const rule of rules) {
+      changed = false;
+      apply(rule);
+      if (changed) { ctx.deductions++; news = true; }
+    }
+    changed = news;
   }
   return rounds;
 }
@@ -796,10 +808,15 @@ function contradictionPass (dom, m, n, rules, ctx, to = m) {
         d ^= bit;
         const trial = dom.slice();
         trial[i] = bit;
+        const before = ctx.deductions;
         try {
           propagate(trial, m, n, rules, ctx);
+          ctx.deductions = before;
         } catch (e) {
           if (!(e instanceof Contradiction)) throw e;
+          ctx.contradictions++;
+          ctx.chain += ctx.deductions - before;
+          ctx.deductions = before;
           dom[i] &= ~bit;
           if (!dom[i]) throw new Contradiction();
           propagate(dom, m, n, rules, ctx);
@@ -865,9 +882,12 @@ function explore (dom, m, n, rules, ctx, budget, from, to, found) {
  * @param {{ attributes: { values: string[], ordered?: any }[], hiddenAttributes?: any[], rules?: any[] }} puzzle
  * @param {{ limit?: number, maxNodes?: number, maxMillis?: number }} [options]
  * @returns {{ solutions: string[][][], logicalOnly: boolean,
- *   technique: 'elimination' | 'contradiction' | 'search', steps: number, complete: boolean, nodes: number }}
+ *   technique: 'elimination' | 'contradiction' | 'search', steps: number, complete: boolean, nodes: number,
+ *   deductions: number, contradictions: number, chain: number }}
  *   Each solution is a table with one row per value of the first category
  *   (in the stored order), like data.solution; hidden categories are left out.
+ *   deductions, contradictions, chain (deductions inside the failed
+ *   assumptions): the effort without the search (difficultyScore.js).
  */
 export function solveLogical (puzzle, { limit = 2, maxNodes = 2e6, maxMillis = Infinity } = {}) {
   const attributes = allAttributes(puzzle);
@@ -900,9 +920,10 @@ export function solveLogical (puzzle, { limit = 2, maxNodes = 2e6, maxMillis = I
     if (!solved(root, n, 1, visible) && contradictionPass(root, m, n, rules, ctx, visible)) technique = 'contradiction';
   } catch (e) {
     if (!(e instanceof Contradiction)) throw e;
-    return { solutions, logicalOnly: false, technique: 'search', steps, complete: true, nodes: 0 };
+    return { solutions, logicalOnly: false, technique: 'search', steps, complete: true, nodes: 0, deductions: 0, contradictions: 0, chain: 0 };
   }
   if (!solved(root, n, 1, visible)) technique = 'search';
+  const { deductions, contradictions, chain } = ctx;
 
   if (limit > 0) {
     explore(root, m, n, rules, ctx, budget, 1, visible, dom => {
@@ -912,7 +933,7 @@ export function solveLogical (puzzle, { limit = 2, maxNodes = 2e6, maxMillis = I
   }
 
   if (solutions.length !== 1) technique = 'search';
-  return { solutions, logicalOnly: technique !== 'search', technique, steps, complete: budget.complete, nodes: budget.nodes };
+  return { solutions, logicalOnly: technique !== 'search', technique, steps, complete: budget.complete, nodes: budget.nodes, deductions, contradictions, chain };
 }
 
 // ---------------------------------------------------------------------------

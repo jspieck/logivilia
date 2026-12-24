@@ -28,8 +28,9 @@ import nonogram from '../../shared/puzzles/nonogram.js';
 import linelog from '../../shared/puzzles/linelog.js';
 import { solveNonogram } from '../../shared/puzzles/nonogramSolver.js';
 import { solveLinelog } from '../../shared/puzzles/linelogSolver.js';
-import { cluesOf, quantizeImage, suggestDifficulty as nonogramDifficulty } from '../../shared/puzzles/nonogramEditor.js';
-import { generate, informationOf, suggestDifficulty as linelogDifficulty } from '../../shared/puzzles/linelogEditor.js';
+import { cluesOf, quantizeImage, analyze as analyzeNonogram } from '../../shared/puzzles/nonogramEditor.js';
+import { linelogScore, difficultyLevel } from '../../shared/puzzles/difficultyScore.js';
+import { generate, informationOf } from '../../shared/puzzles/linelogEditor.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -144,7 +145,7 @@ async function convert (page, dir, spec) {
     const data = { width, height, numColor: fills, colors, solution: made.picture };
     const problem = nonogram.checkSolvable(data);
     if (problem) return { problem: problem.code };
-    const difficulty = nonogramDifficulty({ width, height, colourCount: fills, technique: made.technique });
+    const difficulty = analyzeNonogram(made.picture, { maxMillis: 10000 }).difficulty;
     return {
       row: { name: spec.name, difficulty, ...data, date: DATE, userId: 1 },
       note: `★${difficulty} ${made.technique}, ${made.changed} cells changed`,
@@ -157,9 +158,9 @@ async function convert (page, dir, spec) {
   const data = { width, height, numColor: fills, colors, information, solution: picture };
   const problem = linelog.checkSolvable(data);
   if (problem) return { problem: problem.code };
-  const result = solveLinelog(linelog.computeClues(data), { target: picture, maxMillis: 10000 });
+  const result = solveLinelog(linelog.computeClues(data), { target: picture, maxMillis: 10000, countRoutes: true });
   const longest = Math.max(1, ...paths.map(p => p.length));
-  const difficulty = linelogDifficulty({ width, height, maxNumber: longest, guesses: result.guesses });
+  const difficulty = difficultyLevel(linelogScore(result));
   return {
     row: { id: spec.id, name: spec.name, difficulty, ...data, date: DATE, Multi: fills > 1 },
     note: `★${difficulty} ${paths.length} paths (max ${longest}), ${result.guesses} guesses${complete ? '' : ', generator stopped early'}`,
