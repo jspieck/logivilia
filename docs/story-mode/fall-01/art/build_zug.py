@@ -8,6 +8,9 @@
 #         chapter 2: schilder (name plates) | fuenf (compartment 5) | gepaeck (luggage car) | gangfalk (Edgar in the
 #         corridor, plates put right) | gestaendnis (Serena confesses) | gangrichtig (corridor, plates put right)
 #         chapter 3: drei, zwei (compartments 3 and 2) | aussage (Martin and Mary at a table)
+#         chapter 4: mantel (Priscilla's coat in compartment 5) | briefe (her letters on the table)
+#         chapter 5: etui (the silver case) | sechs (compartment 6)
+#         finale: alle (breakfast) | ankunft, telegramm (the platform in Weidenau, everybody dressed)
 import os, sys
 HERE_ = os.path.dirname(os.path.abspath(__file__))
 SRC = open(os.path.join(HERE_, 'build_gleis.py'), encoding='utf8').read()
@@ -24,7 +27,8 @@ run(part('', '# ----------------------------------------------------------------
     [("args = ap.parse_args(", "ap.add_argument('--raum', required=True)\nargs = ap.parse_args(")])
 R = args.raum
 SPEISE, GANG, FUND = R in ('speise', 'pause'), R.startswith('gang') or R == 'schilder', R in ('fund', 'verhoer')
-ABTEIL, NACHTS = R in ('abteil', 'fuenf', 'drei', 'zwei'), R in ('gestaendnis', 'aussage')
+ABTEIL, NACHTS = R in ('abteil', 'fuenf', 'drei', 'zwei', 'mantel', 'sechs'), R in ('gestaendnis', 'aussage', 'briefe', 'etui', 'alle')
+DRAUSSEN = R in ('ankunft', 'telegramm')
 
 # who: u, depth, faces right?, lifted by (negative = sits behind a table)
 STAGE = {
@@ -41,6 +45,13 @@ STAGE = {
     'gepaeck': dict(ignaz=(.365, 8.6, 1, 0), oskar=(.535, 8.7, 0, 0)),
     'gestaendnis': dict(martin=(.060, 9.7, 1, 0), mary=(.165, 9.6, 1, 0), ignaz=(.300, 10.15, 1, -.12), serena=(.472, 10.2, 0, -.06), adele=(.640, 9.6, 0, 0), oskar=(.755, 9.6, 0, 0), edgar=(.895, 9.6, 0, 0)),
     'aussage': dict(martin=(.295, 10.15, 1, -.20), mary=(.478, 10.2, 0, -.16), ignaz=(.115, 9.5, 1, 0), adele=(.760, 10.3, 0, 0)),
+    'mantel': dict(ignaz=(.255, 6.35, 1, 0), adele=(.885, 6.2, 0, 0)),
+    'briefe': dict(ignaz=(.300, 10.15, 1, -.12), adele=(.480, 10.2, 0, -.10), oskar=(.665, 9.6, 0, 0)),
+    'etui': dict(ignaz=(.300, 10.15, 1, -.12), serena=(.472, 10.2, 0, -.06)),
+    'sechs': dict(ignaz=(.435, 6.35, 1, 0), edgar=(.725, 6.25, 0, 0)),
+    'alle': dict(martin=(.060, 9.7, 1, 0), mary=(.165, 9.6, 1, 0), ignaz=(.300, 10.15, 1, -.12), edgar=(.478, 10.2, 0, -.24), adele=(.640, 9.6, 0, 0), oskar=(.755, 9.6, 0, 0), serena=(.900, 9.6, 0, 0)),
+    'ankunft': dict(mary=(.075, 9.4, 0, 0), ignaz=(.300, 8.8, 1, 0), adele=(.475, 9.0, 0, 0), serena=(.690, 9.0, 0, 0), martin=(.925, 9.4, 1, 0)),
+    'telegramm': dict(ignaz=(.330, 8.4, 1, 0), oskar=(.530, 8.5, 0, 0)),
     'fund': dict(ignaz=(.170, 6.6, 1, .52), martin=(.575, 6.7, 0, .58), mary=(.800, 6.7, 0, .50)),
     'verhoer': dict(ignaz=(.170, 6.6, 1, .52), adele=(.420, 6.9, 0, .52), serena=(.625, 6.7, 0, .64), edgar=(.850, 6.7, 0, .34)),
 }
@@ -102,7 +113,7 @@ if not SPEISE:
 for o in list(bpy.data.objects):
     if o.name.startswith(tuple(GONE)):
         bpy.data.objects.remove(o)
-if not SPEISE:   # one in the morning
+if not SPEISE and not DRAUSSEN:   # one in the morning
     exec(compile(open(os.path.join(HERE_, 'nachtwaesche.py'), encoding='utf8').read(), 'nachtwaesche.py', 'exec'), globals())
 run(F[i_:].split("if 'ohneignaz' in CAST:")[0])
 
@@ -111,6 +122,8 @@ wood, wood2, dark = paper('#6b4432', 1.1), paper('#4d2f24', 1.1), paper('#2a1b17
 green, red, brass = paper('#2f4d4a', 1.1), paper('#7a2f2c', 1.1), amber
 linen, linen2 = paper('#ece3d0'), paper('#cfc4ac')
 night, snow = paper('#24404c', glow=.35), paper('#e9efe2', glow=.55)
+if R == 'alle':   # first light
+    night, snow = paper('#d98f86', glow=.55), paper('#f7dcd2', glow=.7)
 
 def window(u0, u1, z0, z1, y, cords=True, curtain=red, loose=False):
     a, b = (u0, u1)
@@ -203,6 +216,28 @@ if SPEISE or NACHTS:
             cyl('Teller', (x, d - .10, .732), (x, d - .10, .745), .07, .10, linen2, n=30)
             cyl('Glas', (x - sg * .11, d + .02, .732), (x - sg * .11, d + .02, .84), .022, .032, paper('#a9c9cf', rough=.1), n=20)
     table(.385, 9.9, () if NACHTS else (-1, 1))
+    tc = X(.385, 9.9)
+    if R == 'briefe':   # letter case, bundles of letters with ribbons
+        case_, case2 = paper('#5d3423', 1.15), paper('#70412c', 1.15)
+        box('Briefmappe', tc - .37, tc - .13, 9.72, 9.80, .73, .93, case_, .01, tag='mappe')
+        box('Mappenlasche', tc - .37, tc - .13, 9.71, 9.72, .85, .93, case2, .005, tag='mappe')
+        for k in range(4):
+            box('Zahlenrad', tc - .30 + k * .026, tc - .28 + k * .026, 9.695, 9.71, .83, .865, brass, .003, tag='mappe')
+        for bx_, n_ in ((-.02, 4), (.20, 3)):
+            for k in range(n_):
+                s_ = .012 * math.sin(k * 2.3 + bx_)
+                box('Briefbuendel', tc + bx_ - .09 + s_, tc + bx_ + .09 + s_, 9.62, 9.76, .732 + k * .036, .764 + k * .036, linen if k % 2 else paper('#e2d2ac'), .006, tag='briefe')
+                box('Schleife', tc + bx_ - .012 + s_, tc + bx_ + .012 + s_, 9.612, 9.765, .731 + k * .036, .766 + k * .036, paper('#d98aa0'), .002, tag='briefe')
+    if R == 'etui':   # her hairpin next to it
+        silver, sil2 = paper('#c9d2d2', rough=.25), paper('#8d9a9c', rough=.3)
+        box('Silberetui', tc - .10, tc + .10, 9.70, 9.74, .735, 1.01, silver, .012, tag='etui')
+        cut('Gravur', poly([(tc + .072 * math.sin(t), .872 + .11 * math.cos(t)) for t in [2 * math.pi * k / 4 for k in range(4)]]) + ' ' + poly([(tc + .060 * math.sin(t), .872 + .094 * math.cos(t)) for t in [2 * math.pi * k / 4 for k in range(4)]]), 9.692, sil2, svg=False, thick=.004)
+        box('Etuischloss', tc + .06, tc + .115, 9.685, 9.70, .84, .90, brass, .004, tag='etui')
+    if R == 'alle':   # bread rolls
+        cut('Brotkorb', poly([(tc - .17, .84), (tc - .13, .735), (tc + .13, .735), (tc + .17, .84)]), 9.68, paper('#a5793f', 1.1), svg=False, thick=.10, tag='brot')
+        for k, (bx_, bz_) in enumerate(((-.10, .86), (.0, .87), (.10, .86), (-.05, .92), (.05, .92))):
+            cut('Broetchen', ell(tc + bx_, bz_, .058, .042), 9.70 + .02 * (k > 2), paper('#d39a52', 1.1), svg=False, thick=.05, tag='brot')
+            cut('Kerbe', strip([(tc + bx_ - .03, bz_ + .005), (tc + bx_ + .03, bz_ + .012)], .007), 9.662 + .02 * (k > 2), paper('#f0cf95'), svg=False, thick=.004)
     if SPEISE:
         table(.185, 9.9, (-1,)); table(.764, 9.9, (1,)); table(.898, 9.9, (1,))
         vase(X(.385, 9.9) + .02, 9.70, .73, .95)
@@ -317,7 +352,7 @@ elif ABTEIL:
         for k in range(4):
             cut('Stich', poly([(46 + k * 13, 20), (49 + k * 13, 20), (49 + k * 13, 32), (46 + k * 13, 32)]), y0 - .13, paper('#e8dcc0'), at=(.98, .60), s=.0026)
     else:   # made bed, blanket tucked in
-        cut('Decke', 'M -10,2 C 60,-14 200,-22 330,-20 C 430,-22 500,-20 540,-12 L 548,60 C 440,74 320,58 210,70 C 120,76 50,62 -12,72 Z', y0 - .06, {'fuenf': green, 'drei': paper('#4a5570', 1.1), 'zwei': paper('#6a3550', 1.1)}[R], at=(-.02, .60), s=.00262, thick=.05, tag='bettdecke')
+        cut('Decke', 'M -10,2 C 60,-14 200,-22 330,-20 C 430,-22 500,-20 540,-12 L 548,60 C 440,74 320,58 210,70 C 120,76 50,62 -12,72 Z', y0 - .06, {'fuenf': green, 'mantel': green, 'sechs': paper('#3d3a45', 1.1), 'drei': paper('#4a5570', 1.1), 'zwei': paper('#6a3550', 1.1)}[R], at=(-.02, .60), s=.00262, thick=.05, tag='bettdecke')
         cut('Deckenkante', 'M 470,-19 C 500,-20 525,-18 540,-12 L 548,60 C 520,64 495,66 474,66 Z', y0 - .10, linen, at=(-.02, .60), s=.00262)
     # wash stand with the flowers in a dry basin
     wx = -1.74
@@ -359,6 +394,62 @@ elif ABTEIL:
         for k in range(16):   # her boa over the mirror
             t = k / 15
             cut('Boa', ell(wx - .30 + .60 * t, 1.42 - .30 * math.sin(math.pi * t), .052, .052), 7.10 - .012 * (k % 2), paper('#a83a3a' if k % 2 else '#c4524a', 1.1), svg=False)
+    if R == 'mantel':   # her coat, inside out on a hanger
+        out, out2, lining, lin2 = paper('#5f6b4e', 1.1), paper('#4a543c', 1.1), paper('#c3b48f', 1.05), paper('#a3946f', 1.05)
+        mx, my, at_ = .36, 6.02, None
+        cyl('Kleiderhaken', (mx, 6.10, 2.02), (mx, 6.10, 2.17), .010, .010, brass, n=12)
+        cyl('Garderobe', (-.85, 6.12, 2.17), (1.55, 6.12, 2.17), .018, .018, brass, n=14)
+        for x_ in (-.84, 1.54):
+            cyl('Garderobenarm', (x_, 6.12, 2.17), (x_, 6.12, 2.60), .012, .012, brass, n=12)
+        C = lambda name, d, layer, mat, thick=.016: cut(name, d, my - layer * .012, mat, at=(mx, 2.02), s=.0040, thick=thick, tag='mantel')
+        C('Aermel', 'M -62,18 C -110,30 -140,120 -152,214 L -112,226 C -100,160 -84,110 -58,84 Z', 0, out)
+        C('Aermel', 'M 62,18 C 110,30 140,120 152,214 L 112,226 C 100,160 84,110 58,84 Z', 0, out)
+        C('Aermelsaum', 'M -152,214 L -112,226 L -114,238 L -156,226 Z', 1, out2)
+        C('Aermelsaum', 'M 152,214 L 112,226 L 114,238 L 156,226 Z', 1, out2)
+        C('Mantel', 'M -26,4 C -50,8 -66,14 -74,26 C -92,120 -108,240 -118,352 C -40,372 40,372 118,352 C 108,240 92,120 74,26 C 66,14 50,8 26,4 C 14,16 -14,16 -26,4 Z', 1, out, .03)
+        C('Futter', 'M -28,14 C -48,16 -60,22 -64,32 C -80,130 -96,240 -105,338 C -40,356 40,356 105,338 C 96,240 80,130 64,32 C 60,22 48,16 28,14 C 14,26 -14,26 -28,14 Z', 3.5, lining)
+        C('Kragen', 'M -30,2 C -14,24 14,24 30,2 L 40,16 C 18,42 -18,42 -40,16 Z', 5, out2)
+        for x0_, x1_ in ((-34, -52), (34, 52), (0, 0)):   # quilting of the lining
+            if x0_ != -34:
+                C('Futternaht', strip([(x0_, 40), (x1_, 344)], 2.4), 5, lin2)
+        # empty pocket in the shape of the pendant, left
+        C('Tasche', 'M -66,120 C -62,104 -34,104 -30,120 C -26,146 -40,164 -48,176 C -56,164 -70,146 -66,120 Z', 5, paper('#7f7253', 1.05))
+        C('Taschenmund', 'M -66,120 C -62,106 -34,106 -30,120 C -36,132 -60,132 -66,120 Z', 6, dark)
+        for k in range(15):
+            t_ = 2 * math.pi * k / 15
+            C('Stich', ell(-48 + 24 * math.sin(t_), 140 - 38 * math.cos(t_), 2.3, 2.3), 6.5, linen)
+        # the long seam, torn open: dark gap, loose threads
+        C('Riss', 'M -8,62 L 0,70 L -3,96 L 5,124 L -2,152 L 4,180 L -3,206 L -12,182 L -7,154 L -14,126 L -9,98 Z', 6, dark)
+        for (a_, b_) in (((2, 90), (18, 98)), ((5, 126), (20, 122)), ((-13, 128), (-22, 138)), ((3, 176), (16, 190)), ((-10, 180), (-20, 176)), ((-3, 206), (2, 230))):
+            C('Faden', strip([a_, ((a_[0] + b_[0]) / 2, (a_[1] + b_[1]) / 2 + 4), b_], 2.2), 7, linen)
+        # four stitched flowers near the hem
+        for k, (n_, h_) in enumerate(((8, 34), (3, 12), (5, 46), (4, 22))):
+            fx_ = 16 + k * 22
+            C('Stiel', strip([(fx_, 322), (fx_, 322 - h_)], 2.4), 5.5, paper('#4f7350'))
+            for q in range(n_):
+                a_ = 2 * math.pi * q / n_
+                C('Stickbluete', ell(fx_ + 5 * math.sin(a_), 322 - h_ - 5 * math.cos(a_), 2.8, 2.8), 6, paper('#dd6f93'))
+        for px_, py_ in ((84, 60), (-104, 300)):
+            C('Flicken', poly([(px_ - 9, py_ - 14), (px_ + 11, py_ - 12), (px_ + 13, py_ + 14), (px_ - 7, py_ + 13)]), 2.6, paper('#8a5a4a'))
+        shelf(-1.13)
+        vase(-1.13, 6.86, .79, 1.0)
+    if R == 'sechs':
+        shelf(-1.13)
+        china = paper('#dfe6e4', rough=.3)
+        cut('Teekanne', 'M 0,0 C -34,-6 -40,-60 -6,-72 L 46,-72 C 80,-60 74,-6 40,0 Z', 6.86, china, at=(-1.24, .79), s=.0021, thick=.10, tag='tee')
+        cut('Tuelle', strip([(68, -26), (84, -44), (92, -66)], 10), 6.86, china, at=(-1.24, .79), s=.0021)
+        cut('Kannendeckel', 'M 0,-72 C 6,-86 34,-86 40,-72 Z M 14,-84 L 26,-84 L 26,-94 L 14,-94 Z', 6.85, brass, at=(-1.24, .79), s=.0021)
+        for k in range(3):
+            cyl('Teetasse', (-1.02 + k * .075, 6.78 + .05 * (k % 2), .79), (-1.02 + k * .075, 6.78 + .05 * (k % 2), .845), .020, .034, china, n=24, tag='tee')
+        # bowler on a hook, umbrella, crate of books
+        cyl('Haken', (-.86, 7.24, 1.74), (-.86, 7.14, 1.74), .012, .012, brass, n=12)
+        cut('Melone', 'M -50,0 C -50,-62 50,-62 50,0 Z', 7.12, paper('#22252b', 1.1), at=(-.86, 1.62), s=.0030, thick=.05, tag='melone')
+        cut('Krempe', 'M -74,-6 C -40,6 40,6 74,-6 C 60,14 -60,14 -74,-6 Z', 7.09, paper('#22252b', 1.1), at=(-.86, 1.62), s=.0030, thick=.05, tag='melone')
+        cut('Schirm', 'M -7,0 L 7,0 L 15,-230 L -15,-230 Z', 6.60, paper('#1d2126', 1.1), at=(-1.30, .10), s=.0032, thick=.04, tag='schirm')
+        cut('Schirmgriff', strip([(0, -230), (0, -276), (8, -290), (22, -290), (28, -276)], 7), 6.60, paper('#8a5a34'), at=(-1.30, .10), s=.0032, tag='schirm')
+        box('Buecherkiste', -2.02, -1.44, 6.25, 6.60, .02, .36, wood, .01, tag='kiste')
+        for k in range(7):
+            box('Buch', -1.98 + k * .072, -1.915 + k * .072, 6.30, 6.52, .20, .42 + .05 * (k * 3 % 4) / 3, paper(['#6f2a31', '#3f4d5e', '#5d6b4a', '#8a5a3a'][k % 4], 1.1), .005, tag='kiste')
     if R == 'drei':
         shelf(-1.13)
         # ash tray with a burnt letter, doctor's bag
@@ -474,6 +565,73 @@ elif R == 'gepaeck':
         box('Kofferriemen', sh0 + a_ + .10, sh0 + a_ + .14, 9.49, 9.86, 1.67, 1.675 + h_, dark, .004)
     wall_lamp(X(.31, D), D - .08, 1.75, 20); wall_lamp(X(.68, D), D - .08, 1.75, 20)
 
+elif DRAUSSEN:
+    use('Weidenau')
+    snow2, sky = paper('#dfe4e6', 1.0), ['#7f98ab', '#a9a9b4', '#d8b0a6', '#eec3a0']
+    for k, col in enumerate(sky):   # morning sky in torn strips
+        pts = [(-14 + 28 * q / 30, 5.4 - k * 1.05 + .10 * math.sin(q * 1.3 + k * 2) + .05 * math.sin(q * 3.1)) for q in range(31)]
+        cut('Himmel', poly([(-14, -1)] + pts + [(14, -1)]), 22 - k * .2, paper(col, glow=.55), svg=False, thick=.05)
+    for k, (h0, amp, col, y_) in enumerate(((2.55, .50, '#9fb0bd', 20), (1.95, .38, '#c3ced4', 18), (1.35, .22, '#e3e6e4', 16))):
+        pts = [(-13 + 26 * q / 40, h0 + amp * math.sin(q * .42 + k * 1.9) + amp * .35 * math.sin(q * 1.05 + k)) for q in range(41)]
+        cut('Schneeberg', poly([(-13, -1)] + pts + [(13, -1)]), y_, paper(col, 1.0, glow=.15), svg=False, thick=.05)
+    box('Bahnsteig', -8, 8, 3, 11.0, -.10, 0, snow2, 0)
+    box('Bahnsteigkante', -8, 8, 11.0, 11.2, -.12, -.01, paper('#8b8778', 1.1), .01)
+    # the sleeping car we came in
+    cy0, cy1 = 11.6, 13.2
+    ca, cb = -7, X(.60, cy0)
+    body, body2 = paper('#24464a', 1.1), paper('#17303a', 1.1)
+    box('Wagenkasten', ca, cb, cy0, cy1, .05, 2.45, body, .04, tag='wagen')
+    box('Wagenleiste', ca, cb + .01, cy0 - .02, cy0, 1.02, 1.08, brass, .004)
+    box('Wagenschuerze', ca, cb + .01, cy0 - .015, cy0, -.10, .22, body2, .004)
+    box('Wagendach', ca, cb + .08, cy0 - .10, cy1 + .1, 2.45, 2.58, body2, .05)
+    pts = [(ca + (cb + .06 - ca) * q / 40, 2.72 + .035 * math.sin(q * 1.1) + .02 * math.sin(q * 2.7)) for q in range(41)]
+    cut('Dachschnee', poly([(ca, 2.56)] + pts + [(cb + .06, 2.56)]), cy0 - .02, snow, svg=False, thick=.30)
+    for q in range(5):
+        x_ = cb - .75 - q * 1.15
+        box('Wagenfenster', x_ - .36, x_ + .36, cy0 - .02, cy0, 1.22, 2.02, brass, .01)
+        box('Fensterlicht', x_ - .32, x_ + .32, cy0 - .03, cy0 - .02, 1.26, 1.98, paper('#ffd592', glow=.9), 0)
+        for sg in (-1, 1):
+            cut('Vorhang', poly([(x_ + sg * .32, 1.98), (x_ + sg * .12, 1.98), (x_ + sg * .22, 1.55), (x_ + sg * .20, 1.26), (x_ + sg * .32, 1.26)]), cy0 - .035, red, svg=False, thick=.006)
+        box('Fensterschnee', x_ - .37, x_ + .37, cy0 - .06, cy0, 1.18, 1.23, snow, .01)
+    # station sign on two posts
+    sx, sy = X(.795, 10.4), 10.4
+    for dx_ in (-.72, .72):
+        box('Schildpfosten', sx + dx_ - .035, sx + dx_ + .035, sy, sy + .07, 0, 2.30, dark, .006)
+    box('Bahnhofsschild', sx - .84, sx + .84, sy - .04, sy, 1.78, 2.20, cream, .012, tag='schild')
+    box('Schildrahmen', sx - .87, sx + .87, sy - .01, sy + .03, 1.75, 2.23, brass, .008)
+    text('WEIDENAU', sx, sy - .05, 1.99, .27, metal)
+    box('Schildschnee', sx - .88, sx + .88, sy - .05, sy + .06, 2.23, 2.31, snow, .035)
+    # two flags at half mast
+    teal, gold, crape = paper('#2f5d63', 1.1), paper('#e0b04c', 1.05), paper('#17181c', 1.1)
+    for u_ in (.640, .895):
+        fx = X(u_, 10.7)
+        cyl('Fahnenmast', (fx, 10.7, 0), (fx, 10.7, 4.2), .030, .024, linen2, n=16)
+        w_, z_ = .62, 2.98
+        top = [(fx + .02 + w_ * q / 12, z_ - .05 * q / 12 + .025 * math.sin(q * .9)) for q in range(13)]
+        bot = [(fx + .02 + w_ * q / 12, z_ - .50 - .10 * q / 12 + .03 * math.sin(q * .9 + .4)) for q in range(13)]
+        cut('Fahne', poly(top + bot[::-1]), 10.66, teal, svg=False, thick=.012, tag='fahne')
+        cx_, cz_ = fx + .34, z_ - .25
+        cut('Fahnenkrone', poly([(cx_ - .11, cz_ - .04), (cx_ - .13, cz_ + .10), (cx_ - .06, cz_ + .04), (cx_, cz_ + .13), (cx_ + .06, cz_ + .04), (cx_ + .13, cz_ + .10), (cx_ + .11, cz_ - .04)]), 10.64, gold, svg=False, thick=.006, tag='fahne')
+        cut('Fahnenzweig', strip([(cx_ - .12, cz_ - .13), (cx_, cz_ - .10), (cx_ + .12, cz_ - .13)], .022), 10.64, gold, svg=False, thick=.006)
+        for dz_ in (0, .10):
+            cut('Trauerflor', strip([(fx + .02 + dz_ * .5 + .022 * math.sin(q * .55 + dz_ * 20), z_ + .05 - q * (.055 - dz_ * .12)) for q in range(15)], .055), 10.62 - dz_ * .1, crape, svg=False, thick=.006)
+    # bench with her flowers
+    bx = X(.80, 9.3)
+    for z_, y_ in ((.44, 9.10), (.44, 9.26), (.44, 9.42)):
+        box('Banklatte', bx - .62, bx + .62, y_, y_ + .13, z_, z_ + .04, wood, .008)
+    for z_ in (.60, .78):
+        box('Lehnenlatte', bx - .62, bx + .62, 9.58, 9.62, z_, z_ + .12, wood, .008)
+    for dx_ in (-.52, .52):
+        box('Bankfuss', bx + dx_ - .03, bx + dx_ + .03, 9.14, 9.60, 0, .44, dark, .008)
+        box('Bankstuetze', bx + dx_ - .03, bx + dx_ + .03, 9.60, 9.64, .30, .92, dark, .008)
+    if R == 'telegramm':
+        vase(bx - .12, 9.16, .48, 1.15)
+    rnd = random.Random(7)
+    for q in range(16):   # footprints of those who left
+        px, py = rnd.uniform(-3.4, 3.4), rnd.uniform(7.6, 9.9)
+        box('Tritt', px, px + .16, py, py + .07, .001, .003, paper('#b9c3c9'), 0)
+    light('AREA', 'Morgenlicht', (5.0, 6.2, 3.6), '#ffc79a', 260, (-.5, 10, .8), size=1.6)
+
 else:
     use('Speisewagen bei Nacht')
     D = 9.6
@@ -535,11 +693,16 @@ use('Licht')
 near = ABTEIL or FUND
 cam.data.dof.focus_distance = 6.4 if ABTEIL else 5.2 if FUND else 8.7 if R in ('schilder', 'gepaeck') else 10.0
 cam.data.dof.aperture_fstop = 9 if FUND else 4
+if R in ('briefe', 'etui'):   # closer to the table: zoom k onto the point u0, v0 of the picture
+    u0_, v0_, k_ = (.44, .58, 1.55) if R == 'briefe' else (.40, .57, 1.75)
+    cam.data.lens *= k_
+    cam.data.shift_x = k_ * (cam.data.shift_x + u0_ - .5)
+    cam.data.shift_y = k_ * (cam.data.shift_y + (.5 - v0_) * 1200 / 1920)
 if near:
     light('AREA', 'Buehnenlicht', (.5, 3.7, 2.55) if FUND else (-1.9, 4.7, 2.42), '#ffd9a8', 58 if FUND else 60, (.3, 6.6, .9), size=.5)
     light('AREA', 'Mondlicht', (1.9, 4.6, 2.42), P['key'], 40, (-.5, 6.8, .8), size=1.4)
 else:
-    light('AREA', 'Buehnenlicht', (-2.4, 5.2, 2.5), '#ffd9a8', 105, (-1.0, 10.2, .9), size=.8)
+    light('AREA', 'Buehnenlicht', (-2.4, 5.2, 2.5), '#ffe6c8' if DRAUSSEN else '#ffd9a8', 105, (-1.0, 10.2, .9), size=.8)
     light('AREA', 'Buehnenlicht 2', (2.6, 5.2, 2.5), '#ffd9a8', 105, (1.4, 10.2, .9), size=.8)
     light('AREA', 'Mondlicht', (0, 3.5, 3.4), P['key'], 110, (0, 10.5, .6), size=2.5)
 if FUND:   # or the lamps mirror in everybody's pupils

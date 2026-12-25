@@ -48,7 +48,7 @@ for (const { type, url } of EDITORS) {
   test(`${type}: a picture from the Bildstudio lands in the editor`, async ({ page }) => {
     const studio = await openStudio(page, url);
     await slide(studio, 'Größe', 20);
-    await expect(studio.locator('.slider').first()).toContainText('20 ×');
+    await expect(studio.locator('.settings .slider').first()).toContainText('20 ×');
     await slide(studio, 'Farben', 2);
     await expect(studio.locator('.palette-row input')).toHaveCount(2);
     await studio.getByRole('button', { name: 'In den Editor übernehmen' }).click();
@@ -59,7 +59,7 @@ for (const { type, url } of EDITORS) {
 
     // The studio keeps its picture and settings.
     await page.getByRole('button', { name: 'Bild importieren' }).click();
-    await expect(studio.locator('.slider').first()).toContainText('20 ×');
+    await expect(studio.locator('.settings .slider').first()).toContainText('20 ×');
     await studio.getByRole('button', { name: 'Abbrechen' }).click();
     await expect(grid(page)).toBeVisible();
   });
@@ -105,7 +105,7 @@ test('studio: nothing moves while the settings change', async ({ page }) => {
 test('studio: the crop frame applies when it is let go, and can be moved', async ({ page }) => {
   const studio = await openStudio(page, '/nonogram-create');
   await studio.getByRole('button', { name: 'Ganzes Bild' }).click();
-  const size = studio.locator('.slider').first().locator('.value');
+  const size = studio.locator('.settings .slider').first().locator('.value');
   await expect(size).toHaveText('30 × 30');
   const box = await studio.locator('.source-canvas').boundingBox();
   const at = (x, y) => [box.x + box.width * x, box.y + box.height * y];
@@ -194,4 +194,109 @@ test('nonogram: "Schwerer machen" raises the score and can be compared', async (
   await expect(card.getByRole('button', { name: 'Anhalten' })).toBeVisible();
   await expect(card.locator('.note')).toContainText(/Von .* auf .* Punkte/, { timeout: 12000 });
   await expect(card.getByRole('button', { name: 'Vorher' })).toBeVisible();
+});
+
+test('the label in the first column does not flicker', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.goto('/nonogram-create');
+  await expect(page.locator('svg.main-grid')).toBeVisible();
+  const label = page.locator('.hover-label text');
+  for (const row of [0, 7]) {
+    const [x, y] = await cellAt(page, 0, row);
+    const seen = new Set();
+    for (let step = 0; step < 12; step++) {
+      await page.mouse.move(x - 6 + step, y);
+      seen.add(await label.textContent());
+    }
+    expect([...seen]).toEqual([`1, ${row + 1}`]);
+  }
+  // A drag along the first column stays in it.
+  const [x, y] = await cellAt(page, 0, 2);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(...await cellAt(page, 0, 5), { steps: 6 });
+  await expect(label).toHaveText('1 × 4');
+  await page.mouse.up();
+});
+
+for (const { type, url } of EDITORS) {
+  test(`${type}: the picture stays as a template behind the drawing`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    const studio = await openStudio(page, url);
+    await slide(studio, 'Größe', 20);
+    await studio.getByRole('button', { name: 'In den Editor übernehmen' }).click();
+    const photo = page.locator('image.photo');
+    await expect(photo).toHaveAttribute('href', /^data:image\/jpeg/);
+    const cells = page.locator('.main-grid rect[fill^="#"]');
+    const before = await cells.count();
+
+    // It can be faded and hidden.
+    await page.getByLabel('Deckkraft der Vorlage').fill('80');
+    await expect(photo).toHaveAttribute('opacity', '0.8');
+    await page.keyboard.press('v');
+    await expect(photo).toHaveCount(0);
+    await page.getByRole('button', { name: 'Vorlage', exact: true }).click();
+    await expect(photo).toHaveCount(1);
+
+    // "Vom Bild" brings rubbed out cells back.
+    const box = await page.locator('.main-grid').boundingBox();
+    const drag = async () => {
+      await page.mouse.move(box.x + box.width * 0.3, box.y + 60);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.7, box.y + 200, { steps: 5 });
+      await page.mouse.up();
+    };
+    await page.getByRole('radio', { name: 'Radierer' }).click();
+    await drag();
+    expect(await cells.count()).toBeLessThan(before);
+    await page.getByRole('radio', { name: 'Vom Bild' }).click();
+    await drag();
+    await expect(cells).toHaveCount(before);
+
+    await page.getByRole('button', { name: 'Vorlage entfernen' }).click();
+    await expect(photo).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: 'Vom Bild' })).toHaveCount(0);
+  });
+}
+
+test('studio: colour styles, the brush, and a picture only to trace', async ({ page }) => {
+  const studio = await openStudio(page, '/nonogram-create');
+  const colours = () => studio.locator('.palette-row input').evaluateAll(list => list.map(el => el.value).join());
+  await expect(studio.getByRole('button', { name: 'Natürlich' })).toHaveAttribute('aria-pressed', 'true');
+  const natural = await colours();
+  await studio.getByRole('button', { name: 'Abendrot' }).click();
+  await expect.poll(colours).not.toBe(natural);
+  await studio.getByRole('button', { name: 'Schwarz-weiß' }).click();
+  await expect(studio.locator('.palette-row input')).toHaveCount(1);
+  await studio.getByRole('button', { name: 'Natürlich' }).click();
+  await expect.poll(colours).toBe(natural);
+
+  // No control sticks out of its card.
+  await studio.getByText('Feineinstellung').click();
+  const outside = await studio.locator('.card input[type=range]').evaluateAll(list => list.filter(el => el.getBoundingClientRect().right > el.closest('.card').getBoundingClientRect().right - 10).length);
+  expect(outside).toBe(0);
+
+  // Rubbing out all of it leaves nothing; one step back brings it back.
+  await studio.getByRole('button', { name: 'Radieren', exact: true }).click();
+  await studio.getByLabel('Pinsel').fill('12');
+  const box = await studio.locator('.source-canvas').boundingBox();
+  await page.mouse.move(box.x + 2, box.y + 2);
+  await page.mouse.down();
+  for (let y = 0.05; y < 1; y += 0.12) {
+    await page.mouse.move(box.x + 2, box.y + box.height * y);
+    await page.mouse.move(box.x + box.width - 2, box.y + box.height * y);
+  }
+  await page.mouse.up();
+  await expect(studio.locator('.status')).toContainText('nichts zu sehen');
+  await studio.getByRole('button', { name: 'Letzten Strich zurücknehmen' }).click();
+  await expect.poll(colours).toBe(natural);
+
+  await studio.getByRole('button', { name: 'Nur als Vorlage' }).click();
+  await expect(page.locator('image.photo')).toHaveCount(1);
+  await expect(page.locator('.size-row input').first()).toHaveValue('15');
+  await expect(page.locator('.main-grid rect[fill="#000000"]')).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: 'Vom Bild' })).toHaveCount(0);
+  // Still there after a reload.
+  await page.reload();
+  await expect(page.locator('image.photo')).toHaveCount(1);
 });

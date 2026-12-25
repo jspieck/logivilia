@@ -11,7 +11,7 @@
       <section class="card canvas-card">
         <div class="toolbar">
           <div class="tool-group" role="radiogroup" :aria-label="$t('editor.tool')">
-            <button v-for="item in TOOLS" :key="item.id" class="tool" :class="{ active: tool === item.id }"
+            <button v-for="item in tools" :key="item.id" class="tool" :class="{ active: tool === item.id }"
                     :title="$t(item.title)" role="radio" :aria-checked="tool === item.id" @click="tool = item.id">
               <ion-icon :name="item.icon"></ion-icon><span>{{ $t(item.label) }}</span>
             </button>
@@ -56,6 +56,8 @@
             <button class="tool" :title="$t('nonogram.zoomOut')" @click="zoom.zoomOut"><ion-icon name="remove-outline"></ion-icon></button>
             <button class="tool" :title="$t('nonogram.zoomIn')" @click="zoom.zoomIn"><ion-icon name="add-outline"></ion-icon></button>
           </div>
+
+          <PhotoBar :photo="photo" />
         </div>
 
         <SelectionBar :selection="selection" :tool="tool" />
@@ -73,6 +75,7 @@
               </template>
             </g>
 
+            <image v-if="photo.image.value" v-bind="photo.image.value" class="photo" />
             <path :d="gridLines.thin" class="grid-thin" />
             <path :d="gridLines.thick" class="grid-thick" />
             <path v-if="mosaic.size.value" :d="mosaic.borders.value" class="tile-border" />
@@ -106,11 +109,11 @@
               <path :d="selection.outline(cell)" />
               <path :d="selection.outline(cell)" class="dashes" />
             </g>
-            <g v-if="drawing" class="hover-label" :transform="labelAt(drawing[drawing.length - 1])">
+            <g v-if="drawing" class="hover-label" :transform="labelAt({ x: drawing[drawing.length - 1][0], y: drawing[drawing.length - 1][1] })">
               <rect x="-20" y="-11" width="40" height="22" rx="11" />
               <text>{{ drawing.length }}</text>
             </g>
-            <g v-else-if="hover" class="hover-label" :transform="labelAt([hover.x, hover.y])">
+            <g v-else-if="hover" class="hover-label" :transform="labelAt(hover)">
               <rect x="-30" y="-11" width="60" height="22" rx="11" />
               <text>{{ dragText || `${hover.x + 1}, ${hover.y + 1}` }}</text>
             </g>
@@ -206,7 +209,7 @@
       </aside>
     </div>
 
-    <ImageStudio v-if="studioOpened" v-show="importing" type="linelog" :visible="importing" @accept="acceptImport" @close="importing = false" />
+    <ImageStudio v-if="studioOpened" v-show="importing" type="linelog" :visible="importing" @accept="acceptImport" @trace="traceImport" @close="importing = false" />
 
     <section v-if="playing" ref="playCard" class="card play-card">
       <div class="play-head">
@@ -254,6 +257,8 @@ import { useMosaicSettings } from '../mosaic/useMosaicSettings'
 import DifficultyScore from '../score/DifficultyScore.vue'
 import { tileIndexAt } from '@shared/puzzles/tiles.js'
 import { useGridPointer } from '../engine/useGridPointer'
+import { useEditorGrid } from '../engine/useEditorGrid'
+import { usePhoto, PHOTO_TOOL } from '../engine/usePhoto'
 import { useHistory } from '../engine/useHistory'
 import { useZoom } from '../engine/useZoom'
 import { useDraft } from '../engine/useDraft'
@@ -262,6 +267,7 @@ import { useHarden } from '../engine/useHarden'
 import { mirrorCells, transformPaths } from '@shared/puzzles/gridSelection.js'
 import EditorHead from '../engine/EditorHead.vue'
 import SelectionBar from '../engine/SelectionBar.vue'
+import PhotoBar from '../engine/PhotoBar.vue'
 import HardenCard from '../engine/HardenCard.vue'
 import ImageStudio from '../studio/ImageStudio.vue'
 import { textColorFor } from '../engine/colors'
@@ -275,7 +281,7 @@ const TOOLS = [
   { id: 'pick', label: 'editor.tools.pick', icon: 'eyedrop-outline', title: 'editor.tools.pickTitle' },
   ...SELECTION_TOOLS
 ]
-const TOOL_KEYS = { w: 'path', a: 'select', z: 'wand', p: 'pen', h: 'free', l: 'line', f: 'fill', i: 'pick' }
+const TOOL_KEYS = { w: 'path', a: 'select', z: 'wand', p: 'pen', h: 'free', l: 'line', f: 'fill', i: 'pick', b: 'photo' }
 const MAX_FILLS = 8
 const DRAFT_KEY = 'logivilia:linelog-draft'
 
@@ -300,14 +306,17 @@ const paths = ref([])
 const sizeInput = ref({ width: 15, height: 15 })
 const tool = ref('pen')
 const selected = ref(1)
-const hover = ref(null)
-const dragText = ref('') // size of the rectangle being drawn
 // Drawing also paints the mirror image: '', 'v' (left and right), 'h' (top and bottom) or 'vh'.
 const mirror = ref('')
 const loadError = ref('')
 
 const width = computed(() => picture.value[0]?.length || 0)
 const height = computed(() => picture.value.length)
+const { hover, dragText, gridLines, labelAt, withHover } = useEditorGrid({ cell, width, height })
+// The picture behind the drawing, one per puzzle.
+const photo = usePhoto({ storageKey: `logivilia:photo:linelog:${editId.value || 'draft'}`, cell, width, height })
+const tools = computed(() => (photo.hasCells.value ? [...TOOLS, PHOTO_TOOL] : TOOLS))
+watch(photo.hasCells, (has) => { if (!has && tool.value === PHOTO_TOOL.id) tool.value = 'pen' })
 const textOn = colour => textColorFor(colour || '#000000')
 const colourAt = ([x, y]) => picture.value[y]?.[x] || 0
 const hasPicture = computed(() => picture.value.some(row => row.some(Boolean)))
@@ -442,23 +451,6 @@ const onesCount = computed(() => informationOf(picture.value, paths.value).infor
 const maxNumber = computed(() => Math.max(hasPicture.value ? 1 : 0, ...paths.value.map(p => p.length)))
 
 const pathD = cells => cells.map(([x, y], i) => `${i ? 'L' : 'M'}${(x + 0.5) * cell.value} ${(y + 0.5) * cell.value}`).join(' ')
-const labelAt = ([x, y]) => `translate(${x * cell.value + cell.value / 2}, ${Math.max(y * cell.value - 12, 12)})`
-
-const gridLines = computed(() => {
-  const w = width.value * cell.value
-  const h = height.value * cell.value
-  let thin = ''
-  let thick = ''
-  for (let x = 0; x <= width.value; x++) {
-    const d = `M ${x * cell.value} 0 V ${h} `
-    if (x % 5 === 0 || x === width.value) thick += d; else thin += d
-  }
-  for (let y = 0; y <= height.value; y++) {
-    const d = `M 0 ${y * cell.value} H ${w} `
-    if (y % 5 === 0 || y === height.value) thick += d; else thin += d
-  }
-  return { thin, thick }
-})
 
 // ---------------------------------------------------------------------------
 // Changes and history
@@ -612,6 +604,10 @@ const pointer = useGridPointer({
       startPath(pos, event)
       return
     }
+    if (tool.value === 'photo') {
+      picture.value = photo.paintFrom(beforePicture, mirrored([pos]))
+      return
+    }
     value = event.button === 2 ? 0 : selected.value
     picture.value = tool.value === 'fill'
       ? floodFill(beforePicture, pos.x, pos.y, value)
@@ -627,9 +623,10 @@ const pointer = useGridPointer({
       picture.value = paint(picture.value, mirrored(lineCells(last, pos)), value)
     } else if (tool.value === 'line') {
       picture.value = paint(beforePicture, mirrored(lineCells(start, pos)), value)
-    } else if (tool.value === 'pen') {
+    } else if (tool.value === 'pen' || tool.value === 'photo') {
       // A drag fills a row, a column or a rectangle, as when playing.
-      picture.value = paint(beforePicture, mirrored(rectCells(start, pos)), value)
+      const cells = mirrored(rectCells(start, pos))
+      picture.value = tool.value === 'photo' ? photo.paintFrom(beforePicture, cells) : paint(beforePicture, cells, value)
       dragText.value = `${Math.abs(pos.x - start.x) + 1} × ${Math.abs(pos.y - start.y) + 1}`
     }
     last = pos
@@ -648,20 +645,7 @@ const pointer = useGridPointer({
   }
 })
 
-const cellAt = (event) => {
-  const rect = event.currentTarget.getBoundingClientRect()
-  const x = Math.floor((event.clientX - rect.left) / cell.value)
-  const y = Math.floor((event.clientY - rect.top) / cell.value)
-  return x >= 0 && y >= 0 && x < width.value && y < height.value ? { x, y } : null
-}
-const gridHandlers = {
-  ...pointer.handlers,
-  pointermove (event) {
-    if (!pointer.active.value && event.pointerType === 'mouse') hover.value = cellAt(event)
-    pointer.handlers.pointermove(event)
-  },
-  pointerleave () { if (!pointer.active.value) hover.value = null }
-}
+const gridHandlers = withHover(pointer)
 
 // ---------------------------------------------------------------------------
 // Size and colours
@@ -689,6 +673,7 @@ function addFill () {
   saveDraft()
 }
 function removeFill (i) {
+  photo.dropColour(i + 1)
   fills.value = fills.value.filter((_, j) => j !== i)
   if (selected.value > fills.value.length) selected.value = fills.value.length
   commit(removeColour(picture.value, i + 1), paths.value, { force: true })
@@ -706,7 +691,7 @@ function openStudio () {
   importing.value = true
 }
 
-function acceptImport ({ grid: imported, colors }) {
+function acceptImport ({ grid: imported, colors, photo: url }) {
   importing.value = false
   selection.clear()
   fills.value = colors.length > 1 ? colors.slice(0, -1) : ['#000000']
@@ -714,6 +699,12 @@ function acceptImport ({ grid: imported, colors }) {
   selected.value = 1
   commit(imported, [], { force: true })
   syncSizeInput()
+  photo.converted(url, imported)
+}
+// The picture only goes behind the drawing, to trace it.
+function traceImport ({ photo: url, ratio }) {
+  importing.value = false
+  photo.trace(url, ratio)
 }
 watch(importing, (on) => { if (!on) nextTick(fitToScreen) })
 
@@ -823,6 +814,7 @@ async function save () {
         ...puzzle, ...draft.publishFields(), date: new Date().toISOString().slice(0, 10), author: store.user?.username
       })
     if (!editId.value) await draft.published()
+    photo.remove()
     router.push(`/puzzle/${data.id}`)
   } catch (err) {
     saveError.value = apiErrorMessage(err)
@@ -841,8 +833,15 @@ function fitToScreen () {
   zoom.setCellSize(Math.min(Math.max(Math.floor(available / width.value), 14), 36))
 }
 
+// "Vom Bild" only exists while there is a converted picture.
+function pickTool (id) {
+  if (tools.value.some(item => item.id === id)) tool.value = id
+}
+
 function onKey (event) {
-  if (event.target.closest?.('input, textarea, select, [contenteditable]')) return
+  if (event.target.closest?.('input:not([type="range"]), textarea, select, [contenteditable]')) return
+  // A slider only needs its arrow keys.
+  if (event.target.type === 'range' && event.key.startsWith('Arrow')) return
   if (playing.value || importing.value || selection.onKey(event)) return
   const ctrl = event.ctrlKey || event.metaKey
   const key = event.key.toLowerCase()
@@ -856,7 +855,9 @@ function onKey (event) {
     pickColour(Number(key))
     if (tool.value === 'path') tool.value = 'pen'
   } else if (!ctrl && TOOL_KEYS[key]) {
-    tool.value = TOOL_KEYS[key]
+    pickTool(TOOL_KEYS[key])
+  } else if (!ctrl && key === 'v') {
+    photo.toggle()
   }
 }
 
@@ -897,6 +898,7 @@ async function load () {
     }
     draft.ready()
   }
+  photo.restore()
   syncSizeInput()
   history.reset(snapshot())
   scheduleAnalysis()

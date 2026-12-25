@@ -4,6 +4,7 @@ const AuthenticationControllerPolicy = require('./policies/AuthenticationControl
 const PuzzleController = require('./controllers/PuzzleController');
 const TutorialController = require('./controllers/TutorialController');
 const StoryController = require('./controllers/StoryController');
+const StoryPreviewController = require('./controllers/StoryPreviewController');
 const BookletController = require('./controllers/BookletController');
 const UserController = require('./controllers/UserController');
 const CommentController = require('./controllers/CommentController');
@@ -99,6 +100,13 @@ module.exports = () => {
   router.post('/admin/puzzles/:puzzleId/review',
     isAuthenticated,
     AdminController.review);
+  // Test version of the story case, Admins only. The pages check the pass
+  // that the POST hands out (controllers/StoryPreviewController.js).
+  router.post('/admin/story-preview',
+    isAuthenticated,
+    StoryPreviewController.open);
+  router.get('/admin/story-preview/:file',
+    StoryPreviewController.page);
   // Moderation toolkit (controllers/ModerationController.js): comment
   // reports, held comments, user sanctions, word filter, audit log and the
   // review assistant.

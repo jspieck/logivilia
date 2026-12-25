@@ -48,5 +48,9 @@ export default {
   // { before?, action?, limit? } -> { actions, more }
   audit (params) {
     return Api().get('admin/audit', { params });
+  },
+  // Opens the story test version -> { chapters: [{ label, url }] }
+  storyPreview () {
+    return Api().post('admin/story-preview');
   }
 };

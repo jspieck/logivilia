@@ -1,13 +1,15 @@
 // Builds the playable chapters from the scripts:
 //   node docs/story-mode/fall-01/spielbar/build.mjs
 // All spoken lines, stage directions, notes, questions and hints come from
-// ../prolog.md and ../kapitel1.md to ../kapitel3.md. Change the text there, run this again and
+// ../prolog.md, ../kapitel1.md to ../kapitel5.md and ../finale.md. Change the text there, run this again and
 // reload the page. What belongs to a riddle but not to the text (areas in the
 // picture, grids) stands in KAPITEL below or in kapitelN.daten.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { beute, monogramm, gravur, dose, uhr } from '../kapitel1.daten.mjs';
 import { schlafplan, tasse, abdruck, abdruckZahlen, riegel, planstuecke } from '../kapitel2.daten.mjs';
 import { schritte, anhaenger, briefstuecke } from '../kapitel3.daten.mjs';
+import { stickerei, foto, fotostuecke, siegel } from '../kapitel4.daten.mjs';
+import { stifte, erbfolge, skizze, skizzeZahlen, geheim } from '../kapitel5.daten.mjs';
 
 const at = p => new URL(p, import.meta.url);
 const MOODS = ['normal', 'überrascht', 'verärgert', 'froh'];
@@ -62,7 +64,7 @@ const KAPITEL = [
     }
   },
   {
-    name: 'kapitel3', titel: 'Kapitel 3', szenen: 7, blick: [],
+    name: 'kapitel3', titel: 'Kapitel 3', szenen: 7, blick: [], weiter: ['kapitel4.html', 'Weiter zu Kapitel 4'],
     raetsel: {
       1: { typ: 'wort' },
       2: { typ: 'suche', frage: 'Sieh dich in Abteil 3 um. Drei Dinge fallen auf.', orte: [[[950, 265, 200, 455]], [[455, 750, 135, 85]], [[1440, 800, 255, 195]]] },
@@ -73,6 +75,33 @@ const KAPITEL = [
       7: { typ: 'spiegeluhr', stunde: 0, minute: 15 },
       8: logik(schritte)
     }
+  },
+  {
+    name: 'kapitel4', titel: 'Kapitel 4', szenen: 7, blick: [], weiter: ['kapitel5.html', 'Weiter zu Kapitel 5'],
+    raetsel: {
+      1: { typ: 'suche', frage: 'Sieh dir den Mantel an. Drei Dinge fallen auf.', orte: [[[980, 485, 105, 170]], [[1085, 415, 70, 330]], [[1110, 785, 190, 130]]] },
+      2: { typ: 'wort', svg: stickerei },
+      3: { typ: 'ordnen' },
+      4: { typ: 'fetzen', svg: foto, ...fotostuecke },
+      5: { typ: 'wort' },
+      6: { typ: 'nono', bild: siegel }
+    }
+  },
+  {
+    name: 'kapitel5', titel: 'Kapitel 5', szenen: 7, blick: [], weiter: ['finale.html', 'Weiter zum Finale'],
+    raetsel: {
+      1: { typ: 'stifte', stifte },
+      2: { typ: 'wort' },
+      3: { typ: 'schrift', falsch: 'Das ergibt noch keinen Satz.', ...geheim[0] },
+      4: { typ: 'linien', bild: skizze, zahlen: skizzeZahlen },
+      5: { typ: 'schrift', falsch: 'Das ergibt noch keinen Satz.', ...geheim[1] },
+      6: { typ: 'zeit', stunde: 21, minute: 30 },
+      7: logik(erbfolge)
+    }
+  },
+  {
+    name: 'finale', titel: 'Finale', szenen: 6, blick: [], falsch: 'Zusammen beweisen die beiden das nicht.',
+    raetsel: { 1: { typ: 'widerspruch', karten: 1 }, 2: { typ: 'widerspruch' }, 3: { typ: 'widerspruch' }, 4: { typ: 'widerspruch' }, 5: { typ: 'wort' } }
   }
 ];
 
@@ -86,6 +115,7 @@ for (const k of KAPITEL) {
   const flushQuote = () => {
     const lines = quote.filter(Boolean);
     if (lines.length && /Uhr\.\*\*/.test(lines[0])) scene.events.push({ t: 'ende', text: lines.map(l => l.replaceAll('*', '')) });
+    else if (lines.length && /^\*\*(Brief|Telegramm)\*\*$/.test(lines[0])) scene.events.push({ t: 'papier', art: lines[0].replaceAll('*', '').toLowerCase(), text: lines.slice(1) });
     quote = [];
   };
   for (const raw of md.split('\n')) {
@@ -112,6 +142,7 @@ for (const k of KAPITEL) {
     if (riddle && /^Tipps?:/.test(line)) { riddle.tipps = [...line.matchAll(/„([^“]+)“/g)].map(x => x[1]); continue; }
     if (riddle && (m = line.match(/^Frage: \*([^*]+)\*(?: \*\*Lösung: (.+)\*\*)?/))) { riddle.frage = m[1]; riddle.loesung = m[2]; continue; }
     if (riddle && (m = line.match(/^- \[(x| )\] (.*)/))) { (riddle.karten ||= []).push([m[1] === 'x', m[2]]); continue; }
+    if (riddle && (m = line.match(/^- \((\d)\) (.*)/))) { (riddle.karten ||= []).push([+m[1], m[2]]); continue; }
     if (riddle && (m = line.match(/^\d+\. (.*)/))) { (riddle.hinweise ||= []).push(m[1]); continue; }
     if (line.startsWith('**Knopf') || RIDDLE_TEXT.test(line)) continue;
     look = null;
@@ -128,7 +159,8 @@ for (const k of KAPITEL) {
     if (!r.frage && !e.frage && r.typ !== 'holz') fail(`Rätsel ${no} hat keine Frage`);
     if (r.typ === 'wort' && !e.loesung) fail(`Rätsel ${no} hat keine Lösung`);
     if (r.typ === 'suche' && e.stellen?.length !== r.orte.length) fail(`Rätsel ${no}: Stellen und Flächen passen nicht zusammen`);
-    if (r.typ === 'widerspruch' && e.karten?.filter(c => c[0]).length !== 2) fail(`Rätsel ${no} braucht genau zwei richtige Notizen`);
+    if (r.typ === 'widerspruch' && e.karten?.filter(c => c[0]).length !== (r.karten || 2)) fail(`Rätsel ${no} braucht genau ${r.karten || 2} richtige Notizen`);
+    if (r.typ === 'schrift' && !r.frage && e.loesung !== r.loesung) fail(`Rätsel ${no}: Lösung im Text passt nicht`);
   }
   if (!all.some(e => e.t === 'ende')) fail('Schlusstafel fehlt');
   scenes.forEach(s => s.events[0]?.t === 'bild' || fail(`Szene ${s.no} beginnt nicht mit einem Bild`));
@@ -139,7 +171,7 @@ for (const k of KAPITEL) {
   const load = f => { try { src[f] = 'data:image/webp;base64,' + readFileSync(at(`bilder/${f}.webp`)).toString('base64'); } catch { fail(`Bild ${f} fehlt`); } };
   for (const n of names) { load(n); for (const t of Object.keys(info.bilder[n] || {})) load(`${n}-${t}`); }
   if (Object.values(k.raetsel).some(r => r.tafel)) load('tafel');
-  const data = JSON.stringify({ titel: k.titel, weiter: k.weiter, blick: k.blick, raetsel: k.raetsel, scenes, src, info: { poses: info.poses, bilder: Object.fromEntries(names.map(n => [n, info.bilder[n] || {}])) } }).replaceAll('<', '\\u003c');
+  const data = JSON.stringify({ titel: k.titel, weiter: k.weiter, falsch: k.falsch, blick: k.blick, raetsel: k.raetsel, scenes, src, info: { poses: info.poses, bilder: Object.fromEntries(names.map(n => [n, info.bilder[n] || {}])) } }).replaceAll('<', '\\u003c');
   const html = player.replace('/*DATEN*/null', () => data);
   writeFileSync(at(`${k.name}.html`), html);
   console.log(`${k.name}.html: ${scenes.length} Szenen, ${all.flatMap(e => e.lines || [e]).filter(e => e.t === 'sagt').length} Dialogzeilen, ${(html.length / 1048576).toFixed(1)} MB`);

@@ -151,6 +151,8 @@ Bei der Durchsuchung findet sich der Anhänger in Martins Abteil. Außerdem fehl
 
 ## Kapitel 4: Wer war Priscilla?
 
+Ausgeschrieben in `kapitel4.md`, mit sechs Rätseln. Diese Tabelle ist der erste Entwurf, es gilt das Drehbuch: Die Zahl für das Schloss ist in den Mantel gestickt, die Briefe muss man ordnen, das Foto ist zerrissen, und statt des Wappens zeigt das Nonogramm das Siegel des Königs.
+
 Das leiseste Kapitel. Man setzt ein Leben zusammen.
 
 | Spur | Rätsel | Was sie zeigt |
@@ -179,6 +181,8 @@ Neue Frage: **Wer im Zug wusste es noch?**
 
 ## Kapitel 5: Das Notizbuch
 
+Ausgeschrieben in `kapitel5.md`, mit sieben Rätseln. Diese Tabelle ist der erste Entwurf, es gilt das Drehbuch: Serena knackt mit uns das Etui und sagt, dass es aus Abteil 6 stammt. Auf der letzten Seite steht „Such den Mantel“.
+
 Jetzt erinnert man sich an das Spiel vom Bahnsteig. Edgars Geheimschrift öffnet das Notizbuch, Seite für Seite.
 
 | Seite | Rätsel | Was sie zeigt |
@@ -190,6 +194,8 @@ Jetzt erinnert man sich an das Spiel vom Bahnsteig. Edgars Geheimschrift öffnet
 | Der Stammbaum | **Logical 5** | Ohne Tochter erbt der Neffe: Edgar |
 
 ## Finale: Alle in den Speisewagen
+
+Ausgeschrieben in `finale.md`, mit fünf Rätseln: die vier Schritte und ein Abschiedsrätsel von Edgar. Das Telegramm steckt in Oskars Mütze.
 
 06:40, der Zug rollt wieder. Der Spieler führt die Beweise selbst, in vier Schritten:
 
@@ -237,11 +243,11 @@ Der Bahnhof von Weidenau, die Fahnen auf Halbmast. Ignaz öffnet das Telegramm f
 
 ## Umfang
 
-40 Rätsel, davon 5 Logicals, dazu das Finale. Das ist mehr als doppelt so viel wie bisher (14). Deshalb Prolog und Kapitel einzeln spielbar, je etwa 30 bis 45 Minuten, mit einer kurzen Zusammenfassung am Anfang.
+48 Rätsel, davon 5 Logicals (Prolog 5, Kapitel 1 bis 5: 9, 8, 8, 6 und 7, Finale 5). Das ist mehr als dreimal so viel wie bisher (14). Deshalb Prolog und Kapitel einzeln spielbar, je etwa 30 bis 45 Minuten, mit einer kurzen Zusammenfassung am Anfang.
 
 **Aus dem alten Fall wiederverwendbar:** die Szene Gleis 1 und alle Rätselarten (Nonogramm, Linelog, Logical, Streichhölzer, Uhren, Legen und Drehen, Verschieben, Im Bild suchen, Zählen, Zählerstand). Motive, Zahlen und Texte werden angepasst.
-**Neu zu bauen:** Verschlüsselung, Zahlenschloss, Widerspruch finden (auch fürs Finale), Riegel im Kofferboden, Uhr im Spiegel.
-**Neue Orte:** Gang des Schlafwagens, Abteile 2 bis 5, Speisewagen, Gepäckwagen. Ein Abteil wird einmal gebaut und für alle umdekoriert.
+**Neu zu bauen:** Verschlüsselung, Zahlenschloss, Widerspruch finden (auch fürs Finale), Riegel im Kofferboden, Uhr im Spiegel, Briefe ordnen, Schloss mit Stiften, Briefbogen.
+**Neue Orte:** Gang des Schlafwagens, Abteile 2 bis 6, Speisewagen, Gepäckwagen, Bahnhof Weidenau. Ein Abteil wird einmal gebaut und für alle umdekoriert.
 
 ## Entschieden
 
@@ -251,4 +257,4 @@ Der Bahnhof von Weidenau, die Fahnen auf Halbmast. Ignaz öffnet das Telegramm f
 ## Offen
 
 - Welche Figur bekommt welche Stimme? Texte im Prolog zuerst vom Owner überarbeiten lassen.
-- Logical 5 muss noch ausgearbeitet und mit dem Solver geprüft werden. Logicals 1 bis 4 sind fertig.
+- Alle Texte sind erste Fassungen. Der Owner überarbeitet sie, wenn alle Kapitel stehen.

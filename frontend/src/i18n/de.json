@@ -723,7 +723,9 @@
       "wand": "Zauberstab",
       "wandTitle": "Zusammenhängende Fläche auswählen (Z)",
       "pick": "Pipette",
-      "pickTitle": "Farbe eines Feldes übernehmen (I)"
+      "pickTitle": "Farbe eines Feldes übernehmen (I)",
+      "photo": "Vom Bild",
+      "photoTitle": "Felder wieder so malen, wie das Bild sie hat (B)"
     },
     "status": {
       "checking": "Wird geprüft …",
@@ -800,6 +802,12 @@
       "compare": "Vergleich",
       "before": "Vorher",
       "after": "Nachher"
+    },
+    "photo": {
+      "title": "Vorlage",
+      "toggleTitle": "Vorlage zeigen oder ausblenden (V)",
+      "strength": "Deckkraft der Vorlage",
+      "remove": "Vorlage entfernen"
     }
   },
   "blocklogEditor": {
@@ -840,24 +848,20 @@
     "sourceMode": "Klick auf die Vorlage",
     "mode": {
       "crop": "Zuschneiden",
-      "pick": "Hintergrund antippen"
+      "pick": "Hintergrund antippen",
+      "erase": "Radieren",
+      "keep": "Zurückholen"
     },
     "modeHint": {
       "crop": "Ziehe an den Ecken oder verschiebe den Rahmen. Außerhalb ziehst du einen neuen auf.",
-      "pick": "Tippe auf alles, was weg soll. Jeder Tipp nimmt eine Fläche dazu."
+      "pick": "Tippe auf alles, was weg soll. Jeder Tipp nimmt eine Fläche dazu.",
+      "erase": "Male über alles, was weg soll.",
+      "keep": "Male über Teile, die zu Unrecht verschwunden sind."
     },
     "cropSubject": "Auf Motiv",
     "cropAll": "Ganzes Bild",
     "previewLabel": "Vorschau des Rätsels",
     "showClues": "Zahlen zeigen",
-    "presets": "Schnellstart",
-    "preset": {
-      "simple": "Einfach",
-      "balanced": "Ausgewogen",
-      "detailed": "Detailreich",
-      "blackWhite": "Schwarz-Weiß"
-    },
-    "colourCount": "{n} Farbe | {n} Farben",
     "settings": "Umwandlung",
     "reset": "Zurücksetzen",
     "size": "Größe",
@@ -884,7 +888,29 @@
     "ambiguous": "Mehrere Lösungen möglich, {n} Feld ist strittig. | Mehrere Lösungen möglich, {n} Felder sind strittig.",
     "empty": "Hier ist nichts zu sehen. Senke die Toleranz oder ändere die Hintergrundfarbe.",
     "tooComplex": "Zu groß für die Prüfung in einem Stück. Nimm eine kleinere Größe oder teile das Bild im Editor in ein Mosaik.",
-    "numbersLater": "Die Zahlen erzeugst du danach im Editor."
+    "numbersLater": "Die Zahlen erzeugst du danach im Editor.",
+    "trace": "Nur als Vorlage",
+    "traceTitle": "Legt das Bild hinter deine Zeichnung, ohne es umzuwandeln",
+    "brush": "Pinsel",
+    "undoStroke": "Letzten Strich zurücknehmen",
+    "turn": "Drehen",
+    "mirror": "Spiegeln",
+    "adjust": "Bild anpassen",
+    "enhance": "Automatisch verbessern",
+    "smooth": "Glätten",
+    "shadows": "Schatten aufhellen",
+    "warmth": "Wärme",
+    "styles": "Farbstil",
+    "stylesHint": "Derselbe Ausschnitt in verschiedenen Farben. Ein Klick wählt den Stil, einzelne Farben änderst du rechts.",
+    "style": {
+      "natural": "Natürlich",
+      "vivid": "Kräftig",
+      "pencils": "Buntstifte",
+      "pastel": "Pastell",
+      "tones": "Licht und Schatten",
+      "sunset": "Abendrot",
+      "blackWhite": "Schwarz-weiß"
+    }
   },
   "linelogEditor": {
     "titleCreate": "Linelog erstellen",
@@ -1116,7 +1142,11 @@
       "reports": "Meldungen",
       "users": "Nutzer",
       "filter": "Wortfilter",
-      "audit": "Protokoll"
+      "audit": "Protokoll",
+      "story": "Fall testen"
+    },
+    "story": {
+      "intro": "Testfassung, nur für Admins sichtbar. Jedes Kapitel öffnet sich in einem neuen Tab. Dein Spielstand wird nicht gespeichert, aber oben kannst du zu jeder Szene springen."
     },
     "assistant": {
       "show": "Prüfhilfe anzeigen",

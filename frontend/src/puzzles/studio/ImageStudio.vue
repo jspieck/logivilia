@@ -3,6 +3,7 @@
     <header class="studio-head">
       <h1 class="page-title">{{ $t('studio.title') }}</h1>
       <button type="button" class="button" @click="$emit('close')">{{ $t('studio.cancel') }}</button>
+      <button v-if="source" type="button" class="button" :title="$t('studio.traceTitle')" @click="trace">{{ $t('studio.trace') }}</button>
       <button v-if="source" type="button" class="button is-primary" :disabled="!hasPicture" @click="accept">{{ $t('studio.accept') }}</button>
     </header>
 
@@ -23,20 +24,43 @@
       <section class="card source">
         <h2>{{ $t('studio.source') }}</h2>
         <canvas ref="sourceCanvas" class="source-canvas" :style="{ cursor }" :aria-label="$t('studio.sourceLabel')"
-                @pointerdown="sourceDown" @pointermove="sourceMove" @pointerup="sourceUp" @pointercancel="cropDrag = null; paintSource()"></canvas>
-        <div class="tool-group segments" role="group" :aria-label="$t('studio.sourceMode')">
-          <button v-for="mode in ['crop', 'pick']" :key="mode" type="button" class="tool" :class="{ active: sourceMode === mode }"
+                @pointerdown="sourceDown" @pointermove="sourceMove" @pointerup="sourceUp" @pointercancel="cancelDrag" @pointerleave="brushAt = null; paintSource()"></canvas>
+        <div class="tool-group segments source-modes" role="group" :aria-label="$t('studio.sourceMode')">
+          <button v-for="mode in SOURCE_MODES" :key="mode" type="button" class="tool" :class="{ active: sourceMode === mode }"
                   :aria-pressed="sourceMode === mode" @click="sourceMode = mode">{{ $t(`studio.mode.${mode}`) }}</button>
         </div>
         <p class="muted mode-hint">{{ $t(`studio.modeHint.${sourceMode}`) }}</p>
+        <div class="brush-row">
+          <label class="slider"><span>{{ $t('studio.brush') }}</span>
+            <input v-model.number="brush" type="range" min="1" max="12" step="0.5" :disabled="!brushing">
+          </label>
+          <button type="button" class="tool" :disabled="!options.strokes.length" :title="$t('studio.undoStroke')" :aria-label="$t('studio.undoStroke')"
+                  @click="set({ strokes: options.strokes.slice(0, -1) })"><ion-icon name="return-up-back-outline"></ion-icon></button>
+        </div>
         <div class="button-row">
           <button type="button" class="button is-small" @click="cropToSubject">{{ $t('studio.cropSubject') }}</button>
           <button type="button" class="button is-small" @click="set({ crop: WHOLE_PICTURE })">{{ $t('studio.cropAll') }}</button>
+          <button type="button" class="button is-small" :title="$t('studio.turn')" :aria-label="$t('studio.turn')" @click="turn"><ion-icon name="refresh-outline"></ion-icon></button>
+          <button type="button" class="button is-small" :title="$t('studio.mirror')" :aria-label="$t('studio.mirror')" @click="mirror"><ion-icon name="swap-horizontal-outline"></ion-icon></button>
         </div>
         <label class="button is-small choose">
           <span>{{ $t('studio.chooseOther') }}</span>
           <input type="file" accept="image/*" :aria-label="$t('studio.chooseOther')" @change="chooseFile">
         </label>
+
+        <hr>
+        <!-- Closed on phones, where it would push the result far down. -->
+        <details :open="wideScreen">
+          <summary>{{ $t('studio.adjust') }}</summary>
+          <label class="checkbox-line"><input type="checkbox" :checked="options.enhance" @change="set({ enhance: $event.target.checked })"> {{ $t('studio.enhance') }}</label>
+          <div class="adjust">
+            <label v-for="slider in ADJUST_SLIDERS" :key="slider.id" class="slider">
+              <span>{{ $t(`studio.${slider.id}`) }}</span><span class="value">{{ options[slider.id] }}</span>
+              <input type="range" :min="slider.min" :max="slider.max" :value="options[slider.id]" @input="set({ [slider.id]: Number($event.target.value) })">
+            </label>
+          </div>
+          <button type="button" class="button is-small" @click="set(ADJUST_DEFAULTS)">{{ $t('studio.reset') }}</button>
+        </details>
       </section>
 
       <!-- Result -->
@@ -50,14 +74,15 @@
             <label v-if="type === 'nonogram'" class="checkbox-line"><input v-model="showClues" type="checkbox"> {{ $t('studio.showClues') }}</label>
           </div>
         </div>
-        <h2>{{ $t('studio.presets') }}</h2>
+        <h2>{{ $t('studio.styles') }}</h2>
         <div class="presets">
-          <button v-for="(preset, i) in PRESETS" :key="preset.id" type="button" class="preset" @click="set({ ...preset.options, overrides: {} })">
+          <button v-for="(look, i) in LOOKS" :key="look" type="button" class="preset" :class="{ active: activeLook === look }"
+                  :aria-pressed="activeLook === look" @click="setLook(look)">
             <span class="thumb"><canvas :ref="el => { thumbs[i] = el }" aria-hidden="true"></canvas></span>
-            <strong>{{ $t(`studio.preset.${preset.id}`) }}</strong>
-            <span class="muted preset-size">{{ presetResults[i] ? `${sizeOf(presetResults[i])}, ${coloursOf(presetResults[i])}` : '' }}</span>
+            <strong>{{ $t(`studio.style.${look}`) }}</strong>
           </button>
         </div>
+        <p class="muted">{{ $t('studio.stylesHint') }}</p>
       </section>
 
       <!-- Settings -->
@@ -115,51 +140,55 @@
 // its settings are still there on the next visit. For nonograms it also checks
 // the solution; the other types get their numbers later, in the editor.
 //
-// accept: { grid, colors } (colors: fill colours, then the background)
+// accept: { grid, colors, photo } (colors: fill colours, then the background;
+//         photo: the cropped picture as a data URL, to show behind the drawing)
+// trace:  { photo, ratio } the picture only, without converting it
 
 import { ref, shallowRef, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   STUDIO_DEFAULTS, WHOLE_PICTURE, MIN_STUDIO_SIZE, MAX_STUDIO_SIZE, MAX_STUDIO_COLOURS,
-  convertImage, subjectBox, suggestColours, previewPixels
+  STYLE_IDS, convertImage, subjectBox, suggestColours, hasClearBackground, previewPixels, turnPicture, mirrorPicture
 } from '@shared/puzzles/imageStudio.js'
 import { useHarden } from '../engine/useHarden'
 import { drawGrid, drawSource } from './draw'
-import { loadPictureFile } from './loadPicture'
+import { loadPictureFile, cropToUrl } from './loadPicture'
 
 const props = defineProps({
   type: { type: String, required: true },
   visible: { type: Boolean, default: true }
 })
-const emit = defineEmits(['accept', 'close'])
+const emit = defineEmits(['accept', 'trace', 'close'])
 const { t } = useI18n()
 
-const PRESETS = [
-  { id: 'simple', options: { size: 15, colours: 1, detail: 40, specks: 2, darkShare: 90 } },
-  { id: 'balanced', options: { size: 25, colours: 3, detail: 45, specks: 2 } },
-  { id: 'detailed', options: { size: 45, colours: 5, detail: 65, specks: 1 } },
-  { id: 'blackWhite', options: { size: 30, colours: 1, detail: 65, specks: 1, darkShare: 70 } }
-]
+const wideScreen = window.innerWidth > 760
+// The variants below the preview: every style, and one colour on its own.
+const LOOKS = [...STYLE_IDS, 'blackWhite']
+const SOURCE_MODES = ['crop', 'pick', 'erase', 'keep']
 const FINE_SLIDERS = [
   { id: 'darkShare', min: 20, max: 100, unit: ' %' },
   { id: 'detail', min: 0, max: 100, unit: '' },
-  { id: 'specks', min: 0, max: 8, unit: '' },
-  { id: 'brightness', min: -60, max: 60, unit: '' },
-  { id: 'contrast', min: -60, max: 100, unit: '' },
-  { id: 'saturation', min: -100, max: 100, unit: '' }
+  { id: 'specks', min: 0, max: 8, unit: '' }
 ]
+const ADJUST_SLIDERS = [
+  { id: 'smooth', min: 0, max: 100 },
+  { id: 'brightness', min: -60, max: 60 },
+  { id: 'shadows', min: -60, max: 100 },
+  { id: 'contrast', min: -60, max: 100 },
+  { id: 'saturation', min: -100, max: 100 },
+  { id: 'warmth', min: -60, max: 60 }
+]
+const ADJUST_DEFAULTS = Object.fromEntries(['enhance', ...ADJUST_SLIDERS.map(slider => slider.id)].map(id => [id, STUDIO_DEFAULTS[id]]))
 
 const source = shallowRef(null) // { data, width, height } once a picture is chosen
 const options = ref({ ...STUDIO_DEFAULTS })
 const result = shallowRef({ grid: [[0]], colors: ['#ffffff'], origins: [] })
-const presetResults = shallowRef([])
 const sourceMode = ref('crop')
 const showClues = ref(false)
 const failed = ref(false)
 
 const hasPicture = computed(() => result.value.grid.some(row => row.some(Boolean)))
 const sizeOf = ({ grid }) => t('nonogram.sizeValue', { width: grid[0].length, height: grid.length })
-const coloursOf = ({ colors }) => t('studio.colourCount', { n: colors.length - 1 }, colors.length - 1)
 
 // ---------------------------------------------------------------------------
 // Settings -> picture
@@ -180,12 +209,23 @@ function convert () {
   sourcePixels = null
   paintSource()
   clearTimeout(presetTimer)
-  presetTimer = setTimeout(updatePresets, 250)
+  presetTimer = setTimeout(paintLook, 250, 0)
 }
 
-function updatePresets () {
-  presetResults.value = PRESETS.map(preset => convertImage(source.value, { ...options.value, ...preset.options, overrides: {} }))
-  paintPresets()
+const optionsOf = look => (look === 'blackWhite'
+  ? { colours: 1 }
+  : { style: look, colours: options.value.colours > 1 ? options.value.colours : lastColours })
+const activeLook = computed(() => (options.value.colours === 1 ? 'blackWhite' : options.value.style))
+let lastColours = STUDIO_DEFAULTS.colours // to go back from black and white
+watch(() => options.value.colours, (n) => { if (n > 1) lastColours = n })
+const setLook = look => set({ ...optionsOf(look), overrides: {} })
+
+// One thumbnail at a time, so a slider can move on in between.
+function paintLook (i) {
+  if (!thumbs[i]) return
+  const picture = convertImage(source.value, { ...options.value, ...optionsOf(LOOKS[i]), overrides: {} })
+  drawGrid(thumbs[i], picture, { maxWidth: 96, maxHeight: 84, ratio: cropRatio(), lines: false })
+  if (i + 1 < LOOKS.length) presetTimer = setTimeout(paintLook, 0, i + 1)
 }
 
 // Colours changed by hand belong to a place in the converted palette, which
@@ -200,10 +240,22 @@ function setBackgroundMode (backgroundMode) {
   set({ backgroundMode, picks: [] })
 }
 
+// A quarter turn or a mirror image takes the frame, taps and strokes along.
+function rearrange (turned, movePoint, moveCrop) {
+  const { crop, picks, strokes } = options.value
+  source.value = turned
+  set({ crop: moveCrop(crop), picks: picks.map(movePoint), strokes: strokes.map(s => ({ ...s, points: s.points.map(movePoint) })) })
+}
+const turn = () => rearrange(turnPicture(source.value), p => ({ x: 1 - p.y, y: p.x }), r => ({ x: 1 - r.y - r.h, y: r.x, w: r.h, h: r.w }))
+const mirror = () => rearrange(mirrorPicture(source.value), p => ({ x: 1 - p.x, y: p.y }), r => ({ ...r, x: 1 - r.x - r.w }))
+
 const cropToSubject = () => set({ crop: subjectBox(source.value, options.value) })
-// Cropped to the subject, with as many colours as suit the picture.
+// Cropped to the subject, with as many colours as suit the picture. A photo
+// that fills its frame keeps its background: there is nothing to cut out.
 function startOptions (picture) {
-  const start = { ...STUDIO_DEFAULTS, crop: subjectBox(picture, STUDIO_DEFAULTS) }
+  const start = hasClearBackground(picture, STUDIO_DEFAULTS)
+    ? { ...STUDIO_DEFAULTS, crop: subjectBox(picture, STUDIO_DEFAULTS) }
+    : { ...STUDIO_DEFAULTS, backgroundMode: 'none' }
   return { ...start, colours: suggestColours(picture, start) }
 }
 const resetOptions = () => set(startOptions(source.value))
@@ -239,7 +291,8 @@ function onPaste (event) {
 }
 
 // ---------------------------------------------------------------------------
-// Pointer on the source: the crop frame, or tapping background. Dragging a
+// Pointer on the source: the crop frame, tapping background, or the brush that
+// rubs out or brings back parts by hand. For the frame, dragging a
 // corner resizes the frame, dragging inside moves it, anywhere else draws a
 // new one. The puzzle follows once the frame is let go.
 // ---------------------------------------------------------------------------
@@ -247,6 +300,10 @@ function onPaste (event) {
 const MIN_CROP = 0.05
 const cropDrag = shallowRef(null) // { kind, from, start, crop } while dragging
 const cursor = ref('crosshair')
+const brush = ref(4) // percent of the picture's longer side
+const brushing = computed(() => sourceMode.value === 'erase' || sourceMode.value === 'keep')
+const brushAt = shallowRef(null) // the brush under the pointer
+let stroke = null // while brushing
 
 function pointOf (event) {
   const box = event.currentTarget.getBoundingClientRect()
@@ -285,10 +342,24 @@ function sourceDown (event) {
     return
   }
   event.currentTarget.setPointerCapture(event.pointerId)
+  if (brushing.value) {
+    stroke = { keep: sourceMode.value === 'keep', radius: brush.value / 100, points: [{ x: point.x, y: point.y }] }
+    set({ strokes: [...options.value.strokes, stroke] })
+    return
+  }
   cropDrag.value = { ...gripAt(point), start: options.value.crop, crop: null }
 }
 function sourceMove (event) {
   const point = pointOf(event)
+  if (brushing.value) {
+    cursor.value = 'none'
+    brushAt.value = point
+    if (stroke) {
+      stroke = { ...stroke, points: [...stroke.points, { x: point.x, y: point.y }] }
+      set({ strokes: [...options.value.strokes.slice(0, -1), stroke] })
+    } else paintSource()
+    return
+  }
   const drag = cropDrag.value
   if (!drag) {
     cursor.value = sourceMode.value === 'pick' ? 'crosshair' : gripAt(point).cursor
@@ -305,7 +376,13 @@ function sourceMove (event) {
   cropDrag.value = { ...drag, crop }
   paintSource()
 }
+function cancelDrag () {
+  stroke = null
+  cropDrag.value = null
+  paintSource()
+}
 function sourceUp () {
+  stroke = null
   const crop = cropDrag.value?.crop
   cropDrag.value = null
   if (crop && crop.w >= MIN_CROP && crop.h >= MIN_CROP) set({ crop })
@@ -402,11 +479,10 @@ function paintSource () {
   if (sourcePixels?.width !== w || sourcePixels.height !== h) {
     sourcePixels = { data: previewPixels(source.value, options.value, w, h), width: w, height: h }
   }
-  drawSource(sourceCanvas.value, sourcePixels.data, w, h, { ...options.value, crop: cropDrag.value?.crop || options.value.crop })
-}
-function paintPresets () {
-  presetResults.value.forEach((preset, i) => {
-    if (thumbs[i]) drawGrid(thumbs[i], preset, { maxWidth: 110, maxHeight: 100, ratio: cropRatio(), lines: false })
+  drawSource(sourceCanvas.value, sourcePixels.data, w, h, {
+    ...options.value,
+    crop: cropDrag.value?.crop || options.value.crop,
+    brush: brushing.value && brushAt.value ? { ...brushAt.value, radius: brush.value / 100, keep: sourceMode.value === 'keep' } : null
   })
 }
 watch([analysis, showClues, harden.live], paintGrid)
@@ -428,7 +504,11 @@ onBeforeUnmount(() => {
 function accept () {
   harden.cancel()
   const { grid, colors } = result.value
-  emit('accept', { grid: grid.map(row => [...row]), colors: [...colors] })
+  emit('accept', { grid: grid.map(row => [...row]), colors: [...colors], photo: cropToUrl(source.value, options.value.crop) })
+}
+function trace () {
+  harden.cancel()
+  emit('trace', { photo: cropToUrl(source.value, options.value.crop), ratio: cropRatio() })
 }
 </script>
 
@@ -482,7 +562,23 @@ function accept () {
   &:hover { border-color: #7957d5; }
 }
 
-.mode-hint { min-height: 3em; }
+.mode-hint { min-height: 4.5em; }
+
+.source-modes { display: grid; grid-template-columns: 1fr 1fr; }
+
+.brush-row {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+
+  .slider { flex: 1; }
+}
+
+.adjust {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px 16px;
+}
 
 fieldset {
   display: flex;
@@ -554,7 +650,7 @@ fieldset {
 
 .presets {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   gap: 10px;
 }
 
@@ -571,18 +667,22 @@ fieldset {
   font: inherit;
   cursor: pointer;
 
+  strong { font-size: 13px; }
   &:hover { border-color: #7957d5; }
+  &.active { border-color: #7957d5; box-shadow: inset 0 0 0 1px #7957d5; }
 }
 
-.preset-size { min-height: 1.5em; white-space: nowrap; font-size: 13px; }
+.presets + .muted { margin-top: 8px; }
 
-.thumb { height: 102px; display: flex; align-items: center; }
+.thumb { height: 86px; display: flex; align-items: center; }
+
+.source { input:disabled { opacity: 0.45; } }
 
 .settings-head { display: flex; justify-content: space-between; align-items: center; h2 { margin: 0; } }
 
 .settings h3 { font-size: 0.95rem; font-weight: 600; }
 
-.settings hr { margin: 4px 0; height: 1px; background: var(--lv-border, #e3e6ea); }
+hr { width: 100%; margin: 4px 0; height: 1px; background: var(--lv-border, #e3e6ea); }
 
 .slider {
   display: grid;
@@ -591,7 +691,7 @@ fieldset {
 
   &.main span:first-child { font-weight: 600; }
   .value { font-variant-numeric: tabular-nums; }
-  input { grid-column: 1 / -1; width: 100%; height: 28px; accent-color: #7957d5; }
+  input { grid-column: 1 / -1; min-width: 0; width: 100%; height: 28px; margin: 0; accent-color: #7957d5; }
 }
 
 // One row for all eight colours.
@@ -615,6 +715,8 @@ input[type='color'] {
 }
 
 details {
+  // Browsers do not pass the inherited box-sizing on inside <details>.
+  > * { box-sizing: border-box; }
   summary { cursor: pointer; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
   .slider { margin-bottom: 6px; }
 }

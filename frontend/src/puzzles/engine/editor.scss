@@ -125,6 +125,9 @@
 
 .grid-thick { stroke: #1f2937; stroke-width: 2; fill: none; shape-rendering: crispEdges; pointer-events: none; }
 
+// The picture behind the drawing (usePhoto.js).
+.photo { pointer-events: none; }
+
 .ambiguous {
   fill: rgba(220, 38, 38, 0.15);
   stroke: #dc2626;

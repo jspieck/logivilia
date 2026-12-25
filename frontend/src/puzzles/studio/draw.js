@@ -105,10 +105,10 @@ function drawClues (context, { rowClues, columnClues }, { colors, margin, left, 
 }
 
 /**
- * The source picture with the crop frame and tapped points. `pixels` (RGBA,
+ * The source picture with the crop frame, tapped points and the brush. `pixels` (RGBA,
  * width x height) can be reused while only the frame moves.
  */
-export function drawSource (canvas, pixels, width, height, { crop, picks }) {
+export function drawSource (canvas, pixels, width, height, { crop, picks, brush }) {
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width
     canvas.height = height
@@ -142,6 +142,16 @@ export function drawSource (canvas, pixels, width, height, { crop, picks }) {
     context.fillStyle = '#f2b544'
     context.strokeStyle = '#262664'
     context.fill()
+    context.stroke()
+  }
+  if (brush) {
+    context.beginPath()
+    context.arc(brush.x * width, brush.y * height, brush.radius * Math.max(width, height), 0, 2 * Math.PI)
+    context.strokeStyle = '#ffffff'
+    context.lineWidth = 4
+    context.stroke()
+    context.strokeStyle = brush.keep ? '#15803d' : '#b91c1c'
+    context.lineWidth = 2
     context.stroke()
   }
 }

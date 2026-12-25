@@ -723,7 +723,9 @@
       "wand": "Magic wand",
       "wandTitle": "Select a connected area (Z)",
       "pick": "Colour picker",
-      "pickTitle": "Pick up the colour of a cell (I)"
+      "pickTitle": "Pick up the colour of a cell (I)",
+      "photo": "From picture",
+      "photoTitle": "Paint cells as the picture has them (B)"
     },
     "status": {
       "checking": "Checking …",
@@ -800,6 +802,12 @@
       "compare": "Compare",
       "before": "Before",
       "after": "After"
+    },
+    "photo": {
+      "title": "Template",
+      "toggleTitle": "Show or hide the template (V)",
+      "strength": "Strength of the template",
+      "remove": "Remove the template"
     }
   },
   "blocklogEditor": {
@@ -840,24 +848,20 @@
     "sourceMode": "Clicking the picture",
     "mode": {
       "crop": "Crop",
-      "pick": "Tap background"
+      "pick": "Tap background",
+      "erase": "Rub out",
+      "keep": "Bring back"
     },
     "modeHint": {
       "crop": "Drag the corners or move the frame. Drag outside it to draw a new one.",
-      "pick": "Tap everything that should go. Each tap adds an area."
+      "pick": "Tap everything that should go. Each tap adds an area.",
+      "erase": "Paint over everything that should go.",
+      "keep": "Paint over parts that should not have gone."
     },
     "cropSubject": "Fit subject",
     "cropAll": "Whole picture",
     "previewLabel": "Preview of the puzzle",
     "showClues": "Show numbers",
-    "presets": "Quick start",
-    "preset": {
-      "simple": "Simple",
-      "balanced": "Balanced",
-      "detailed": "Detailed",
-      "blackWhite": "Black and white"
-    },
-    "colourCount": "{n} colour | {n} colours",
     "settings": "Conversion",
     "reset": "Reset",
     "size": "Size",
@@ -884,7 +888,29 @@
     "ambiguous": "More than one solution, {n} cell is disputed. | More than one solution, {n} cells are disputed.",
     "empty": "There is nothing to see here. Lower the tolerance or change the background colour.",
     "tooComplex": "Too big to check in one piece. Pick a smaller size, or split the picture into a mosaic in the editor.",
-    "numbersLater": "You generate the numbers afterwards in the editor."
+    "numbersLater": "You generate the numbers afterwards in the editor.",
+    "trace": "Only as template",
+    "traceTitle": "Puts the picture behind your drawing without converting it",
+    "brush": "Brush",
+    "undoStroke": "Undo the last stroke",
+    "turn": "Turn",
+    "mirror": "Mirror",
+    "adjust": "Adjust picture",
+    "enhance": "Improve automatically",
+    "smooth": "Smooth",
+    "shadows": "Lighten shadows",
+    "warmth": "Warmth",
+    "styles": "Colour style",
+    "stylesHint": "The same crop in different colours. Click one to use it; change single colours on the right.",
+    "style": {
+      "natural": "Natural",
+      "vivid": "Vivid",
+      "pencils": "Pencils",
+      "pastel": "Pastel",
+      "tones": "Light and shade",
+      "sunset": "Sunset",
+      "blackWhite": "Black and white"
+    }
   },
   "linelogEditor": {
     "titleCreate": "Create a linelog",
@@ -1116,7 +1142,11 @@
       "reports": "Reports",
       "users": "Users",
       "filter": "Word filter",
-      "audit": "Log"
+      "audit": "Log",
+      "story": "Test case"
+    },
+    "story": {
+      "intro": "Test version, visible to admins only. Each chapter opens in a new tab. Your progress is not saved, but you can jump to any scene at the top. The case is in German."
     },
     "assistant": {
       "show": "Show review help",

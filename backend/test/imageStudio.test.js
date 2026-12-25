@@ -101,7 +101,9 @@ test('colours set by hand: recolouring, merging equal ones, and finding their pl
 });
 
 test('a fill that looks like the background becomes background', () => {
-  const { colors, grid } = studio.convertImage(square(), options({ background: '#d21e1e' }));
+  const first = studio.convertImage(square(), options());
+  const red = first.colors[first.grid[5][3] - 1];
+  const { colors, grid } = studio.convertImage(square(), options({ background: red }));
   assert.equal(colors.length, 2);
   assert.equal(grid[5][3], 0);
   assert.equal(grid[5][6], 1);
@@ -143,4 +145,72 @@ test('every size and colour count gives a grid the editors can store', () => {
       }
     }
   }
+});
+
+/** Hue in degrees and saturation (0-1) of a hex colour. */
+function hueOf (hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const range = max - Math.min(r, g, b);
+  if (!range) return { hue: 0, saturation: 0 };
+  const hue = max === r ? ((g - b) / range + 6) % 6 : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
+  return { hue: hue * 60, saturation: range / max };
+}
+
+test('shadows on fur and sand turn brown, not into a dirty green', () => {
+  // Light to dark tan, as on a cat or an elephant's meadow; averaged it is olive.
+  const fur = picture(100, 100, (x, y) => (inBox(x, y, 10, 10, 90, 90)
+    ? [60 + y * 1.4, 50 + y * 1.2, 20 + ((x * 7 + y * 3) % 40)]
+    : [255, 255, 255]));
+  for (const style of ['natural', 'vivid']) {
+    const { colors } = studio.convertImage(fur, options({ size: 20, colours: 3, style }));
+    const dark = colors.slice(0, -1).filter(c => Math.max(...[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))) < 170);
+    assert.ok(dark.length, style);
+    for (const colour of dark) assert.ok(hueOf(colour).hue < 52, `${style}: ${colour}`);
+  }
+});
+
+test('every style gives distinct colours and the same number of cells', () => {
+  const three = picture(120, 120, (x, y) => (inBox(x, y, 20, 20, 100, 100) ? (x < 45 ? RED : x < 75 ? BLUE : [40, 160, 60]) : [255, 255, 255]));
+  for (const style of studio.STYLE_IDS) {
+    const { grid, colors } = studio.convertImage(three, options({ size: 24, colours: 3, style }));
+    assert.equal(new Set(colors).size, 4, `${style}: ${colors}`);
+    assert.deepEqual([grid[0].length, grid.length], [24, 24], style);
+  }
+  const pale = studio.convertImage(three, options({ colours: 3, style: 'pastel' })).colors;
+  const strong = studio.convertImage(three, options({ colours: 3, style: 'vivid' })).colors;
+  const saturation = list => list.slice(0, -1).reduce((sum, c) => sum + hueOf(c).saturation, 0);
+  assert.ok(saturation(strong) > saturation(pale) + 0.5);
+});
+
+test('the brush rubs out and brings back, also inside a crop', () => {
+  const crop = { x: 0.2, y: 0.2, w: 0.6, h: 0.6 };
+  const stroke = (keep, from, to) => ({ keep, radius: 0.06, points: [from, to] });
+  const convert = strokes => studio.convertImage(square(), options({ size: 12, specks: 0, crop, strokes })).grid;
+  const whole = convert([]);
+  assert.ok(whole[4][3] && whole[0][0] === 0);
+  // Along the left half of the square, top to bottom.
+  const rubbed = convert([stroke(false, { x: 0.35, y: 0.3 }, { x: 0.35, y: 0.7 })]);
+  assert.equal(rubbed[4][3], 0);
+  assert.equal(rubbed[8][3], 0);
+  assert.ok(rubbed[4][8]);
+  assert.deepEqual(convert([stroke(false, { x: 0.35, y: 0.3 }, { x: 0.35, y: 0.7 }), stroke(true, { x: 0.35, y: 0.3 }, { x: 0.35, y: 0.7 })])[4][3] > 0, true);
+  // Sky comes back too.
+  assert.ok(convert([stroke(true, { x: 0.25, y: 0.25 }, { x: 0.25, y: 0.25 })])[0][0]);
+});
+
+test('only pictures with a clear background get it removed at the start', () => {
+  assert.equal(studio.hasClearBackground(square(), options()), true);
+  const patches = picture(120, 120, (x, y) => [[210, 40, 40], [40, 60, 200], [40, 160, 60], [240, 220, 60], [20, 20, 30]][(Math.floor(x / 24) * 2 + Math.floor(y / 24)) % 5]);
+  assert.equal(studio.hasClearBackground(patches, options()), false);
+});
+
+test('turning four times and mirroring twice give the same picture', () => {
+  const start = picture(7, 4, (x, y) => [x * 30, y * 60, 90]);
+  const turned = studio.turnPicture(start);
+  assert.deepEqual([turned.width, turned.height], [4, 7]);
+  // The bottom left corner goes to the top left.
+  assert.deepEqual([...turned.data.slice(0, 3)], [0, 180, 90]);
+  assert.deepEqual(studio.turnPicture(studio.turnPicture(studio.turnPicture(turned))), start);
+  assert.deepEqual(studio.mirrorPicture(studio.mirrorPicture(start)), start);
 });

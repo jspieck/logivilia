@@ -93,6 +93,7 @@
         <AdminUsers v-else-if="activeTab === 'users'" :focus-user-id="focusUserId" @notify="notify" />
         <AdminFilterWords v-else-if="activeTab === 'filter'" @notify="notify" />
         <AdminAuditLog v-else-if="activeTab === 'audit'" />
+        <AdminStoryPreview v-else-if="activeTab === 'story'" />
       </div>
     </template>
   </div>
@@ -109,6 +110,7 @@
 //   reported profiles.
 // - Nutzer: measures with a reason the user sees (mute, block, lock).
 // - Wortfilter, Protokoll (audit log of every Admin action).
+// - Fall testen: the test version of the story case.
 // The tab is in the URL (?tab=), and the old #reports anchor opens Meldungen.
 
 import { ref, reactive, computed, onMounted } from 'vue'
@@ -125,8 +127,9 @@ import AdminReports from '@/components/admin/AdminReports.vue'
 import AdminUsers from '@/components/admin/AdminUsers.vue'
 import AdminFilterWords from '@/components/admin/AdminFilterWords.vue'
 import AdminAuditLog from '@/components/admin/AdminAuditLog.vue'
+import AdminStoryPreview from '@/components/admin/AdminStoryPreview.vue'
 
-const TABS = ['puzzles', 'reports', 'users', 'filter', 'audit']
+const TABS = ['puzzles', 'reports', 'users', 'filter', 'audit', 'story']
 
 const { t, locale } = useI18n()
 const store = useMainStore()

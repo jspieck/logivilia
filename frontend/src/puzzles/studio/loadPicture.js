@@ -31,3 +31,23 @@ export async function loadPictureFile (file) {
     URL.revokeObjectURL(url)
   }
 }
+
+/**
+ * Part of a picture as a small JPEG data URL, transparent parts white.
+ * @param {{ data: Uint8ClampedArray, width: number, height: number }} source
+ * @param {{ x: number, y: number, w: number, h: number }} crop fractions of the picture
+ */
+export function cropToUrl (source, crop) {
+  const whole = document.createElement('canvas')
+  whole.width = source.width
+  whole.height = source.height
+  whole.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(source.data), source.width, source.height), 0, 0)
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(crop.w * source.width))
+  canvas.height = Math.max(1, Math.round(crop.h * source.height))
+  const context = canvas.getContext('2d')
+  context.fillStyle = '#ffffff'
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.drawImage(whole, crop.x * source.width, crop.y * source.height, crop.w * source.width, crop.h * source.height, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.85)
+}

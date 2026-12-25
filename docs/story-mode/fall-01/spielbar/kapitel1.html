@@ -30,6 +30,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #text .wer { display: block; color: var(--red); font-size: 16px; }
 #text .was { display: block; font-size: 20px; line-height: 1.4; padding-right: 80px; }
 #text.regie .was { font-style: italic; color: #4c4a42; }
+#wagen.suche { width: min(100%, calc((100vh - 200px) * 1.6)); } #wagen.suche #text { position: relative; left: 0; bottom: 0; transform: none; width: 100%; box-shadow: none; }
 #text .weiter { position: absolute; right: 16px; bottom: 9px; font-size: 15px; color: var(--muted); }
 #notizzettel { position: absolute; right: 3%; top: 5%; max-width: 300px; background: #f6e2a4; padding: 12px 16px; box-shadow: 0 6px 18px #0007; font-size: 16px; }
 #ende { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #081318b8; color: var(--paper); font-size: clamp(19px, 3vw, 32px); padding: 20px; gap: 10px; }
@@ -56,10 +57,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #nono .z.r5 { border-right: 2px solid #6a6457; } #nono .z.u5 { border-bottom: 2px solid #6a6457; }
 /* cipher */
 .karte { background: #fffaf0; padding: 18px; text-align: center; font: 32px/1.3 'Courier New', monospace; letter-spacing: .15em; box-shadow: 0 2px 8px #0003; }
-.antwort { display: flex; gap: 6px; justify-content: center; margin: 18px 0; }
+.antwort { display: flex; gap: 10px 22px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
+.antwort .wort { display: flex; gap: 6px; }
 .antwort button { width: 42px; height: 48px; background: #fbf6ea; border: 0; border-bottom: 3px solid var(--teal); font-size: 25px; padding: 0; }
 .antwort button[aria-pressed=true] { background: #f6dfa8; border-color: var(--lamp); }
-.antwort span { width: 16px; }
 .linie { display: grid; grid-template-columns: repeat(13, 1fr); row-gap: 8px; }
 .linie button { background: linear-gradient(var(--teal), var(--teal)) 0 8px / 100% 4px no-repeat; border: 0; padding: 0; font-size: 19px; min-height: 48px; }
 .linie button::before { content: ''; display: block; width: 14px; height: 14px; margin: 3px auto 4px; border-radius: 50%; border: 3px solid var(--teal); background: var(--paper); }
@@ -72,6 +73,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .zettel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .zettel button { background: #f6e2a4; border: 3px solid transparent; padding: 12px 14px; text-align: left; line-height: 1.35; }
 .zettel button[aria-pressed=true] { border-color: var(--teal); background: #fbeec2; }
+.ordnen { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ordnen li { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; background: #fbf6ea; padding: 9px 10px 9px 14px; font-size: 16px; line-height: 1.35; }
+.ordnen button { width: 40px; height: 40px; border: 0; background: var(--paper2); font-size: 14px; padding: 0; } .ordnen button:disabled { opacity: .3; cursor: default; }
+#stifte { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: min(100%, 440px); margin: 0 auto; padding: 18px; background: #aab6b8; border-top: 14px solid #8d9a9c; }
+#stifte button { height: 190px; border: 0; padding: 0; background: #37474d; position: relative; }
+#stifte i { position: absolute; left: 22%; right: 22%; height: 90px; bottom: 6px; background: #b88a35; border-bottom: 26px solid #8c6420; transition: bottom .12s; }
+#stifte .oben i { bottom: 94px; background: #e8b84f; }
+#papier { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92%, 560px); max-height: 94%; overflow: auto; background: #f7eed9; color: #2b2f45; box-shadow: 0 14px 40px #000a; padding: 26px 32px 18px; border: 0; text-align: left; font: 20px/1.5 'Segoe Print', 'Bradley Hand', Georgia, cursive; z-index: 3; }
+#papier p { margin: 0 0 12px; } #papier .weiter { display: block; text-align: right; font: 15px Georgia, serif; color: var(--muted); }
+#papier.telegramm { font: 700 19px/1.6 'Courier New', monospace; background: #e9dcb8; text-align: center; }
 #fetzen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; width: min(100%, 400px); margin: 0 auto; }
 #fetzen button { border: 0; padding: 0; background: none; min-width: 0; display: block; filter: drop-shadow(0 2px 2px #0005); }
 #fetzen { touch-action: none; user-select: none; } #fetzen button { touch-action: none; } #fetzen svg { display: block; width: 100%; } #fetzen .zieht { z-index: 1; opacity: .85; }
@@ -106,7 +117,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   #text .was { font-size: 18px; padding: 0 0 22px; }
   .zettel { grid-template-columns: 1fr; } #schiebe { padding: 46px; }
   .logik { grid-template-columns: 1fr; } .logik > div { overflow-x: auto; }
-  #blatt { padding: 16px 14px; } .antwort { gap: 3px; } .antwort button { width: 29px; font-size: 20px; } .antwort span { width: 8px; }
+  #papier { font-size: 16px; padding: 16px 18px 10px; top: 8px; transform: translateX(-50%); max-height: none; } #ausschnitt:has(#papier) { overflow: visible; }
+  #ende { padding: 6px 16px; gap: 4px; font-size: 18px; } #ende a, #ende button { margin-top: 6px; padding: 7px 16px; font-size: 16px; }
+  #blatt { padding: 16px 14px; } .antwort { gap: 8px 14px; } .antwort .wort { gap: 3px; } .antwort button { width: 29px; font-size: 20px; } .karte { font-size: 24px; }
   #notizzettel { max-width: 60%; font-size: 14px; padding: 8px 12px; }
 }
 @media (prefers-reduced-motion: reduce) { #buehne, #buehne > img { transition: none; } #tafel.klappt { animation: none; } }
@@ -283,13 +296,14 @@ const RAETSEL = {
     const gefunden = new Set();
     let tipp = 0;
     const flaechen = [];
+    $('#wagen').classList.add('suche'); // the text moves below the picture, or it hides a place
     textfeld.hidden = false; textfeld.className = 'regie';
     $('#text .wer').textContent = e.title;
     const was = t => { $('#text .was').textContent = t; };
     const knopf = $('#text .weiter');
     knopf.textContent = 'Tipp'; knopf.style.visibility = '';
     was(c.frage);
-    const ende = () => { flaechen.forEach(f => f.remove()); buehne.onclick = null; knopf.textContent = 'Weiter'; warten = null; fertig(); };
+    const ende = () => { $('#wagen').classList.remove('suche'); flaechen.forEach(f => f.remove()); buehne.onclick = null; knopf.textContent = 'Weiter'; warten = null; fertig(); };
     abbruch = ende;
     warten = () => was(e.tipps[Math.min(tipp++, e.tipps.length - 1)]);
     buehne.onclick = ev => { if (ev.target.closest('.stelle')) return; was('Hier fällt nichts auf.'); };
@@ -313,6 +327,7 @@ const RAETSEL = {
     const schild = ([k, v]) => el('span', { textContent: k, style: K > 1 && v ? `background:${farben[v - 1]};color:#fff;padding:0 3px` : '' });
     const S = L.map(z => z.map(() => 0));
     const box = el('div', { id: 'nono' }), felder = [], zR = [], zS = [];
+    box.style.gridTemplateColumns = `auto repeat(${n}, minmax(0, 36px))`;
     box.append(el('span'));
     for (let c = 0; c < n; c++) { zS[c] = el('div', { className: 'zahl oben' }, ...zahlen(L.map(z => z[c])).map(schild)); box.append(zS[c]); }
     const gleich = (a, b) => a.join() === b.join();
@@ -331,7 +346,7 @@ const RAETSEL = {
       zR[r] = el('div', { className: 'zahl' }, ...zahlen(L[r]).map(schild));
       box.append(zR[r]);
       for (let c = 0; c < n; c++) {
-        const f = el('button', { className: 'z' + (c === 4 ? ' r5' : '') + (r === 4 ? ' u5' : ''), ariaLabel: `Zeile ${r + 1}, Spalte ${c + 1}` });
+        const f = el('button', { className: 'z' + (c % 5 === 4 && c < n - 1 ? ' r5' : '') + (r % 5 === 4 && r < n - 1 ? ' u5' : ''), ariaLabel: `Zeile ${r + 1}, Spalte ${c + 1}` });
         f.dataset.i = r * n + c;
         f.onclick = ev => { if (ev.detail === 0) { S[r][c] = (S[r][c] + 1) % (kreuz + 1); male(); } };
         felder.push(f); box.append(f);
@@ -349,13 +364,15 @@ const RAETSEL = {
   schrift: (e, cfg) => { // cipher
     const { geheim, loesung } = cfg;
     const box = el('div'), antwort = el('div', { className: 'antwort' }), felder = [];
+    let wort = el('span', { className: 'wort' });
+    antwort.append(wort);
     let da = 0;
     const waehle = i => { da = i; felder.forEach((f, k) => f.ariaPressed = k === i); };
     for (const z of geheim) {
-      if (z === ' ') { antwort.append(el('span')); continue; }
+      if (z === ' ') { wort = el('span', { className: 'wort' }); antwort.append(wort); continue; }
       const i = felder.length;
       felder.push(el('button', { ariaLabel: `Buchstabe ${i + 1}`, onclick: () => waehle(i) }));
-      antwort.append(felder[i]);
+      wort.append(felder[i]);
     }
     const tippe = b => { felder[da].textContent = b; waehle(Math.min(da + 1, felder.length - 1)); };
     const linie = el('div', { className: 'linie' }, ...[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(b => el('button', { textContent: b, onclick: () => tippe(b) })));
@@ -367,8 +384,8 @@ const RAETSEL = {
     };
     addEventListener('keydown', taste);
     waehle(0);
-    return rahmen(e, cfg.frage, box,
-      () => felder.map(f => f.textContent).join('') === loesung.replace(' ', '') || 'Das ergibt noch keinen Gruß.');
+    return rahmen(e, cfg.frage || e.frage, box,
+      () => felder.map(f => f.textContent).join('') === loesung.replaceAll(' ', '') || cfg.falsch || 'Das ergibt noch keinen Gruß.');
   },
   holz: e => { // matches
     const ns = 'http://www.w3.org/2000/svg';
@@ -430,6 +447,7 @@ const RAETSEL = {
   },
   wort: (e, cfg) => { // one word or number, with a picture if there is one
     const box = el('div');
+    if (cfg.svg) box.innerHTML = cfg.svg;
     if (cfg.ring) {
       const n = cfg.ring.length;
       box.innerHTML = `<svg class="gegenstand" viewBox="0 0 300 300" role="img" aria-label="Ring, innen steht rundherum: ${[...cfg.ring].join(' ')}"><circle cx="150" cy="150" r="118" fill="none" stroke="#d9a441" stroke-width="52"/><circle cx="150" cy="150" r="143" fill="none" stroke="#f3cf7a" stroke-width="5"/><circle cx="150" cy="150" r="93" fill="none" stroke="#a87424" stroke-width="4"/>${[...cfg.ring].map((b, i) => `<text x="150" y="42" text-anchor="middle" font-size="27" font-family="Georgia, serif" fill="#5a3710" transform="rotate(${i * 360 / n + 10} 150 150)">${b}</text>`).join('')}</svg>`;
@@ -467,7 +485,7 @@ const RAETSEL = {
     const PLAN = '<rect width="300" height="300" fill="#efe4c8"/><path d="M7 7H293V293H7Z M13 13H287V287H13Z" fill="none" stroke="#4b463c" stroke-width="3"/><text x="150" y="50" text-anchor="middle" font-size="25" letter-spacing="3" fill="#4b463c" font-family="Georgia, serif">BELEGUNGSPLAN</text>'
       + [['1', 'Kommissar Ignaz', '117'], ['2', 'Frau Mary', '204'], ['3', 'Doktor Martin', '188'], ['4', 'Frl. Priscilla', '310', 1], ['5', 'Frl. Serena', '129', 1], ['6', 'Herr Falk', '245']].map(([n, w, k, neu], i) => { const y = 90 + i * 35, f = neu ? 'fill="#5b2a86" stroke="#5b2a86" stroke-width="1.6"' : 'fill="#77726a"'; return `<path d="M22 ${y + 9}H278" stroke="#b9ab90"/><g font-family="'Segoe Print', 'Bradley Hand', cursive" font-size="19"><text x="26" y="${y}" ${f}>${n}</text><text x="56" y="${y}" ${f}>${w}</text><text x="238" y="${y}" fill="#77726a">${k}</text></g>`; }).join('');
     const BRIEF = '<rect width="300" height="300" fill="#1c1613"/><path d="M14 30 L40 12 L88 20 L130 9 L186 18 L232 8 L286 26 L280 74 L292 120 L282 170 L291 216 L278 284 L226 276 L190 291 L140 280 L92 292 L48 278 L12 288 L20 226 L9 178 L18 130 L8 82 Z" fill="#8a6238"/><path d="M26 40 L46 24 L92 32 L132 20 L184 30 L230 20 L272 36 L268 78 L279 122 L270 168 L278 214 L266 270 L224 264 L188 278 L142 267 L94 279 L52 266 L26 274 L32 224 L21 178 L30 130 L20 84 Z" fill="#e9dcbd"/><g font-family="\'Segoe Script\', \'Brush Script MT\', cursive" font-size="26" fill="#2b2f45"><text x="40" y="74">Niemand darf</text><text x="40" y="118">je erfahren, was</text><text x="40" y="162">wir heute Nacht</text><text x="40" y="206">tun. Vernichte</text><text x="40" y="250">das hier.</text></g>';
-    const motiv = cfg.motiv === 'brief' ? BRIEF : PLAN;
+    const motiv = cfg.svg || (cfg.motiv === 'brief' ? BRIEF : PLAN);
     const box = el('div', { id: 'fetzen' });
     const lage = cfg.lage.map((t, i) => ({ t, d: cfg.drehung[i] }));
     const fertig = () => { male(); if (lage.every((x, k) => x.t === k && !x.d)) { box.classList.add('ganz'); box.geschafft(); } };
@@ -569,18 +587,36 @@ const RAETSEL = {
     return eingabe(e, box, 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'So herum steht sie im Spiegel nicht.');
   },
   zeit: (e, { stunde, minute }) => eingabe(e, el('div'), 'z. B. 21:15', s => zeitStimmt(s, stunde, minute), 'Das geht noch nicht auf.'),
-  widerspruch: e => { // pick the two notes that prove it
-    const wahl = new Set();
+  widerspruch: e => { // pick the one or two notes that prove it
+    const wahl = new Set(), n = e.karten.filter(k => k[0]).length;
     const box = el('div', { className: 'zettel' }, ...e.karten.map(([, text], i) => {
       const b = el('button', { textContent: text, ariaPressed: 'false' });
       b.onclick = () => {
         if (wahl.has(i)) wahl.delete(i);
-        else { if (wahl.size === 2) { const alt = [...wahl][0]; wahl.delete(alt); box.children[alt].ariaPressed = 'false'; } wahl.add(i); }
+        else { if (wahl.size === n) { const alt = [...wahl][0]; wahl.delete(alt); box.children[alt].ariaPressed = 'false'; } wahl.add(i); }
         b.ariaPressed = String(wahl.has(i));
       };
       return b;
     }));
-    return rahmen(e, e.frage, box, () => wahl.size < 2 ? 'Es müssen zwei Notizen sein.' : [...wahl].every(i => e.karten[i][0]) || 'Die beiden vertragen sich gut.');
+    return rahmen(e, e.frage, box, () => wahl.size < n ? n === 1 ? 'Wähl eine Notiz aus.' : 'Es müssen zwei sein.' : [...wahl].every(i => e.karten[i][0]) || (n === 1 ? 'Das beweist hier nichts.' : D.falsch || 'Die beiden vertragen sich gut.'));
+  },
+  ordnen: e => { // put the letters in order, oldest on top
+    const box = el('ol', { className: 'ordnen' }), S = e.karten.map(([nr, text]) => ({ nr, text }));
+    const tausche = (i, j, k) => { if (j < 0 || j >= S.length) return; [S[i], S[j]] = [S[j], S[i]]; male(); const b = box.children[j].querySelectorAll('button'); (b[k].disabled ? b[1 - k] : b[k]).focus(); };
+    const male = () => box.replaceChildren(...S.map((s, i) => {
+      const li = el('li', {}, el('span', { textContent: s.text }), el('button', { textContent: '▲', ariaLabel: `Brief ${i + 1} nach oben`, disabled: !i, onclick: () => tausche(i, i - 1, 0) }), el('button', { textContent: '▼', ariaLabel: `Brief ${i + 1} nach unten`, disabled: i === S.length - 1, onclick: () => tausche(i, i + 1, 1) }));
+      return li;
+    }));
+    male();
+    return rahmen(e, e.frage, box, () => S.every((s, i) => s.nr === i + 1) || 'So kann es noch nicht gewesen sein.');
+  },
+  stifte: (e, cfg) => { // lock pins: a press flips the pin and both neighbours
+    const S = [...cfg.stifte], box = el('div', { id: 'stifte' });
+    const felder = S.map((_, i) => el('button', { onclick: () => { for (const j of [i - 1, i, i + 1]) if (j in S) S[j] ^= 1; male(); if (S.every(Boolean)) box.geschafft(); } }, el('i')));
+    const male = () => felder.forEach((f, i) => { f.className = S[i] ? 'oben' : ''; f.ariaLabel = `Stift ${i + 1}: ${S[i] ? 'oben' : 'unten'}`; });
+    box.append(...felder);
+    male();
+    return rahmen(e, e.frage, box, null);
   }
 };
 let abbruch = null;
@@ -591,8 +627,9 @@ async function spiele (ab) {
   spricht = null; warten = null; abbruch = null;
   schliesse();
   buehne.onclick = null;
+  $('#wagen').classList.remove('suche');
   $('#notizzettel')?.remove();
-  document.querySelectorAll('.stelle, #ende').forEach(x => x.remove());
+  document.querySelectorAll('.stelle, #ende, #papier').forEach(x => x.remove());
   $('#text .weiter').textContent = 'Weiter';
   for (let s = ab; s < D.scenes.length; s++) {
     const sz = D.scenes[s];
@@ -606,7 +643,13 @@ async function spiele (ab) {
       if (e.t === 'regie') {
         await sage(e, nr);
       } else if (e.t === 'bild') { textfeld.hidden = true; await bild(e.name); } else if (e.t === 'sagt') await sage(e, nr);
-      else if (e.t === 'notiz') notiz(e.text);
+      else if (e.t === 'papier') {
+        textfeld.hidden = true;
+        const b = el('button', { id: 'papier', className: e.art }, ...e.text.map(t => el('p', { textContent: t })), el('span', { className: 'weiter', textContent: 'Weiter' }));
+        $('#wagen').append(b); b.focus();
+        await new Promise(r => { warten = r; b.onclick = ev => { ev.stopPropagation(); r(); }; });
+        b.remove();
+      } else if (e.t === 'notiz') notiz(e.text);
       else if (e.t === 'raetsel') {
         textfeld.hidden = true;
         const cfg = D.raetsel[e.no];
