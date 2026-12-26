@@ -10,7 +10,7 @@ const { parentPort } = require('worker_threads');
 const puzzles = require('../puzzles');
 
 // Time the difficulty score may take (below solvableCheck's TIMEOUT_MS).
-const SCORE_MILLIS = 6000;
+const SCORE_MILLIS = 8000;
 
 let reviewReport = null;
 let difficultyScore = null;

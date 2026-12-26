@@ -132,14 +132,14 @@ function solverReport (type, data) {
 
 /**
  * The open-ended difficulty score (shared/puzzles/difficultyScore.js) of a
- * nonogram or linelog, or null (other types, too complex, timeout).
+ * puzzle, or null (logicals, too complex, timeout).
  * Rejects with QueueFullError when too many jobs are waiting.
  * @param {string} type
  * @param {object} data
  * @returns {Promise<number | null>}
  */
 function difficultyScore (type, data) {
-  if (type !== 'nonogram' && type !== 'linelog') return Promise.resolve(null);
+  if (type === 'logical') return Promise.resolve(null);
   return enqueue({ task: 'score', type, data }, null);
 }
 

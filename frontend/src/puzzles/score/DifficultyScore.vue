@@ -2,6 +2,10 @@
   <section class="card score-card" :class="{ record: flag === 'allTime', personal: flag === 'mine' }">
     <h2>{{ $t('difficultyScore.title') }}</h2>
     <p v-if="score !== null" class="score-value">{{ format(score) }}</p>
+    <p v-if="score !== null" class="score-level">
+      <strong>{{ $t('difficultyScore.level', { n: level }) }}</strong>
+      <span class="muted">{{ rangeText }}</span>
+    </p>
     <p v-else class="muted">{{ checking ? $t('difficultyScore.checking') : $t('difficultyScore.waiting') }}</p>
     <p v-if="flag" class="score-flag">
       <ion-icon name="trophy"></ion-icon>
@@ -30,7 +34,7 @@
         </dd>
       </template>
     </dl>
-    <p class="muted explain">{{ type === 'linelog' ? $t('difficultyScore.explainLinelog') : $t('difficultyScore.explainNonogram') }}</p>
+    <p class="muted explain">{{ $t(EXPLAIN[type]) }}</p>
   </section>
 </template>
 
@@ -42,6 +46,13 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PuzzleService from '@/services/PuzzleService'
 import { usePuzzleName } from '../puzzleName'
+import { difficultyLevel, levelRange } from '@shared/puzzles/difficultyScore.js'
+
+const EXPLAIN = {
+  nonogram: 'difficultyScore.explainNonogram',
+  linelog: 'difficultyScore.explainLinelog',
+  blocklog: 'difficultyScore.explainBlocklog'
+}
 
 const props = defineProps({
   type: { type: String, required: true },
@@ -52,13 +63,22 @@ const props = defineProps({
   editId: { type: Number, default: null }
 })
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const nameOf = usePuzzleName()
 const top = ref([])
 const mine = ref(null)
 const loaded = ref(false)
 
 const format = n => Number(n).toLocaleString(locale.value)
+
+// The difficulty 1-5 this score gives, and where its range starts and ends.
+const level = computed(() => difficultyLevel(props.score))
+const rangeText = computed(() => {
+  const [from, to] = levelRange(level.value)
+  return to === null
+    ? t('difficultyScore.rangeOpen', { from: format(from) })
+    : t('difficultyScore.range', { from: format(from), to: format(to) })
+})
 
 // The record to beat: the best published puzzle other than this one.
 const best = computed(() => top.value.find(entry => entry.id !== props.editId) || null)
@@ -102,6 +122,15 @@ onMounted(async () => {
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   margin: 2px 0 6px;
+}
+
+.score-level {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
 }
 
 .score-flag {

@@ -14,7 +14,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { generateBlocklog, cluesOf } from '../../shared/puzzles/blocklogSolver.js';
-import { suggestDifficulty } from '../../shared/puzzles/blocklogEditor.js';
+import { scoreBlocklog, difficultyLevel } from '../../shared/puzzles/difficultyScore.js';
 import blocklog from '../../shared/puzzles/blocklog.js';
 
 const backend = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -38,7 +38,7 @@ function puzzleOf (motif) {
   const { information } = generateBlocklog(solution, { seed: seedOf(motif.name) });
   const clues = cluesOf(information);
   const average = (width * height) / clues.length;
-  const difficulty = suggestDifficulty(information);
+  const difficulty = difficultyLevel(scoreBlocklog(information));
   const data = {
     name: motif.name,
     difficulty,

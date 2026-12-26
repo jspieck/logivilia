@@ -184,11 +184,6 @@
               <input v-model.number="sizeInput.height" class="input" type="number" :min="MIN_SIZE" :max="MAX_SIZE" @change="applySize">
             </label>
           </div>
-          <label class="field-label">{{ $t('overview.difficulty') }}
-            <select v-model.number="difficulty" class="input">
-              <option v-for="d in 5" :key="d" :value="d">{{ d }}{{ d === suggested ? ` (${$t('editor.suggested')})` : '' }}</option>
-            </select>
-          </label>
 
           <div class="field-label">{{ $t('overview.colors') }}</div>
           <div class="colour-list">
@@ -292,7 +287,6 @@ const cell = zoom.cellSize
 const history = useHistory()
 
 const name = ref('')
-const difficulty = ref(2)
 const fills = ref(['#000000'])
 const background = ref('#ffffff')
 const grid = ref(blankGrid(15, 15))
@@ -366,7 +360,6 @@ function scheduleAnalysis () {
       // Ignore answers for a drawing (or tiling) that has changed since.
       if (analysisKey() === snapshot) {
         analysis.value = result
-        if (result.status === 'unique' && !difficultyTouched) difficulty.value = result.difficulty
       }
     } catch {
       analysis.value = { status: 'too-complex' }
@@ -399,9 +392,8 @@ function applyFix (fix) {
   commit(paint(grid.value, [fix], fix.value))
 }
 
-const suggested = computed(() => (analysis.value.status === 'unique' ? analysis.value.difficulty : null))
-let difficultyTouched = false
-watch(difficulty, (value) => { if (value !== suggested.value) difficultyTouched = true })
+// Follows from the score (difficultyScore.js); the server sets it the same way on save.
+const difficulty = computed(() => (analysis.value.status === 'unique' ? analysis.value.difficulty : null))
 
 const showAmbiguous = computed(() => analysis.value.status === 'ambiguous' && !showOther.value && !selection.preview.value && !harden.live.value)
 // Nonogram before "Schwerer machen", to compare.
@@ -757,8 +749,6 @@ async function load () {
       // Published puzzles are locked for their author (only Admins edit them).
       if (data.status === 'published' && !isAdmin.value) { loadError.value = t('editor.locked'); return }
       name.value = data.name || ''
-      difficulty.value = Number(data.difficulty) || 2
-      difficultyTouched = true
       fills.value = data.colors.slice(0, -1)
       background.value = data.colors[data.colors.length - 1]
       grid.value = data.solution.slice(0, Number(data.height)).map(row => row.slice(0, Number(data.width)).map(Number))

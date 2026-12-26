@@ -7,8 +7,12 @@
 //           + SEARCH x sqrt(search)
 //   score = 10 x work
 //
+// The nonogram solver works like a person, easiest moves first, and adds up
+// what they cost (finishing a full line is cheap, a long chain to a
+// contradiction is not; COST in nonogramSolver.js). That sum is its work. The
+// other solvers count:
+//
 //   steps           deductions that told something new:
-//                   nonogram  a row or column that decided cells
 //                   linelog   a path to find, plus log2 of the routes it could
 //                             take in the empty grid (each doubling of the
 //                             routes is one more thing to rule out)
@@ -22,18 +26,20 @@
 //   search          places where the solver had to choose and try. As a square
 //                   root, because the branches of a search repeat each other.
 //
-// The solvers count all this themselves, so the editors (their Web Workers)
-// and the server (its worker threads) get the same number.
+// The editors (their Web Workers) and the server (its worker threads) run the
+// same code, so they get the same number.
 //
 // A mosaic is as hard as its hardest tile: every tile is a puzzle of its own,
 // so more of them take longer but are not harder.
 //
-// The score has no upper limit (the creators' high score, stored for nonograms
-// and linelogs). The difficulty 1-5 suggested in the editors and the review
-// is the same score in five levels (difficultyLevel).
+// The score has no upper limit (the creators' high score, stored for the
+// SCORED_TYPES). Their difficulty 1-5 is the same score in five ranges
+// (difficultyLevel): the server sets it on save, nobody picks it. Logicals
+// keep the difficulty their author chose, as not all of them have formal rules.
 
 import { solveNonogram } from './nonogramSolver.js';
 import { solveLinelog } from './linelogSolver.js';
+import { solveBlocklog } from './blocklogSolver.js';
 import { tilesOf, sliceGrid, swapBackground, backgroundsOf } from './tiles.js';
 import { lineClues, column, toNumberGrid } from './grid.js';
 
@@ -41,14 +47,21 @@ import { lineClues, column, toNumberGrid } from './grid.js';
 // past what anyone could tell apart anyway.
 export const MAX_SCORE = 1e15;
 
-// Using a clue or finding a route takes about twice as long as reading one
-// line of a nonogram or placing one block.
-const STEP = { nonogram: 1, linelog: 2, blocklog: 1, logical: 2 };
+/** Types with a stored score, and a difficulty 1-5 that follows from it. */
+export const SCORED_TYPES = ['nonogram', 'linelog', 'blocklog'];
+
+// Using a clue or finding a route takes about twice as long as placing one
+// block. A nonogram step is one overlap move (nonogramSolver.js); 2 puts its
+// scores on the same ranges as the other types.
+const STEP = { nonogram: 2, linelog: 2, blocklog: 1, logical: 2 };
 const CONTRADICTION = 5;
 const SEARCH = 30;
 
 /** Scores at which difficulty 2, 3, 4 and 5 begin. */
 export const LEVEL_BOUNDS = [350, 700, 1300, 3000];
+
+/** Lowest and highest score of a difficulty 1-5 (5 has no upper end: null). */
+export const levelRange = level => [level === 1 ? 0 : LEVEL_BOUNDS[level - 2], level === 5 ? null : LEVEL_BOUNDS[level - 1] - 1];
 
 /** Difficulty 1-5 of a score. */
 export const difficultyLevel = score => 1 + LEVEL_BOUNDS.filter(bound => score >= bound).length;
@@ -64,10 +77,10 @@ function scoreFrom (type, { steps, contradictions = 0, chain = 0, search = 0 }) 
 
 /**
  * Score of one nonogram (no tiles) from its solver result.
- * @param {{ deductions?: number, probes?: number, probeChain?: number, nodes?: number }} result
+ * @param {{ work?: number }} result
  */
-export function nonogramScore ({ deductions = 0, probes = 0, probeChain = 0, nodes = 0 }) {
-  return scoreFrom('nonogram', { steps: deductions, contradictions: probes, chain: probeChain, search: nodes });
+export function nonogramScore ({ work = 0 }) {
+  return scoreFrom('nonogram', { steps: work });
 }
 
 /**
@@ -122,6 +135,14 @@ export function scoreLinelog (information, picture, { maxMillis = 3000 } = {}) {
   return linelogScore(result);
 }
 
+/** Blocklog score from its numbers, or null if not unique in time. */
+export function scoreBlocklog (information, { maxMillis = 3000 } = {}) {
+  const height = information.length;
+  const width = height ? information[0].length : 0;
+  const result = solveBlocklog({ width, height, information }, { maxMillis });
+  return result.status === 'unique' ? blocklogScore(result) : null;
+}
+
 /**
  * The score of a stored puzzle (data as saved), or null when the type stores
  * none or the solver ran out of time. Mosaics: their hardest tile, within
@@ -130,15 +151,16 @@ export function scoreLinelog (information, picture, { maxMillis = 3000 } = {}) {
  * @param {any} data
  */
 export function puzzleScore (type, data, { maxMillis = 3000 } = {}) {
-  if (type !== 'nonogram' && type !== 'linelog') return null;
+  if (!SCORED_TYPES.includes(type)) return null;
   const solution = toNumberGrid(Array.isArray(data?.solution) ? data.solution : []);
   const height = Number(data?.height);
   const width = Number(data?.width);
   if (!solution.length || solution.length < height) return null;
   const picture = solution.slice(0, height).map(row => row.slice(0, width));
-  const information = type === 'linelog'
+  const information = type !== 'nonogram'
     ? toNumberGrid(Array.isArray(data.information) ? data.information : []).slice(0, height).map(row => row.slice(0, width))
     : null;
+  if (type === 'blocklog') return scoreBlocklog(/** @type {any} */ (information), { maxMillis });
   const scoreOf = (tile, millis) => {
     const part = tile ? sliceGrid(picture, tile) : picture;
     if (type === 'nonogram') {

@@ -91,15 +91,15 @@ describe('blocklog editor logic', () => {
     assert.equal(ed.numbersFit(picture, null), false);
   });
 
-  test('suggested difficulty follows the solving steps, not the size', () => {
+  test('the score follows the solving steps, not the size', () => {
     const easy = ed.generateNumbers(house()).information;
-    assert.equal(ed.suggestDifficulty(easy), 1);
+    assert.ok(ed.scoreNumbers(easy) > 0);
     // One 900-cell block: huge, but a single step.
     const one = Array.from({ length: 30 }, () => new Array(30).fill(0));
     one[3][4] = 900;
-    assert.equal(ed.suggestDifficulty(one), 1);
-    // 2x2 with two dominoes that fit both ways: not unique, no suggestion.
-    assert.equal(ed.suggestDifficulty([[2, 0], [0, 2]]), null);
+    assert.ok(ed.scoreNumbers(one) < ed.scoreNumbers(easy));
+    // 2x2 with two dominoes that fit both ways: not unique, no score.
+    assert.equal(ed.scoreNumbers([[2, 0], [0, 2]]), null);
   });
 });
 

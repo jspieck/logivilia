@@ -1,6 +1,6 @@
 // Tiers of the open-ended difficulty score (shared/puzzles/difficultyScore.js)
 // for the overview tables. The first four end where the difficulty 1-4 ends,
-// so a tier and a suggested difficulty never contradict each other;
+// so a tier and a difficulty never contradict each other;
 // "extreme" is for what goes far beyond the start of difficulty 5.
 import { LEVEL_BOUNDS } from '@shared/puzzles/difficultyScore.js'
 

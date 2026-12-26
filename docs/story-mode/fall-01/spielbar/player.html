@@ -26,35 +26,52 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stelle { position: absolute; background: none; border: 0; padding: 0; }
 .blick::after { content: ''; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px; border: 3px solid var(--lamp); border-radius: 50%; background: #10242c99; }
 .gefunden { border: 3px solid var(--lamp); }
-#text { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: min(92%, 780px); background: var(--paper); border: 0; text-align: left; padding: 14px 20px 12px; min-height: 104px; box-shadow: 0 3px 0 #0006, 0 10px 24px #0007; display: block; }
-#text .wer { display: block; color: var(--red); font-size: 16px; }
-#text .was { display: block; font-size: 20px; line-height: 1.4; padding-right: 80px; }
-#text.regie .was { font-style: italic; color: #4c4a42; }
-#wagen.suche { width: min(100%, calc((100vh - 200px) * 1.6)); } #wagen.suche #text { position: relative; left: 0; bottom: 0; transform: none; width: 100%; box-shadow: none; }
-#text .weiter { position: absolute; right: 16px; bottom: 9px; font-size: 15px; color: var(--muted); }
+#text { position: absolute; left: 50%; bottom: 3.5%; transform: translateX(-50%); width: min(94%, 960px); min-height: 186px; padding: 38px 84px 40px; border: 0; display: grid; align-content: center; justify-items: center; text-align: center; background: radial-gradient(ellipse at 50% 0, #24454f, #122930 75%); color: #f8eedb; box-shadow: 0 12px 34px #000a; }
+#text .wer { color: #f0c463; font-size: 25px; line-height: 1.2; margin-bottom: 6px; } #text .wer:empty { display: none; }
+#text .was { font-size: clamp(22px, 2.3vw, 27px); line-height: 1.38; max-width: 32em; text-wrap: balance; } #text .was .noch { visibility: hidden; }
+#text.regie .was { font-style: italic; color: #d9dfd8; }
+#text .weiter { position: absolute; right: 122px; bottom: 22px; font-size: 17px; color: #f0c463; }
+/* rococo frame: four corners, a shell above and below, two gold lines between them */
+.rokoko { position: absolute; inset: 0; pointer-events: none; color: #d9a94a; --ecke: 118px; --linie: calc(var(--ecke) * .076); filter: drop-shadow(0 1px 0 #6d4c17) drop-shadow(0 2px 2px #0007); }
+.rokoko::before { content: ''; position: absolute; inset: calc(var(--linie) - 6px); --q: calc(var(--ecke) - var(--linie)); --g: linear-gradient(currentColor, currentColor); background: var(--g) 50% 0 / calc(100% - 2 * var(--q)) 2px, var(--g) 50% 100% / calc(100% - 2 * var(--q)) 2px, var(--g) 0 50% / 2px calc(100% - 2 * var(--q)), var(--g) 100% 50% / 2px calc(100% - 2 * var(--q)); background-repeat: no-repeat; }
+.rokoko svg { position: absolute; fill: currentColor; } .rokoko .ecke { width: var(--ecke); height: var(--ecke); left: -5px; top: -5px; }
+.rokoko .ecke:nth-of-type(2) { left: auto; right: -5px; transform: scaleX(-1); } .rokoko .ecke:nth-of-type(3) { top: auto; bottom: -5px; transform: scaleY(-1); } .rokoko .ecke:nth-of-type(4) { left: auto; top: auto; right: -5px; bottom: -5px; transform: scale(-1); }
+.rokoko .krone { width: 190px; left: calc(50% - 95px); top: -32px; } .rokoko .krone:nth-of-type(6) { top: auto; bottom: -32px; transform: scaleY(-1); }
+/* search in the picture: the text sits below it, so it hides nothing */
+#wagen.suche { width: min(100%, calc((100vh - 270px) * 1.6)); } #wagen.suche #buehne { cursor: crosshair; }
+#wagen.suche #text { position: relative; left: 50%; bottom: 0; margin-top: 14px; width: min(100vw, 960px); min-height: 176px; padding: 30px 84px 26px; box-shadow: none; }
+#wagen.suche #text .was { font-style: normal; color: #f8eedb; } #wagen.suche #text .weiter { position: static; margin-top: 10px; background: #f0c463; color: var(--ink); padding: 5px 20px; }
+#text .stand { display: none; } #wagen.suche #text .stand { display: flex; gap: 9px; align-items: center; font-size: 17px; margin-bottom: 4px; color: #d9dfd8; }
+.stand i { width: 15px; height: 15px; border: 2px solid #f0c463; border-radius: 50%; } .stand i.da { background: #f0c463; }
+.stelle.gefunden { border: 4px solid var(--lamp); border-radius: 14px; box-shadow: 0 0 0 3px #10242caa, 0 0 26px #f0c463aa; }
+.stelle.zeigt { border: 4px dashed var(--lamp); border-radius: 14px; animation: zeigt .6s 5 alternate; } @keyframes zeigt { to { opacity: .25; } }
+.daneben { position: absolute; width: 46px; height: 46px; margin: -23px; border: 3px solid #f8eedb; border-radius: 50%; pointer-events: none; animation: daneben .6s forwards; } @keyframes daneben { from { transform: scale(.3); } to { opacity: 0; } }
+/* solved */
+#sieg { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 40px 16px; background: #081318d6; overflow: auto; }
+#sieg canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#sieg .schild { position: relative; width: min(100%, 640px); padding: 62px 60px 54px; text-align: center; background: radial-gradient(ellipse at 50% 0, #2b535f, #122930 75%); color: #f8eedb; animation: schild .35s ease-out; } @keyframes schild { from { transform: scale(.86); opacity: 0; } }
+#sieg .rokoko { --ecke: 150px; }
+#sieg h2 { margin: 0; font-weight: 400; font-size: clamp(44px, 8vw, 68px); line-height: 1.05; color: #f0c463; }
+#sieg p { margin: 10px auto 0; font-size: 22px; line-height: 1.4; max-width: 24em; text-wrap: balance; } #sieg .was { font-size: 25px; }
+#sieg button { margin-top: 24px; background: #f0c463; color: var(--ink); border: 0; padding: 11px 34px; font-size: 21px; }
 #notizzettel { position: absolute; right: 3%; top: 5%; max-width: 300px; background: #f6e2a4; padding: 12px 16px; box-shadow: 0 6px 18px #0007; font-size: 16px; }
 #ende { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; background: #081318b8; color: var(--paper); font-size: clamp(19px, 3vw, 32px); padding: 20px; gap: 10px; }
 #ende p { margin: 0; }
 #ende a { margin-top: 14px; background: var(--paper); color: var(--ink); padding: 9px 18px; font-size: 17px; text-decoration: none; }
 #ende button { margin-top: 14px; background: var(--lamp); color: var(--ink); border: 0; padding: 9px 18px; font-size: 17px; }
 #decke { position: fixed; inset: 0; background: #081318c9; display: flex; overflow: auto; padding: 14px; z-index: 5; }
-#blatt { margin: auto; background: var(--paper); width: min(100%, 700px); padding: 20px 24px; box-shadow: 0 14px 40px #000a; }
-#blatt.breit { width: min(100%, 1040px); }
-#blatt h2 { margin: 0 0 4px; font-weight: 400; font-size: 25px; line-height: 1.2; }
-#blatt p { margin: 6px 0 14px; }
+/* every riddle lies in a mahogany frame with gold lines, like a notice in the carriage */
+#blatt { --rand: 16px; position: relative; margin: auto; background: var(--paper); width: min(100%, 732px); padding: 24px 28px; border: var(--rand) solid; border-image: linear-gradient(100deg, #5c2c1b, #43200f 30%, #64301d 55%, #3e1c0f 80%, #57291a) 1; box-shadow: inset 0 0 0 2px #d9a94a, inset 0 0 22px #8a6a2e40, 0 0 0 2px #d9a94a, 0 14px 40px #000a; }
+#blatt > .rokoko { inset: calc(-1 * var(--rand)); --ecke: 84px; color: #e0b050; } #blatt > .rokoko::before, #blatt > .rokoko .krone { display: none; }
+#blatt > h2 { margin: 0 0 4px; font-weight: 400; font-size: 29px; line-height: 1.2; }
+#blatt > p { margin: 6px 0 14px; font-size: 21px; line-height: 1.45; }
 .leiste { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
-.leiste button { background: var(--paper2); border: 0; padding: 8px 14px; }
-.leiste .haupt { background: var(--teal); color: #fff; }
-.leiste .leise { background: none; color: var(--muted); margin-left: auto; text-decoration: underline; }
+.leiste button { background: #f1e6cb; border: 1px solid #a8915f; border-radius: 3px; padding: 7px 14px; }
+.leiste .haupt { background: #e8b84f; border-color: #8a5f14; color: #2b1c06; box-shadow: 0 2px 0 #8a5f14; }
+.leiste .leise { background: none; border-color: transparent; color: var(--muted); margin-left: auto; text-decoration: underline; }
 .meldung { min-height: 1.5em; margin: 12px 0 0 !important; color: var(--red); }
-/* nonogram */
-#nono { display: grid; grid-template-columns: auto repeat(10, minmax(0, 36px)); justify-content: center; user-select: none; touch-action: none; }
-#nono .zahl { font: 15px/1.15 Verdana, sans-serif; color: var(--ink); display: flex; gap: 6px; padding: 3px 6px; justify-content: flex-end; align-items: center; }
-#nono .oben { flex-direction: column; gap: 1px; padding: 3px 0; align-items: center; }
-#nono .zahl.fertig { color: #a59c89; }
-#nono .z { aspect-ratio: 1; border: 1px solid #b9ab90; background: #fbf6ea; padding: 0; display: grid; place-items: center; color: #9a8d75; font: 16px/1 Verdana, sans-serif; }
-#nono .z.voll { background: #2b3f47; border-color: #2b3f47; }
-#nono .z.r5 { border-right: 2px solid #6a6457; } #nono .z.u5 { border-bottom: 2px solid #6a6457; }
+/* the site's own boards (nonogram, linelog, logical) */
+#blatt.brett { width: min(100%, 900px); padding: 26px 34px; } #blatt.breit { width: min(100%, 1240px); }
 /* cipher */
 .karte { background: #fffaf0; padding: 18px; text-align: center; font: 32px/1.3 'Courier New', monospace; letter-spacing: .15em; box-shadow: 0 2px 8px #0003; }
 .antwort { display: flex; gap: 10px 22px; justify-content: center; flex-wrap: wrap; margin: 18px 0; }
@@ -87,11 +104,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #fetzen button { border: 0; padding: 0; background: none; min-width: 0; display: block; filter: drop-shadow(0 2px 2px #0005); }
 #fetzen { touch-action: none; user-select: none; } #fetzen button { touch-action: none; } #fetzen svg { display: block; width: 100%; } #fetzen .zieht { z-index: 1; opacity: .85; }
 #fetzen.ganz { gap: 0; }
-#linien { display: grid; justify-content: center; user-select: none; touch-action: none; }
-#linien .z { aspect-ratio: 1; min-width: 0; border: 1px solid #cdbf9f; background: #fbf6ea; padding: 0; display: grid; place-items: center; font: 15px/1 Verdana, sans-serif; }
-#linien .z b { font-weight: 400; pointer-events: none; }
-#linien .offen { background: #f6dfa8; } #linien .voll { background: #2b3f47; border-color: #2b3f47; color: #fff; }
-#linien .voll.nl { border-left-color: #6d8590; } #linien .voll.no { border-top-color: #6d8590; }
 .kofferboden { width: min(100%, 400px); margin: 0 auto; background: #4a2c1c; padding: 14px; position: relative; }
 .kofferboden::after { content: ''; position: absolute; right: 0; width: 14px; background: #2f4d4a; top: calc(14px + (100% - 28px) / 3); height: calc((100% - 28px) / 6); }
 #riegel { position: relative; aspect-ratio: 1; background: #2f4d4a; touch-action: none; }
@@ -102,38 +114,31 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #holz .platz { fill: transparent; } #holz g { cursor: pointer; }
 #holz.waehlt .leer .platz { fill: #22262b1c; }
 #holz .gewaehlt { filter: drop-shadow(0 5px 3px #0008); transform: translateY(-5px); }
-/* logical */
-.logik { display: grid; grid-template-columns: minmax(230px, 1fr) auto; gap: 22px; }
-.logik ol { margin: 0; padding-left: 22px; font-size: 16px; } .logik li { margin-bottom: 8px; }
-.logik table { border-collapse: collapse; font: 13px/1.2 Verdana, sans-serif; }
-.logik th { font-weight: 400; text-align: right; padding: 2px 6px; }
-.logik th.hoch { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; padding: 6px 2px; height: 100px; }
-.logik td { padding: 0; border: 1px solid #b9ab90; } .logik td button { width: 36px; height: 34px; border: 0; background: #fbf6ea; font-size: 17px; line-height: 1; padding: 0; color: #9a8d75; }
-.logik td button.ja { background: var(--teal); color: #fff; }
-.logik .kante { border-left: 3px solid #6a6457; } .logik .oben td { border-top: 3px solid #6a6457; }
 @media (max-width: 860px) {
   body { font-size: 16px; }
-  #text { position: relative; left: 0; bottom: 0; transform: none; width: 100%; min-height: 150px; box-shadow: none; }
-  #text .was { font-size: 18px; padding: 0 0 22px; }
+  #text, #wagen.suche #text { position: relative; left: 0; bottom: 0; transform: none; width: 100%; min-height: 210px; margin-top: 16px; padding: 34px 30px 50px; box-shadow: none; } #wagen.suche #text { padding-bottom: 26px; }
+  #text .was { font-size: 21px; } #text .weiter { right: 82px; bottom: 16px; }
+  .rokoko, #sieg .rokoko { --ecke: 78px; } .rokoko .krone { width: 124px; left: calc(50% - 62px); top: -20px; } .rokoko .krone:nth-of-type(6) { bottom: -20px; }
+  body { overflow-x: clip; } #decke { padding: 6px; overflow-x: hidden; } #blatt { --rand: 9px; } #blatt > .rokoko { --ecke: 46px; } #blatt.brett { padding: 18px 10px 14px; } #blatt > p { font-size: 18px; } #sieg .schild { padding: 46px 26px 40px; } #sieg p { font-size: 19px; } #sieg .was { font-size: 21px; }
   .zettel { grid-template-columns: 1fr; } #schiebe { padding: 46px; }
-  .logik { grid-template-columns: 1fr; } .logik > div { overflow-x: auto; }
   #papier { font-size: 16px; padding: 16px 18px 10px; top: 8px; transform: translateX(-50%); max-height: none; } #ausschnitt:has(#papier) { overflow: visible; }
   #ende { padding: 6px 16px; gap: 4px; font-size: 18px; } #ende a, #ende button { margin-top: 6px; padding: 7px 16px; font-size: 16px; }
   #blatt { padding: 16px 14px; } .antwort { gap: 8px 14px; } .antwort .wort { gap: 3px; } .antwort button { width: 29px; font-size: 20px; } .karte { font-size: 24px; }
   #notizzettel { max-width: 60%; font-size: 14px; padding: 8px 12px; }
 }
-@media (prefers-reduced-motion: reduce) { #buehne, #buehne > img { transition: none; } #tafel.klappt { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #buehne, #buehne > img { transition: none; } #tafel.klappt, .stelle.zeigt, .daneben, #sieg .schild { animation: none; } }
 </style>
+/*BRETTER*/
 </head>
 <body>
 <div id="kopf"><strong id="titel"></strong><span id="szenen"></span><button id="notizen">Notizbuch</button></div>
 <div id="wagen">
   <div id="ausschnitt"><div id="buehne"></div></div>
-  <button id="text"><span class="wer"></span><span class="was"></span><span class="weiter">Weiter</span></button>
+  <button id="text">/*ROKOKO*/<span class="wer"></span><span class="stand"></span><span class="was"></span><span class="weiter">Weiter</span></button>
 </div>
 <div id="decke" hidden><div id="blatt" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <script>
-const D = /*DATEN*/null;
+const D = /*DATEN*/null, ROKOKO = '/*ROKOKO*/';
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -223,7 +228,7 @@ async function sage (e, nr) {
     spricht = { tag, text: e.text, pos: 0, neigt: e.mood === 'überrascht' || e.mood === 'verärgert' };
     for (let i = 0; i <= e.text.length && !fertig && nr === lauf; i++) {
       spricht.pos = i;
-      was.textContent = e.text.slice(0, i);
+      was.replaceChildren(e.text.slice(0, i), el('span', { className: 'noch', textContent: e.text.slice(i) }));
       const z = e.text[i - 1];
       if (/[.?!]/.test(z) && i < e.text.length) { spricht.neigt = !spricht.neigt; await sleep(230); } else await sleep(z === ',' || z === ':' ? 150 : 34);
     }
@@ -247,38 +252,99 @@ function notiz (text) {
   zettelUhr = setTimeout(() => $('#notizzettel')?.remove(), 5000);
 }
 let zurueck;
-function oeffne (...kids) { zurueck = document.activeElement; blatt.className = ''; blatt.replaceChildren(...kids); decke.hidden = false; blatt.focus(); }
-function schliesse () { decke.hidden = true; blatt.replaceChildren(); zurueck?.focus?.(); }
+function oeffne (...kids) { zurueck = document.activeElement; blatt.className = ''; blatt.replaceChildren(...kids); blatt.insertAdjacentHTML('beforeend', ROKOKO); decke.hidden = false; blatt.focus(); }
+let brettWeg = null;
+function schliesse () { brettWeg?.(); brettWeg = null; $('#sieg')?.remove(); decke.hidden = true; blatt.replaceChildren(); zurueck?.focus?.(); }
 $('#notizen').onclick = () => {
   if (!decke.hidden) return;
   oeffne(el('h2', { textContent: 'Notizbuch' }), notizen.length ? el('ul', {}, ...notizen.map(n => el('li', { textContent: n }))) : el('p', { textContent: 'Noch steht nichts darin.' }),
     el('div', { className: 'leiste' }, el('button', { className: 'haupt', textContent: 'Schließen', onclick: schliesse })));
 };
 
+// ------------------------------------------------------------------- solved
+const LOB = [
+  'Ignaz nickt anerkennend. Mehr Lob gibt es im Urlaub leider nicht.',
+  'Ignaz macht in seinem Notizbuch einen Haken an den Rand.',
+  'Ignaz sagt nichts dazu, und das ist bei ihm ein gutes Zeichen.',
+  'Ignaz hätte dafür länger gebraucht. Er würde es nur niemals zugeben.',
+  'Ignaz unterstreicht etwas in seinem Notizbuch, und zwar gleich zweimal.',
+  'Ignaz klappt sein Notizbuch zu, überlegt kurz und klappt es wieder auf.'
+];
+let lob = 0;
+/** The screen after every solved riddle, with a small firework. Ends on "Weiter". */
+function gewonnen (e) {
+  return new Promise(fertig => {
+    let stopp = null;
+    const himmel = el('canvas', { ariaHidden: 'true' });
+    const schild = el('div', { className: 'schild' });
+    schild.innerHTML = ROKOKO;
+    const knopf = el('button', { textContent: 'Weiter', onclick: () => { stopp?.(); $('#sieg')?.remove(); fertig(); } });
+    schild.append(el('h2', { textContent: 'Gelöst!' }), el('p', { className: 'was', textContent: e.title }), el('p', { textContent: LOB[lob++ % LOB.length] }), knopf);
+    document.body.append(el('div', { id: 'sieg', role: 'dialog', ariaModal: 'true', ariaLabel: `Gelöst: ${e.title}` }, himmel, schild));
+    stopp = ruhig ? null : feuerwerk(himmel);
+    knopf.focus();
+  });
+}
+/** A few rockets in the colours of the case, about five seconds. Returns a stop. */
+function feuerwerk (c) {
+  const g = c.getContext('2d'), k = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  c.width = W * k; c.height = H * k; g.scale(k, k);
+  const farben = ['#f0c463', '#e58ba6', '#8ccbe0', '#f8eedb', '#d9583f'];
+  // left and right of the plate, where nothing hides them
+  const raketen = [...Array(9)].map((_, i) => ({ t: i * .42 + Math.random() * .2, x: W * (i % 2 ? .78 + Math.random() * .16 : .06 + Math.random() * .16), y: H * (.14 + Math.random() * .34), f: farben[i % 5] }));
+  raketen.push({ t: 1.1, x: W * .5, y: H * .1, f: farben[0] });
+  let funken = [], start = null, zuletzt = 0, id = 0;
+  const bild = jetzt => {
+    start ??= jetzt;
+    const t = (jetzt - start) / 1000, dt = Math.min(.05, t - zuletzt); zuletzt = t;
+    g.clearRect(0, 0, W, H);
+    for (const r of raketen) {
+      if (r.los || t < r.t) continue;
+      const p = (t - r.t) / .55; // on the way up
+      if (p < 1) { const y = H - (H - r.y) * (1 - (1 - p) ** 2); g.strokeStyle = r.f; g.globalAlpha = .8; g.lineWidth = 2; g.beginPath(); g.moveTo(r.x, y); g.lineTo(r.x, y + 26 * (1 - p) + 5); g.stroke(); continue; }
+      r.los = true;
+      const v = Math.min(W, H) * (.24 + Math.random() * .12);
+      for (let i = 0; i < 64; i++) { const a = i / 64 * 2 * Math.PI, s = v * (i % 2 ? 1 : .62) * (.92 + Math.random() * .16); funken.push({ x: r.x, y: r.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, z: .55 + Math.random() * .3, f: i % 2 ? r.f : '#f8eedb' }); }
+    }
+    for (const q of funken) {
+      const b = Math.exp(-2.1 * dt); q.vx *= b; q.vy = q.vy * b + 70 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.l -= dt * q.z;
+      g.globalAlpha = Math.max(0, q.l); g.strokeStyle = q.f; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx * .06, q.y - q.vy * .06); g.stroke();
+    }
+    funken = funken.filter(q => q.l > 0);
+    if (funken.length || raketen.some(r => !r.los)) id = requestAnimationFrame(bild); else g.clearRect(0, 0, W, H);
+  };
+  id = requestAnimationFrame(bild);
+  return () => cancelAnimationFrame(id);
+}
+
 // ------------------------------------------------------------------ riddles
-function rahmen (e, frage, inhalt, pruefe, nr) {
+function rahmen (e, frage, inhalt, pruefe) {
   return new Promise(fertig => {
     const meldung = el('p', { className: 'meldung', role: 'status' });
+    const brett = inhalt.classList.contains('brett'); // the site's board brings its own title and question
     let tipp = 0;
     const ende = () => { schliesse(); fertig(); };
     const leiste = el('div', { className: 'leiste' });
     inhalt.pruefe = () => { const m = pruefe(); m === true ? geschafft() : meldung.textContent = m; };
     if (pruefe) leiste.append(el('button', { className: 'haupt', textContent: 'Prüfen', onclick: () => inhalt.pruefe() }));
-    if (e.tipps.length) leiste.append(el('button', { textContent: 'Tipp', onclick: () => { meldung.textContent = e.tipps[Math.min(tipp++, e.tipps.length - 1)]; } }));
+    if (e.tipps.length) leiste.append(el('button', { textContent: brett ? 'Hinweis zum Fall' : 'Tipp', onclick: () => { meldung.textContent = e.tipps[Math.min(tipp++, e.tipps.length - 1)]; } }));
     leiste.append(el('button', { className: 'leise', textContent: 'Überspringen (nur Testfassung)', onclick: ende }));
     let zu = false;
-    function geschafft () {
+    async function geschafft () {
       if (zu) return;
       zu = true;
       meldung.textContent = 'Stimmt.'; meldung.style.color = 'var(--teal)';
       inhalt.style.pointerEvents = 'none';
-      leiste.replaceChildren(el('button', { className: 'haupt', textContent: 'Weiter', onclick: ende }));
-      leiste.firstChild.focus();
+      leiste.replaceChildren();
+      await sleep(brett ? 1500 : 500); // a moment to see the finished riddle
+      if (!inhalt.isConnected) return;
+      await gewonnen(e);
+      ende();
     }
     inhalt.geschafft = geschafft;
     inhalt.melde = t => { meldung.textContent = t; };
-    oeffne(el('h2', { textContent: e.title }), el('p', { textContent: frage }), inhalt, meldung, leiste);
-    if (inhalt.classList.contains('logik')) blatt.className = 'breit';
+    oeffne(...(brett ? [] : [el('h2', { textContent: e.title }), el('p', { textContent: frage })]), inhalt, meldung, leiste);
+    if (brett) blatt.className = inhalt.classList.contains('breit') ? 'brett breit' : 'brett';
   });
 }
 function eingabe (e, box, name, stimmt, falsch) {
@@ -291,75 +357,58 @@ function eingabe (e, box, name, stimmt, falsch) {
 }
 const zeitStimmt = (s, stunde, minute) => { const m = s.match(/(\d{1,2})\D+(\d{2})/) || s.match(/^\s*(\d{1,2})(\d{2})\s*$/); return !!m && +m[1] % 12 === stunde % 12 && +m[2] === minute; };
 const RAETSEL = {
-  suche: (e, c) => new Promise(fertig => { // search in the picture, areas in picture pixels
-    const orte = c.orte;
-    const gefunden = new Set();
-    let tipp = 0;
-    const flaechen = [];
-    $('#wagen').classList.add('suche'); // the text moves below the picture, or it hides a place
+  suche: async (e, c) => { // search in the picture, areas in picture pixels
+    const nr = lauf, orte = c.orte, gefunden = new Set(), flaechen = [];
+    await new Promise(los => oeffne(el('h2', { textContent: e.title }), el('p', { textContent: c.frage }),
+      el('p', { textContent: 'Klick die drei Stellen direkt im Bild an. Falsche Klicks kosten nichts. Der Tipp verrät, wo du hinsehen solltest, und zeigt dir beim zweiten Mal eine Stelle.' }),
+      el('div', { className: 'leiste' }, el('button', { className: 'haupt', textContent: 'Suchen', onclick: () => { schliesse(); los(); } }))));
+    if (nr !== lauf) return;
+    $('#wagen').classList.add('suche');
     textfeld.hidden = false; textfeld.className = 'regie';
-    $('#text .wer').textContent = e.title;
-    const was = t => { $('#text .was').textContent = t; };
+    const wer = t => { $('#text .wer').textContent = t; }, was = t => { $('#text .was').textContent = t; };
     const knopf = $('#text .weiter');
     knopf.textContent = 'Tipp'; knopf.style.visibility = '';
-    was(c.frage);
-    const ende = () => { $('#wagen').classList.remove('suche'); flaechen.forEach(f => f.remove()); buehne.onclick = null; knopf.textContent = 'Weiter'; warten = null; fertig(); };
-    abbruch = ende;
-    warten = () => was(e.tipps[Math.min(tipp++, e.tipps.length - 1)]);
-    buehne.onclick = ev => { if (ev.target.closest('.stelle')) return; was('Hier fällt nichts auf.'); };
-    e.stellen.forEach(([name, text], i) => orte[i].forEach(([x, y, w, h]) => {
-      const b = el('button', { className: 'stelle', ariaLabel: `Stelle ${i + 1}` });
-      Object.assign(b.style, { left: x / 19.2 + '%', top: y / 12 + '%', width: w / 19.2 + '%', height: h / 12 + '%', zIndex: 2 });
-      b.onclick = async () => {
-        if (gefunden.has(i)) return was(text);
-        gefunden.add(i);
-        b.classList.add('gefunden');
-        was(`${text} (${gefunden.size} von 3)`);
-        if (gefunden.size === 3) { buehne.onclick = null; knopf.textContent = 'Weiter'; warten = ende; }
+    const stand = () => $('#text .stand').replaceChildren(...[0, 1, 2].map(i => el('i', { className: i < gefunden.size ? 'da' : '' })), `${gefunden.size} von 3 gefunden`);
+    wer(e.title); was(c.frage); stand();
+    let tipp = 0;
+    await new Promise(fertig => {
+      warten = () => {
+        if (tipp < e.tipps.length) return was(e.tipps[tipp++]);
+        const i = [0, 1, 2].find(k => !gefunden.has(k));
+        was('Sieh dir die markierte Stelle an.');
+        for (const f of flaechen) if (f.nr === i) { f.b.classList.remove('zeigt'); void f.b.offsetWidth; f.b.classList.add('zeigt'); setTimeout(() => f.b.classList.remove('zeigt'), 3200); }
       };
-      flaechen.push(b);
-      buehne.append(b);
-    }));
-  }),
-  nono: (e, cfg) => { // nonogram
-    const L = cfg.bild, n = L.length, farben = cfg.farben || ['#2b3f47'], K = farben.length, kreuz = K + 1;
-    const zahlen = l => { const r = []; let k = 0, v = 0; for (const x of [...l, 0]) { if (x !== v && k) { r.push([k, v]); k = 0; } v = x; if (x) k++; } return r.length ? r : [[0, 0]]; };
-    const schild = ([k, v]) => el('span', { textContent: k, style: K > 1 && v ? `background:${farben[v - 1]};color:#fff;padding:0 3px` : '' });
-    const S = L.map(z => z.map(() => 0));
-    const box = el('div', { id: 'nono' }), felder = [], zR = [], zS = [];
-    box.style.gridTemplateColumns = `auto repeat(${n}, minmax(0, 36px))`;
-    box.append(el('span'));
-    for (let c = 0; c < n; c++) { zS[c] = el('div', { className: 'zahl oben' }, ...zahlen(L.map(z => z[c])).map(schild)); box.append(zS[c]); }
-    const gleich = (a, b) => a.join() === b.join();
-    const male = () => {
-      felder.forEach((f, i) => { const v = S[i / n | 0][i % n]; f.classList.toggle('voll', v > 0 && v < kreuz); f.style.background = f.style.borderColor = v > 0 && v < kreuz ? farben[v - 1] : ''; f.textContent = v === kreuz ? '×' : ''; });
-      let ok = true;
-      for (let i = 0; i < n; i++) {
-        const a = gleich(zahlen(S[i].map(v => v % kreuz)), zahlen(L[i])), b = gleich(zahlen(S.map(z => z[i] % kreuz)), zahlen(L.map(z => z[i])));
-        zR[i].classList.toggle('fertig', a); zS[i].classList.toggle('fertig', b);
-        ok &&= a && b;
-      }
-      if (ok) box.geschafft();
-    };
-    let zieht = null;
-    for (let r = 0; r < n; r++) {
-      zR[r] = el('div', { className: 'zahl' }, ...zahlen(L[r]).map(schild));
-      box.append(zR[r]);
-      for (let c = 0; c < n; c++) {
-        const f = el('button', { className: 'z' + (c % 5 === 4 && c < n - 1 ? ' r5' : '') + (r % 5 === 4 && r < n - 1 ? ' u5' : ''), ariaLabel: `Zeile ${r + 1}, Spalte ${c + 1}` });
-        f.dataset.i = r * n + c;
-        f.onclick = ev => { if (ev.detail === 0) { S[r][c] = (S[r][c] + 1) % (kreuz + 1); male(); } };
-        felder.push(f); box.append(f);
-      }
-    }
-    const setze = i => { S[i / n | 0][i % n] = zieht; male(); };
-    box.onpointerdown = ev => { const f = ev.target.closest('.z'); if (!f) return; ev.preventDefault(); const v = S[f.dataset.i / n | 0][f.dataset.i % n]; zieht = ev.button === 2 ? (v === kreuz ? 0 : kreuz) : (v + 1) % (kreuz + 1); setze(+f.dataset.i); };
-    box.onpointermove = ev => { if (zieht === null) return; if (!ev.buttons) { zieht = null; return; } const f = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.z'); if (f && S[f.dataset.i / n | 0][f.dataset.i % n] !== zieht) setze(+f.dataset.i); };
-    box.onpointerup = box.onpointercancel = () => { zieht = null; };
-    box.oncontextmenu = ev => ev.preventDefault();
-    const p = rahmen(e, `${cfg.frage || e.frage} ${K > 1 ? 'Einmal klicken gibt Gold, zweimal Grün, dreimal ein Kreuz.' : 'Einmal klicken füllt, noch einmal setzt ein Kreuz.'}`, box, null);
-    male();
-    return p;
+      buehne.onclick = ev => {
+        if (ev.target.closest('.stelle')) return;
+        const r = buehne.getBoundingClientRect(), ring = el('span', { className: 'daneben' });
+        Object.assign(ring.style, { left: ev.clientX - r.left + 'px', top: ev.clientY - r.top + 'px' });
+        buehne.append(ring); setTimeout(() => ring.remove(), 600);
+        wer(e.title); was('Hier fällt nichts auf.');
+      };
+      e.stellen.forEach(([name, text], i) => orte[i].forEach(([x, y, w, h]) => {
+        const b = el('button', { className: 'stelle', ariaLabel: `Stelle ${i + 1}` });
+        Object.assign(b.style, { left: x / 19.2 + '%', top: y / 12 + '%', width: w / 19.2 + '%', height: h / 12 + '%', zIndex: 2 });
+        b.onclick = () => {
+          wer(name); was(text);
+          if (gefunden.has(i)) return;
+          gefunden.add(i); stand();
+          for (const f of flaechen) if (f.nr === i) { f.b.classList.remove('zeigt'); f.b.classList.add('gefunden'); f.b.ariaLabel = name; }
+          if (gefunden.size === 3) { buehne.onclick = null; knopf.textContent = 'Weiter'; warten = fertig; }
+        };
+        flaechen.push({ nr: i, b });
+        buehne.append(b);
+      }));
+    });
+    warten = null;
+    if (nr !== lauf) return;
+    await gewonnen(e);
+    $('#wagen').classList.remove('suche'); flaechen.forEach(f => f.b.remove()); knopf.textContent = 'Weiter';
+  },
+  brett: (e, cfg) => { // nonogram, linelog, logical: the site's own board
+    const box = el('div', { className: cfg.art === 'logical' ? 'brett breit' : 'brett' });
+    const fertig = rahmen(e, '', box, null);
+    brettWeg = LogiviliaBoards.mount(box, { id: `nachtzug-${D.titel}-${e.no}`, type: cfg.art, name: e.title, question: cfg.art === 'logical' ? '' : cfg.frage || e.frage, difficulty: cfg.stufe, data: cfg.daten, onSolved: () => box.geschafft() });
+    return fertig;
   },
   schrift: (e, cfg) => { // cipher
     const { geheim, loesung } = cfg;
@@ -429,22 +478,6 @@ const RAETSEL = {
     male();
     return rahmen(e, 'Lege genau ein Hölzchen um, damit die Rechnung stimmt. Erst das Hölzchen anklicken, dann den neuen Platz.', svg, null);
   },
-  logik: (e, cfg) => { // logical: three groups of five
-    const [P, G, K] = cfg.gruppen;
-    const richtig = Object.fromEntries(cfg.loesung.map(([p, g, k]) => [p, [G.indexOf(g), K.indexOf(k)]]));
-    const wert = {};
-    const zelle = (r, c, kante) => { const b = el('button', { ariaLabel: `${r}, ${c}: leer` }); b.onclick = () => { const v = wert[r + c] = ((wert[r + c] || 0) + 1) % 3; b.textContent = ['', '×', '●'][v]; b.className = v === 2 ? 'ja' : ''; b.ariaLabel = `${r}, ${c}: ${['leer', 'nein', 'ja'][v]}`; }; return el('td', { className: kante ? 'kante' : '' }, b); };
-    const t = el('table', {}, el('tr', {}, el('th'), ...G.map(g => el('th', { className: 'hoch', textContent: g })), ...K.map(k => el('th', { className: 'hoch', textContent: k }))),
-      ...P.map(p => el('tr', {}, el('th', { textContent: p }), ...G.map(g => zelle(p, g)), ...K.map((k, i) => zelle(p, k, !i)))),
-      ...G.map((g, i) => el('tr', { className: i ? '' : 'oben' }, el('th', { textContent: g }), ...G.map(() => el('td', { style: 'border:0' })), ...K.map((k, j) => zelle(g, k, !j)))));
-    const box = el('div', { className: 'logik' }, el('ol', {}, ...e.hinweise.map(h => el('li', { textContent: h }))), el('div', {}, t));
-    return rahmen(e, cfg.frage + ' Einmal klicken heißt nein, zweimal klicken heißt ja.', box, () => {
-      const ja = (p, liste) => liste.map((x, i) => wert[p + x] === 2 ? i : -1).filter(i => i >= 0);
-      let offen = false;
-      for (const p of P) for (const [j, liste] of [G, K].entries()) { const w = ja(p, liste); if (w.some(i => i !== richtig[p][j])) return 'Da ist noch ein Wurm drin.'; if (!w.length) offen = true; }
-      return offen ? 'Bis hierher stimmt alles. Es fehlt noch etwas.' : true;
-    });
-  },
   wort: (e, cfg) => { // one word or number, with a picture if there is one
     const box = el('div');
     if (cfg.svg) box.innerHTML = cfg.svg;
@@ -512,50 +545,6 @@ const RAETSEL = {
     male();
     return rahmen(e, e.frage + ' Ein Klick dreht ein Stück. Zieh es auf ein anderes, dann tauschen die beiden den Platz.', box, null);
   },
-  linien: (e, cfg) => { // linelog: join equal numbers with a path of that length
-    const Z = cfg.zahlen, L = cfg.bild, h = Z.length, w = Z[0].length;
-    const box = el('div', { id: 'linien' });
-    box.style.gridTemplateColumns = `repeat(${w}, minmax(0, 36px))`;
-    const zahl = i => Z[i / w | 0][i % w];
-    let wege = [...Array(w * h).keys()].filter(i => zahl(i) === 1).map(i => [i]); // a 1 is a path of its own
-    const fertig = p => zahl(p.at(-1)) === p.length && zahl(p[0]) === p.length;
-    const felder = [...Array(w * h).keys()].map(i => { const f = el('button', { className: 'z', ariaLabel: `Zeile ${(i / w | 0) + 1}, Spalte ${i % w + 1}${zahl(i) ? ', Zahl ' + zahl(i) : ''}` }); f.dataset.i = i; f.onclick = ev => { if (ev.detail === 0) druck(i, true); }; box.append(f); return f; });
-    const male = () => {
-      felder.forEach((f, i) => { f.className = 'z'; f.innerHTML = zahl(i) ? `<b>${zahl(i)}</b>` : ''; });
-      for (const p of wege) p.forEach((i, k) => {
-        const f = felder[i];
-        f.classList.add(fertig(p) ? 'voll' : 'offen');
-        for (const j of [p[k - 1], p[k + 1]]) if (j !== undefined) f.classList.add({ [-1]: 'nl', 1: 'nr', [-w]: 'no', [w]: 'nu' }[j - i]);
-      });
-      if (wege.every(fertig) && L.flat().every((v, i) => !!v === wege.some(p => p.includes(i)))) box.geschafft();
-    };
-    let zieht = null;
-    const nachbar = (a, b) => Math.abs((a / w | 0) - (b / w | 0)) + Math.abs(a % w - b % w) === 1;
-    const weiter = i => { // extend the current path to cell i, or step back
-      const p = zieht;
-      if (!p || p.at(-1) === i) return;
-      if (p.at(-2) === i) { p.pop(); return male(); }
-      if (fertig(p) || p.length >= zahl(p[0]) || !nachbar(p.at(-1), i) || wege.some(q => q.includes(i))) return;
-      if (zahl(i) && (zahl(i) !== zahl(p[0]) || p.length + 1 !== zahl(i))) return;
-      p.push(i); male();
-    };
-    const druck = (i, taste) => {
-      if (zahl(i) === 1) return;
-      if (taste && zieht && wege.includes(zieht) && nachbar(zieht.at(-1), i) && !wege.some(q => q.includes(i))) return weiter(i);
-      const p = wege.find(q => q.includes(i));
-      if (p && !fertig(p) && p.at(-1) === i) { zieht = p; return; }
-      if (p) { wege = wege.filter(q => q !== p); zieht = null; if (p[0] !== i && p.at(-1) !== i) return male(); }
-      if (zahl(i)) { zieht = [i]; wege.push(zieht); }
-      male();
-    };
-    box.onpointerdown = ev => { const f = ev.target.closest('.z'); if (!f) return; ev.preventDefault(); druck(+f.dataset.i); };
-    box.onpointermove = ev => { if (!zieht || !ev.buttons) return; const f = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#linien .z'); if (f) weiter(+f.dataset.i); };
-    box.onpointerup = box.onpointercancel = () => { if (zieht && zieht.length === 1 && !fertig(zieht)) { wege = wege.filter(q => q !== zieht); male(); } zieht = null; };
-    box.weg = p => { druck(p[0]); p.slice(1).forEach(weiter); zieht = null; }; // for tests
-    const r = rahmen(e, e.frage + ' Zieh mit der Maus oder dem Finger von Zahl zu Zahl. Ein Klick auf eine Linie löscht sie. Eine Eins ist schon fertig.', box, null);
-    male();
-    return r;
-  },
   riegel: (e, cfg) => { // sliding bars, the brass one has to leave on the right
     const n = 6, box = el('div', { id: 'riegel' }), S = cfg.riegel.map(([q, f, p, l]) => ({ q, f, p, l }));
     const zellen = s => [...Array(s.l).keys()].map(k => s.q ? s.f * n + s.p + k : (s.p + k) * n + s.f);
@@ -619,12 +608,11 @@ const RAETSEL = {
     return rahmen(e, e.frage, box, null);
   }
 };
-let abbruch = null;
 
 // --------------------------------------------------------------------- flow
 async function spiele (ab) {
   const nr = ++lauf;
-  spricht = null; warten = null; abbruch = null;
+  spricht = null; warten = null;
   schliesse();
   buehne.onclick = null;
   $('#wagen').classList.remove('suche');

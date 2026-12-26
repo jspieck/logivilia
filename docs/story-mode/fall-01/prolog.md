@@ -21,14 +21,14 @@
 
 <!-- Bild: s1a -->
 
-Nacht, nasser Bahnsteig. Der Zug steht da, die Türen sind zu. Ignaz schreibt in sein Notizbuch.
+Es ist Nacht. Ein einzelner Zug steht am Bahngleis und wartet mit geschlossenen Türen auf seine Gäste. Ebenso am Bahngleis wartet Ignaz, der gerade in sein Notizbuch schreibt.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Erster Urlaubstag. Der Arzt sagt, ich soll drei Wochen lang niemanden verdächtigen. |
-| Ignaz | normal | Ich schreibe nur auf, was ich sehe. Das ist kein Verdacht, das ist Gewohnheit. |
-| Ignaz | überrascht | Zum Beispiel den Koffer da. Der steht seit zehn Minuten allein. |
-| Ignaz | normal | Sieh du ihn dir an. Ich habe Urlaub. |
+| Ignaz | normal | Mein erster Urlaubstag. Mein Arzt hat mich dazu verpflichtet, drei Wochen lang nicht zu ermitteln und niemanden zu verdächtigen. |
+| Ignaz | normal | Aber ich schreibe nur auf, was ich wahrnehme. Das ist kein Ermitteln, sondern Gewohnheit. |
+| Ignaz | überrascht | Zum Beispiel nehme ich diesen Koffer am Bahnsteig wahr. Der steht dort schon seit zehn Minuten herum. Einen Besitzer habe ich noch nicht ausgemacht. |
+| Ignaz | normal | Schau du ihn dir an. Ich darf nicht... ich habe Urlaub. |
 
 ### Rätsel 1: Der Koffer (Im Bild suchen, Pflicht)
 
@@ -38,7 +38,7 @@ Drei Stellen finden. Fehlklicks kosten nichts.
 |---|---|
 | Blütenblätter auf dem Deckel | Rosafarben und noch frisch. |
 | Abgerissener Anhänger | Nur ein Buchstabe ist übrig: P. |
-| Trockener Deckel, nasse Bank | Der Koffer kam erst nach dem Regen. |
+| Nasse Bank | Von der Bank tropft es noch, der Koffer ist trocken. Er kam erst nach dem Regen. |
 
 Tipp: „Schau auf den Deckel, auf den Anhänger und auf die Bank daneben.“
 
@@ -65,12 +65,12 @@ Aus dem Wartesaal kommt eine junge Frau in einem schweren, geflickten Mantel. Im
 
 <!-- Bild: s2 -->
 
-Ein eleganter Herr steht unter der Anzeigetafel und klopft mit dem Schirm dagegen.
+Unter der Anzeigetafel steht ein eleganter Herr und klopft vorsichtig mit seinem Regenschirm dagegen. Es hilft nichts.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Ein Rätsel, das niemand gestellt hat. Das sind mir die liebsten. |
-| Edgar | normal | Die Tafel klemmt. Würden Sie? Ich habe nur noch zwei gute Schultern, und die brauche ich beide. |
+| Edgar | froh | Sehen Sie sich das an, ein Rätsel, das niemand gestellt hat. Das sind mir immer die liebsten. |
+| Edgar | normal | Die Tafel klemmt leider, würden Sie mir vielleicht helfen? Ich habe nur noch zwei gute Schultern und würde beide gerne behalten. |
 
 ### Rätsel 2: Die Anzeigetafel (Nonogramm 10×10, Pflicht)
 
@@ -78,18 +78,18 @@ Motiv: Lokomotive. Danach klappt die Tafel um: **WEIDENAU AB 22:10**.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Zehn nach zehn. Meine Verehrung. |
-| Edgar | normal | Edgar Falk, Antiquar. Ich kaufe alte Dinge von Leuten, die nicht wissen, was sie haben. |
-| Ignaz | normal | Klingt einträglich. |
-| Edgar | froh | Es klingt vor allem unmoralisch. Aber ich sage es ihnen meistens hinterher. |
+| Edgar | froh | Zehn nach zehn also. Meine Verehrung, das ging schneller, als ich gedacht hätte. |
+| Edgar | normal | Gestatten, Edgar Falk, Antiquar. Ich kaufe alte Dinge von Leuten, die nicht wissen, was sie da eigentlich haben. |
+| Ignaz | normal | Das klingt nach einem einträglichen Geschäft. |
+| Edgar | froh | Es klingt vor allem unmoralisch. Aber ich sage es ihnen meistens, sobald ich bezahlt habe. |
 | Edgar | normal | Das Abteil habe ich schon vor Wochen reserviert. Man muss sich ja auf etwas freuen. |
 
-Edgar reicht uns eine Visitenkarte. Auf der Rückseite stehen zwei Wörter, die keine sind.
+Edgar reicht uns seine Visitenkarte. Auf der Rückseite stehen zwei Wörter, die es in keiner Sprache gibt.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Eine Kleinigkeit für die Reise. Ich nenne es Fahrplanschrift, und ich zeige sie sonst niemandem. |
-| Edgar | normal | Jeder Buchstabe ist ein Fahrgast. Er steigt immer drei Stationen zu spät aus. |
+| Edgar | froh | Nehmen Sie das als kleine Beschäftigung für die Reise. Ich nenne es Fahrplanschrift, und ich zeige sie sonst niemandem. |
+| Edgar | normal | Stellen Sie sich jeden Buchstaben als Fahrgast vor, der immer drei Stationen zu spät aussteigt. |
 
 ### Rätsel 3: Die Fahrplanschrift (Verschlüsselung, Pflicht)
 
@@ -102,16 +102,16 @@ Tipps: 1. „Das J ist zu weit gefahren. Wo wollte es eigentlich aussteigen?“ 
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Gute Reise, genau. Ich hatte gehofft, es hält bis Weidenau. |
+| Edgar | froh | Gute Reise, ganz genau. Ich hatte ja gehofft, dass Sie damit bis Weidenau beschäftigt sind. |
 | Edgar | normal | Mit einer anderen Zahl wird daraus übrigens eine ganz neue Schrift. Drei ist nur für Freunde. |
 
-Priscilla geht vorbei. Der Mantel ist ihr viel zu schwer.
+Priscilla geht an uns vorbei. Man sieht ihr an, dass der Mantel viel zu schwer für sie ist.
 
 | Wer | Gefühl | Text |
 |---|---|---|
 | Edgar | normal | Darf ich Ihnen den Mantel abnehmen, mein Fräulein? Der wiegt ja mehr als Sie. |
-| Priscilla | normal | Danke. Den behalte ich an. |
-| Edgar | froh | Natürlich. Es zieht hier. |
+| Priscilla | normal | Das ist sehr nett von Ihnen, aber den behalte ich lieber an. |
+| Edgar | froh | Natürlich, das verstehe ich. Hier zieht es ja auch. |
 
 → **Notiz:** *Edgar Falk, Antiquar. Fahrplanschrift: jeder Buchstabe drei Stationen weiter.*
 
@@ -126,16 +126,16 @@ Priscilla geht vorbei. Der Mantel ist ihr viel zu schwer.
 
 <!-- Bild: s3 -->
 
-Auf der nassen Bank hat ein Herr eine Zeitung ausgebreitet. Er sitzt darauf und legt Streichhölzer. Am anderen Ende steht eine Dame mit Hutschachtel und sieht betont woandershin.
+Auf der nassen Bank hat ein Herr seine Zeitung ausgebreitet, um trocken zu sitzen, und legt nun Streichhölzer vor sich hin. Am anderen Ende der Bank steht eine Dame mit einer Hutschachtel und schaut auffällig in eine andere Richtung.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Martin | überrascht | Verzeihung. Es beruhigt die Hände. |
-| Ignaz | normal | Chirurg? |
-| Martin | normal | Man sieht es also. Doktor Martin, ich fahre zu einem Kongress. |
-| Ignaz | normal | Und die Dame? |
-| Martin | verärgert | Keine Ahnung. Wir kennen uns nicht. |
-| Mary | normal | Wir kennen uns nicht. |
+| Martin | überrascht | Oh, Verzeihung. Das beruhigt mir die Hände, wissen Sie. |
+| Ignaz | normal | Sind Sie Chirurg? |
+| Martin | normal | Man sieht es mir also an. Doktor Martin, ich bin auf dem Weg zu einem Kongress. |
+| Ignaz | normal | Und die Dame gehört zu Ihnen? |
+| Martin | verärgert | Nein, wie kommen Sie denn darauf? Wir kennen uns nicht. |
+| Mary | normal | Nein, wir kennen uns überhaupt nicht. |
 
 ### Rätsel 4: Die falsche Rechnung (Streichhölzer, Pflicht)
 
@@ -146,15 +146,15 @@ Tipp: „An der 1 ist nichts falsch. An der anderen auch nicht.“
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Martin | normal | Eins und eins ist zwei. So einfach wäre das. |
+| Martin | normal | Eins und eins ist zwei. So einfach könnte es sein. |
 | Mary | verärgert | Martin, bitte. |
-| Mary | normal | Ich meine: Bitte, Herr Doktor. Es ist spät. |
+| Mary | normal | Ich meine natürlich: Bitte, Herr Doktor. Es ist schon spät. |
 
 Klickt man auf Martins Hand:
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Ein heller Streifen am Ringfinger. Schreiben wir es auf und reden nicht darüber. |
+| Ignaz | normal | Er hat einen hellen Streifen am Ringfinger. Das schreiben wir uns auf, aber ansprechen müssen wir ihn darauf nicht. |
 
 → **Notiz:** *Doktor Martin und Mary kennen sich nicht. Sagen beide.*
 
@@ -166,21 +166,21 @@ Klickt man auf Martins Hand:
 
 <!-- Bild: s4 -->
 
-Edgar geht sich eine Zeitung holen. Eine Frau in einem Paillettenkleid kommt die Treppe herauf, hinter ihr ein gewaltiger Schrankkoffer. Sie zieht ihn mit einer Hand.
+Edgar geht sich eine Zeitung holen. Währenddessen kommt eine Frau in einem Paillettenkleid die Treppe herauf und zieht einen gewaltigen Schrankkoffer hinter sich her. Sie braucht dafür nur eine Hand.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Serena | froh | Nicht aufstehen, ich bin nur berühmt. |
-| Serena | normal | Serena. Ich singe heute Abend im Speisewagen, falls die Heizung geht. Sonst zittere ich im Takt. |
-| Serena | normal | Haben Sie die Uhrzeit für mich, Herr Kommissar? |
-| Ignaz | normal | Neun Minuten vor zehn. |
-| Serena | überrascht | Was für ein schönes Stück. Passen Sie gut darauf auf. |
+| Serena | froh | Bitte bleiben Sie sitzen, ich bin nur berühmt. |
+| Serena | normal | Serena ist mein Name. Heute Abend singe ich im Speisewagen, sofern die Heizung funktioniert. Wenn nicht, zittere ich wenigstens im Takt. |
+| Serena | normal | Könnten Sie mir vielleicht die Uhrzeit sagen, Herr Kommissar? |
+| Ignaz | normal | Es ist neun Minuten vor zehn. |
+| Serena | überrascht | Das ist aber eine schöne Uhr. Auf die sollten Sie gut aufpassen. |
 
 Klickt man auf den Saum ihres Kleides:
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Sie verliert Pailletten. Wer ihr folgen will, hat es leicht. |
+| Ignaz | normal | Sie verliert Pailletten. Falls ihr einmal jemand folgen möchte, wird er es nicht schwer haben. |
 
 → **Notiz:** *Serena, Sängerin. Verliert Pailletten.*
 
@@ -192,17 +192,17 @@ Klickt man auf den Saum ihres Kleides:
 
 <!-- Bild: s5 -->
 
-Martin und Mary gehen in den Wartesaal. Nacheinander, mit genau einer Minute Abstand.
+Martin und Mary gehen in den Wartesaal. Sie gehen nacheinander und lassen dabei genau eine Minute Abstand.
 
-Der Schaffner kniet auf dem Bahnsteig und hält sich einen Zettel dicht vor die Augen.
+Auf dem Bahnsteig kniet der Schaffner und hält sich einen Zettel ganz dicht vor die Augen.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | verärgert | Einundvierzig Dienstjahre, und dann kommt ein Windstoß. |
-| Oskar | normal | Ich habe jedes Stück gewogen und die Zettel danebengelegt. Jetzt liegen sie überall. |
-| Ignaz | normal | Können Sie sie nicht einfach lesen? |
-| Oskar | verärgert | Die Schrift ist verwischt. Ganz schlechte Tinte. |
-| Oskar | normal | Ein paar Dinge weiß ich noch. Aber zusammenbringen müssen Sie das. |
+| Oskar | verärgert | Da macht man das einundvierzig Jahre lang, und dann kommt ein einziger Windstoß. |
+| Oskar | normal | Ich habe jedes Gepäckstück gewogen und den passenden Zettel danebengelegt. Und jetzt liegen sie überall herum. |
+| Ignaz | normal | Können Sie nicht einfach lesen, was daraufsteht? |
+| Oskar | verärgert | Die Schrift ist völlig verwischt. Das muss an der Tinte liegen, die taugt einfach nichts. |
+| Oskar | normal | An ein paar Dinge kann ich mich noch erinnern. Aber zusammensetzen müssten Sie das für mich. |
 
 ### Rätsel 5: Wer reist womit? (Logical 1, Pflicht)
 
@@ -227,9 +227,9 @@ Der Schaffner kniet auf dem Bahnsteig und hält sich einen Zettel dicht vor die 
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | froh | Stimmt alles. Ich hätte schwören können, dass die Waage beim Schrankkoffer klemmt. |
-| Ignaz | überrascht | Das größte Stück ist das leichteste. |
-| Ignaz | normal | Ich habe Urlaub. |
+| Oskar | froh | Das stimmt alles. Dabei hätte ich schwören können, dass die Waage beim Schrankkoffer klemmt. |
+| Ignaz | überrascht | Dann ist ja das größte Gepäckstück das leichteste. Das ist doch merkwürdig... |
+| Ignaz | normal | Nein. Ich habe Urlaub. |
 
 → **Notiz:** *Serenas Schrankkoffer wiegt nur 3 kg.*
 
@@ -241,29 +241,29 @@ Der Schaffner kniet auf dem Bahnsteig und hält sich einen Zettel dicht vor die 
 
 <!-- Bild: s6 -->
 
-Das Gepäck ist verladen, alle sind wieder da. Eine Frau mit weißer Schürze geht mit einem Tablett den Bahnsteig entlang. Edgar, Mary, Martin und Serena nehmen sich eine Tasse, ohne hinzusehen.
+Das Gepäck ist verladen, und alle sind wieder auf dem Bahnsteig versammelt. Eine Frau mit weißer Schürze geht mit einem Tablett herum. Edgar, Mary, Martin und Serena nehmen sich eine Tasse, ohne die Frau dabei anzusehen.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Adele | normal | Tee? |
-| Priscilla | froh | Sehr gern. Danke, das ist genau das, was ich gebraucht habe. |
-| Adele | überrascht | Bitte. Sie sind die Erste heute, die Danke sagt. |
-| Adele | normal | Wenn Sie später noch einen möchten, bringe ich Ihnen einen ans Bett. Kamille, der beruhigt. |
+| Adele | normal | Möchten Sie einen Tee? |
+| Priscilla | froh | Sehr gerne, danke. Das ist genau das, was ich jetzt gebraucht habe. |
+| Adele | überrascht | Bitte sehr. Sie sind heute die Erste, die sich bedankt. |
+| Adele | normal | Wenn Sie später noch einen möchten, bringe ich Ihnen gerne einen ans Bett. Am besten Kamille, die beruhigt. |
 
-Die Türen gehen auf. Priscilla bleibt neben uns stehen.
+Die Türen gehen auf, und die ersten Gäste steigen ein. Priscilla bleibt noch bei uns stehen.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Priscilla | normal | Darf ich beim Essen bei Ihnen sitzen? Ich bin noch nie so weit gefahren. |
-| Ignaz | normal | Mit Vergnügen. Wer diese Blumen bekommt, darf sich freuen. |
-| Priscilla | normal | Ich fahre zu jemandem, den ich nur aus Briefen kenne. |
-| Priscilla | froh | Ich habe den ganzen Tag überlegt, was man da zuerst sagt. |
-| Ignaz | normal | Und? |
-| Priscilla | normal | Guten Abend, glaube ich. Der Rest findet sich. |
+| Priscilla | normal | Dürfte ich mich beim Essen zu Ihnen setzen? Ich bin noch nie so weit gefahren. |
+| Ignaz | normal | Mit dem größten Vergnügen. Und wer auch immer diese Blumen bekommt, darf sich freuen. |
+| Priscilla | normal | Ich fahre zu jemandem, den ich bisher nur aus Briefen kenne. |
+| Priscilla | froh | Den ganzen Tag überlege ich schon, was man da als Erstes sagt. |
+| Ignaz | normal | Und, ist Ihnen etwas eingefallen? |
+| Priscilla | normal | Guten Abend, glaube ich. Der Rest findet sich dann schon. |
 
 <!-- Bild: ende -->
 
-Oskar pfeift. Die Tafel klappt auf **ABFAHRT**. Der Zug fährt nach rechts hinaus, gezogen von einer frischen Lok am anderen Ende. Die alte Lok bleibt abgekuppelt am Prellbock stehen, der Bahnsteig ist leer. Nur ein rosafarbenes Blütenblatt liegt noch im Licht der Laterne.
+Oskar pfeift, und die Tafel klappt um auf **ABFAHRT**. Eine frische Lok zieht den Zug nach rechts aus dem Bahnhof, während die alte abgekuppelt am Prellbock stehen bleibt. Auf dem leeren Bahnsteig liegt nur noch ein rosafarbenes Blütenblatt im Licht der Laterne.
 
 > **22:10 Uhr.**
 > **In zwei Stunden und fünf Minuten ist einer der Fahrgäste tot.**

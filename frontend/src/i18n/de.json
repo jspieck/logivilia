@@ -655,6 +655,9 @@
     "dot": "Punkt"
   },
   "difficultyScore": {
+    "level": "Schwierigkeit {n} von 5",
+    "range": "{from} bis {to}",
+    "rangeOpen": "ab {from}",
     "title": "Schwierigkeitswert",
     "waiting": "Erscheint, sobald das Rätsel eindeutig ist.",
     "checking": "Wird berechnet …",
@@ -667,8 +670,9 @@
     "newAllTime": "Neuer Allzeit-Rekord!",
     "newMine": "Neuer persönlicher Rekord!",
     "toRecord": "{percent} % des Allzeit-Rekords",
-    "explainNonogram": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Schritte er braucht, wie oft man eine Annahme widerlegen muss und wie lang die Kette bis zum Widerspruch ist. Größe und Farben zählen nicht extra, bei Mosaiken zählt das schwerste Teil. Gilt ab dem Speichern.",
-    "explainLinelog": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Pfade zu finden sind, wie viele Wege für jeden infrage kommen und wie oft man zwischen mehreren wählen muss. Größe und Farben zählen nicht extra, bei Mosaiken zählt das schwerste Teil. Gilt ab dem Speichern."
+    "explainNonogram": "Ohne Obergrenze: Es zählt, wie man das Rätsel von Hand löst. Reihen, die sich ganz ausfüllen lassen, zählen wenig, Reihen mit vielen offenen Blöcken mehr. Am meisten zählen Widersprüche: am Rand wenig, mitten im Bild umso mehr, je länger die Kette ist. Bei Mosaiken zählt das schwerste Teil. Die Schwierigkeit 1–5 ergibt sich daraus.",
+    "explainBlocklog": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Schritte es braucht, bis jeder Block feststeht. Größe und Farben zählen nicht extra. Die Schwierigkeit 1–5 ergibt sich daraus.",
+    "explainLinelog": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Pfade zu finden sind, wie viele Wege für jeden infrage kommen und wie oft man zwischen mehreren wählen muss. Größe und Farben zählen nicht extra, bei Mosaiken zählt das schwerste Teil. Die Schwierigkeit 1–5 ergibt sich daraus."
   },
   "editor": {
     "titleEdit": "Nonogramm bearbeiten",
@@ -694,7 +698,6 @@
     "apply": "Anwenden",
     "puzzle": "Rätsel",
     "namePlaceholder": "z. B. Leuchtturm",
-    "suggested": "Vorschlag",
     "removeColour": "Farbe entfernen",
     "background": "Hintergrund",
     "addColour": "Farbe",

@@ -10,10 +10,11 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false
     },
     name: DataTypes.STRING,
+    // 1-5. Follows from `score` where there is one; logicals: the author's choice.
     difficulty: DataTypes.INTEGER,
-    // Open-ended difficulty score of nonograms and linelogs, computed by the
+    // Open-ended difficulty score of all types but logicals, computed by the
     // server on save (shared/puzzles/difficultyScore.js): the creators' high
-    // score. Null for other types or when the solver ran out of time.
+    // score. Null for logicals or when the solver ran out of time.
     // BIGINT, so Postgres returns it as a string: read it with Number().
     // Migration 20261220-02.
     score: DataTypes.BIGINT,

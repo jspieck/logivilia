@@ -564,22 +564,32 @@ for i in range(2):
 for lx in (a + .08, b - .12):
     box('Bank Bein', lx, lx + .05, BD + .02, BD + .07, 0, .4, metal)
     box('Bank Stuetze', lx, lx + .05, BD + .40, BD + .45, 0, .86, metal)
-x, y, w, h = [v / 100 for v in RECTS['lupe']]
-ld = BD + .12
-mx, mz = X(x + w * .95, ld), .125
-bpy.ops.mesh.primitive_torus_add(major_radius=.062, minor_radius=.012, location=(mx, ld, mz), rotation=(math.pi / 2, 0, 0))
-ring = bpy.context.object
-ring.name, ring['hotspot'] = 'Lupe', 'lupe'
-ring.data.materials.append(amber)
-for c in list(ring.users_collection):
-    c.objects.unlink(ring)
-group.objects.link(ring)
-cyl('Lupe Griff', (mx + .045, ld, mz - .045), (mx + .11, ld, mz - .11), .014, .014, wood, tag='lupe')
-
-for q, wd in ((.12, .34), (.60, .30), (.96, .12)):
-    box('Wasserfilm', a0_b + q, a0_b + q + wd, BD + .01, BD + .36, .441, .447, paper(P['sky'], 1.3, rough=.04, bump=.02), .003)
-for q in (.17, .33, .70, .84, 1.02):
-    cyl('Tropfen', (a0_b + q, BD - .012, .345 + .03 * (q % .3)), (a0_b + q, BD - .012, .43), .013, .004, paper('#cfe3e6', rough=.05, bump=.02), n=12)
+# The bench is soaked: water lies on the seat, runs over the edge and drips into a puddle.
+water = paper('#8ccbe0', 1.1, rough=.08, bump=.02)
+rnd = random.Random(5)
+bl = b - a
+def runs(q0, q1, z1, drops):  # a sheet of water over the edge of the seat, with runs of different length
+    pts, n = [(a + q0, z1), (a + q1, z1)], 60
+    for i in range(n + 1):
+        q = q1 - (q1 - q0) * i / n
+        z = z1 - .03 - sum(l * math.exp(-((q - m) / .026) ** 2) for m, l in drops)
+        pts.append((a + q, z))
+    cut('Wasser Rand', poly(pts), BD - .018, water, svg=False, thick=.016)
+    box('Wasserfilm', a + q0, a + q1, BD - .01, BD + .36, .441, .449, water, .003)
+def tear(x, z, r):
+    pts = [(x + r * math.sin(t) * math.sin(t / 2) ** 1.4, z + r * 1.45 * math.cos(t)) for t in [2 * math.pi * k / 40 for k in range(40)]]
+    cut('Tropfen', poly([(px if t <= 20 else 2 * x - pts[40 - t][0], pz) for t, (px, pz) in enumerate(pts)]), BD - .02, water, svg=False, thick=.014)
+runs(.10, .62, .452, [(.17, .07), (.30, .13), (.43, .06), (.54, .10)])
+runs(.76, bl - .07, .452, [(.83, .11), (.95, .05), (1.06, .09)])
+for q, z in ((.30, .20), (.54, .25), (.83, .17), (1.06, .27), (.30, .09)):
+    if q < bl - .05:
+        tear(a + q, z, .026)
+for k, (rx, ry, mat) in enumerate(((.60, .20, water), (.30, .10, paper('#d5eef5', rough=.1, bump=.02)), (.27, .088, water))):  # puddle with a ring
+    pts = [((a + b) / 2 + .02 + rx * r * math.cos(t), BD + .12 + ry * r * math.sin(t)) for t, r in ((2 * math.pi * i / 36, 1 + (.07 * math.sin(3 * 2 * math.pi * i / 36 + 1) if not k else 0)) for i in range(36))]
+    me = bpy.data.meshes.new('Pfuetze Bank')
+    me.from_pydata([(px, py, .012 + .003 * k) for px, py in pts], [], [tuple(range(36))])
+    me.materials.append(mat)
+    add('Pfuetze Bank', me)
 # departure board with jumbled flaps
 x, y, w, h = [v / 100 for v in RECTS['tafel']]
 AD = 13
@@ -643,12 +653,12 @@ tag_d = 'M 0,0 L 60,-18 L 150,-18 L 138,-2 L 156,10 L 142,24 L 152,42 L 60,42 L 
 t = cut('Anhaenger', tag_d, KD - .035, cream, at=(m + .10, bt - .02), s=.0021, thick=.008)
 text('P', m + .10 + .195, KD - .046, bt - .046, .115, metal)
 petal = [paper('#e79ab0'), paper('#f3c3cf')]
-for i in range(11):
-    if i < 4:
+for i in range(14):
+    if i < 6:
         px, py, pz = random.uniform(a + .06, m - .15), random.uniform(KD + .04, KD + .26), bt + .012
     else:
         px, py, pz = random.uniform(a - .12, b + .05), random.uniform(KD - .62, KD - .12), .022
-    r = random.uniform(.028, .042)
+    r = random.uniform(.045, .06) if i < 6 else random.uniform(.034, .046)
     me = bpy.data.meshes.new('Bluetenblatt')
     me.from_pydata([(0, 0, 0)] + [(r * (1 + .35 * math.cos(q)) * math.cos(q), r * .72 * math.sin(q), .012 * abs(math.sin(q))) for q in [2 * math.pi * k / 14 for k in range(14)]], [], [(0, k + 1, (k + 1) % 14 + 1) for k in range(14)])
     me.materials.append(petal[i % 2])

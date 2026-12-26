@@ -2,20 +2,25 @@
 // (shared/puzzles/difficultyScore.js), the creators' high score. The server
 // sets it on every save; this fills it in for the puzzles already there.
 // Puzzles the solver cannot score in time stay null and get a score on
-// their next save.
+// their next save. Since 20261225-01 also blocklogs, and the difficulty 1-5
+// follows from the score.
 
 const { ensureColumn, ensureIndex, removeColumnIfExists } = require('./helpers');
 
-// Per puzzle; the seed puzzles need well under a second each.
-const MAX_MILLIS = 3000;
+// Per puzzle; all but a few seed puzzles need well under a second.
+const MAX_MILLIS = 10000;
 
-/** Scores every nonogram and linelog without one. Also used by seed/index.js and 20261224-01. */
+/**
+ * Scores every puzzle that has no score yet and sets its difficulty 1-5 from
+ * it (tutorial and story puzzles keep the one from their files). Also used by
+ * seed/index.js and the later rescoring migrations.
+ */
 async function backfillScores (qi) {
   const { sequelize } = qi;
   const q = name => qi.quoteIdentifier(name);
-  const { puzzleScore } = await import('../../shared/puzzles/difficultyScore.js');
+  const { puzzleScore, difficultyLevel } = await import('../../shared/puzzles/difficultyScore.js');
   const rows = await sequelize.query(
-    `SELECT ${q('id')}, ${q('type')}, ${q('data')} FROM ${q('Puzzles')} WHERE ${q('type')} IN ('nonogram', 'linelog') AND ${q('score')} IS NULL`,
+    `SELECT ${q('id')}, ${q('type')}, ${q('status')}, ${q('data')} FROM ${q('Puzzles')} WHERE ${q('type')} IN ('nonogram', 'linelog', 'blocklog') AND ${q('score')} IS NULL`,
     { type: sequelize.QueryTypes.SELECT }
   );
   for (const row of rows) {
@@ -26,9 +31,12 @@ async function backfillScores (qi) {
     } catch {
       // Broken data: leave it null.
     }
-    if (score !== null) {
-      await sequelize.query(`UPDATE ${q('Puzzles')} SET ${q('score')} = ? WHERE ${q('id')} = ?`, { replacements: [score, row.id] });
-    }
+    if (score === null) continue;
+    const own = row.status === 'tutorial' || row.status === 'story';
+    await sequelize.query(
+      `UPDATE ${q('Puzzles')} SET ${q('score')} = ?${own ? '' : `, ${q('difficulty')} = ?`} WHERE ${q('id')} = ?`,
+      { replacements: own ? [score, row.id] : [score, difficultyLevel(score), row.id] }
+    );
   }
 }
 

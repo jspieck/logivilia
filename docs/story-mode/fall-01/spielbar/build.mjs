@@ -5,6 +5,11 @@
 // reload the page. What belongs to a riddle but not to the text (areas in the
 // picture, grids) stands in KAPITEL below or in kapitelN.daten.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { bundleBoards } from '../../../../frontend/src/story-boards/bundle.mjs';
+import { getPlugin } from '../../../../shared/puzzles/index.js';
+import { difficultyLevel, puzzleScore } from '../../../../shared/puzzles/difficultyScore.js';
+import { rahmen } from './rokoko.mjs';
+import { gepaeck } from '../prolog.daten.mjs';
 import { beute, monogramm, gravur, dose, uhr } from '../kapitel1.daten.mjs';
 import { schlafplan, tasse, abdruck, abdruckZahlen, riegel, planstuecke } from '../kapitel2.daten.mjs';
 import { schritte, anhaenger, briefstuecke } from '../kapitel3.daten.mjs';
@@ -17,22 +22,27 @@ const MOODS = ['normal', 'überrascht', 'verärgert', 'froh'];
 const RIDDLE_TEXT = /^(Drei Stellen|Tipps?:|Motiv:|Darunter|Frage:|Auf der Bank liegt|Aufgabe:|\*Fünf|\*\*Weg|\d+\. |- )/;
 
 const tafel = JSON.parse(readFileSync(at('../../../../backend/story/s1-01-zug/puzzles.json'), 'utf8')).find(p => p.id === 'r01').data.solution;
-const logik = l => ({ typ: 'logik', frage: l.question, gruppen: l.attributes.map(a => a.values), loesung: l.solution });
+// Nonograms, linelogs and logicals are played on the site's own boards, from the same data as on the site
+const brett = (art, daten, extra) => {
+  const fehler = getPlugin(art).checkData(daten) || getPlugin(art).checkSolvable?.(daten);
+  if (fehler) throw new Error(`${art}: ${JSON.stringify(fehler)}`);
+  return { typ: 'brett', art, daten, stufe: difficultyLevel(puzzleScore(art, daten)), ...extra };
+};
+const PAPIER = '#fdf8ea'; // the boards' empty cells, as --board-bg in nachtzug-brett.css
+const logik = l => brett('logical', l);
+const nono = (bild, { farben = ['#2b3f47'], ...extra } = {}) => brett('nonogram', { width: bild[0].length, height: bild.length, numColor: farben.length, colors: [...farben, PAPIER], solution: bild }, extra);
+const linien = (bild, zahlen) => brett('linelog', { width: bild[0].length, height: bild.length, numColor: 1, colors: ['#2b3f47', PAPIER], information: zahlen, solution: bild });
 const KAPITEL = [
   {
     name: 'prolog', titel: 'Prolog', szenen: 6, weiter: ['kapitel1.html', 'Weiter zu Kapitel 1'],
     blick: [['Hand', [295, 722, 70, 52]], ['Saum', [1255, 850, 130, 68]]],
     raetsel: {
       // petals on the lid, torn tag, dry lid / wet bench
-      1: { typ: 'suche', frage: 'Schau dir den Koffer und die Stellen rundherum an. Drei Dinge fallen auf.', orte: [[[790, 672, 125, 44]], [[918, 682, 96, 48]], [[180, 755, 330, 60], [790, 718, 225, 152]]] },
-      2: { typ: 'nono', frage: 'Die Zahlen sagen, wie viele Klappen in einer Reihe zusammen dunkel sind.', bild: tafel, tafel: true },
+      1: { typ: 'suche', frage: 'Ein Koffer steht allein auf dem Bahnsteig. Wem gehört er, und seit wann steht er da? Drei Stellen im Bild verraten etwas darüber.', orte: [[[785, 662, 132, 54]], [[918, 682, 100, 52]], [[180, 745, 335, 155]]] },
+      2: nono(tafel, { frage: 'Die Zahlen sagen, wie viele Klappen in einer Reihe zusammen dunkel sind.', tafel: true }),
       3: { typ: 'schrift', frage: 'Jeder Buchstabe ist ein Fahrgast, der drei Stationen zu spät aussteigt. Was steht auf der Karte?', geheim: 'JXWH UHLVH', loesung: 'GUTE REISE' },
       4: { typ: 'holz' },
-      5: {
-        typ: 'logik', frage: 'Wem gehört welches Gepäckstück, und wie schwer ist es?',
-        gruppen: [['Edgar', 'Martin', 'Mary', 'Priscilla', 'Serena'], ['Bücherkiste', 'Hutschachtel', 'Lederkoffer', 'Reisetasche', 'Schrankkoffer'], ['3 kg', '6 kg', '9 kg', '14 kg', '22 kg']],
-        loesung: [['Edgar', 'Bücherkiste', '22 kg'], ['Martin', 'Reisetasche', '9 kg'], ['Mary', 'Hutschachtel', '6 kg'], ['Priscilla', 'Lederkoffer', '14 kg'], ['Serena', 'Schrankkoffer', '3 kg']]
-      }
+      5: logik(gepaeck)
     }
   },
   {
@@ -41,11 +51,11 @@ const KAPITEL = [
       1: { typ: 'wort' },
       2: { typ: 'wort' },
       // both curtain cords, flowers in the dry basin, bag under the mattress
-      3: { typ: 'suche', frage: 'Sieh dich in Ruhe um. Drei Dinge fallen auf.', orte: [[[935, 500, 105, 130], [1380, 500, 105, 130]], [[170, 640, 220, 170]], [[720, 880, 220, 120]]] },
+      3: { typ: 'suche', frage: 'Schau dich in Ruhe um. Drei Dinge in diesem Abteil sind auffällig.', orte: [[[935, 500, 105, 130], [1380, 500, 105, 130]], [[170, 640, 220, 170]], [[720, 880, 220, 120]]] },
       4: { typ: 'uhr', ...uhr },
       5: { typ: 'wort', ring: gravur },
       6: { typ: 'schiebe', start: dose },
-      7: { typ: 'nono', bild: monogramm },
+      7: nono(monogramm),
       8: logik(beute),
       9: { typ: 'widerspruch' }
     }
@@ -53,10 +63,10 @@ const KAPITEL = [
   {
     name: 'kapitel2', titel: 'Kapitel 2', szenen: 7, blick: [], weiter: ['kapitel3.html', 'Weiter zu Kapitel 3'],
     raetsel: {
-      1: { typ: 'suche', frage: 'Sieh dich an den beiden Türen um. Drei Dinge fallen auf.', orte: [[[840, 250, 245, 80]], [[1420, 250, 250, 80]], [[940, 955, 630, 60]]] },
+      1: { typ: 'suche', frage: 'Schau dir die beiden Türen genau an. Drei Dinge sind hier auffällig.', orte: [[[840, 250, 245, 80]], [[1420, 250, 250, 80]], [[940, 955, 630, 60]]] },
       2: { typ: 'fetzen', motiv: 'plan', ...planstuecke },
-      3: { typ: 'nono', bild: tasse },
-      4: { typ: 'linien', bild: abdruck, zahlen: abdruckZahlen },
+      3: nono(tasse),
+      4: linien(abdruck, abdruckZahlen),
       5: { typ: 'riegel', riegel },
       6: logik(schlafplan),
       7: { typ: 'zeit', stunde: 0, minute: 30 },
@@ -67,11 +77,11 @@ const KAPITEL = [
     name: 'kapitel3', titel: 'Kapitel 3', szenen: 7, blick: [], weiter: ['kapitel4.html', 'Weiter zu Kapitel 4'],
     raetsel: {
       1: { typ: 'wort' },
-      2: { typ: 'suche', frage: 'Sieh dich in Abteil 3 um. Drei Dinge fallen auf.', orte: [[[950, 265, 200, 455]], [[455, 750, 135, 85]], [[1440, 800, 255, 195]]] },
-      3: { typ: 'nono', bild: anhaenger, farben: ['#b9842b', '#4f7350'] },
+      2: { typ: 'suche', frage: 'Schau dich in Abteil 3 um. Drei Dinge sind hier auffällig.', orte: [[[950, 265, 200, 455]], [[455, 750, 135, 85]], [[1440, 800, 255, 195]]] },
+      3: nono(anhaenger, { farben: ['#b9842b', '#4f7350'] }),
       4: { typ: 'fetzen', motiv: 'brief', ...briefstuecke },
       5: { typ: 'widerspruch' },
-      6: { typ: 'suche', frage: 'Sieh dich in Abteil 2 um. Drei Dinge fallen auf.', orte: [[[720, 930, 80, 85]], [[455, 565, 245, 250]], [[190, 690, 165, 115]]] },
+      6: { typ: 'suche', frage: 'Schau dich in Abteil 2 um. Drei Dinge sind hier auffällig.', orte: [[[720, 930, 80, 85]], [[455, 565, 245, 250]], [[190, 690, 165, 115]]] },
       7: { typ: 'spiegeluhr', stunde: 0, minute: 15 },
       8: logik(schritte)
     }
@@ -79,12 +89,12 @@ const KAPITEL = [
   {
     name: 'kapitel4', titel: 'Kapitel 4', szenen: 7, blick: [], weiter: ['kapitel5.html', 'Weiter zu Kapitel 5'],
     raetsel: {
-      1: { typ: 'suche', frage: 'Sieh dir den Mantel an. Drei Dinge fallen auf.', orte: [[[980, 485, 105, 170]], [[1085, 415, 70, 330]], [[1110, 785, 190, 130]]] },
+      1: { typ: 'suche', frage: 'Schau dir den Mantel genau an. Drei Dinge sind auffällig.', orte: [[[980, 485, 105, 170]], [[1085, 415, 70, 330]], [[1110, 785, 190, 130]]] },
       2: { typ: 'wort', svg: stickerei },
       3: { typ: 'ordnen' },
       4: { typ: 'fetzen', svg: foto, ...fotostuecke },
       5: { typ: 'wort' },
-      6: { typ: 'nono', bild: siegel }
+      6: nono(siegel)
     }
   },
   {
@@ -93,7 +103,7 @@ const KAPITEL = [
       1: { typ: 'stifte', stifte },
       2: { typ: 'wort' },
       3: { typ: 'schrift', falsch: 'Das ergibt noch keinen Satz.', ...geheim[0] },
-      4: { typ: 'linien', bild: skizze, zahlen: skizzeZahlen },
+      4: linien(skizze, skizzeZahlen),
       5: { typ: 'schrift', falsch: 'Das ergibt noch keinen Satz.', ...geheim[1] },
       6: { typ: 'zeit', stunde: 21, minute: 30 },
       7: logik(erbfolge)
@@ -106,7 +116,9 @@ const KAPITEL = [
 ];
 
 const info = JSON.parse(readFileSync(at('bilder/bilder.json'), 'utf8'));
-const player = readFileSync(at('player.html'), 'utf8');
+const player = readFileSync(at('player.html'), 'utf8').replaceAll('/*ROKOKO*/', rahmen());
+const boards = await bundleBoards();
+const brettStil = readFileSync(at('nachtzug-brett.css'), 'utf8');
 for (const k of KAPITEL) {
   const md = readFileSync(at(`../${k.name}.md`), 'utf8').replace(/\r/g, '');
   const scenes = [];
@@ -156,7 +168,7 @@ for (const k of KAPITEL) {
   for (const [no, r] of Object.entries(k.raetsel)) {
     const e = all.find(x => x.t === 'raetsel' && x.no === +no);
     if (!e) { fail(`Rätsel ${no} fehlt`); continue; }
-    if (!r.frage && !e.frage && r.typ !== 'holz') fail(`Rätsel ${no} hat keine Frage`);
+    if (!r.frage && !e.frage && r.typ !== 'holz' && r.art !== 'logical') fail(`Rätsel ${no} hat keine Frage`);
     if (r.typ === 'wort' && !e.loesung) fail(`Rätsel ${no} hat keine Lösung`);
     if (r.typ === 'suche' && e.stellen?.length !== r.orte.length) fail(`Rätsel ${no}: Stellen und Flächen passen nicht zusammen`);
     if (r.typ === 'widerspruch' && e.karten?.filter(c => c[0]).length !== (r.karten || 2)) fail(`Rätsel ${no} braucht genau ${r.karten || 2} richtige Notizen`);
@@ -172,7 +184,8 @@ for (const k of KAPITEL) {
   for (const n of names) { load(n); for (const t of Object.keys(info.bilder[n] || {})) load(`${n}-${t}`); }
   if (Object.values(k.raetsel).some(r => r.tafel)) load('tafel');
   const data = JSON.stringify({ titel: k.titel, weiter: k.weiter, falsch: k.falsch, blick: k.blick, raetsel: k.raetsel, scenes, src, info: { poses: info.poses, bilder: Object.fromEntries(names.map(n => [n, info.bilder[n] || {}])) } }).replaceAll('<', '\\u003c');
-  const html = player.replace('/*DATEN*/null', () => data);
+  const mitBrett = Object.values(k.raetsel).some(r => r.typ === 'brett');
+  const html = player.replace('/*BRETTER*/', () => mitBrett ? `<style>${boards.css}\n${brettStil}</style>\n<script>${boards.js}</script>` : '').replace('/*DATEN*/null', () => data);
   writeFileSync(at(`${k.name}.html`), html);
   console.log(`${k.name}.html: ${scenes.length} Szenen, ${all.flatMap(e => e.lines || [e]).filter(e => e.t === 'sagt').length} Dialogzeilen, ${(html.length / 1048576).toFixed(1)} MB`);
 }

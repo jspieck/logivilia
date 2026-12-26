@@ -297,21 +297,17 @@ export interface SolveResult<T extends PuzzleType> {
   logicalOnly: boolean;
   /** The hardest technique needed, the basis for automatic difficulty (audit B7). */
   technique: SolveTechnique;
-  /** Line passes of the first line-logic round, also for difficulty (audit B7). */
+  /** Steps of plain logic (nonogram: moves within one line). */
   steps: number;
   /**
    * False if the node or time budget ran out before finding `limit`
    * solutions or exhausting the search, so `solutions` may be incomplete.
    */
   complete: boolean;
-  /** Nonogram: line-logic sweeps (not counting probe trials and the search). */
-  rounds?: number;
-  /** Nonogram: cells narrowed by probing (assume a colour, find a contradiction). */
-  probes?: number;
-  /** Nonogram: line passes that decided something, the steps of its difficulty (difficultyScore.js). */
-  deductions?: number;
-  /** Nonogram: line passes inside the assumptions behind `probes`. */
-  probeChain?: number;
+  /** Nonogram: what all its moves cost together, the basis of its difficulty (COST in nonogramSolver.js). */
+  work?: number;
+  /** Nonogram: moves of each kind; chain: lines followed inside all contradictions. */
+  moves?: Record<'fill' | 'overlap' | 'line' | 'edge' | 'clash' | 'agree' | 'chain', number>;
   /** Nonogram: search nodes (0 when no guessing was needed). */
   nodes?: number;
 }

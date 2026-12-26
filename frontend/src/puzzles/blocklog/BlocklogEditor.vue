@@ -138,6 +138,8 @@
           <p v-if="generateNote" class="muted">{{ generateNote }}</p>
         </section>
 
+        <DifficultyScore type="blocklog" :score="score" :checking="rating" :edit-id="editId" />
+
         <HardenCard type="blocklog" :harden="harden" :ready="!!information" @run="runHarden" />
 
         <section class="card">
@@ -153,11 +155,6 @@
               <input v-model.number="sizeInput.height" class="input" type="number" :min="MIN_SIZE" :max="MAX_SIZE" @change="applySize">
             </label>
           </div>
-          <label class="field-label">{{ $t('overview.difficulty') }}
-            <select v-model.number="difficulty" class="input">
-              <option v-for="d in 5" :key="d" :value="d">{{ d }}{{ d === suggested ? ` (${$t('editor.suggested')})` : '' }}</option>
-            </select>
-          </label>
 
           <div class="field-label">{{ $t('overview.colors') }}</div>
           <div class="colour-list">
@@ -234,6 +231,7 @@ import EditorHead from '../engine/EditorHead.vue'
 import SelectionBar from '../engine/SelectionBar.vue'
 import PhotoBar from '../engine/PhotoBar.vue'
 import HardenCard from '../engine/HardenCard.vue'
+import DifficultyScore from '../score/DifficultyScore.vue'
 import ImageStudio from '../studio/ImageStudio.vue'
 import { textColorFor } from '../engine/colors'
 
@@ -262,7 +260,6 @@ const cell = zoom.cellSize
 const history = useHistory()
 
 const name = ref('')
-const difficulty = ref(2)
 const fills = ref(['#000000'])
 const background = ref('#ffffff')
 const picture = ref(blankGrid(15, 15))
@@ -338,21 +335,23 @@ async function runGenerate (fresh) {
 const clearNumbers = () => commit(picture.value, null)
 
 // Rated by solving the numbers, in the worker.
-const suggested = ref(null)
+const score = ref(null)
+const rating = ref(false)
 watch(information, async (numbers) => {
-  suggested.value = null
+  score.value = null
+  rating.value = Boolean(numbers)
   if (!numbers) return
+  let result = null
   try {
-    const level = await ask({ kind: 'rate', information: numbers })
-    // The numbers may have changed meanwhile.
-    if (information.value === numbers) suggested.value = level
+    result = await ask({ kind: 'rate', information: numbers })
   } catch {
-    // No suggestion then; the creator picks the difficulty.
+    // No score shown then; the server rates the puzzle on save.
   }
+  // The numbers may have changed meanwhile.
+  if (information.value !== numbers) return
+  score.value = result
+  rating.value = false
 })
-let difficultyTouched = false
-watch(difficulty, (value) => { if (value !== suggested.value) difficultyTouched = true })
-watch(suggested, (value) => { if (value && !difficultyTouched) difficulty.value = value })
 
 const status = computed(() => {
   if (!hasPicture.value) return 'empty'
@@ -638,7 +637,7 @@ const canSave = computed(() => store.isUserLoggedIn && store.user?.emailVerified
 async function save () {
   saving.value = true
   saveError.value = ''
-  const puzzle = { type: 'blocklog', name: name.value, difficulty: difficulty.value, ...puzzleData() }
+  const puzzle = { type: 'blocklog', name: name.value, ...puzzleData() }
   try {
     const { data } = editId.value
       ? await PuzzleService.put({ ...puzzle, id: editId.value })
@@ -702,8 +701,6 @@ async function load () {
       const w = Number(data.width)
       const h = Number(data.height)
       name.value = data.name || ''
-      difficulty.value = Number(data.difficulty) || 2
-      difficultyTouched = true
       fills.value = data.colors.slice(0, -1)
       background.value = data.colors[data.colors.length - 1]
       picture.value = data.solution.slice(0, h).map(row => row.slice(0, w).map(Number))

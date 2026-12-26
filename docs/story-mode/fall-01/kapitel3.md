@@ -19,13 +19,13 @@
 
 <!-- Bild: gangfalk -->
 
-Zwanzig nach drei. Oskar ist durch alle Abteile gegangen und hat an den Fenstern gezählt. Edgar ist auch wieder wach, falls er je geschlafen hat.
+Es ist zwanzig nach drei. Oskar ist durch alle Abteile gegangen und hat an den Fenstern die Kordeln gezählt. Auch Edgar ist wieder wach, falls er überhaupt geschlafen hat.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | normal | Ich habe immer zwei Abteile zusammengezählt. Das geht schneller. |
-| Ignaz | normal | Es geht vor allem durcheinander. |
-| Oskar | verärgert | Die Zahlen stimmen. Ich habe sie gefühlt, nicht gesehen. |
+| Oskar | normal | Ich habe immer zwei Abteile zusammengezählt. So geht das viel schneller. |
+| Ignaz | normal | So kommt man vor allem schneller durcheinander. |
+| Oskar | verärgert | Die Zahlen stimmen aber. Ich habe die Kordeln nicht angeschaut, sondern angefasst. |
 
 ### Rätsel 1: Die fehlende Kordel (Antwort eingeben, Pflicht)
 
@@ -35,12 +35,12 @@ Tipps: 1. „Wo die Summe vier ist, fehlt in beiden Abteilen nichts.“ 2. „We
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Die Drei. Doktor Martin. |
-| Edgar | normal | Der arme Mann. Und die arme Frau Mary. |
-| Ignaz | normal | Was hat Frau Mary damit zu tun? |
-| Edgar | froh | Gar nichts, gar nichts. Es ist nur selten, dass zwei Fremde so sorgfältig aneinander vorbeisehen. |
-| Edgar | normal | Ich will nichts gesagt haben. |
-| Ignaz | normal | Das wollen heute Nacht alle. |
+| Ignaz | normal | Dann fehlt sie in der Drei. Das ist das Abteil von Doktor Martin. |
+| Edgar | normal | Der arme Mann. Und die arme Frau Mary erst. |
+| Ignaz | normal | Was hat denn Frau Mary damit zu tun? |
+| Edgar | froh | Gar nichts, überhaupt nichts. Man sieht es nur selten, dass zwei Fremde so sorgfältig aneinander vorbeischauen. |
+| Edgar | normal | Aber ich möchte nichts gesagt haben. |
+| Ignaz | normal | Das möchte heute Nacht irgendwie niemand. |
 
 → **Notiz:** *In Abteil 3 fehlt eine Vorhangkordel.*
 → **Notiz:** *Edgar hat uns als Erster auf Mary und Martin gebracht.*
@@ -53,14 +53,14 @@ Tipps: 1. „Wo die Summe vier ist, fehlt in beiden Abteilen nichts.“ 2. „We
 
 <!-- Bild: drei -->
 
-Martin lässt uns herein und bleibt vor dem Fenster stehen, etwas zu nah.
+Martin lässt uns herein und bleibt dann auffällig nah vor seinem Fenster stehen.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Sie stehen vor Ihrem Vorhang, Herr Doktor. |
-| Martin | normal | Die Aussicht ist schön. |
-| Ignaz | normal | Es ist drei Uhr früh, und wir stecken in einer Schneewehe. |
-| Ignaz | normal | Sieh dich um. Der Doktor rührt sich so lange nicht. |
+| Ignaz | normal | Sie stehen genau vor Ihrem Vorhang, Herr Doktor. |
+| Martin | normal | Ich genieße nur die schöne Aussicht. |
+| Ignaz | normal | Es ist mitten in der Nacht, und wir stecken in einer Schneewehe. |
+| Ignaz | normal | Schau du dich ruhig hier um. Der Doktor bleibt solange einfach da stehen. |
 
 ### Rätsel 2: Beim Doktor (Im Bild suchen, Pflicht)
 
@@ -68,20 +68,20 @@ Drei Stellen finden. Fehlklicks kosten nichts.
 
 | Stelle | Text beim Finden |
 |---|---|
-| Der Vorhang | Rechts hält eine Kordel den Stoff. Links hängt er offen herunter. |
-| Der Aschenbecher | Hier hat jemand einen Brief verbrannt, aber nicht lange genug. |
-| Das zweite Kopfkissen | Darunter liegt etwas Goldenes an einer dünnen Kette. |
+| Der Vorhang | Auf der rechten Seite wird der Stoff von einer Kordel gehalten. Auf der linken hängt er einfach herunter. |
+| Der Aschenbecher | Hier hat jemand versucht, einen Brief zu verbrennen, aber er hat nicht lange genug gewartet. |
+| Das zweite Kopfkissen | Unter dem Kissen liegt etwas Goldenes, das an einer dünnen Kette hängt. |
 
 Tipp: „Vergleich die beiden Vorhänge. Schau dann auf das Klapptischchen und auf die Kissen.“
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Seit wann wissen Sie das mit der Kordel? |
+| Ignaz | normal | Seit wann wissen Sie, dass Ihre Kordel fehlt? |
 | Martin | normal | Seit ich die Leiche gesehen habe. |
-| Ignaz | normal | Und wann wollten Sie es erwähnen? |
-| Martin | normal | Ich hatte gehofft, Sie zählen nicht nach. |
+| Ignaz | normal | Und wann wollten Sie uns davon erzählen? |
+| Martin | normal | Ich hatte gehofft, dass Sie nicht nachzählen. |
 
-Ignaz zieht die Kette unter dem Kissen hervor. Daran hängt ein goldener Anhänger, so groß wie eine Walnuss. Das Muster darauf ist fast glatt gerieben.
+Ignaz zieht die Kette unter dem Kissen hervor. Daran hängt ein goldener Anhänger, der so groß ist wie eine Walnuss. Das Muster darauf ist schon fast glatt gerieben.
 
 ### Rätsel 3: Der Anhänger (Nonogramm mit zwei Farben, Pflicht)
 
@@ -91,16 +91,16 @@ Tipp: „Zwei Reihen sind ganz voll, eine goldene und eine grüne. Fang damit an
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Eine Krone über einem Zweig. Hübsch. Woher haben Sie das? |
+| Ignaz | normal | Das ist eine Krone über einem Zweig, sehr hübsch. Woher haben Sie den? |
 | Martin | überrascht | Den habe ich noch nie gesehen! |
-| Ignaz | normal | Das haben Sie bei dem Ring auch gesagt. |
-| Martin | verärgert | Beim Ring war es ja auch … |
+| Ignaz | normal | Das haben Sie über den Ring auch gesagt. |
+| Martin | verärgert | Beim Ring war das ja auch... |
 | Ignaz | normal | Ja? |
-| Martin | normal | Nichts. |
+| Martin | normal | Ach, nichts. |
 
 → **Notiz:** *Unter Martins zweitem Kopfkissen lag ein goldener Anhänger: eine Krone über einem Zweig.*
 
-Bleibt der Aschenbecher. Neun verkohlte Schnipsel, und auf jedem steht ein Stück Handschrift.
+Dann ist da noch der Aschenbecher. Darin liegen neun verkohlte Schnipsel, und auf jedem steht ein Stück Handschrift.
 
 ### Rätsel 4: Der verbrannte Brief (Legen und Drehen, Pflicht)
 
@@ -108,16 +108,16 @@ Frage: *Neun Schnipsel, ein Brief. Setz ihn wieder zusammen.*
 
 Tipps: 1. „Der verbrannte Rand gehört nach außen.“ 2. „Der Brief beginnt oben links mit ‚Niemand‘.“
 
-„Niemand darf je erfahren, was wir heute Nacht tun. Vernichte das hier.“ Mehr ist nicht übrig.
+„Niemand darf je erfahren, was wir heute Nacht tun. Vernichte das hier.“ Mehr ist von dem Brief nicht übrig.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Die Kordel. Der Schmuck. Und das. |
-| Ignaz | normal | Wenn Sie mir etwas erzählen möchten, wäre jetzt ein guter Zeitpunkt. |
-| Martin | normal | Ich war im Bett. |
-| Ignaz | normal | In welchem? |
+| Ignaz | normal | Erst die Kordel, dann der Schmuck, und jetzt auch noch dieser Brief. |
+| Ignaz | normal | Wenn Sie mir etwas erzählen möchten, wäre jetzt wirklich ein guter Zeitpunkt. |
+| Martin | normal | Ich war die ganze Nacht im Bett. |
+| Ignaz | normal | In welchem denn? |
 
-Martin sagt nichts. Nebenan, hinter der Wand zur Zwei, knarrt eine Diele.
+Martin antwortet nicht. Dafür knarrt nebenan, hinter der Wand zur Zwei, eine Diele.
 
 → **Notiz:** *Verbrannter Brief bei Martin: „Niemand darf je erfahren, was wir heute Nacht tun.“*
 
@@ -129,14 +129,14 @@ Martin sagt nichts. Nebenan, hinter der Wand zur Zwei, knarrt eine Diele.
 
 <!-- Bild: aussage -->
 
-Im Speisewagen setzt Ignaz den Doktor an einen Tisch und Frau Mary an denselben. Beide rücken ein Stück voneinander ab.
+Im Speisewagen setzt Ignaz den Doktor und Frau Mary zusammen an einen Tisch. Die beiden rücken sofort ein Stück voneinander weg.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Die nächste Frage habe ich allen gestellt. Sie klingt dumm. |
+| Ignaz | normal | Die nächste Frage habe ich allen gestellt, auch wenn sie ein wenig dumm klingt. |
 | Ignaz | normal | Was haben Sie heute Nacht geträumt? |
-| Mary | verärgert | Ist das Ihr Ernst? |
-| Ignaz | normal | Wer schläft, der träumt. Wer nicht geschlafen hat, muss sich etwas ausdenken. |
+| Mary | verärgert | Das ist doch nicht Ihr Ernst. |
+| Ignaz | normal | Wer schläft, der träumt auch. Und wer nicht geschlafen hat, der muss sich etwas ausdenken. |
 
 ### Rätsel 5: Derselbe Traum (Zwei Aussagen wählen, Pflicht)
 
@@ -153,11 +153,11 @@ Tipps: 1. „Es geht nicht um das Gefühl im Traum, sondern um einen Gegenstand.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Zwei Fremde träumen in derselben Nacht von derselben Kirchturmuhr. |
-| Mary | normal | Das ist Zufall. |
-| Martin | normal | Zufall. |
+| Ignaz | normal | Da träumen also zwei Fremde in derselben Nacht von derselben Kirchturmuhr. |
+| Mary | normal | Das ist reiner Zufall. |
+| Martin | normal | Ja, reiner Zufall. |
 | Ignaz | normal | Sogar das sagen Sie gemeinsam. |
-| Ignaz | normal | Frau Mary, ich würde gern Ihr Abteil sehen. |
+| Ignaz | normal | Frau Mary, ich würde mir gerne einmal Ihr Abteil ansehen. |
 
 → **Notiz:** *Mary und Martin haben beide eine Kirchturmuhr mit verkehrten Zahlen „geträumt“.*
 
@@ -169,7 +169,7 @@ Tipps: 1. „Es geht nicht um das Gefühl im Traum, sondern um einen Gegenstand.
 
 <!-- Bild: zwei -->
 
-Marys Abteil ist aufgeräumt wie ein Hotelzimmer, das man gleich verlassen möchte. Sie bleibt an der Tür. Martin auch.
+Marys Abteil ist so ordentlich wie ein Hotelzimmer, aus dem man gleich abreisen möchte. Sie bleibt an der Tür stehen, und Martin bleibt gleich neben ihr.
 
 ### Rätsel 6: Bei der Frau des Richters (Im Bild suchen, Pflicht)
 
@@ -177,23 +177,23 @@ Drei Stellen finden. Fehlklicks kosten nichts.
 
 | Stelle | Text beim Finden |
 |---|---|
-| Der Manschettenknopf | Am Fußende vom Bett liegt ein Manschettenknopf. Darauf ein M. Mary trägt keine Manschetten. |
-| Der Reisespiegel | Ein großer Klappspiegel. Vom Bett aus sieht man darin das Fenster. |
-| Die beiden Gläser | Zwei Gläser. Eins mit Lippenstift, eins ohne. |
+| Der Manschettenknopf | Am Fußende vom Bett liegt ein Manschettenknopf, auf dem ein M steht. Mary trägt aber gar keine Manschetten. |
+| Der Reisespiegel | Das ist ein großer Klappspiegel. Wenn man im Bett liegt, sieht man darin das Fenster. |
+| Die beiden Gläser | Hier stehen zwei Gläser. An einem ist Lippenstift, an dem anderen nicht. |
 
 Tipp: „Schau auf das Fußende vom Bett, auf das Klapptischchen und auf den Waschtisch.“
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | M. Das hatten wir heute schon einmal. |
-| Mary | normal | Ich heiße Mary. |
+| Ignaz | normal | Schon wieder ein M. Das hatten wir heute doch schon einmal. |
+| Mary | normal | Ich heiße nun einmal Mary. |
 | Ignaz | normal | Und Sie tragen seinen Gürtel. |
 
-Mary sieht an sich herunter. Ihr Morgenmantel ist pflaumenfarben, der Gürtel ist braun. Martin legt die Hand auf seinen eigenen, aber der ist pflaumenfarben.
+Mary schaut an sich herunter. Ihr Morgenmantel ist pflaumenfarben, aber der Gürtel daran ist braun. Martin legt schnell die Hand auf seinen eigenen, und der ist pflaumenfarben.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Martin | normal | Es war dunkel. |
+| Martin | normal | Es war eben dunkel. |
 | Mary | verärgert | Martin, bitte. |
 
 → **Notiz:** *Ein Manschettenknopf mit M in Abteil 2. Und zwei vertauschte Gürtel.*
@@ -206,12 +206,12 @@ Mary sieht an sich herunter. Ihr Morgenmantel ist pflaumenfarben, der Gürtel is
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Mary | normal | Er kam um zehn vor zwölf und ging um eins. Er war die ganze Zeit hier. |
-| Ignaz | normal | Und die Turmuhr? |
-| Mary | normal | Die haben wir im Spiegel gesehen. Draußen fuhr ein Dorf vorbei. |
-| Ignaz | normal | Um Viertel vor zwölf war er aber noch gar nicht bei Ihnen. |
-| Mary | überrascht | Sie stand auf Viertel vor zwölf. Das weiß ich genau. |
-| Ignaz | normal | Im Spiegel. |
+| Mary | normal | Er kam um zehn vor zwölf und ist um eins wieder gegangen. Dazwischen war er die ganze Zeit hier. |
+| Ignaz | normal | Und was ist mit der Turmuhr? |
+| Mary | normal | Die haben wir im Spiegel gesehen, als wir durch ein Dorf gefahren sind. |
+| Ignaz | normal | Aber um Viertel vor zwölf war er doch noch gar nicht bei Ihnen. |
+| Mary | überrascht | Sie stand aber auf Viertel vor zwölf. Das weiß ich ganz genau. |
+| Ignaz | normal | Ja, im Spiegel. |
 
 ### Rätsel 7: Die Uhr im Spiegel (Uhren, Pflicht)
 
@@ -221,20 +221,20 @@ Tipps: 1. „Ein Spiegel vertauscht links und rechts. Oben und unten bleiben.“
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Viertel nach zwölf. Im Fahrplan steht: Hohenried, Durchfahrt null Uhr fünfzehn. |
-| Ignaz | normal | Zwischen zehn nach und zwanzig nach wurde Priscilla ermordet. Da lagen Sie beide hier und haben eine Kirche betrachtet. |
+| Ignaz | normal | Es war also Viertel nach zwölf. Das passt auch zum Fahrplan, denn da steht: Hohenried, Durchfahrt null Uhr fünfzehn. |
+| Ignaz | normal | Zwischen zehn nach und zwanzig nach zwölf wurde Priscilla ermordet. Und Sie beide lagen währenddessen hier und haben sich eine Kirche angeschaut. |
 | Martin | normal | Ja. |
-| Ignaz | normal | Sie hatten ein Alibi und haben es mir verschwiegen. Dafür hätte ich Sie beinahe verhaftet. |
+| Ignaz | normal | Sie hatten die ganze Zeit ein Alibi und haben es mir verschwiegen. Ich hätte Sie deswegen beinahe verhaftet. |
 
-Martin setzt sich auf die Bettkante. Er dreht an einem Ring, der nicht mehr da ist.
+Martin setzt sich auf die Bettkante und dreht an einem Ring, der gar nicht mehr an seinem Finger steckt.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Martin | normal | Helene ist meine Frau. Den Ring hat sie gravieren lassen, weil ich sonst alles verliere. |
-| Mary | normal | Und mein Mann ist Richter. Wenn das im Protokoll steht, liest er es als Erster. |
-| Martin | normal | Ich hätte es gesagt, bevor es zu spät ist. |
-| Mary | normal | Nein, hättest du nicht. Ich auch nicht. |
-| Ignaz | normal | Ich schreibe: Alibi geprüft. Mehr Platz ist in der Zeile nicht. |
+| Martin | normal | Helene ist meine Frau. Sie hat den Ring gravieren lassen, weil ich sonst immer alles verliere. |
+| Mary | normal | Und mein Mann ist Richter. Wenn das im Protokoll steht, ist er der Erste, der es liest. |
+| Martin | normal | Ich hätte es Ihnen schon noch gesagt, bevor es zu spät ist. |
+| Mary | normal | Nein, das hättest du nicht. Und ich auch nicht. |
+| Ignaz | normal | Ich schreibe hier: Alibi geprüft. Mehr Platz ist in der Zeile leider nicht. |
 
 → **Notiz:** *Um 00:15 Uhr waren Mary und Martin zusammen in Abteil 2. Alibi geprüft.*
 
@@ -246,14 +246,14 @@ Martin setzt sich auf die Bettkante. Er dreht an einem Ring, der nicht mehr da i
 
 <!-- Bild: gangrichtig -->
 
-Im Gang. Ignaz stellt sich neben Oskars Klappsitz und schließt die Augen.
+Zurück im Gang stellt sich Ignaz neben Oskars Klappsitz und schließt die Augen.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Von hier hört man alles. Jede Tür, jeden Schuh. |
-| Oskar | normal | Ich höre sogar im Schlaf. Das ist das Einzige, was besser wird. |
-| Ignaz | normal | Wer ging heute Nacht durch diesen Gang? |
-| Oskar | normal | Fünfmal bin ich halb aufgewacht. Wann, weiß ich noch. Und wie es klang. |
+| Ignaz | normal | Von hier aus hört man wirklich alles, jede Tür und jeden Schuh. |
+| Oskar | normal | Ich höre sogar im Schlaf noch mit. Die Ohren sind das Einzige, was bei mir besser wird. |
+| Ignaz | normal | Wer ist denn heute Nacht alles durch diesen Gang gelaufen? |
+| Oskar | normal | Ich bin fünfmal halb aufgewacht. Ich weiß noch, wann das war und wie es sich angehört hat. |
 
 ### Rätsel 8: Fünfmal Schritte (Logical 4, Pflicht)
 
@@ -280,18 +280,18 @@ Tipps: 1. „Drei Geräusche haben schon einen Namen. Welches bleibt für Serena
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Um Mitternacht. Zehn Minuten, nachdem der Doktor sein Abteil verlassen hat. |
-| Oskar | normal | Die Tür der Drei quietscht. Ich öle sie nicht, dann weiß ich immer, wer es ist. |
-| Oskar | normal | Um zehn vor zwölf hat sie gequietscht und um Mitternacht wieder. Ich dachte, der Herr Doktor hat etwas vergessen. |
-| Ignaz | normal | Der Herr Doktor lag vor einem Spiegel. |
+| Ignaz | normal | Um Mitternacht also. Das war zehn Minuten, nachdem der Doktor sein Abteil verlassen hat. |
+| Oskar | normal | Die Tür der Drei quietscht nämlich. Ich öle sie absichtlich nicht, damit ich immer weiß, wer es ist. |
+| Oskar | normal | Um zehn vor zwölf hat sie gequietscht und um Mitternacht gleich noch einmal. Ich dachte, der Herr Doktor hätte etwas vergessen. |
+| Ignaz | normal | Der Herr Doktor lag da schon längst vor einem Spiegel. |
 
-Ignaz macht die Augen auf.
+Ignaz macht die Augen wieder auf.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Da hat jemand die Kordel geholt. Er wusste, dass in der Drei niemand ist. |
-| Oskar | normal | Woher denn? |
-| Ignaz | normal | Weil er hinsieht, wenn zwei Fremde so sorgfältig aneinander vorbeisehen. |
+| Ignaz | normal | Da hat sich jemand die Kordel geholt. Und er wusste, dass in der Drei gerade niemand ist. |
+| Oskar | normal | Woher soll er das denn gewusst haben? |
+| Ignaz | normal | Weil er genau hinschaut, wenn zwei Fremde so sorgfältig aneinander vorbeischauen. |
 
 → **Notiz:** *Um Mitternacht ging jemand in Seide in das leere Abteil 3 und holte die Kordel.*
 
@@ -303,30 +303,30 @@ Ignaz macht die Augen auf.
 
 <!-- Bild: gangrichtig -->
 
-Ignaz hält den Anhänger ins Licht. Auf der Rückseite hängt noch ein Faden, dünn und sehr sauber vernäht.
+Ignaz hält den Anhänger ins Licht. An der Rückseite hängt noch ein dünner Faden, der sehr sauber vernäht wurde.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Fräulein Serena schwört, dass sie den nie gestohlen hat. Und auf keiner Liste fehlt er. |
-| Oskar | normal | Dann hat ihn der Mörder verloren? |
-| Ignaz | normal | Er hat ihn unter ein Kissen gelegt. Das nennt man nicht verlieren. |
-| Ignaz | normal | Er ist mehr wert als alles, was auf dem Tablett lag. Kein Räuber verschenkt das beste Stück. |
-| Oskar | überrascht | Dann war es gar kein Raub? |
-| Ignaz | normal | Es sollte nur so aussehen. Um den Schmuck ist es nie gegangen. |
+| Ignaz | normal | Fräulein Serena schwört, dass sie den hier nie gestohlen hat. Und vermisst wird er auch von niemandem. |
+| Oskar | normal | Dann hat ihn vielleicht der Mörder verloren? |
+| Ignaz | normal | Er lag unter einem Kopfkissen. Da verliert man so etwas nicht, da legt man es hin. |
+| Ignaz | normal | Er ist mehr wert als alles andere auf dem Tablett zusammen. Und welcher Räuber verschenkt schon sein bestes Stück? |
+| Oskar | überrascht | Dann war es ja gar kein Raub? |
+| Ignaz | normal | Es sollte nur danach aussehen. Um den Schmuck ist es nie gegangen. |
 
-Oskar hält sich den Anhänger dicht vor die Augen und fährt dann mit dem Daumen darüber.
+Oskar hält sich den Anhänger ganz dicht vor die Augen und fährt dann mit dem Daumen darüber.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | überrascht | Das kenne ich. Krone und Zweig. |
-| Oskar | normal | Das ist auf jedem Zug drauf, der nach Weidenau fährt. Unser Wappen, Herr Kommissar. Das vom König. |
+| Oskar | überrascht | Das kenne ich doch. Das ist die Krone mit dem Zweig. |
+| Oskar | normal | Die ist auf jedem Zug drauf, der nach Weidenau fährt. Das ist unser Wappen, Herr Kommissar, das Wappen vom König. |
 
-Ignaz sieht zur Tür der Vier. Dahinter liegt eine Näherin in einem geflickten Mantel.
+Ignaz schaut zur Tür der Vier. Dahinter liegt eine Näherin in ihrem geflickten Mantel.
 
 | Wer | Gefühl | Text |
 |---|---|---|
 | Ignaz | normal | Ich habe die ganze Nacht gefragt, wer sie umgebracht hat. |
-| Ignaz | normal | Ich hätte fragen sollen, wer sie war. |
+| Ignaz | normal | Dabei hätte ich fragen sollen, wer sie eigentlich war. |
 
 → **Notiz:** *Der Raub war gestellt. Der Anhänger trägt das Wappen des Königs von Weidenau.*
 

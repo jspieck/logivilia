@@ -20,16 +20,16 @@
 
 <!-- Bild: mantel -->
 
-Abteil 5. Adele hat Priscilla den Mantel ausgezogen und sie in ein weißes Tischtuch gehüllt. Der Mantel hängt jetzt am Haken, die Innenseite nach außen.
+Wir sind in Abteil 5. Adele hat Priscilla den Mantel ausgezogen und sie in ein weißes Tischtuch gehüllt. Der Mantel hängt jetzt mit der Innenseite nach außen am Haken.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Adele | normal | Ich habe ein Tischtuch genommen. Das gute, für Hochzeiten. |
-| Ignaz | normal | Das ist in Ordnung. |
-| Adele | normal | Ihre Blumen stehen jetzt auch im Wasser. |
-| Ignaz | normal | Herr Falk wollte ihr den Mantel abnehmen, noch am Bahnsteig. Sie hat ihn anbehalten, sogar beim Essen. |
-| Adele | normal | Der ist sehr schwer für so ein bisschen Stoff. |
-| Ignaz | normal | Sieh ihn dir an. Sie hat gut darauf aufgepasst, also tun wir das auch. |
+| Adele | normal | Ich habe ein Tischtuch für sie genommen. Es ist das gute, das wir sonst nur bei Hochzeiten auflegen. |
+| Ignaz | normal | Das ist völlig in Ordnung. |
+| Adele | normal | Ihre Blumen haben jetzt auch Wasser bekommen. |
+| Ignaz | normal | Herr Falk wollte ihr den Mantel schon am Bahnsteig abnehmen. Aber sie hat ihn anbehalten, sogar beim Essen. |
+| Adele | normal | Für so ein bisschen Stoff ist der auch wirklich sehr schwer. |
+| Ignaz | normal | Schau ihn dir an, aber vorsichtig. Sie hat gut auf ihn aufgepasst, also machen wir das auch. |
 
 ### Rätsel 1: Der Mantel (Im Bild suchen, Pflicht)
 
@@ -37,19 +37,19 @@ Drei Stellen finden. Fehlklicks kosten nichts.
 
 | Stelle | Text beim Finden |
 |---|---|
-| Die leere Tasche | Eine Tasche im Futter, oben rund und unten spitz. Der Anhänger passt genau hinein. |
-| Die gerissene Naht | Hier hat jemand gerissen, statt zu schneiden. Ein Stück Faden fehlt. |
-| Die Stickerei | Vier kleine Blumen in Rosa. Von außen hat man sie nie gesehen. |
+| Die leere Tasche | Im Futter ist eine kleine Tasche, die oben rund und unten spitz ist. Der Anhänger passt genau hinein. |
+| Die gerissene Naht | Diese Naht wurde nicht aufgeschnitten, sondern aufgerissen. Ein Stück vom Faden fehlt. |
+| Die Stickerei | Jemand hat vier kleine rosafarbene Blumen in das Futter gestickt. Von außen konnte man sie nie sehen. |
 
 Tipp: „Schau auf die linke Seite vom Futter, dann auf die lange Naht daneben und dann ganz nach unten.“
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Der Faden am Anhänger. Er kommt von hier. |
-| Ignaz | normal | Der Mörder wusste, wo er suchen muss. Er hat nur eine einzige Naht aufgerissen. |
-| Adele | normal | Wer das genäht hat, hatte viel Zeit. Oder viel Angst. |
-| Ignaz | normal | Woran sehen Sie das? |
-| Adele | normal | Die Stiche sind doppelt. Jeder einzelne. |
+| Ignaz | normal | Daher kommt also der Faden am Anhänger. |
+| Ignaz | normal | Der Mörder wusste genau, wo er suchen muss. Er hat nur eine einzige Naht aufgerissen. |
+| Adele | normal | Wer das genäht hat, der hatte sehr viel Zeit. Oder sehr viel Angst. |
+| Ignaz | normal | Woran erkennen Sie das? |
+| Adele | normal | Die Stiche sind alle doppelt genäht, jeder einzelne. |
 
 → **Notiz:** *Der Anhänger war in Priscillas Mantelfutter eingenäht.*
 → **Notiz:** *Edgar wollte Priscilla am Bahnsteig den Mantel abnehmen.*
@@ -62,13 +62,13 @@ Tipp: „Schau auf die linke Seite vom Futter, dann auf die lange Naht daneben u
 
 <!-- Bild: briefe -->
 
-Im Speisewagen legt Ignaz die Briefmappe unter die Lampe. Vier Rädchen aus Messing, und keins davon ist abgenutzt.
+Im Speisewagen legt Ignaz die Briefmappe unter die Lampe. Das Schloss hat vier Rädchen aus Messing, und keines davon sieht abgenutzt aus.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | normal | Zehntausend Möglichkeiten. Bis Weidenau schaffen wir die Hälfte. |
-| Ignaz | normal | Die Mappe ist ein Geschenk. Dann hat ihr auch jemand die Zahl dazugeschenkt. |
-| Adele | normal | Sie hat gesagt, ihre Mutter hat ihr alles mitgegeben, was sie braucht. Und dabei hat sie sich den Mantel glatt gestrichen. |
+| Oskar | normal | Das sind zehntausend Möglichkeiten. Bis Weidenau schaffen wir davon vielleicht die Hälfte. |
+| Ignaz | normal | Die Mappe war bestimmt ein Geschenk. Dann hat ihr auch jemand die passende Zahl dazugeschenkt. |
+| Adele | normal | Sie hat mir erzählt, ihre Mutter hätte ihr alles mitgegeben, was sie braucht. Und dabei hat sie sich den Mantel glatt gestrichen. |
 
 ### Rätsel 2: Die Stickerei (Zahlenschloss, Pflicht)
 
@@ -76,13 +76,13 @@ Frage: *Vier gestickte Blumen, vier Rädchen. Unter den Stielen steht in winzige
 
 Tipps: 1. „Es kommt darauf an, wie viele Blütenblätter eine Blume hat.“ 2. „Der Satz meint die Stiele. Fang mit dem kürzesten an.“ 3. „Die kleinste Blume hat drei Blätter.“
 
-Das Schloss springt auf. In der Mappe liegt nichts, was glänzt. Nur Papier, nach Jahren gebündelt, und jedes Bündel hat eine Schleife.
+Das Schloss springt auf. In der Mappe liegt nichts, was glänzt, sondern nur Papier. Es ist nach Jahren gebündelt, und um jedes Bündel ist eine Schleife gebunden.
 
 | Wer | Gefühl | Text |
 |---|---|---|
 | Adele | normal | Zwei Kleider und sehr viel Papier. |
-| Ignaz | überrascht | Das hat sie zu mir gesagt. Woher wissen Sie das? |
-| Adele | normal | Ich habe am Bahnsteig die Tassen aufgedeckt. Gleich neben Ihnen. |
+| Ignaz | überrascht | Genau das hat sie zu mir gesagt. Woher wissen Sie das? |
+| Adele | normal | Ich habe am Bahnsteig die Tassen aufgedeckt. Da stand ich direkt neben Ihnen. |
 
 → **Notiz:** *In der Mappe liegen zwanzig Briefe. Alle von derselben Hand, alle ohne Absender.*
 
@@ -94,11 +94,11 @@ Das Schloss springt auf. In der Mappe liegt nichts, was glänzt. Nur Papier, nac
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Ich lese ungern fremde Post. |
-| Adele | normal | Dann lese ich vor. Mich hört ja keiner. |
+| Ignaz | normal | Ich lese nicht gerne die Post von anderen Leuten. |
+| Adele | normal | Dann lese ich sie eben vor. Mir hört ja sowieso niemand zu. |
 | Ignaz | normal | Doch. |
 
-Beim Aufmachen ist der Stapel verrutscht. Auf keinem Brief steht ein Datum.
+Beim Öffnen ist der Stapel leider verrutscht, und auf keinem der Briefe steht ein Datum.
 
 ### Rätsel 3: Der Reihe nach (Briefe ordnen, Pflicht)
 
@@ -113,15 +113,15 @@ Frage: *Zu jedem Geburtstag kam ein Brief. Sechs davon liegen durcheinander. Bri
 
 Tipps: 1. „In einem Brief kann Priscilla noch gar nicht lesen.“ 2. „Mit sechs fehlten ihr die Zähne. Doppelt so alt ist zwölf.“ 3. „Der Mantel muss erst ankommen, bevor er passt.“
 
-Adele liest alle neunzehn vor. Keiner unterbricht sie, nicht einmal Oskar.
+Adele liest alle neunzehn Briefe vor. Niemand unterbricht sie dabei, nicht einmal Oskar.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | normal | Wer ist Frau Linde? |
-| Ignaz | normal | Die Frau, bei der sie aufgewachsen ist. Die Mutter hat sie weggegeben, als sie noch keine Zähne hatte. |
-| Adele | normal | Und ihr jedes Jahr geschrieben. |
-| Ignaz | normal | Weggegeben und versteckt. Das ist ein Unterschied. |
-| Oskar | normal | Vor wem denn versteckt? |
+| Oskar | normal | Wer ist denn diese Frau Linde? |
+| Ignaz | normal | Bei ihr ist Priscilla aufgewachsen. Die Mutter hat sie weggegeben, als sie noch nicht einmal Zähne hatte. |
+| Adele | normal | Und trotzdem hat sie ihr jedes Jahr geschrieben. |
+| Ignaz | normal | Sie hat sie nicht nur weggegeben, sie hat sie versteckt. Das ist ein Unterschied. |
+| Oskar | normal | Aber vor wem hat sie sie denn versteckt? |
 
 → **Notiz:** *Priscillas Mutter hat sie als Kind weggegeben und versteckt. Jemand sollte sie nicht finden.*
 
@@ -133,7 +133,7 @@ Adele liest alle neunzehn vor. Keiner unterbricht sie, nicht einmal Oskar.
 
 <!-- Bild: briefe -->
 
-Ganz unten in der Mappe steckt ein Umschlag mit neun Stücken Karton. Jemand hat ein Foto zerrissen und danach jedes Stück aufgehoben.
+Ganz unten in der Mappe steckt ein Umschlag mit neun Stücken Karton. Jemand hat ein Foto zerrissen und danach doch jedes einzelne Stück aufgehoben.
 
 ### Rätsel 4: Das Foto (Legen und Drehen, Pflicht)
 
@@ -143,12 +143,12 @@ Tipps: 1. „Der weiße Rand gehört nach außen.“ 2. „Links sitzt eine Frau
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Adele | froh | Sie sieht aus wie Priscilla. |
-| Ignaz | normal | Das ist ihre Mutter. Und er wird der Vater sein. |
-| Oskar | normal | Ein Hirsch in Uniform. Viel mehr erkenne ich nicht. |
-| Ignaz | normal | Er hält sich die Hand vor die Brust. Da sitzt ein Orden, und er will nicht, dass man ihn sieht. |
+| Adele | froh | Sie sieht genauso aus wie Priscilla. |
+| Ignaz | normal | Das muss ihre Mutter sein. Und der Mann daneben ist dann wohl der Vater. |
+| Oskar | normal | Das ist ein Hirsch in Uniform, aber viel mehr erkenne ich leider nicht. |
+| Ignaz | normal | Er hält sich die Hand vor die Brust. Da sitzt ein Orden, und er möchte wohl nicht, dass man ihn sieht. |
 
-Auf der Rückseite stehen Zahlen, eine unter der anderen, jede mit anderer Tinte. Über einer davon ist ein Wasserfleck.
+Auf der Rückseite stehen mehrere Zahlen untereinander, und jede ist mit einer anderen Tinte geschrieben. Über einer davon ist ein Wasserfleck.
 
 ### Rätsel 5: Jedes Jahr am selben Tag (Antwort eingeben, Pflicht)
 
@@ -158,12 +158,12 @@ Tipps: 1. „Um wie viel wächst es von Jahr zu Jahr?“ 2. „Erst eins mehr, d
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Im ersten Jahr zehn. Dann eins mehr, dann zwei mehr, dann drei. |
-| Adele | normal | So alt, wie sie geworden ist. |
-| Ignaz | überrascht | Wie bitte? |
-| Adele | normal | Zum ersten Geburtstag legt er einen Taler dazu, zum zweiten zwei. Er hat mitgezählt. |
+| Ignaz | normal | Im ersten Jahr waren es zehn. Danach wurde es erst um eins mehr, dann um zwei und dann um drei. |
+| Adele | normal | Immer so viel, wie sie alt geworden ist. |
+| Ignaz | überrascht | Wie meinen Sie das? |
+| Adele | normal | Zum ersten Geburtstag hat er einen Taler dazugelegt und zum zweiten dann zwei. Er hat die ganze Zeit mitgezählt. |
 
-Ignaz schaut die Zahlen noch einmal an. Darunter steht, sehr klein: „Nichts ausgegeben. Für später.“
+Ignaz schaut sich die Zahlen noch einmal an. Ganz klein steht darunter: „Nichts ausgegeben. Für später.“
 
 → **Notiz:** *Ein Unbekannter hat der Mutter jedes Jahr Geld geschickt: 10, 11, 13, 16 und so weiter. Er kannte das Alter der Tochter.*
 
@@ -175,7 +175,7 @@ Ignaz schaut die Zahlen noch einmal an. Darunter steht, sehr klein: „Nichts au
 
 <!-- Bild: briefe -->
 
-Am unteren Rand der Rückseite klebt ein Rest Siegellack. Er ist so abgegriffen, dass man das Bild eher fühlt als sieht.
+Am unteren Rand der Rückseite klebt noch ein Rest Siegellack. Er ist so abgegriffen, dass man das Bild darauf eher fühlen als sehen kann.
 
 ### Rätsel 6: Das Siegel (Nonogramm 15×15, Pflicht)
 
@@ -185,18 +185,18 @@ Tipps: 1. „Das Bild ist links und rechts gleich. Was du auf einer Seite weißt
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Ein Hirsch mit einer Krone. |
-| Oskar | überrascht | Darf ich das einmal anfassen? |
+| Ignaz | normal | Das ist ein Hirsch mit einer Krone. |
+| Oskar | überrascht | Dürfte ich das einmal anfassen? |
 
-Oskar legt den Daumen auf den Lack. Dann steht er auf und nimmt die Mütze ab.
+Oskar legt seinen Daumen auf den Lack. Dann steht er auf und nimmt seine Mütze ab.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | normal | Krone und Zweig, das ist das Land. Das steht auf jeder Lok. |
-| Oskar | normal | Der Hirsch mit der Krone, das ist er selbst. So siegelt nur der König, und nur bei Sachen, die keiner lesen soll. |
-| Adele | überrascht | Dann war Fräulein Priscilla … |
+| Oskar | normal | Die Krone mit dem Zweig steht für das ganze Land. Die findet man auf jeder Lok. |
+| Oskar | normal | Aber der Hirsch mit der Krone, das ist er selbst. So siegelt nur der König, und das auch nur, wenn es niemand lesen soll. |
+| Adele | überrascht | Dann war Fräulein Priscilla... |
 | Ignaz | normal | Ja. |
-| Adele | normal | Und ich habe Geld von ihr genommen. Für Löffel. |
+| Adele | normal | Und ich habe Geld von ihr angenommen. Für Löffel. |
 | Ignaz | normal | Und ich habe ihr erklärt, wie man mit Gabeln isst. |
 
 → **Notiz:** *Priscilla war die Tochter des Königs von Weidenau.*
@@ -207,7 +207,7 @@ Oskar legt den Daumen auf den Lack. Dann steht er auf und nimmt die Mütze ab.
 
 <!-- Bild: briefe -->
 
-Ein Brief ist noch übrig. Der Umschlag ist neu, der Poststempel eine Woche alt. Adele will ihn vorlesen und gibt ihn dann doch an uns weiter.
+Jetzt ist nur noch ein Brief übrig. Der Umschlag ist neu, und der Poststempel ist gerade einmal eine Woche alt. Adele möchte ihn vorlesen, aber dann gibt sie ihn doch an uns weiter.
 
 > **Brief**
 > Meine Priscilla,
@@ -216,14 +216,14 @@ Ein Brief ist noch übrig. Der Umschlag ist neu, der Poststempel eine Woche alt.
 > Bring ihm Blumen mit. Er mochte immer die rosafarbenen.
 > Mama
 
-Draußen hat es aufgehört zu schneien. Das merkt man erst jetzt, weil es so still ist.
+Draußen hat es aufgehört zu schneien. Das fällt uns erst jetzt auf, weil es auf einmal so still ist.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Adele | normal | Zwanzig Jahre hat sie aufgepasst. |
-| Ignaz | normal | Und dann einmal nachgegeben. |
-| Adele | normal | Das darf ihr niemand sagen. Dass es daran lag. |
-| Ignaz | normal | Es lag nicht daran. Es lag an dem, der zugezogen hat. |
+| Adele | normal | Zwanzig Jahre lang hat sie auf sie aufgepasst. |
+| Ignaz | normal | Und dann hat sie ein einziges Mal nachgegeben. |
+| Adele | normal | Das darf ihr niemand sagen, dass es daran gelegen hat. |
+| Ignaz | normal | Es hat auch nicht daran gelegen. Es lag an dem, der zugezogen hat. |
 
 → **Notiz:** *Der letzte Brief ist eine Woche alt. Priscilla war auf dem Weg zu ihrem kranken Vater.*
 
@@ -233,22 +233,22 @@ Draußen hat es aufgehört zu schneien. Das merkt man erst jetzt, weil es so sti
 
 <!-- Bild: gangrichtig -->
 
-Im Gang brennt nur noch jede zweite Lampe. Hinter den Türen ist es ruhig, aber unter jeder scheint Licht hervor.
+Im Gang brennt nur noch jede zweite Lampe. Hinter den Türen ist es ruhig, aber unter jeder scheint noch Licht hindurch.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Der König ist krank. Seine einzige Tochter ist auf dem Weg zu ihm, und niemand weiß, dass es sie gibt. |
-| Oskar | normal | Einer schon. |
-| Ignaz | normal | Einer schon. Und der saß mit uns im Speisewagen und hat ihr einen guten Appetit gewünscht. |
-| Oskar | überrascht | Sie wissen, wer es war? |
-| Ignaz | normal | Ich weiß, wer freundlich war. Das ist noch kein Beweis. |
+| Ignaz | normal | Der König ist krank, und seine einzige Tochter ist auf dem Weg zu ihm. Und niemand weiß, dass es sie überhaupt gibt. |
+| Oskar | normal | Einer muss es aber gewusst haben. |
+| Ignaz | normal | Ja, einer schon. Und der saß mit uns im Speisewagen und hat ihr noch einen guten Appetit gewünscht. |
+| Oskar | überrascht | Dann wissen Sie, wer es war? |
+| Ignaz | normal | Ich weiß, wer freundlich zu ihr war. Aber das ist noch kein Beweis. |
 
-Ignaz holt das silberne Etui aus der Tasche und lässt es einmal auf- und abspringen.
+Ignaz holt das silberne Etui aus seiner Tasche und lässt es einmal in der Hand auf- und abspringen.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Sechs Leute wurden heute Nacht bestohlen. Einer hat gesagt, ihm fehle gar nichts. |
-| Ignaz | normal | Weck Fräulein Serena. Ich brauche eine Diebin. |
+| Ignaz | normal | Sechs Leute wurden heute Nacht bestohlen. Aber einer davon hat behauptet, ihm würde gar nichts fehlen. |
+| Ignaz | normal | Weck bitte Fräulein Serena. Ich brauche jetzt eine Diebin. |
 
 → **Notiz:** *Jemand im Zug wusste, wer Priscilla war.*
 

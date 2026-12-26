@@ -170,7 +170,7 @@
       <o-table-column field="difficulty" :label="t('overview.difficulty')" v-slot="props" sortable :td-attrs="EXTRA">
         {{ props.row.difficulty }}
       </o-table-column>
-      <!-- Open-ended difficulty score (nonograms, linelogs): its tier and the number. -->
+      <!-- Open-ended difficulty score (all but logicals): its tier and the number. -->
       <o-table-column v-if="hasScore" field="score" :label="t('overview.score')" v-slot="props" sortable :td-attrs="EXTRA">
         <span v-if="scoreTier(props.row.score)" class="score-cell" :title="scoreTitle(props.row.score)">
           <span class="tier" :class="`tier-${scoreTier(props.row.score).index}`">{{ t(`overview.tiers.${scoreTier(props.row.score).key}`) }}</span>
@@ -360,6 +360,7 @@ import { settingsOf } from '@/settings/account'
 import { usePuzzleList } from '@/puzzles/usePuzzleList'
 import { formatTime } from '@/puzzles/engine/progress'
 import { scoreTier, shortScore } from '@/puzzles/score/scoreTier'
+import { SCORED_TYPES } from '@shared/puzzles/difficultyScore.js'
 import {
   SIZES, COLORS, DIFFICULTIES, RATINGS, MOSAICS, emptyFilters, readListQuery, toRouteQuery, toApiParams, sameQuery
 } from '@/puzzles/listQuery'
@@ -371,8 +372,8 @@ const props = defineProps({
 })
 // Only nonograms and linelogs can be mosaics (shared/puzzles/tiles.js).
 const hasMosaics = computed(() => props.type === 'nonogram' || props.type === 'linelog')
-// Only they have the open-ended difficulty score (shared/puzzles/difficultyScore.js).
-const hasScore = hasMosaics
+// All but logicals have the open-ended difficulty score (shared/puzzles/difficultyScore.js).
+const hasScore = computed(() => SCORED_TYPES.includes(props.type))
 
 const { t, locale } = useI18n()
 const route = useRoute()

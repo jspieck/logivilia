@@ -182,11 +182,6 @@
               <input v-model.number="sizeInput.height" class="input" type="number" :min="MIN_SIZE" :max="MAX_SIZE" @change="applySize">
             </label>
           </div>
-          <label class="field-label">{{ $t('overview.difficulty') }}
-            <select v-model.number="difficulty" class="input">
-              <option v-for="d in 5" :key="d" :value="d">{{ d }}{{ d === suggested ? ` (${$t('editor.suggested')})` : '' }}</option>
-            </select>
-          </label>
 
           <div class="field-label">{{ $t('overview.colors') }}</div>
           <div class="colour-list">
@@ -298,7 +293,6 @@ const cell = zoom.cellSize
 const history = useHistory()
 
 const name = ref('')
-const difficulty = ref(2)
 const fills = ref(['#000000'])
 const background = ref('#ffffff')
 const picture = ref(blankGrid(15, 15))
@@ -371,7 +365,6 @@ function scheduleAnalysis () {
       // Ignore answers for a draft that has changed since.
       if (snapshot() === before) {
         analysis.value = result
-        if (result.status === 'unique' && !difficultyTouched) difficulty.value = result.difficulty
       }
     } catch {
       analysis.value = { status: 'too-complex' }
@@ -401,9 +394,8 @@ async function runGenerate (fresh) {
   }
 }
 
-const suggested = computed(() => (analysis.value.status === 'unique' ? analysis.value.difficulty : null))
-let difficultyTouched = false
-watch(difficulty, (value) => { if (value !== suggested.value) difficultyTouched = true })
+// Follows from the score (difficultyScore.js); the server sets it the same way on save.
+const difficulty = computed(() => (analysis.value.status === 'unique' ? analysis.value.difficulty : null))
 
 const showAmbiguous = computed(() => analysis.value.status === 'ambiguous' && !showOther.value)
 const conflictSet = computed(() => new Set(analysis.value.conflicts || []))
@@ -871,8 +863,6 @@ async function load () {
       const w = Number(data.width)
       const h = Number(data.height)
       name.value = data.name || ''
-      difficulty.value = Number(data.difficulty) || 2
-      difficultyTouched = true
       fills.value = data.colors.slice(0, -1)
       background.value = data.colors[data.colors.length - 1]
       picture.value = data.solution.slice(0, h).map(row => row.slice(0, w).map(Number))

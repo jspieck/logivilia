@@ -7,7 +7,7 @@
 // picture drops them, and "Zahlen erzeugen" makes new ones.
 
 import { generateBlocklog, solveBlocklog, paintLayout, cluesOf } from './blocklogSolver.js';
-import { blocklogScore, difficultyLevel } from './difficultyScore.js';
+import { scoreBlocklog } from './difficultyScore.js';
 
 /** Default for the biggest block the generator makes. */
 export const DEFAULT_MAX_AREA = 12;
@@ -58,14 +58,12 @@ export function statsOf (information) {
 }
 
 /**
- * Suggested difficulty 1-5 from the work it takes to solve the numbers
- * (difficultyScore.js), or null if they are not unique (in time).
+ * The difficulty score of the numbers (difficultyScore.js), or null if they
+ * are not unique (in time).
  * @param {(number|string)[][]} information
  */
-export function suggestDifficulty (information, { maxMillis = 5000 } = {}) {
-  const { width, height } = sizeOf(information);
-  const result = solveBlocklog({ width, height, information }, { maxMillis });
-  return result.status === 'unique' ? difficultyLevel(blocklogScore(result)) : null;
+export function scoreNumbers (information, { maxMillis = 5000 } = {}) {
+  return scoreBlocklog(information.map(row => row.map(Number)), { maxMillis });
 }
 
 /** Same size as the picture and numbers that add up to its area. */

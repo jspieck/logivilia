@@ -1,0 +1,95 @@
+/* The night train's look for the site's boards (nonogram, linelog, logical).
+   Colours, type and corners only: layout and behaviour stay the site's.
+   Added by build.mjs after the boards' own CSS; #blatt outranks its scoped rules. */
+
+/* ---- colours the boards read ---- */
+#blatt .lv-board {
+  --papier: #f8f0dc; --papier-2: #f1e6cb; --papier-3: #e6d7b4; --kante: #cdb98c;
+  --tinte: #22333a; --tinte-2: #5d5747; --gruen: #1d454d; --messing: #e8b84f; --messing-2: #8a5f14; --holz: #4a2216; --rot: #a3392f;
+  --lv-surface: var(--papier); --lv-surface-2: var(--papier-2); --lv-surface-3: var(--papier-3); --lv-surface-hover: #efe1bd;
+  --lv-border: var(--kante); --lv-border-soft: #dccba3; --lv-border-strong: #a8915f;
+  --lv-text: var(--tinte); --lv-text-soft: #3d4a4c; --lv-heading: var(--holz); --lv-muted: var(--tinte-2);
+  --lv-accent-soft: #f3dda0; --lv-accent-text: #57390a; --lv-bar-soft: var(--kante);
+  --lv-success-soft: #dbe6c9; --lv-success-text: #2f5524; --lv-warning-soft: #f6e0a6; --lv-warning-text: #6b4708;
+  --lv-danger-soft: #f3d6c8; --lv-danger-text: #8a2a20; --lv-danger-border: #cf8b7a;
+  --lv-focus: var(--messing-2); --lv-focus-ring: #e8b84f66;
+  --type: var(--gruen); --type-soft: #dfe5d6; --type-text: #f8f0dc;
+}
+#blatt .lv-board :is(.board, .logical, .logic-grid-wrap) {
+  --accent: #1f6470; --line: #cbbb95; --line-strong: #4a3524; --hover: #e8b84f2e; --error: #e0523c; --hint: #c67a0c;
+  --board-bg: #fdf8ea; --clue-bg: #efe3c6; --clue-text: #2a2119; --clue-line: #d6c59c;
+  --clue-hovered: #f3dda0; --clue-complete: #e4dcc6; --clue-hinted: #f5cf80; --clue-error: #efc4b4;
+  --cell: #fdf8ea; --cell-alt: #f5ebd1; --label: #39332a; --yes-bg: #d3e0d6; --cross: #8b7a5c;
+}
+
+/* ---- type ---- */
+#blatt .story-board { color: var(--tinte); font-family: Georgia, 'Times New Roman', serif; font-size: 16px; line-height: 1.5; }
+#blatt .story-board :is(h1, h2, h3, h4) { color: var(--holz); font-weight: 400; }
+#blatt .story-board :is(.head h1, .puzzle-title) { font-size: 31px; line-height: 1.2; }
+#blatt .story-board h3 { font-size: 22px; }
+#blatt .story-board .question { font-size: 20px; }
+/* small labels and figures stay in the plain face, they read better there */
+#blatt .story-board :is(.logic-grid, .value-chip, .chip, .value-token, .clue-token, .cand, .summary-row, .timer, .pairs, .clue-number, .clue-no, .line-arrow, .difficulty-marker, select) { font-family: 'Source Sans Pro', 'Segoe UI', Helvetica, Arial, sans-serif; }
+
+/* ---- tools: green enamel with brass ---- */
+#blatt .story-board .tool-group { background: var(--gruen); border: 1px solid #0d2a30; border-radius: 3px; box-shadow: inset 0 0 0 1px #d9a94a88, 0 2px 0 #0d2a3040; }
+#blatt .story-board :is(.tool-group .tool, .tool-group.auto-cross) { color: #f6e9cb; border-radius: 2px; }
+#blatt .story-board .tool-group .tool ion-icon { color: inherit; }
+#blatt .story-board .tool-group .tool:hover:not(:disabled) { background: #356770; }
+#blatt .story-board .tool-group .tool.active { background: var(--messing); color: #2b1c06; box-shadow: none; }
+#blatt .story-board .swatch { border-color: #f6e9cb; }
+#blatt .story-board .swatch.active { outline-color: var(--messing); }
+#blatt .story-board .swatch.dot-tool { color: var(--tinte); }
+
+/* the grid lies in the middle of the sheet */
+#blatt .story-board .grid-area > svg { margin-inline: auto; }
+
+/* ---- buttons ---- */
+#blatt .story-board :is(.button, .rules-button) { background: var(--papier-2); border: 1px solid #a8915f; border-radius: 3px; color: var(--tinte); font-family: inherit; font-weight: 400; }
+#blatt .story-board :is(.button, .rules-button):hover:not([disabled]) { background: #efdcae; border-color: var(--messing-2); color: var(--tinte); }
+#blatt .story-board .button.is-primary { background: var(--messing); border-color: var(--messing-2); color: #2b1c06; box-shadow: 0 2px 0 var(--messing-2); }
+#blatt .story-board .button.is-primary:hover:not([disabled]) { background: #f2c96a; }
+#blatt .story-board .button[disabled] { background: var(--papier-3); border-color: var(--kante); color: #75694f; box-shadow: none; }
+#blatt .story-board :is(button, select, input, summary, a):focus-visible { outline: 3px solid var(--messing-2); outline-offset: 2px; }
+
+/* ---- sheets, notes, fields ---- */
+#blatt .story-board :is(.card, .pad, .notes, .sources, .board-message, .rules-dialog, .relation-group, .puzzle-intro .question, .solution-table table) { border-radius: 3px; }
+#blatt .story-board .info-columns .card { background: var(--papier-2); box-shadow: none; }
+#blatt .story-board :is(.value-chip, .chip, .value-token, .clue-token, .cand, .text-button, .link-label) { border-radius: 3px; }
+#blatt .story-board .chip { background: var(--papier); }
+#blatt .story-board .text-button { border-color: #a8915f; }
+#blatt .story-board .text-button:hover { background: #efdcae; }
+#blatt .story-board .clue-token.on { background: var(--gruen); color: #f8f0dc; }
+#blatt .story-board .clue-token.on.state-ok { background: #3d6b33; }
+#blatt .story-board .clue-token.on.state-bad { background: var(--rot); }
+#blatt .story-board :is(.value-token, .clue-token).selected { outline-color: var(--messing-2); }
+#blatt .story-board .pad { border-color: #a8915f; background-color: #f4ead0; background-image: radial-gradient(#d3c196 1px, transparent 1px); }
+#blatt .story-board .pad.target, #blatt .story-board .landing { border-color: var(--messing-2); }
+#blatt .story-board .landing { background: #e8b84f33; }
+#blatt .story-board .card-origin { border-color: #a8915f; background: #e8b84f1a; }
+#blatt .story-board :is(.cand, .summary) { border-color: var(--kante); }
+#blatt .story-board :is(.card-tool, .eye, .clue-remove) { color: #7a6c4e; }
+#blatt .story-board .card-tool.on { color: #57390a; }
+#blatt .story-board .part-join .join-line { border-color: var(--kante); }
+#blatt .story-board .logic-grid-wrap .clue-lines rect { fill: #e8b84f38; }
+#blatt .story-board :is(select, .select select) { background-color: #fdf8ea; border-color: #a8915f; border-radius: 3px; color: var(--tinte); }
+#blatt .story-board .select::after { border-color: var(--messing-2); }
+#blatt .story-board .nonogram .dot { fill: #6d5c40; }
+#blatt .story-board .toggle::before { background: #b6a57d; }
+#blatt .story-board .checked.toggle::before { background: #2f6b63; }
+#blatt .story-board .checked.toggle span path { stroke: #2f6b63; }
+#blatt .story-board .drag-count rect.full { fill: #3d6b33; }
+
+/* ---- difficulty: a brass gauge ---- */
+#blatt .story-board .difficulty-indicator { background: none; }
+#blatt .story-board .difficulty-bar { background: var(--papier-3); border-radius: 3px; box-shadow: inset 0 0 0 1px #a8915f; }
+#blatt .story-board .difficulty-progress { background: linear-gradient(#f0c869, #d19a34); border-radius: 3px 0 0 3px; }
+#blatt .story-board .difficulty-marker.active { color: #2b1c06; text-shadow: none; }
+#blatt .story-board .difficulty-label { text-transform: none; letter-spacing: 0; font-size: 14px; }
+
+/* ---- rules, and the large view ---- */
+#blatt .story-board .rules-dialog { border: 10px solid #4a2216; outline: 2px solid #d9a94a; outline-offset: -8px; }
+#blatt .story-board .rules-body { max-height: calc(88dvh - 20px); }
+#blatt .story-board .rules-dialog::backdrop { background: #081318c9; }
+#blatt .story-board .learn-box { border-left-color: var(--messing-2); background: var(--papier-2); }
+#blatt .story-board :is(.board.expanded, .pad-section.full) { background: #f1e8d6; }

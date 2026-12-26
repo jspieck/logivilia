@@ -19,25 +19,25 @@
 
 <!-- Bild: etui -->
 
-Halb sechs. Serena sitzt im Speisewagen, die Lockenwickler noch im Haar. Vor ihr liegt das silberne Etui.
+Um halb sechs sitzt Serena im Speisewagen und hat noch ihre Lockenwickler im Haar. Vor ihr liegt das silberne Etui.
 
 | Wer | Gefühl | Text |
 |---|---|---|
 | Ignaz | normal | Aus welchem Abteil haben Sie das? |
-| Serena | normal | Aus der Sechs. Das habe ich Ihnen schon um drei gesagt. |
-| Ignaz | normal | Ich weiß. Ich wollte, dass meine Begleitung es auch hört. |
-| Serena | überrascht | Sie wissen seit drei Uhr, dass es Herrn Falk gehört? Und sagen nichts? |
-| Ignaz | normal | Sie sind eine Diebin, und er ist ein Herr mit Regenschirm. Wem glaubt ein Richter? |
-| Serena | normal | Dem Schirm. |
-| Ignaz | normal | Außerdem wäre er dann nicht mehr so freundlich zu uns gewesen. Bekommen Sie es auf? |
-| Serena | froh | Herr Kommissar. Sie bitten mich, etwas aufzubrechen? |
-| Ignaz | normal | Ich bitte Sie, nicht zu fragen, ob ich hinsehe. |
+| Serena | normal | Aus der Sechs. Das habe ich Ihnen doch schon um drei Uhr gesagt. |
+| Ignaz | normal | Ich weiß. Ich wollte nur, dass meine Begleitung das auch hört. |
+| Serena | überrascht | Sie wissen seit drei Uhr, dass es Herrn Falk gehört? Und da sagen Sie nichts? |
+| Ignaz | normal | Sie sind eine Diebin, und er ist ein feiner Herr mit Regenschirm. Was meinen Sie, wem ein Richter da glaubt? |
+| Serena | normal | Dem mit dem Schirm. |
+| Ignaz | normal | Außerdem wäre er danach nicht mehr so freundlich zu uns gewesen. Bekommen Sie das Schloss auf? |
+| Serena | froh | Aber Herr Kommissar! Bitten Sie mich etwa, etwas aufzubrechen? |
+| Ignaz | normal | Ich bitte Sie nur, nicht zu fragen, ob ich gerade hinsehe. |
 
-Sie zieht eine Haarnadel aus einem Lockenwickler. Dann schiebt sie das Etui zu uns herüber.
+Serena zieht eine Haarnadel aus einem ihrer Lockenwickler. Dann schiebt sie das Etui zu uns herüber.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Serena | normal | Ich halte die Spannung, Sie drücken. Sechs Stifte. Jeder nimmt seine Nachbarn mit. |
+| Serena | normal | Ich halte die Spannung, und Sie drücken die Stifte. Es sind sechs Stück, und jeder bewegt seine Nachbarn mit. |
 
 ### Rätsel 1: Das Schloss (Stifte drücken, Pflicht)
 
@@ -47,8 +47,8 @@ Tipps: 1. „Zweimal auf denselben Stift zu drücken bringt nichts. Du brauchst 
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Serena | froh | Sie haben Talent. Falls es mit der Polizei einmal nichts wird. |
-| Ignaz | normal | Danke. Die Haarnadel bleibt hier. |
+| Serena | froh | Sie haben wirklich Talent. Nur falls es mit der Polizei einmal nichts wird. |
+| Ignaz | normal | Vielen Dank. Aber die Haarnadel bleibt hier. |
 
 → **Notiz:** *Serena hat das Notizbuch aus Abteil 6 gestohlen. Edgar hat gesagt, ihm fehle gar nichts.*
 
@@ -60,15 +60,15 @@ Tipps: 1. „Zweimal auf denselben Stift zu drücken bringt nichts. Du brauchst 
 
 <!-- Bild: etui -->
 
-Das Buch ist zu einem Drittel voll. Kein einziges Wort darin ergibt einen Sinn. Nur die Zahlen am Rand kann man lesen: 10, 11, 13, 16, 20, 25.
+Das Buch ist zu einem Drittel vollgeschrieben, aber kein einziges Wort darin ergibt einen Sinn. Nur die Zahlen am Rand kann man lesen: 10, 11, 13, 16, 20, 25.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Dieselben Zahlen wie auf dem Foto. |
-| Serena | normal | Und der Rest? Das sieht aus wie meine Verträge. |
-| Ignaz | normal | Jeder Buchstabe ist ein Fahrgast. Er steigt immer zu spät aus. |
+| Ignaz | normal | Das sind dieselben Zahlen wie auf dem Foto. |
+| Serena | normal | Und der Rest? Der liest sich wie meine Verträge. |
+| Ignaz | normal | Denk noch einmal an den Bahnsteig. Jeder Buchstabe ist ein Fahrgast, der immer zu spät aussteigt. |
 
-„Mit einer anderen Zahl wird daraus übrigens eine ganz neue Schrift.“ Das hat Edgar am Bahnsteig gesagt. „Drei ist nur für Freunde.“
+„Mit einer anderen Zahl wird daraus übrigens eine ganz neue Schrift“, hat Edgar am Bahnsteig gesagt. „Drei ist nur für Freunde.“
 
 ### Rätsel 2: Die andere Zahl (Antwort eingeben, Pflicht)
 
@@ -84,9 +84,9 @@ Tipps: 1. „Geh von jedem Buchstaben sieben Stationen zurück.“ 2. „Das ers
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Er hat die Zahlungen gefunden, in irgendeinem alten Kassenbuch. Alte Dinge sind ja sein Beruf. |
-| Serena | normal | Und dann hat er mitgerechnet. |
-| Ignaz | normal | Zehn, elf, dreizehn. Wer so zahlt, der zählt Geburtstage. |
+| Ignaz | normal | Er muss die Zahlungen in irgendeinem alten Kassenbuch gefunden haben. Mit alten Dingen kennt er sich ja von Berufs wegen aus. |
+| Serena | normal | Und dann hat er einfach mitgerechnet. |
+| Ignaz | normal | Zehn, elf, dreizehn. Wer so bezahlt, der zählt Geburtstage. |
 
 → **Notiz:** *Das Notizbuch ist in Edgars Fahrplanschrift geschrieben, mit der Zahl 7. Darin stehen die Zahlungen an Priscillas Mutter.*
 
@@ -96,7 +96,7 @@ Tipps: 1. „Geh von jedem Buchstaben sieben Stationen zurück.“ 2. „Das ers
 
 <!-- Bild: etui -->
 
-Auf der zweiten Seite ist etwas gezeichnet, aber nicht mit Linien. Nur Zahlen in Kästchen, wie bei einem Strickmuster.
+Auf der zweiten Seite ist etwas gezeichnet, allerdings ohne eine einzige Linie. Man sieht nur Zahlen in kleinen Kästchen, so wie bei einem Strickmuster.
 
 ### Rätsel 4: Die zweite Seite (Linelog 12×12, Pflicht)
 
@@ -106,12 +106,12 @@ Tipps: 1. „Zwei Zweien nebeneinander sind schon fertig.“ 2. „Oben ist die 
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Der Anhänger. Mit Datum: letzter März. |
-| Serena | überrascht | Da kannte er sie noch gar nicht. |
-| Ignaz | normal | Er hat ihn auf einem alten Bild gesehen, um den Hals des Königs. Und dann hing er da eines Tages nicht mehr. |
-| Serena | normal | Ich habe das Mädchen auch angesehen, wissen Sie. Am Bahnsteig. Ich dachte: Bei der ist nichts zu holen. |
+| Ignaz | normal | Das ist der Anhänger. Und daneben steht sogar ein Datum, nämlich letzter März. |
+| Serena | überrascht | Aber da kannte er sie doch noch gar nicht. |
+| Ignaz | normal | Er hat ihn wohl auf einem alten Bild gesehen, um den Hals des Königs. Und irgendwann hing er dort dann nicht mehr. |
+| Serena | normal | Wissen Sie, ich habe mir das Mädchen am Bahnsteig auch angeschaut. Und ich habe mir nur gedacht, dass es bei ihr nichts zu holen gibt. |
 
-Bleibt eine letzte Seite. Sie ist von gestern, und die Tinte hat auf das Blatt daneben abgefärbt.
+Jetzt bleibt nur noch die letzte Seite. Sie ist erst von gestern, und die Tinte hat noch auf das Blatt daneben abgefärbt.
 
 ### Rätsel 5: Die letzte Seite (Verschlüsselung, Pflicht)
 
@@ -122,8 +122,8 @@ Tipps: 1. „Mach jedes Wort für sich. Das erste geht wie vorhin.“ 2. „Das 
 | Wer | Gefühl | Text |
 |---|---|---|
 | Ignaz | normal | „Darf ich Ihnen den Mantel abnehmen, mein Fräulein? Der wiegt ja mehr als Sie.“ |
-| Serena | normal | Und ich dachte, der ist nur höflich. |
-| Ignaz | normal | Ich auch. |
+| Serena | normal | Und ich dachte noch, der will einfach nur höflich sein. |
+| Ignaz | normal | Das dachte ich auch. |
 
 → **Notiz:** *Auf der letzten Seite steht: „Such den Mantel.“ Edgar wusste, wo der Anhänger war.*
 
@@ -135,32 +135,32 @@ Tipps: 1. „Mach jedes Wort für sich. Das erste geht wie vorhin.“ 2. „Das 
 
 <!-- Bild: sechs -->
 
-Edgar öffnet, bevor wir klopfen. Sein Bett ist gemacht. Auf dem Tischchen steht Tee für drei.
+Edgar öffnet uns, noch bevor wir klopfen können. Sein Bett ist gemacht, und auf dem Tischchen steht bereits Tee für drei.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Kommen Sie herein. Ich kann um diese Zeit nie schlafen, und allein trinkt man immer zu schnell. |
-| Ignaz | normal | Nur eine Formalität, Herr Falk. Ich brauche von allen die Fahrkarte. |
-| Edgar | normal | Selbstverständlich. |
+| Edgar | froh | Kommen Sie doch herein. Um diese Zeit kann ich nie schlafen, und wenn man allein ist, trinkt man seinen Tee immer zu schnell. |
+| Ignaz | normal | Es ist nur eine Formalität, Herr Falk. Ich muss mir von allen die Fahrkarte ansehen. |
+| Edgar | normal | Aber selbstverständlich. |
 
-Er holt sie aus der Brusttasche, ohne zu suchen. Sein Morgenrock raschelt dabei.
+Er muss nicht lange suchen und holt sie direkt aus der Brusttasche. Dabei raschelt sein Morgenrock.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Schöner Stoff. |
-| Edgar | froh | Seide. Man hört sich darin selbst kommen, das verhindert Überraschungen. |
-| Ignaz | normal | Sie haben das Abteil schon vor Wochen reserviert, sagten Sie. |
+| Ignaz | normal | Das ist aber ein schöner Stoff. |
+| Edgar | froh | Das ist Seide. Man hört sich darin selbst kommen, und das bewahrt einen vor Überraschungen. |
+| Ignaz | normal | Sie haben am Bahnsteig gesagt, Sie hätten das Abteil schon vor Wochen reserviert. |
 | Edgar | normal | Man muss sich ja auf etwas freuen. |
-| Ignaz | normal | Und worauf haben Sie sich gefreut? |
+| Ignaz | normal | Und worauf haben Sie sich so gefreut? |
 | Edgar | normal | Auf Weidenau. Ich habe dort Familie. |
 
-Er gießt uns Tee ein. Seine Hand ist vollkommen ruhig.
+Edgar gießt uns Tee ein, und seine Hand ist dabei vollkommen ruhig.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | normal | Hat sich das silberne Büchlein eigentlich geöffnet? |
-| Ignaz | normal | Von allein nicht. |
-| Edgar | froh | Das tun sie nie. |
+| Edgar | normal | Haben Sie das silberne Büchlein eigentlich schon aufbekommen? |
+| Ignaz | normal | Von allein ist es jedenfalls nicht aufgegangen. |
+| Edgar | froh | Das tun sie leider nie. |
 
 → **Notiz:** *Edgars Morgenrock ist aus Seide.*
 → **Notiz:** *Edgar will sein Abteil schon vor Wochen reserviert haben.*
@@ -173,15 +173,15 @@ Er gießt uns Tee ein. Seine Hand ist vollkommen ruhig.
 
 <!-- Bild: gangrichtig -->
 
-Im Gang nimmt Oskar die Fahrkarte und fährt mit dem Daumennagel über die Prägung.
+Draußen im Gang nimmt Oskar die Fahrkarte und fährt mit dem Daumennagel über die Prägung.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | normal | Bahnhofsautomat. Der druckt keine Uhrzeit, der zählt nur. |
-| Ignaz | normal | Was zählt er? |
-| Oskar | froh | Minuten. Um fünf Uhr früh schaltet ihn einer ein, und dann zählt er bis Mitternacht. Das weiß außer mir keiner mehr. |
-| Ignaz | normal | Und was steht auf dieser hier? |
-| Oskar | normal | Das Datum von gestern. Und eine Neun, eine Neun, eine Null. Das fühle ich. |
+| Oskar | normal | Die ist vom Automaten am Bahnhof. Der druckt keine Uhrzeit darauf, sondern zählt nur mit. |
+| Ignaz | normal | Und was zählt er? |
+| Oskar | froh | Die Minuten. Um fünf Uhr früh schaltet ihn jemand ein, und dann zählt er bis Mitternacht durch. Das weiß außer mir kaum noch jemand. |
+| Ignaz | normal | Und was steht auf dieser Karte? |
+| Oskar | normal | Das Datum von gestern, und dann eine Neun, noch eine Neun und eine Null. Das kann ich genau fühlen. |
 
 ### Rätsel 6: Die Fahrkarte (Uhrzeit eingeben, Pflicht)
 
@@ -191,9 +191,9 @@ Tipps: 1. „Eine Stunde hat sechzig Minuten. Wie viele ganze Stunden stecken in
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Halb zehn, gestern Abend. Zehn Minuten später standen wir alle auf Gleis 1. |
-| Oskar | überrascht | Er hat sie gesehen und sich eine Karte gekauft? |
-| Ignaz | normal | Er hat einen Mantel gesehen. |
+| Ignaz | normal | Das war gestern Abend um halb zehn. Und zehn Minuten später standen wir alle auf Gleis 1. |
+| Oskar | überrascht | Er hat sie also gesehen und sich sofort eine Fahrkarte gekauft? |
+| Ignaz | normal | Er hat den Mantel gesehen. |
 
 → **Notiz:** *Edgars Fahrkarte wurde gestern um 21:30 Uhr gedruckt, nicht vor Wochen.*
 
@@ -205,10 +205,10 @@ Tipps: 1. „Eine Stunde hat sechzig Minuten. Wie viele ganze Stunden stecken in
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | „Ich habe dort Familie.“ Herr Oskar, Sie fahren seit einundvierzig Jahren nach Weidenau. Wer gehört zum König? |
-| Oskar | normal | Eine Frau hat er nie gehabt. Aber Verwandte. Die fahren alle bei mir, und alle beschweren sich über die Kissen. |
-| Ignaz | normal | Und wenn er stirbt? |
-| Oskar | normal | Dafür gibt es eine Liste. Einen nach dem anderen, wie am Fahrkartenschalter. |
+| Ignaz | normal | „Ich habe dort Familie“, hat er gesagt. Herr Oskar, Sie fahren doch seit einundvierzig Jahren nach Weidenau. Wer gehört denn alles zur Familie des Königs? |
+| Oskar | normal | Eine Frau hatte er nie, aber dafür jede Menge Verwandte. Die fahren alle bei mir mit, und alle beschweren sich über die Kissen. |
+| Ignaz | normal | Und was passiert, wenn er stirbt? |
+| Oskar | normal | Dafür gibt es eine Liste. Da kommt einer nach dem anderen dran, so wie am Fahrkartenschalter. |
 
 ### Rätsel 7: Wer kommt nach dem König? (Logical 5, Pflicht)
 
@@ -235,10 +235,10 @@ Tipps: 1. „Trag zuerst ein, wer als was verwandt ist und welchen Platz das bed
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | überrascht | Herr Falk ist der Neffe? Er hat nie etwas gesagt. |
-| Ignaz | normal | Er sagt überhaupt selten etwas. Er redet nur viel. |
-| Ignaz | normal | Zwanzig Jahre lang war er der Erste auf der Liste. Dann findet er ein paar Zahlen in einem Kassenbuch. |
-| Oskar | normal | Und dann war er der Zweite. |
+| Oskar | überrascht | Herr Falk ist der Neffe vom König? Davon hat er nie etwas gesagt. |
+| Ignaz | normal | Er sagt überhaupt selten etwas. Er redet nur sehr viel. |
+| Ignaz | normal | Zwanzig Jahre lang war er der Erste auf dieser Liste. Und dann findet er ein paar Zahlen in einem alten Kassenbuch. |
+| Oskar | normal | Und auf einmal war er nur noch der Zweite. |
 
 → **Notiz:** *Edgar ist der Neffe des Königs. Ohne Priscilla erbt er den Thron.*
 
@@ -248,20 +248,20 @@ Tipps: 1. „Trag zuerst ein, wer als was verwandt ist und welchen Platz das bed
 
 <!-- Bild: gangrichtig -->
 
-Ein Ruck geht durch den Wagen, dann noch einer. Vorne hört man Schaufeln, und jemand ruft etwas, das nach guter Nachricht klingt.
+Ein Ruck geht durch den Wagen, und kurz darauf noch einer. Von vorne hört man Schaufeln, und jemand ruft etwas, das nach einer guten Nachricht klingt.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Oskar | froh | Der Schneepflug ist da! In fünf Minuten fahren wir. |
-| Ignaz | normal | Dann bitten Sie alle in den Speisewagen. Sagen Sie, es gibt Frühstück. |
-| Oskar | normal | Gibt es denn welches? |
+| Oskar | froh | Der Schneepflug ist da! In fünf Minuten fahren wir weiter. |
+| Ignaz | normal | Dann bitten Sie doch alle in den Speisewagen. Sagen Sie einfach, es gibt Frühstück. |
+| Oskar | normal | Gibt es denn wirklich welches? |
 | Ignaz | normal | Adele hat um Mitternacht einen Teig angesetzt. Das wissen wir aus sicherer Quelle. |
 
-Ignaz schlägt das Notizbuch auf, sein eigenes, und hält es uns hin.
+Ignaz schlägt sein eigenes Notizbuch auf und hält es uns hin.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Ignaz | normal | Ich fange an, und du legst die Beweise auf den Tisch. Du hast sie schließlich gefunden. |
+| Ignaz | normal | Ich fange an, und du legst die Beweise auf den Tisch. Schließlich hast du sie auch gefunden. |
 
 > **06:35 Uhr.**
 > **Noch fünfundvierzig Minuten bis Weidenau.**

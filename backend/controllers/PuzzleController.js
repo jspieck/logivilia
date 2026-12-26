@@ -237,6 +237,16 @@ async function scoreOf (type, data) {
   }
 }
 
+/**
+ * The columns that follow from a score: the score and, if there is one, the
+ * difficulty 1-5 of its range. Without a score the sent difficulty stays.
+ */
+async function rated (score) {
+  if (score === null || score === undefined) return { score: null };
+  const { difficultyLevel } = await import('../../shared/puzzles/difficultyScore.js');
+  return { score, difficulty: difficultyLevel(Number(score)) };
+}
+
 // How many entries the all-time board of GET /puzzles/records/:type has.
 const RECORD_COUNT = 10;
 const recordEntry = p => ({ id: p.id, name: p.name, names: p.names || null, author: p.author, score: Number(p.score), status: p.status });
@@ -292,7 +302,7 @@ module.exports = {
   // -> { items: [{ id, name, difficulty, score, width, height, numColor, colors,
   //      date, author, tiled, avgRating, ratingCount, avgSeconds, timeCount,
   //      solved }], total, page, perPage }
-  //    (score: open-ended difficulty score, nonograms/linelogs only, else null;
+  //    (score: open-ended difficulty score, null for logicals;
   //     avgSeconds: average best time of the players who sent one, or null)
   //    (colors: the paint colours without the background, or null)
   async index (req, res) {
@@ -421,6 +431,7 @@ module.exports = {
   },
 
   // POST /puzzles - body: { type, name, difficulty, ..., <data fields> }
+  // (difficulty: only logicals keep it, the others get theirs from the score)
   async post (req, res) {
     try {
       const { type } = req.body || {};
@@ -445,7 +456,7 @@ module.exports = {
         ...pickFields(req.body, EDITABLE_COMMON_FIELDS),
         type,
         data,
-        score: await scoreOf(type, data),
+        ...await rated(await scoreOf(type, data)),
         status: initialStatus(req.user),
         UserId: req.user.id
       });
@@ -517,7 +528,7 @@ module.exports = {
       await puzzle.update({
         ...pickFields(req.body, EDITABLE_COMMON_FIELDS),
         data,
-        ...(rescore ? { score: await scoreOf(puzzle.type, data) } : {}),
+        ...await rated(rescore ? await scoreOf(puzzle.type, data) : puzzle.score),
         status: statusAfterEdit(puzzle, req.user)
       });
       if (resubmitted) {
@@ -538,14 +549,14 @@ module.exports = {
   },
 
   // GET /puzzles/records/:type - the open-ended difficulty score's board
-  // (shared/puzzles/difficultyScore.js), nonogram and linelog only:
+  // (shared/puzzles/difficultyScore.js), every type but logical:
   // { top: [{ id, name, names, author, score }] (published puzzles, highest
   // first), mine: { ..., status } (the caller's best puzzle in any status,
   // null for guests or without one) }.
   async records (req, res) {
     try {
       const { type } = req.params;
-      if (type !== 'nonogram' && type !== 'linelog') {
+      if (!isPuzzleType(type) || type === 'logical') {
         return sendError(res, 400, 'PUZZLE_TYPE_INVALID');
       }
       const attributes = ['id', 'name', 'names', 'author', 'score', 'status'];

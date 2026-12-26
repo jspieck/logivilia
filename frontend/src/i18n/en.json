@@ -655,6 +655,9 @@
     "dot": "Dot"
   },
   "difficultyScore": {
+    "level": "Difficulty {n} of 5",
+    "range": "{from} to {to}",
+    "rangeOpen": "from {from}",
     "title": "Difficulty score",
     "waiting": "Shows up once the puzzle is unique.",
     "checking": "Calculating …",
@@ -667,8 +670,9 @@
     "newAllTime": "New all-time record!",
     "newMine": "New personal record!",
     "toRecord": "{percent} % of the all-time record",
-    "explainNonogram": "No upper limit: only the solving counts – how many steps it takes, how often an assumption has to be disproved and how long the chain to the contradiction is. Size and colours do not count extra; a mosaic counts its hardest tile. Counts once saved.",
-    "explainLinelog": "No upper limit: only the solving counts – how many paths there are to find, how many routes each could take and how often you have to choose between several. Size and colours do not count extra; a mosaic counts its hardest tile. Counts once saved."
+    "explainNonogram": "No upper limit: what counts is how you solve it by hand. Lines you can fill in completely count little, lines with many open blocks more. Contradictions count most: little at the border, and more in the middle of the picture the longer the chain is. A mosaic counts its hardest tile. The difficulty 1–5 follows from this.",
+    "explainBlocklog": "No upper limit: only the solving counts – how many steps it takes until every block is settled. Size and colours do not count extra. The difficulty 1–5 follows from this.",
+    "explainLinelog": "No upper limit: only the solving counts – how many paths there are to find, how many routes each could take and how often you have to choose between several. Size and colours do not count extra; a mosaic counts its hardest tile. The difficulty 1–5 follows from this."
   },
   "editor": {
     "titleEdit": "Edit nonogram",
@@ -694,7 +698,6 @@
     "apply": "Apply",
     "puzzle": "Puzzle",
     "namePlaceholder": "e.g. Lighthouse",
-    "suggested": "suggested",
     "removeColour": "Remove colour",
     "background": "Background",
     "addColour": "Colour",
