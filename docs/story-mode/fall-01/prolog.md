@@ -32,13 +32,13 @@ Es ist Nacht. Ein einzelner Zug steht am Bahngleis und wartet mit geschlossenen 
 
 ### Rätsel 1: Der Koffer (Im Bild suchen, Pflicht)
 
-Drei Stellen finden. Fehlklicks kosten nichts.
+Untersuche die Szene durch Klicken und finde drei Merkmale des Koffers. Fehlklicks kosten nichts.
 
 | Stelle | Text beim Finden |
 |---|---|
 | Blütenblätter auf dem Deckel | Rosafarben und noch frisch. |
 | Abgerissener Anhänger | Nur ein Buchstabe ist übrig: P. |
-| Nasse Bank | Von der Bank tropft es noch, der Koffer ist trocken. Er kam erst nach dem Regen. |
+| Nasse Bank | Von der Bank tropft es noch, aber der Koffer ist trocken. Der Koffer wurde also nach dem Regen abgestellt. |
 
 Tipp: „Schau auf den Deckel, auf den Anhänger und auf die Bank daneben.“
 
@@ -49,15 +49,13 @@ Aus dem Wartesaal kommt eine junge Frau in einem schweren, geflickten Mantel. Im
 | Wer | Gefühl | Text |
 |---|---|---|
 | Priscilla | überrascht | Oh. Ist etwas mit meinem Koffer? |
-| Ignaz | normal | Nur, dass er allein war. So etwas macht mich nervös. |
-| Priscilla | froh | Da ist nichts drin, was jemand stehlen würde. Zwei Kleider und sehr viel Papier. |
-| Priscilla | normal | Priscilla. Nur Priscilla, das reicht meistens. |
-| Ignaz | normal | Ignaz. Kommissar, aber erst in drei Wochen wieder. |
-| Priscilla | normal | Dann muss ich mich ja beeilen, falls ich etwas anstellen will. |
+| Ignaz | normal | Nur, dass er alleine auf dem Bahngleis steht. So etwas macht mich nervös. |
+| Priscilla | froh | Da ist nicht viel drinnen, was jemand stehlen würde. Zwei Kleider und ein paar Briefe. |
+| Priscilla | normal | Mein Name ist übrigens Priscilla. |
+| Ignaz | normal | Freut mich, ich bin Ignaz. Von Beruf Kommissar, aber das erst in drei Wochen wieder. Mir wurde vom Arzt ein Urlaub verschrieben |
+| Priscilla | normal | Dann muss ich mich mit meinem Bankraub ja beeilen, Herr Kommisar... Ich mache nur Spaß. |
 
 → **Notiz:** *Der Koffer mit dem P gehört Priscilla.*
-
-> **Nur für uns:** „Sehr viel Papier“ sind die Briefe ihrer Mutter. Das einzig Wertvolle trägt sie am Körper, im Mantelfutter. Ihr letzter Satz tut beim zweiten Spielen weh.
 
 ---
 
@@ -65,12 +63,12 @@ Aus dem Wartesaal kommt eine junge Frau in einem schweren, geflickten Mantel. Im
 
 <!-- Bild: s2 -->
 
-Unter der Anzeigetafel steht ein eleganter Herr und klopft vorsichtig mit seinem Regenschirm dagegen. Es hilft nichts.
+Unter der Anzeigetafel steht ein eleganter Herr und klopft vorsichtig mit seinem Regenschirm gegen die Tafel.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Sehen Sie sich das an, ein Rätsel, das niemand gestellt hat. Das sind mir immer die liebsten. |
-| Edgar | normal | Die Tafel klemmt leider, würden Sie mir vielleicht helfen? Ich habe nur noch zwei gute Schultern und würde beide gerne behalten. |
+| Edgar | froh | Sehen Sie sich das an. Die Anzeigetafel zeigt nichts an, weil dort ein Rätsel eingeklemmt ist. Zeit es schnellstens zu lösen |
+| Edgar | normal | Würden Sie mir vielleicht helfen? Das Rätsel ist viel zu leicht, so etwas tue ich mir nicht an. |
 
 ### Rätsel 2: Die Anzeigetafel (Nonogramm 10×10, Pflicht)
 
@@ -78,17 +76,17 @@ Motiv: Lokomotive. Danach klappt die Tafel um: **WEIDENAU AB 22:10**.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Zehn nach zehn also. Meine Verehrung, das ging schneller, als ich gedacht hätte. |
-| Edgar | normal | Gestatten, Edgar Falk, Antiquar. Ich kaufe alte Dinge von Leuten, die nicht wissen, was sie da eigentlich haben. |
+| Edgar | froh | Ah ha, zehn nach zehn also. Es wird ja auch langsam Zeit. |
+| Edgar | normal | Gestatten, Edgar Falk, Antiquar. Ich kaufe alte Stücke von Leuten, die nicht wissen, wie wertvoll diese sind. |
 | Ignaz | normal | Das klingt nach einem einträglichen Geschäft. |
-| Edgar | froh | Es klingt vor allem unmoralisch. Aber ich sage es ihnen meistens, sobald ich bezahlt habe. |
-| Edgar | normal | Das Abteil habe ich schon vor Wochen reserviert. Man muss sich ja auf etwas freuen. |
+| Edgar | froh | Ach, ich bin zumindest ehrlich. Ich sage den Leuten meistens, wie viel die Stücke wert sind... Aber natürlich erst, nachdem sie diese dann schon viel zu billig verkauft haben. |
+| Edgar | froh | Ich freue mich schon seit Wochen auf die Zugfahrt. Habe das Ticket auch schon seit Ewigkeiten gekauft. |
 
-Edgar reicht uns seine Visitenkarte. Auf der Rückseite stehen zwei Wörter, die es in keiner Sprache gibt.
+Edgar reicht uns seine Visitenkarte. Auf der Rückseite stehen zwei komische Wörter.
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Nehmen Sie das als kleine Beschäftigung für die Reise. Ich nenne es Fahrplanschrift, und ich zeige sie sonst niemandem. |
+| Edgar | froh | Nehmen Sie das als kleine Beschäftigung für die Reise. Die Wörter sind in Fahrplanschrift. Die habe ich selber erfunden |
 | Edgar | normal | Stellen Sie sich jeden Buchstaben als Fahrgast vor, der immer drei Stationen zu spät aussteigt. |
 
 ### Rätsel 3: Die Fahrplanschrift (Verschlüsselung, Pflicht)
@@ -102,8 +100,8 @@ Tipps: 1. „Das J ist zu weit gefahren. Wo wollte es eigentlich aussteigen?“ 
 
 | Wer | Gefühl | Text |
 |---|---|---|
-| Edgar | froh | Gute Reise, ganz genau. Ich hatte ja gehofft, dass Sie damit bis Weidenau beschäftigt sind. |
-| Edgar | normal | Mit einer anderen Zahl wird daraus übrigens eine ganz neue Schrift. Drei ist nur für Freunde. |
+| Edgar | froh | Ich wünsche Ihnen eine gute Reise. Ich hatte ja gehofft, dass Sie mit dem Rätsel bis Weidenau beschäftigt sind. |
+| Edgar | normal | Aber Sie haben das Rätsel davor schon so fix gelöst. Hätte ich mir denken können. |
 
 Priscilla geht an uns vorbei. Man sieht ihr an, dass der Mantel viel zu schwer für sie ist.
 
@@ -111,12 +109,12 @@ Priscilla geht an uns vorbei. Man sieht ihr an, dass der Mantel viel zu schwer f
 |---|---|---|
 | Edgar | normal | Darf ich Ihnen den Mantel abnehmen, mein Fräulein? Der wiegt ja mehr als Sie. |
 | Priscilla | normal | Das ist sehr nett von Ihnen, aber den behalte ich lieber an. |
-| Edgar | froh | Natürlich, das verstehe ich. Hier zieht es ja auch. |
+| Edgar | froh | Natürlich, das verstehe ich. Hier ist es ja auch frisch. |
 
 → **Notiz:** *Edgar Falk, Antiquar. Fahrplanschrift: jeder Buchstabe drei Stationen weiter.*
 
 > **Nur für uns:** Drei Spuren auf einmal.
-> - Die Schrift öffnet in Kapitel 5 sein Notizbuch, dort **mit einer anderen Zahl**. Das hat er uns selbst verraten.
+> - Die Schrift öffnet in Kapitel 5 sein Notizbuch, dort **mit einer anderen Zahl**.
 > - „Vor Wochen reserviert“ ist gelogen: Die Fahrkarte wurde heute um 21:30 gedruckt.
 > - Der Mantel ist der Grund, warum er hier ist.
 

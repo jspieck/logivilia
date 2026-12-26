@@ -144,3 +144,24 @@ test('every seed blocklog is valid, unique and solvable without guessing', () =>
     assert.equal(solver.solveBlocklog(data).logicalOnly, true, data.name);
   }
 });
+
+test('resizing a rectangle: edges follow the pointer, the inside only grows', () => {
+  const at = (x, y) => ({ x, y });
+  const r = { x: 2, y: 2, w: 3, h: 3 };
+  // Outwards on every side.
+  assert.deepEqual(play.resizeRect(r, at(4, 3), at(6, 3)), { x: 2, y: 2, w: 5, h: 3 });
+  assert.deepEqual(play.resizeRect(r, at(2, 3), at(0, 3)), { x: 0, y: 2, w: 5, h: 3 });
+  assert.deepEqual(play.resizeRect(r, at(3, 2), at(3, 0)), { x: 2, y: 0, w: 3, h: 5 });
+  assert.deepEqual(play.resizeRect(r, at(3, 4), at(3, 5)), { x: 2, y: 2, w: 3, h: 4 });
+  // A corner moves both ways, inwards too, but never past the other side.
+  assert.deepEqual(play.resizeRect(r, at(4, 4), at(3, 5)), { x: 2, y: 2, w: 2, h: 4 });
+  assert.deepEqual(play.resizeRect(r, at(4, 3), at(0, 3)), { x: 2, y: 2, w: 1, h: 3 });
+  // From the middle: grows towards the pointer, never shrinks.
+  assert.deepEqual(play.resizeRect(r, at(3, 3), at(4, 4)), r);
+  assert.deepEqual(play.resizeRect(r, at(3, 3), at(3, 6)), { x: 2, y: 2, w: 3, h: 5 });
+  // A row one cell high grows up or down from anywhere.
+  const row = { x: 1, y: 3, w: 3, h: 1 };
+  assert.deepEqual(play.resizeRect(row, at(2, 3), at(2, 1)), { x: 1, y: 1, w: 3, h: 3 });
+  assert.deepEqual(play.resizeRect(row, at(2, 3), at(2, 4)), { x: 1, y: 3, w: 3, h: 2 });
+  assert.deepEqual(play.grabbedEdges(row, at(1, 3)), { left: true, right: false, top: false, bottom: false });
+});

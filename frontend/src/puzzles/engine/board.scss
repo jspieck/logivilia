@@ -2,6 +2,8 @@
 // Großansicht, timer, help text. Import inside a board's scoped style block:
 //   <style lang="scss" scoped> @import '../engine/board.scss'; ... </style>
 
+@import './tool.scss';
+
 .board {
   --accent: #2563eb;
   --line: #c9ced6;
@@ -68,26 +70,6 @@
   border: 1px solid var(--lv-border, #e3e6ea);
   border-radius: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-}
-
-.tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 32px;
-  min-width: 32px;
-  padding: 0 7px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--lv-text, #374151);
-  font-size: 14px;
-  cursor: pointer;
-
-  &:hover:not(:disabled) { background: var(--lv-surface-3, #f0f2f5); }
-  &:disabled { opacity: 0.35; cursor: default; }
-
-  ion-icon { font-size: 19px; }
 }
 
 .timer {
@@ -173,7 +155,8 @@
   overscroll-behavior: contain;
 }
 
-.tool.active {
-  background: var(--lv-accent-soft, #e0e9fd);
-  color: var(--accent);
+// The bar on touch screens in "Verschieben" mode (BoardDock.vue): one finger
+// scrolls over the grid too.
+.main-grid.panning {
+  touch-action: pan-x pan-y;
 }

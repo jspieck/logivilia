@@ -59,3 +59,39 @@ export function nextRectHint ({ layout, order, colors }, rects) {
   if (next === undefined) return { kind: 'solved' };
   return { kind: 'rect', rect: { ...layout[next] }, color: colors[next] };
 }
+
+// One axis of a resize: [first, last] cell after dragging from `from` to `to`.
+function resizeSpan (first, last, from, to) {
+  if (last > first && from === last) return [first, Math.max(to, first)];
+  if (last > first && from === first) return [Math.min(to, last), last];
+  return [Math.min(first, to), Math.max(last, to)];
+}
+
+/**
+ * Rectangle `r` after a drag that began in its cell `from` and is now at
+ * `to`. A grabbed edge or corner follows the pointer both ways (down to one
+ * cell); from anywhere else the rectangle only grows, towards the pointer.
+ * @param {{ x: number, y: number, w: number, h: number }} r
+ * @param {{ x: number, y: number }} from
+ * @param {{ x: number, y: number }} to
+ */
+export function resizeRect (r, from, to) {
+  const [left, right] = resizeSpan(r.x, r.x + r.w - 1, from.x, to.x);
+  const [top, bottom] = resizeSpan(r.y, r.y + r.h - 1, from.y, to.y);
+  return { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+}
+
+/**
+ * Which edges of `r` a press on `cell` grabs (for the mouse cursor). A side
+ * one cell wide has no single edge there: it grows either way.
+ * @param {{ x: number, y: number, w: number, h: number }} r
+ * @param {{ x: number, y: number }} cell
+ */
+export function grabbedEdges (r, cell) {
+  return {
+    left: r.w > 1 && cell.x === r.x,
+    right: r.w > 1 && cell.x === r.x + r.w - 1,
+    top: r.h > 1 && cell.y === r.y,
+    bottom: r.h > 1 && cell.y === r.y + r.h - 1
+  };
+}

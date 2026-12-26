@@ -2,12 +2,14 @@
   <div ref="root" class="board" :class="{ 'is-solved': solved, expanded }">
     <div v-if="!solved" class="toolbar">
       <div class="tool-group">
-        <button class="tool" :title="t('nonogram.undo')" :disabled="!history.canUndo.value" @click="undo">
-          <ion-icon name="return-up-back-outline"></ion-icon>
-        </button>
-        <button class="tool" :title="t('nonogram.redo')" :disabled="!history.canRedo.value" @click="redo">
-          <ion-icon name="return-up-forward-outline"></ion-icon>
-        </button>
+        <template v-if="!dockShown">
+          <button class="tool" :title="t('nonogram.undo')" :disabled="!history.canUndo.value" @click="undo">
+            <ion-icon name="return-up-back-outline"></ion-icon>
+          </button>
+          <button class="tool" :title="t('nonogram.redo')" :disabled="!history.canRedo.value" @click="redo">
+            <ion-icon name="return-up-forward-outline"></ion-icon>
+          </button>
+        </template>
         <button class="tool" :title="t('nonogram.restart')" @click="restart">
           <ion-icon name="refresh-outline"></ion-icon>
         </button>
@@ -19,6 +21,17 @@
         </button>
         <button class="tool labelled" :title="t('blocklog.checkTitle')" :disabled="assisting" @click="askCheck">
           <ion-icon name="checkmark-done-outline"></ion-icon><span>{{ t('nonogram.check') }}</span>
+        </button>
+      </div>
+
+      <div v-if="!dockShown" class="tool-group">
+        <button class="tool labelled" :class="{ active: showOpen }" :title="t('blocklog.showOpenTitle')"
+                :aria-pressed="showOpen" @click="showOpen = !showOpen">
+          <ion-icon name="search-outline"></ion-icon><span>{{ t('blocklog.showOpen') }}</span>
+        </button>
+        <button class="tool labelled" :class="{ active: hideLines }" :title="t('blocklog.pictureTitle')"
+                :aria-pressed="hideLines" @click="hideLines = !hideLines">
+          <ion-icon name="image-outline"></ion-icon><span>{{ t('blocklog.picture') }}</span>
         </button>
       </div>
 
@@ -44,7 +57,7 @@
     </p>
 
     <div class="grid-area" v-on="pinch.handlers">
-      <svg ref="gridEl" class="main-grid blocklog" :class="{ solved }"
+      <svg ref="gridEl" class="main-grid blocklog" :class="{ solved, panning, 'show-open': showOpen, 'hide-lines': hideLines }"
            :width="width * cell + 2" :height="height * cell + 2"
            :style="{ cursor: gridCursor }" v-on="gridHandlers">
         <rect :width="width * cell" :height="height * cell" class="board-bg" :style="solved ? { fill: backgroundColour } : null" />
@@ -61,17 +74,23 @@
           <rect v-if="hover && !current" class="hover-cell" :x="hover.x * cell" :y="hover.y * cell" :width="cell" :height="cell" />
 
           <!-- Finished rectangles in the colour of their number -->
-          <rect v-for="(r, k) in shownRects" :key="`f${k}`" v-show="r.valid"
+          <rect v-for="(r, k) in shownRects" :key="`f${k}`" v-show="r.valid && k !== resizing"
                 :x="r.x * cell" :y="r.y * cell" :width="r.w * cell" :height="r.h * cell"
-                :fill="colourOf(r.color)" class="rect-fill" :class="{ background: r.color === background }" />
+                :fill="colourOf(r.color)" class="rect-fill" :class="{ background: r.color === background && !hideLines }" />
           <rect v-for="o in freeOnes" :key="`one${o.x}-${o.y}`" :x="o.x * cell" :y="o.y * cell" :width="cell" :height="cell"
-                :fill="colourOf(clueColourAt(o.x, o.y))" class="rect-fill" :class="{ background: clueColourAt(o.x, o.y) === background }" />
+                :fill="colourOf(clueColourAt(o.x, o.y))" class="rect-fill" :class="{ background: clueColourAt(o.x, o.y) === background && !hideLines }" />
 
-          <path :d="gridLines.thin" class="grid-thin" />
-          <path :d="gridLines.thick" class="grid-thick" />
+          <!-- "Offene zeigen": every cell without a finished rectangle -->
+          <path v-if="showOpen" :d="openCells" class="open-cells" />
 
-          <!-- Outlines: solid when the rectangle fits its number, dashed when not -->
-          <rect v-for="(r, k) in shownRects" :key="`o${k}`"
+          <template v-if="!hideLines">
+            <path :d="gridLines.thin" class="grid-thin" />
+            <path :d="gridLines.thick" class="grid-thick" />
+          </template>
+
+          <!-- Outlines: solid when the rectangle fits its number, dashed when not.
+               "Bild ansehen" leaves only those that still need work. -->
+          <rect v-for="(r, k) in shownRects" v-show="k !== resizing && !(hideLines && r.valid && !wrongRects.has(k))" :key="`o${k}`"
                 :x="r.x * cell + 1.5" :y="r.y * cell + 1.5" :width="r.w * cell - 3" :height="r.h * cell - 3"
                 class="rect-outline" :class="{ invalid: !r.valid, wrong: wrongRects.has(k) }" />
 
@@ -104,6 +123,18 @@
 
     <p v-if="solved" class="solved-time">{{ t('nonogram.solvedIn', { time: formatTime(elapsed) }) }}</p>
     <p v-else class="help">{{ t('blocklog.help') }}<template v-if="hint"> · {{ t('blocklog.helpHint') }}</template></p>
+
+    <BoardDock v-if="dockShown" v-model:panning="panning" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+               @undo="undo" @redo="redo">
+      <button class="tool labelled" :class="{ active: showOpen }" :title="t('blocklog.showOpenTitle')"
+              :aria-pressed="showOpen" @click="showOpen = !showOpen">
+        <ion-icon name="search-outline"></ion-icon><span>{{ t('blocklog.showOpen') }}</span>
+      </button>
+      <button class="tool labelled" :class="{ active: hideLines }" :title="t('blocklog.pictureTitle')"
+              :aria-pressed="hideLines" @click="hideLines = !hideLines">
+        <ion-icon name="image-outline"></ion-icon><span>{{ t('blocklog.picture') }}</span>
+      </button>
+    </BoardDock>
   </div>
 </template>
 
@@ -113,8 +144,9 @@
 // colour; together they paint the picture.
 //
 // State: a list of rectangles { x, y, w, h }. Dragging draws one (it
-// replaces the rectangles it overlaps); a click or right-click on one
-// deletes it. A 1 is a finished rectangle from the start and not stored.
+// replaces the rectangles it overlaps). Dragging from inside a rectangle
+// resizes it: outwards it grows, from an edge inwards it shrinks. A click or
+// right-click on one deletes it. A 1 is a finished rectangle from the start and not stored.
 // Undo/redo, time and progress are saved per puzzle (localStorage, and the
 // server for logged-in players).
 //
@@ -130,6 +162,9 @@ import { useI18n } from 'vue-i18n'
 import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
 import { useZoom } from '../engine/useZoom'
+import BoardDock from '../engine/BoardDock.vue'
+import { useTouchScreen } from '../engine/useTouch'
+import { resizeRect, grabbedEdges } from '@shared/puzzles/blocklogPlay.js'
 import { usePinchZoom } from '../engine/usePinchZoom'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
 import { textColorFor } from '../engine/colors'
@@ -179,6 +214,15 @@ const hover = ref(null)
 const message = ref(null)
 // Großansicht: the board covers the whole window, sized to fit both ways.
 const expanded = ref(false)
+// Touch screens: tools float at the bottom of the window; `panning`: one
+// finger scrolls instead of drawing.
+const touchScreen = useTouchScreen()
+const dockShown = computed(() => touchScreen.value && !solved.value)
+const panning = ref(false)
+// "Offene zeigen" marks what has no finished rectangle yet; "Bild ansehen"
+// hides lines and finished numbers. Both can be on while playing.
+const showOpen = ref(false)
+const hideLines = ref(false)
 // "Tipp" / "Prüfen" (asked from the server, which has the solution):
 // hint = { x, y, w, h, color (UI) } drawn dashed; wrongRects = indexes into
 // `rects` that are not in the solution. Both go away with the next change.
@@ -233,6 +277,21 @@ const numberCells = computed(() => {
 })
 const doneCount = computed(() => numberCells.value.filter(c => c.done).length)
 
+// Cells without a finished rectangle, as one path.
+const openCells = computed(() => {
+  if (!showOpen.value) return ''
+  const covered = new Set()
+  for (const r of [...shownRects.value.filter(r => r.valid), ...freeOnes.value]) {
+    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) covered.add(y * width.value + x)
+  }
+  const c = cell.value
+  let d = ''
+  for (let i = 0; i < width.value * height.value; i++) {
+    if (!covered.has(i)) d += `M${(i % width.value) * c} ${Math.floor(i / width.value) * c}h${c}v${c}h${-c}z`
+  }
+  return d
+})
+
 // The picture: fitting rectangles in their colour, background elsewhere.
 const finalGrid = computed(() => {
   const grid = new Array(width.value * height.value).fill(background.value)
@@ -270,7 +329,11 @@ const rectBetween = (a, b) => ({
   w: Math.abs(a.x - b.x) + 1,
   h: Math.abs(a.y - b.y) + 1
 })
-const currentRect = computed(() => (current.value ? rectBetween(current.value.from, current.value.to) : null))
+// Drawing a new rectangle, or resizing the one the drag began in.
+const dragRect = ({ from, to, resize }) => (resize === -1 ? rectBetween(from, to) : resizeRect(rects.value[resize], from, to))
+const currentRect = computed(() => (current.value ? dragRect(current.value) : null))
+// Index of the rectangle being resized (drawn as the current one meanwhile).
+const resizing = computed(() => (current.value ? current.value.resize : -1))
 const currentInfo = computed(() => (currentRect.value ? describe(currentRect.value) : { valid: false, label: '' }))
 
 const dragLabel = computed(() => {
@@ -298,7 +361,13 @@ const gridCursor = computed(() => {
   if (solved.value) return 'default'
   if (current.value) return 'crosshair'
   const h = hover.value
-  return h && rectIndexAt(h.x, h.y) !== -1 ? 'pointer' : 'crosshair'
+  const k = h ? rectIndexAt(h.x, h.y) : -1
+  if (k === -1) return 'crosshair'
+  const { left, right, top, bottom } = grabbedEdges(rects.value[k], h)
+  const sideways = left || right
+  const upright = top || bottom
+  if (sideways && upright) return (left && top) || (right && bottom) ? 'nwse-resize' : 'nesw-resize'
+  return sideways ? 'ew-resize' : upright ? 'ns-resize' : 'pointer'
 })
 
 // ---------------------------------------------------------------------------
@@ -506,7 +575,7 @@ function startDrag ({ x, y }, event) {
     if (removeAt(x, y)) commit()
     return
   }
-  current.value = { from: { x, y }, to: { x, y }, moved: false }
+  current.value = { from: { x, y }, to: { x, y }, moved: false, resize: rectIndexAt(x, y) }
 }
 
 function moveDrag ({ x, y }) {
@@ -519,20 +588,25 @@ function endDrag () {
   const drag = current.value
   current.value = null
   if (!drag) return
-  const r = rectBetween(drag.from, drag.to)
-  // A click (no drag) deletes the rectangle under it.
+  const r = dragRect(drag)
+  // A click (no drag) deletes the rectangle under it, and so does shrinking
+  // it to one cell.
   if (!drag.moved || (r.w === 1 && r.h === 1)) {
-    if (removeAt(r.x, r.y)) commit()
+    if (removeAt(drag.from.x, drag.from.y)) commit()
     return
   }
   if (rects.value.some(other => sameRect(other, r))) return
   const info = describe(r)
-  if (!info.valid) {
+  if (info.count === 1 && info.area < info.n) {
+    // Not wrong, just not finished: it can still grow.
+    message.value = { kind: 'info', text: t('blocklog.partial', { area: info.area, n: info.n }) }
+  } else if (!info.valid) {
     const text = info.count === 0
       ? t('blocklog.errors.noNumber')
       : info.count > 1 ? t('blocklog.errors.twoNumbers') : t('blocklog.errors.wrongArea', { area: info.area, n: info.n })
-    message.value = { kind: 'error', text }
+    message.value = { kind: info.count === 0 ? 'info' : 'error', text }
   }
+  if (drag.resize !== -1) rects.value = rects.value.filter((_, i) => i !== drag.resize)
   placeRect(r)
   commit()
 }
@@ -542,6 +616,7 @@ const pointer = useGridPointer({
   width,
   height,
   enabled: () => !solved.value,
+  panning: () => panning.value,
   onStart: startDrag,
   onMove: moveDrag,
   onEnd: endDrag,
@@ -719,6 +794,26 @@ onBeforeUnmount(() => {
 
   // Numbers still without their rectangle stand out with a ring.
   &:not(.done) circle { stroke: #111827; stroke-width: 2; }
+}
+
+.open-cells {
+  fill: var(--hint);
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+// "Offene zeigen": the finished part steps back.
+.show-open {
+  .rect-fill { opacity: 0.2; }
+  .rect-outline:not(.invalid):not(.wrong) { opacity: 0.25; }
+  .number.done { opacity: 0.2; }
+  .number:not(.done) circle { stroke-width: 3; }
+}
+
+// "Bild ansehen": full colours, no lines, only the numbers still to do.
+.hide-lines {
+  .rect-fill { opacity: 1; shape-rendering: crispEdges; }
+  .number.done { display: none; }
 }
 
 .drag-count rect.full { fill: #16a34a; }

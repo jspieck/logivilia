@@ -1,0 +1,26 @@
+// The toolbar button of the grid boards, used by board.scss and BoardDock.vue.
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 7px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--lv-text, #374151);
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: var(--lv-surface-3, #f0f2f5); }
+  &:disabled { opacity: 0.35; cursor: default; }
+
+  ion-icon { font-size: 19px; }
+}
+
+.tool.active,
+.tool.active:hover:not(:disabled) {
+  background: var(--lv-accent-soft, #e0e9fd);
+  color: var(--accent);
+}

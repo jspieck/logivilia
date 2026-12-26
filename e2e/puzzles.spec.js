@@ -194,3 +194,46 @@ test('linelog editor: generates numbers, spots an ambiguous path and fixes it', 
   await page.getByRole('button', { name: /mehrdeutigen Pfad/ }).click();
   await expect(status).toContainText('Eindeutig lösbar');
 });
+
+test('nonogram on a phone: a finger draws, "Verschieben" scrolls, colours float', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, locale: 'de-DE' });
+  // The icons load from another server; arriving mid-swipe they would rewrap
+  // the toolbar and move the grid.
+  await context.route(/unpkg\.com/, route => route.abort());
+  const page = await context.newPage();
+  await page.goto('/puzzle/4');
+  await page.getByRole('button', { name: 'Verstanden' }).click();
+  const grid = page.locator('svg.main-grid');
+  await expect(grid).toBeVisible();
+  const filled = grid.locator('rect[fill]:not(.pending-frame)');
+  // Real touch events: the browser may take the finger over for scrolling.
+  const cdp = await context.newCDPSession(page);
+  const swipe = async (from, to) => {
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    await send('touchStart', [from]);
+    for (let i = 1; i <= 10; i++) {
+      await send('touchMove', [{ x: from.x + (to.x - from.x) * i / 10, y: from.y + (to.y - from.y) * i / 10 }]);
+      await page.waitForTimeout(16);
+    }
+    await send('touchEnd', []);
+  };
+  const scrollY = () => page.evaluate(() => window.scrollY);
+
+  const before = await scrollY();
+  await swipe(await cellCenter(grid, 12, 12, 1, 0), await cellCenter(grid, 12, 12, 3, 3));
+  await expect(filled).toHaveCount(12);
+  expect(await scrollY()).toBe(before);
+
+  // The dot, then a number at the side: back to black, not crossed off.
+  const dock = page.locator('.board-dock');
+  await dock.getByRole('radio', { name: 'Punkt' }).tap();
+  await page.locator('.clue').first().tap();
+  await expect(dock.getByRole('radio', { name: 'Farbe 1' })).toBeChecked();
+  await expect(page.locator('.strike')).toHaveCount(0);
+
+  await dock.getByRole('button', { name: 'Verschieben' }).tap();
+  await swipe(await cellCenter(grid, 12, 12, 6, 5), await cellCenter(grid, 12, 12, 6, 1));
+  await expect.poll(scrollY).toBeGreaterThan(before);
+  await expect(filled).toHaveCount(12);
+  await context.close();
+});

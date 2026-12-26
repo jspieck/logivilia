@@ -2,12 +2,14 @@
   <div ref="root" class="board" :class="{ 'is-solved': solved, expanded }">
     <div v-if="!solved" class="toolbar">
       <div class="tool-group">
-        <button class="tool" :title="t('nonogram.undo')" :disabled="!history.canUndo.value" @click="undo">
-          <ion-icon name="return-up-back-outline"></ion-icon>
-        </button>
-        <button class="tool" :title="t('nonogram.redo')" :disabled="!history.canRedo.value" @click="redo">
-          <ion-icon name="return-up-forward-outline"></ion-icon>
-        </button>
+        <template v-if="!dockShown">
+          <button class="tool" :title="t('nonogram.undo')" :disabled="!history.canUndo.value" @click="undo">
+            <ion-icon name="return-up-back-outline"></ion-icon>
+          </button>
+          <button class="tool" :title="t('nonogram.redo')" :disabled="!history.canRedo.value" @click="redo">
+            <ion-icon name="return-up-forward-outline"></ion-icon>
+          </button>
+        </template>
         <button class="tool" :title="t('nonogram.restart')" @click="restart">
           <ion-icon name="refresh-outline"></ion-icon>
         </button>
@@ -44,7 +46,7 @@
     </p>
 
     <div class="grid-area" v-on="pinch.handlers">
-      <svg ref="gridEl" class="main-grid linelog" :class="{ solved }"
+      <svg ref="gridEl" class="main-grid linelog" :class="{ solved, panning }"
            :width="width * cell + 2" :height="height * cell + 2"
            :style="{ cursor: gridCursor }" v-on="gridHandlers">
         <rect :width="width * cell" :height="height * cell" class="board-bg" :style="solved ? { fill: backgroundColour } : null" />
@@ -125,6 +127,9 @@
 
     <p v-if="solved" class="solved-time">{{ t('nonogram.solvedIn', { time: formatTime(elapsed) }) }}</p>
     <p v-else class="help">{{ t('linelog.help') }}<template v-if="hint"> · {{ t('linelog.helpHint') }}</template></p>
+
+    <BoardDock v-if="dockShown" v-model:panning="panning" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+               @undo="undo" @redo="redo" />
   </div>
 </template>
 
@@ -151,6 +156,8 @@ import { useI18n } from 'vue-i18n'
 import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
 import { useZoom } from '../engine/useZoom'
+import BoardDock from '../engine/BoardDock.vue'
+import { useTouchScreen } from '../engine/useTouch'
 import { usePinchZoom } from '../engine/usePinchZoom'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
 import { textColorFor } from '../engine/colors'
@@ -257,6 +264,11 @@ const connectedPairs = computed(() => paths.value.filter(isComplete).length)
 // ---------------------------------------------------------------------------
 
 const tutorial = useTutorial()
+// Touch screens: undo and "Verschieben" (one finger scrolls) float at the
+// bottom of the window. Not in lessons, where the step box sits there.
+const touchScreen = useTouchScreen()
+const dockShown = computed(() => touchScreen.value && !tutorial && !solved.value)
+const panning = ref(false)
 const onGrid = c => Array.isArray(c) && c[0] >= 0 && c[1] >= 0 && c[0] < width.value && c[1] < height.value
 const lessonMarks = computed(() => {
   const mark = tutorial?.highlight
@@ -647,6 +659,7 @@ const pointer = useGridPointer({
   width,
   height,
   enabled: () => !solved.value,
+  panning: () => panning.value,
   onStart: startDrag,
   onMove: moveDrag,
   onEnd: endDrag,

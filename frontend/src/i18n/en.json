@@ -506,6 +506,11 @@
       "taken": "This number is already connected"
     }
   },
+  "board": {
+    "dock": "Tools",
+    "pan": "Move",
+    "panTitle": "One finger moves the page instead of drawing"
+  },
   "blocklog": {
     "hintTitle": "Shows one rectangle of the solution",
     "checkTitle": "Marks rectangles that are not part of the solution",
@@ -516,9 +521,14 @@
     "helpHint": "clicking the dashed rectangle draws it",
     "progress": "{done}/{total} rectangles",
     "progressTitle": "Finished rectangles",
-    "help": "Drag to draw a rectangle: exactly one number inside, as many cells as the number · a new rectangle replaces those it covers · click or right-click a rectangle to delete it",
+    "showOpen": "Show open",
+    "showOpenTitle": "Highlights every cell and number without a finished rectangle",
+    "picture": "View picture",
+    "pictureTitle": "Hides lines and finished numbers so you can see the picture",
+    "partial": "{area} of {n} cells. Drag an edge to make the rectangle larger.",
+    "help": "Drag to draw a rectangle: exactly one number inside, as many cells as the number · drag from a rectangle to make it larger or smaller · a rectangle replaces those it covers · click or right-click a rectangle to delete it",
     "errors": {
-      "noNumber": "No number in this rectangle",
+      "noNumber": "No number in this rectangle yet. Drag an edge to make it larger.",
       "twoNumbers": "More than one number in this rectangle",
       "wrongArea": "{area} cells, the number says {n}",
       "wrongSolution": "Every rectangle is in place, but the solution is not correct."
@@ -633,7 +643,7 @@
     "solvedIn": "Solved in {time}",
     "help": "Left-click: set the chosen colour or dot · Right-click (Mac: Ctrl+click): dot (definitely empty) · click again: undo · dragging fills a line or a rectangle",
     "helpClueMulti": "clicking a number selects its colour, right-click crosses it out",
-    "helpClue": "clicking a number crosses it out",
+    "helpClue": "clicking a number crosses it out (with the dot selected: back to the colour)",
     "helpHint": "clicking a hint cell sets the suggested colour",
     "restartConfirm": "Reset all entries and the timer?",
     "row": "Row {n}",
@@ -648,8 +658,8 @@
     "allCorrect": "Everything is correct so far.",
     "tapCycle": "Tap cycles",
     "tapCycleTitle": "Each tap steps a cell through: colour → dot → empty",
-    "helpTouch": "Tap or drag: fill cell · tap again: undo · choose the dot to mark empty cells · two fingers: zoom and scroll",
-    "helpTouchCycle": "Each tap: colour → dot → empty · dragging carries the first cell's mark across the line or rectangle · two fingers: zoom and scroll",
+    "helpTouch": "Tap or drag: fill cell · tap again: undo · choose the dot to mark empty cells · two fingers or “Move”: move the page",
+    "helpTouchCycle": "Each tap: colour → dot → empty · dragging carries the first cell's mark across the line or rectangle · two fingers or “Move”: move the page",
     "gridSize": "Grid size (width × height)",
     "sizeValue": "{width} × {height}",
     "dot": "Dot"

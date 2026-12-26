@@ -53,12 +53,12 @@ export const RULES = {
         en: '**Left-click** fills a cell, **right-click** sets a dot: “surely empty”. Clicking again takes it back. Hold the button and drag to fill a whole line at once.'
       },
       {
-        de: 'Statt mit Rechtsklick (am Mac auch Ctrl+Klick) setzt du Punkte auch, indem du in der Leiste **Punkt** wählst; dann malt die linke Maustaste Punkte und die rechte Farbe. Bei bunten Nonogrammen wählst du die Farbe in der Leiste oder mit den Tasten **1–9** (0 oder X: Punkt). Ein Klick auf eine Zahl am Rand wählt ihre Farbe, ein Rechtsklick streicht sie als erledigt ab.',
-        en: 'Instead of right-clicking (on a Mac also Ctrl+click) you can pick **Dot** in the toolbar; the left button then sets dots and the right one colour. In colour nonograms pick the colour in the toolbar or with keys **1–9** (0 or X: dot). Clicking a number on the edge picks its colour; right-clicking it crosses it off.'
+        de: 'Statt mit Rechtsklick (am Mac auch Ctrl+Klick) setzt du Punkte auch, indem du in der Leiste den **weißen Kreis mit dem Punkt** wählst; dann malt die linke Maustaste Punkte und die rechte Farbe. Bei bunten Nonogrammen wählst du die Farbe in der Leiste oder mit den Tasten **1–9** (0 oder X: Punkt). Ein Klick auf eine Zahl am Rand wählt ihre Farbe, ein Rechtsklick streicht sie als erledigt ab.',
+        en: 'Instead of right-clicking (on a Mac also Ctrl+click) you can pick the **white circle with the dot** in the toolbar; the left button then sets dots and the right one colour. In colour nonograms pick the colour in the toolbar or with keys **1–9** (0 or X: dot). Clicking a number on the edge picks its colour; right-clicking it crosses it off.'
       },
       {
-        de: 'Am Handy: tippen oder ziehen füllt, für Punkte wählst du in der Leiste den Punkt. Mit „Tippen wechselt“ geht jedes Tippen Farbe → Punkt → leer. Zwei Finger zoomen und verschieben.',
-        en: 'On a phone: tap or drag to fill; pick the dot in the toolbar for dots. With “Tap cycles” each tap goes colour → dot → empty. Two fingers zoom and pan.'
+        de: 'Am Handy: tippen oder ziehen füllt, für Punkte wählst du in der Leiste unten den Punkt. Mit „Tippen wechselt“ geht jedes Tippen Farbe → Punkt → leer. Zwei Finger zoomen und verschieben; mit **Verschieben** geht das auch mit einem Finger.',
+        en: 'On a phone: tap or drag to fill; pick the dot in the bar at the bottom for dots. With “Tap cycles” each tap goes colour → dot → empty. Two fingers zoom and pan; with **Move** one finger is enough.'
       }
     ],
     helpers: [
@@ -167,8 +167,8 @@ export const RULES = {
         en: '**Drag** from one corner to the opposite one to draw a rectangle. While dragging you see its size; green means it fits the number inside.'
       },
       {
-        de: 'Ein neues Rechteck ersetzt die, die es überdeckt. Ein **Klick** oder **Rechtsklick** auf ein Rechteck löscht es. Am Handy geht alles genauso mit dem Finger.',
-        en: 'A new rectangle replaces those it covers. A **click** or **right-click** on a rectangle deletes it. On a phone it all works the same with your finger.'
+        de: 'Du musst nicht gleich das ganze Rechteck zeichnen: **Zieh von seinem Rand aus**, um es zu vergrößern oder zu verkleinern. Ein Rechteck ersetzt die, die es überdeckt. Ein **Klick** oder **Rechtsklick** auf ein Rechteck löscht es. Am Handy geht alles genauso mit dem Finger.',
+        en: 'You need not draw the whole rectangle at once: **drag from its edge** to make it larger or smaller. A rectangle replaces those it covers. A **click** or **right-click** on a rectangle deletes it. On a phone it all works the same with your finger.'
       },
       {
         de: 'Passt ein Rechteck nicht zu seiner Zahl, bleibt es gestrichelt und ungefärbt.',
@@ -177,8 +177,8 @@ export const RULES = {
     ],
     helpers: [
       {
-        de: '**Tipp** zeigt ein Rechteck aus der Lösung gestrichelt; ein Klick darauf zeichnet es ein. **Prüfen** umrandet Rechtecke rot, die nicht zur Lösung gehören.',
-        en: '**Hint** shows one rectangle of the solution, dashed; click it to draw it. **Check** outlines rectangles in red that are not part of the solution.'
+        de: '**Tipp** zeigt ein Rechteck aus der Lösung gestrichelt; ein Klick darauf zeichnet es ein. **Prüfen** umrandet Rechtecke rot, die nicht zur Lösung gehören. **Offene zeigen** hebt hervor, was noch fehlt; **Bild ansehen** blendet Linien und fertige Zahlen aus.',
+        en: '**Hint** shows one rectangle of the solution, dashed; click it to draw it. **Check** outlines rectangles in red that are not part of the solution. **Show open** highlights what is still missing; **View picture** hides lines and finished numbers.'
       },
       undo,
       assisted

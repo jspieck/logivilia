@@ -506,6 +506,11 @@
       "taken": "Diese Zahl ist schon verbunden"
     }
   },
+  "board": {
+    "dock": "Werkzeuge",
+    "pan": "Verschieben",
+    "panTitle": "Ein Finger verschiebt die Seite, statt zu zeichnen"
+  },
   "blocklog": {
     "hintTitle": "Zeigt ein Rechteck der Lösung",
     "checkTitle": "Markiert Rechtecke, die nicht zur Lösung gehören",
@@ -516,9 +521,14 @@
     "helpHint": "ein Klick auf das gestrichelte Rechteck zeichnet es ein",
     "progress": "{done}/{total} Rechtecke",
     "progressTitle": "Fertige Rechtecke",
-    "help": "Ziehen zeichnet ein Rechteck: genau eine Zahl darin, so viele Felder wie die Zahl · ein neues Rechteck ersetzt die, die es überdeckt · Klick oder Rechtsklick auf ein Rechteck löscht es",
+    "showOpen": "Offene zeigen",
+    "showOpenTitle": "Hebt alle Felder und Zahlen hervor, die noch kein fertiges Rechteck haben",
+    "picture": "Bild ansehen",
+    "pictureTitle": "Blendet Linien und fertige Zahlen aus, damit du das Bild siehst",
+    "partial": "{area} von {n} Feldern. Zieh an einem Rand, um das Rechteck zu vergrößern.",
+    "help": "Ziehen zeichnet ein Rechteck: genau eine Zahl darin, so viele Felder wie die Zahl · von einem Rechteck aus ziehen vergrößert oder verkleinert es · ein Rechteck ersetzt die, die es überdeckt · Klick oder Rechtsklick auf ein Rechteck löscht es",
     "errors": {
-      "noNumber": "Keine Zahl in diesem Rechteck",
+      "noNumber": "Noch keine Zahl in diesem Rechteck. Zieh an einem Rand, um es zu vergrößern.",
       "twoNumbers": "Mehr als eine Zahl in diesem Rechteck",
       "wrongArea": "{area} Felder, die Zahl sagt {n}",
       "wrongSolution": "Alle Rechtecke liegen, aber die Lösung stimmt nicht."
@@ -633,7 +643,7 @@
     "solvedIn": "Gelöst in {time}",
     "help": "Linksklick: gewählte Farbe oder Punkt setzen · Rechtsklick (Mac: Ctrl+Klick): Punkt (sicher leer) · nochmal klicken: zurücknehmen · ziehen füllt eine Reihe oder ein Rechteck",
     "helpClueMulti": "Klick auf eine Zahl wählt ihre Farbe, Rechtsklick streicht sie ab",
-    "helpClue": "Klick auf eine Zahl streicht sie ab",
+    "helpClue": "Klick auf eine Zahl streicht sie ab (ist der Punkt gewählt: zurück zur Farbe)",
     "helpHint": "ein Klick in ein Tipp-Feld setzt die vorgeschlagene Farbe",
     "restartConfirm": "Alle Eintragungen und die Zeit zurücksetzen?",
     "row": "Zeile {n}",
@@ -648,8 +658,8 @@
     "allCorrect": "Bisher ist alles richtig.",
     "tapCycle": "Tippen wechselt",
     "tapCycleTitle": "Jedes Tippen wechselt die Zelle: Farbe → Punkt → leer",
-    "helpTouch": "Tippen oder ziehen: Zelle füllen · erneut tippen: zurücknehmen · Punkt wählen, um leere Zellen zu markieren · zwei Finger: zoomen und verschieben",
-    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf Reihe oder Rechteck · zwei Finger: zoomen und verschieben",
+    "helpTouch": "Tippen oder ziehen: Zelle füllen · erneut tippen: zurücknehmen · Punkt wählen, um leere Zellen zu markieren · zwei Finger oder „Verschieben“: Seite bewegen",
+    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf Reihe oder Rechteck · zwei Finger oder „Verschieben“: Seite bewegen",
     "gridSize": "Größe des Gitters (Breite × Höhe)",
     "sizeValue": "{width} × {height}",
     "dot": "Punkt"

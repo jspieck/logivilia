@@ -1,18 +1,8 @@
 <template>
   <div ref="root" class="board" :class="{ 'is-solved': solved, expanded }">
     <div v-if="!solved" class="toolbar">
-      <div class="tool-group palette" role="radiogroup" :aria-label="t('nonogram.colour')">
-        <button
-          v-for="(entry, i) in palette"
-          :key="entry.value"
-          class="swatch"
-          :class="{ active: selected === entry.value, 'dot-tool': entry.value === DOT }"
-          :style="entry.value === DOT ? null : { backgroundColor: entry.color }"
-          :title="entry.value === DOT ? t('nonogram.markEmpty') : t('nonogram.colourN', { n: i + 1 })"
-          role="radio"
-          :aria-checked="selected === entry.value"
-          @click="selected = entry.value"
-        ><template v-if="entry.value === DOT"><span class="swatch-dot" aria-hidden="true"></span><span class="swatch-label">{{ t('nonogram.dot') }}</span></template></button>
+      <div v-if="!dockShown" class="tool-group">
+        <ColourPalette v-model="selected" :palette="palette" />
       </div>
 
       <div v-if="touchScreen" class="tool-group">
@@ -23,7 +13,7 @@
         </button>
       </div>
 
-      <div class="tool-group">
+      <div v-if="!dockShown" class="tool-group">
         <button class="tool" :title="t('nonogram.undo')" :disabled="!history.canUndo.value" @click="undo">
           <ion-icon name="return-up-back-outline"></ion-icon>
         </button>
@@ -109,7 +99,7 @@
 
         <!-- Main grid -->
         <svg ref="gridEl" :x="left" :y="top" :width="width * cell + 2" :height="height * cell + 2"
-             class="main-grid" :class="{ solved }" v-on="gridHandlers">
+             class="main-grid" :class="{ solved, panning }" v-on="gridHandlers">
           <rect :width="width * cell" :height="height * cell" class="board-bg" :style="boardFill ? { fill: boardFill } : null" />
 
           <!-- Hover cross -->
@@ -185,6 +175,11 @@
       {{ multiColour ? t('nonogram.helpClueMulti') : t('nonogram.helpClue') }} ·
       {{ t('nonogram.helpHint') }}
     </p>
+
+    <BoardDock v-if="dockShown" v-model:panning="panning" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+               @undo="undo" @redo="redo">
+      <ColourPalette :model-value="selected" :palette="palette" large @update:model-value="pickColour" />
+    </BoardDock>
   </div>
 </template>
 
@@ -217,6 +212,8 @@ import { useGridPointer } from '../engine/useGridPointer'
 import { useHistory } from '../engine/useHistory'
 import { useZoom } from '../engine/useZoom'
 import { usePinchZoom } from '../engine/usePinchZoom'
+import BoardDock from '../engine/BoardDock.vue'
+import ColourPalette from './ColourPalette.vue'
 import { useTouchScreen, useStoredFlag } from '../engine/useTouch'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
 import { textColorFor, playBackground } from '../engine/colors'
@@ -232,6 +229,12 @@ const emit = defineEmits(['solved'])
 const { t } = useI18n()
 
 const root = ref(null)
+// Touch screens: colours and undo float at the bottom of the window (not in
+// lessons, where the step box sits there). `panning`: one finger scrolls.
+const touchScreen = useTouchScreen()
+const tutorial = useTutorial()
+const dockShown = computed(() => touchScreen.value && !tutorial && !solved.value)
+const panning = ref(false)
 const zoom = useZoom({ base: 25, min: 12, step: 3 })
 const cell = zoom.cellSize
 const history = useHistory()
@@ -272,6 +275,12 @@ const lastColour = ref(selected.value)
 const pendingStroke = computed(() => textColorFor(boardFill.value || '#ffffff', '#1f2937', '#f9fafb'))
 watch(selected, value => { if (value !== DOT) lastColour.value = value })
 
+// Picking a colour in the floating bar means: draw now.
+function pickColour (value) {
+  selected.value = value
+  panning.value = false
+}
+
 const state = ref([])
 // The grid a running drag would leave; only committed on release.
 const pending = ref(null)
@@ -308,9 +317,10 @@ const statusOf = (axis, index) => (axis === 'row' ? rowStatus.value : columnStat
 const crossKey = (axis, index, i) => `${axis}:${index}:${i}`
 const isDone = (axis, index, i) => statusOf(axis, index)?.done[i] || crossed.value.has(crossKey(axis, index, i))
 // Multi-colour: clicking a clue picks its colour (quick switch while solving);
-// right-click crosses it off. Single colour: click crosses it off.
+// right-click crosses it off. Single colour: click crosses it off, except
+// while the dot is selected: then it goes back to the colour.
 const clueClick = (axis, index, i, block) => {
-  if (multiColour.value) selected.value = block[0]
+  if (multiColour.value || selected.value === DOT) selected.value = block[0]
   else toggleCross(axis, index, i)
 }
 const toggleCross = (axis, index, i) => {
@@ -402,7 +412,6 @@ const hintAt = pos => hintCells.value.find(c => c.x === pos.x && c.y === pos.y)
 // change of the grid.
 // ---------------------------------------------------------------------------
 
-const tutorial = useTutorial()
 const lesson = computed(() => (tutorial && !solved.value ? tutorial.highlight : null))
 const lessonLines = computed(() => ({
   row: new Set(lesson.value?.rows || []),
@@ -598,6 +607,7 @@ const pointer = useGridPointer({
   width,
   height,
   enabled: () => !solved.value,
+  panning: () => panning.value,
   onStart (pos, event) {
     // A left click on a hinted cell sets the suggested value (and picks that
     // colour), and keeps the remaining hint cells visible.
@@ -642,7 +652,6 @@ const pointer = useGridPointer({
 // Phones and tablets: an optional mode where each tap steps a cell through
 // unknown -> selected colour -> dot -> unknown, so no colour/dot switching
 // is needed. Remembered per device.
-const touchScreen = useTouchScreen()
 const tapCycle = useStoredFlag('logivilia.nonogram.tapCycle', false)
 const cycleValue = (current) => {
   if (current === UNKNOWN) return selected.value
@@ -756,53 +765,6 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 @import '../engine/board.scss';
-
-.palette {
-  gap: 6px;
-  padding: 5px 7px;
-}
-
-.swatch {
-  position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-  transition: transform 0.12s ease;
-
-  &:hover { transform: scale(1.08); }
-
-  &.active {
-    outline: 3px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-// The dot ("Punkt", marks a cell as surely empty): a labelled pill, so it
-// reads as a tool of its own and not as a white colour.
-.swatch.dot-tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: auto;
-  padding: 0 10px 0 9px;
-  border-radius: 14px;
-  background: var(--lv-surface, #ffffff);
-  color: var(--lv-text, #262664);
-  font-size: 0.8rem;
-  font-weight: 600;
-
-  &:hover { transform: none; background: var(--lv-accent-soft, #eef2fd); }
-}
-
-.swatch-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #374151;
-  flex-shrink: 0;
-}
 
 .nonogram {
   display: block;
