@@ -107,6 +107,7 @@
     "logical": "Logic puzzles",
     "linelog": "Linelog",
     "blocklog": "Blocklog",
+    "nonogram3d": "3D nonogram",
     "leaderboard": "Leaderboard",
     "solve": "Solve",
     "create": "Create",
@@ -139,6 +140,7 @@
     "nonogramTitle": "Nonograms",
     "linelogTitle": "Linelogs",
     "blocklogTitle": "Blocklogs",
+    "nonogram3dTitle": "3D nonograms",
     "logicalTitle": "Logic puzzles",
     "search": "Search by name …",
     "name": "Name",
@@ -264,6 +266,7 @@
     "nonogram": "Nonogram",
     "linelog": "Linelog",
     "blocklog": "Blocklog",
+    "nonogram3d": "3D nonogram",
     "logical": "Logic puzzle"
   },
   "puzzleRules": {
@@ -323,6 +326,7 @@
     "nonogramTagline": "Reveal pictures from numbers",
     "linelogTagline": "Connect matching numbers",
     "blocklogTagline": "Rectangles by numbers",
+    "nonogram3dTagline": "Uncover models made of cubes",
     "logicalTagline": "Combine the clues"
   },
   "common": {
@@ -508,8 +512,9 @@
   },
   "board": {
     "dock": "Tools",
-    "pan": "Move",
-    "panTitle": "One finger moves the page instead of drawing"
+    "pan": "Scroll",
+    "panTitle": "Hold and push in a direction: the page scrolls until you let go. Two fingers on the puzzle work too.",
+    "helpTouch": "Two fingers: move and zoom"
   },
   "blocklog": {
     "hintTitle": "Shows one rectangle of the solution",
@@ -533,6 +538,52 @@
       "wrongArea": "{area} cells, the number says {n}",
       "wrongSolution": "Every rectangle is in place, but the solution is not correct."
     }
+  },
+  "nonogram3d": {
+    "tools": "Tools",
+    "remove": "Remove",
+    "removeTitle": "Remove cubes",
+    "mark": "Mark",
+    "markTitle": "Mark cubes that belong to the model",
+    "restore": "Put back",
+    "restoreTitle": "Put a removed cube back on the side you click",
+    "turn": "Turn",
+    "turnTitle": "Turn the block",
+    "hintTitle": "Shows a line whose number settles something",
+    "checkTitle": "Turns wrongly removed and wrongly marked cubes red",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "resetView": "Reset view",
+    "expand": "Large view",
+    "progress": "{done}/{total} lines",
+    "progressTitle": "Lines whose number already fits",
+    "slice": "Look inside",
+    "sliceTitle": "Hide layers",
+    "sliceNone": "everything visible",
+    "sliceCount": "{n} layer hidden | {n} layers hidden",
+    "axis": {
+      "x": "Side",
+      "y": "Top",
+      "z": "Front"
+    },
+    "boxLabel": "Block of {w} × {h} × {d} cubes. Arrow keys turn it.",
+    "help": "Click removes a cube, dragging a whole stretch · drag beside the block to turn it · right-click marks · circle = two groups, square = three or more",
+    "helpTouch": "Tap removes a cube, dragging a whole stretch · drag beside the block to turn it · two fingers zoom · circle = two groups, square = three or more",
+    "guarded": "Marked cubes are protected. Remove the mark first.",
+    "lineAxis": {
+      "x": "left to right",
+      "y": "top to bottom",
+      "z": "front to back"
+    },
+    "hintStay": "The {n} in this line ({axis}): the outlined cube stays. | The {n} in this line ({axis}): the {stay} outlined cubes stay.",
+    "hintGo": "The {n} in this line ({axis}): the outlined cube can go. | The {n} in this line ({axis}): the {go} outlined cubes can go.",
+    "hintBoth": "The {n} in this line ({axis}) settles the outlined cubes: {stay} stay, {go} go.",
+    "hintCell": "The outlined cube is not part of the model.",
+    "applyHint": "Apply",
+    "hintUnavailable": "There is no hint for this puzzle right now.",
+    "wrongCubes": "{n} cube is wrong (red). | {n} cubes are wrong (red).",
+    "wrongSolution": "All numbers fit, but the solution is not right.",
+    "solvedTurn": "Drag the model to turn it."
   },
   "logical": {
     "hintTitle": "Shows the next step and which clue it follows from",
@@ -658,8 +709,8 @@
     "allCorrect": "Everything is correct so far.",
     "tapCycle": "Tap cycles",
     "tapCycleTitle": "Each tap steps a cell through: colour → dot → empty",
-    "helpTouch": "Tap or drag: fill cell · tap again: undo · choose the dot to mark empty cells · two fingers or “Move”: move the page",
-    "helpTouchCycle": "Each tap: colour → dot → empty · dragging carries the first cell's mark across the line or rectangle · two fingers or “Move”: move the page",
+    "helpTouch": "Tap or drag: fill cell · tap again: undo · choose the dot to mark empty cells · two fingers: move and zoom",
+    "helpTouchCycle": "Each tap: colour → dot → empty · dragging carries the first cell's mark across the line or rectangle · two fingers: move and zoom",
     "gridSize": "Grid size (width × height)",
     "sizeValue": "{width} × {height}",
     "dot": "Dot"
@@ -682,6 +733,7 @@
     "toRecord": "{percent} % of the all-time record",
     "explainNonogram": "No upper limit: what counts is how you solve it by hand. Lines you can fill in completely count little, lines with many open blocks more. Contradictions count most: little at the border, and more in the middle of the picture the longer the chain is. A mosaic counts its hardest tile. The difficulty 1–5 follows from this.",
     "explainBlocklog": "No upper limit: only the solving counts – how many steps it takes until every block is settled. Size and colours do not count extra. The difficulty 1–5 follows from this.",
+    "explainNonogram3d": "No upper limit: only the solving counts – how many lines you have to work out until every cube is settled. Lines that finish themselves count little. Size and colours do not count extra. The difficulty 1–5 follows from this.",
     "explainLinelog": "No upper limit: only the solving counts – how many paths there are to find, how many routes each could take and how often you have to choose between several. Size and colours do not count extra; a mosaic counts its hardest tile. The difficulty 1–5 follows from this."
   },
   "editor": {
@@ -846,6 +898,82 @@
       "noNumbers": "No numbers yet. “Generate numbers” makes some.",
       "ready": "Unique and solvable without guessing."
     }
+  },
+  "nonogram3dEditor": {
+    "titleCreate": "Create a 3D nonogram",
+    "titleEdit": "Edit 3D nonogram",
+    "eraser": "Eraser (right-click, key 0)",
+    "move": {
+      "left": "Move left",
+      "right": "Move right",
+      "up": "Move up",
+      "down": "Move down",
+      "front": "Move to the front",
+      "back": "Move to the back"
+    },
+    "turn": "Quarter turn",
+    "symmetric": "Symmetric",
+    "symmetricTitle": "Draws the same left and right",
+    "layerTitle": "Draw a layer",
+    "viewFrom": "View",
+    "axis": {
+      "front": "Front",
+      "side": "Side",
+      "top": "Top"
+    },
+    "axisHelp": {
+      "front": "Layer 1 is at the very front.",
+      "side": "Seen from the right, the front is on the left. Layer 1 is the leftmost.",
+      "top": "The front is at the bottom. Layer 1 is at the very top."
+    },
+    "showBehind": {
+      "front": "Show the layer behind faintly",
+      "side": "Show the layer behind faintly",
+      "top": "Show the layer below faintly"
+    },
+    "copyBehind": {
+      "front": "Copy the layer behind to here",
+      "side": "Copy the layer behind to here",
+      "top": "Copy the layer below to here"
+    },
+    "layerN": "Layer {n} of {total}",
+    "previousLayer": "Previous layer (comma)",
+    "nextLayer": "Next layer (full stop)",
+    "modelTitle": "Model",
+    "modelTool": "Click on the model",
+    "modelTools": {
+      "add": "Add",
+      "paint": "Colour",
+      "remove": "Remove"
+    },
+    "modelHelp": "Drag to turn the model, click to change it. Outlined in purple: the layer you are drawing.",
+    "edge": "No room left here: a model is at most {max} cubes long.",
+    "help": "Draw layer by layer on the left, or build on the model on the right. Right-click removes. Keys: P pen, H freehand, L line, F fill, I picker, 0–9 colour, comma and full stop change the layer.",
+    "status": {
+      "empty": "Still empty: draw the first layer on the left.",
+      "checking": "Checking …",
+      "ready": "Exactly one solution, no guessing needed.",
+      "stuck": "Not solvable without guessing: {n} cube stays open (red). | Not solvable without guessing: {n} cubes stay open (red)."
+    },
+    "fixAdd": "Add a cube: {x} from left, {y} from top, {z} from front",
+    "fixRemove": "Remove a cube: {x} from left, {y} from top, {z} from front",
+    "noFix": "A single cube is not enough. Change the model at the red places.",
+    "cluesTitle": "Numbers",
+    "cluesText": "The numbers appear by themselves and follow every change. Fewer numbers usually make the puzzle harder.",
+    "keep": "Fewer ↔ all numbers",
+    "clueCount": "{clues} of {lines} lines have a number.",
+    "reroll": "Shuffle",
+    "rerollTitle": "Gives other lines a number",
+    "namePlaceholder": "e.g. Penguin",
+    "size": {
+      "width": "Width",
+      "height": "Height",
+      "depth": "Depth"
+    },
+    "trim": "Trim to model",
+    "trimTitle": "Makes the block as small as possible",
+    "testText": "This is how players see your puzzle. Nothing is saved.",
+    "needSolvable": "You can publish once the puzzle is solvable without guessing."
   },
   "studio": {
     "title": "Turn a picture into a puzzle",
@@ -1108,7 +1236,8 @@
       "nonogram": "Nonogram",
       "logical": "Logic puzzle",
       "linelog": "Linelog",
-      "blocklog": "Blocklog"
+      "blocklog": "Blocklog",
+      "nonogram3d": "3D nonogram"
     },
     "lockedHint": "Published – changes only through an admin."
   },
@@ -1510,7 +1639,8 @@
         "logical-medium": "Logic puzzle ★★★–★★★★",
         "logical-hard": "Logic puzzle ★★★★★",
         "linelog": "Linelog (all sizes)",
-        "blocklog": "Blocklog (all sizes)"
+        "blocklog": "Blocklog (all sizes)",
+        "nonogram3d": "3D nonogram (all sizes)"
       },
       "ranks": {
         "title": "Leaderboard",
@@ -1945,7 +2075,8 @@
       "logical": "Logic puzzles",
       "nonogram": "Nonograms",
       "linelog": "Linelogs",
-      "blocklog": "Blocklogs"
+      "blocklog": "Blocklogs",
+      "nonogram3d": "3D nonograms"
     },
     "creator": {
       "subtitle": "How your puzzles are doing and what is left to do",

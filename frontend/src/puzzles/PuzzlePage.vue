@@ -32,7 +32,7 @@
         <div class="puzzle-header-side">
           <DifficultyIndicator :difficulty="puzzle.difficulty" :maxDifficulty="5" />
           <PuzzleRules :type="puzzle.type" :mosaic="mosaic" />
-          <router-link v-if="!mosaic" :to="printPath" class="button is-small print-link no-print" :title="t('print.title')">
+          <router-link v-if="printable" :to="printPath" class="button is-small print-link no-print" :title="t('print.title')">
             <ion-icon name="print-outline" aria-hidden="true"></ion-icon>
             <span>{{ t('print.action') }}</span>
           </router-link>
@@ -40,7 +40,7 @@
       </div>
       <div v-else class="puzzle-actions no-print">
         <PuzzleRules :type="puzzle.type" :mosaic="mosaic" />
-        <router-link :to="printPath" class="button is-small print-link" :title="t('print.title')">
+        <router-link v-if="printable" :to="printPath" class="button is-small print-link" :title="t('print.title')">
           <ion-icon name="print-outline" aria-hidden="true"></ion-icon>
           <span>{{ t('print.action') }}</span>
         </router-link>
@@ -115,7 +115,7 @@ import DifficultyIndicator from '@/components/DifficultyIndicator.vue'
 import StarRating from '@/components/StarRating.vue'
 import PuzzleTimes from './PuzzleTimes.vue'
 import PuzzleRules from './PuzzleRules.vue'
-import { getPuzzleType, editPath, boardFor, isMosaic } from './index'
+import { getPuzzleType, editPath, boardFor, isMosaic, isPrintable } from './index'
 import { readListQuery, listContext, toApiParams } from './listQuery'
 import { settingsOf } from '@/settings/account'
 import { rememberPuzzle, forgetPuzzle } from './recentPuzzle'
@@ -155,12 +155,13 @@ const listQuery = computed(() => listContext(route.query, listOpts()))
 const puzzleType = computed(() => getPuzzleType(puzzle.value.type))
 // Mosaic: no print view yet (it prints one grid).
 const mosaic = computed(() => isMosaic(puzzle.value))
+const printable = computed(() => !mosaic.value && isPrintable(puzzle.value.type))
 const printPath = computed(() => `/puzzle/${puzzle.value.id}/drucken`)
 
 // Ctrl+P (Cmd+P) opens the print view, which prints a clean A4 page, and
 // starts printing there. The browser's own menu still prints this page.
 const onPrintKey = (event) => {
-  if (!puzzle.value || mosaic.value || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'p') return
+  if (!puzzle.value || !printable.value || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'p') return
   event.preventDefault()
   router.push({ path: printPath.value, query: { auto: '1' } })
 }

@@ -5,9 +5,13 @@
 // the same puzzles. Every result is checked with the plugin's checkSolvable.
 //
 //   node scripts/makeBlocklogs.mjs            (from the backend folder)
+//   node scripts/makeBlocklogs.mjs --drafts   the AI drafts instead:
+//       seed/blocklogDraftMotifs.json -> seed/blocklogDrafts.json. Bigger
+//       pictures, so bigger blocks, and the best of several seeds (fewest 1s).
+//       --drafts2 does the same for the second set (…Motifs2 -> …Drafts2).
 //
-// Motif format: { name, palette: { letter: '#hex' }, rows: ['..ab..', ...] },
-// '.' = background (white). Before drawing a new motif, search
+// Motif format: { name, palette: { letter: '#hex' }, rows: ['..ab..', ...],
+// background?: '#hex' }, '.' = background (white unless given). Before drawing a new motif, search
 // docs/puzzle-catalog.md for its subject (npm run check:duplicates).
 
 import fs from 'fs';
@@ -18,9 +22,14 @@ import { scoreBlocklog, difficultyLevel } from '../../shared/puzzles/difficultyS
 import blocklog from '../../shared/puzzles/blocklog.js';
 
 const backend = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const motifs = JSON.parse(fs.readFileSync(path.join(backend, 'seed/blocklogMotifs.json'), 'utf8'));
+const SETS = {
+  first: { motifs: 'seed/blocklogMotifs.json', out: 'seed/blocklogs.json', date: '2026-12-19', maxArea: 12, seeds: 1 },
+  drafts: { motifs: 'seed/blocklogDraftMotifs.json', out: 'seed/blocklogDrafts.json', date: '2026-12-27', maxArea: 20, seeds: 12 },
+  drafts2: { motifs: 'seed/blocklogDraftMotifs2.json', out: 'seed/blocklogDrafts2.json', date: '2026-12-27', maxArea: 20, seeds: 12 }
+};
+const set = process.argv.includes('--drafts2') ? SETS.drafts2 : process.argv.includes('--drafts') ? SETS.drafts : SETS.first;
+const motifs = JSON.parse(fs.readFileSync(path.join(backend, set.motifs), 'utf8'));
 const BACKGROUND = '#FFFFFF';
-const DATE = '2026-12-19';
 
 const seedOf = name => [...name].reduce((h, ch) => (Math.imul(h, 31) + ch.codePointAt(0)) >>> 0, 7);
 
@@ -35,7 +44,12 @@ function puzzleOf (motif) {
     if (k === -1) throw new Error(`${motif.name}: "${ch}" is not in the palette`);
     return k + 1;
   }));
-  const { information } = generateBlocklog(solution, { seed: seedOf(motif.name) });
+  const onesOf = numbers => cluesOf(numbers).filter(c => c.n === 1).length;
+  let { information } = generateBlocklog(solution, { seed: seedOf(motif.name), maxArea: set.maxArea });
+  for (let k = 1; k < set.seeds; k++) {
+    const next = generateBlocklog(solution, { seed: seedOf(motif.name) + k, maxArea: set.maxArea }).information;
+    if (onesOf(next) < onesOf(information)) information = next;
+  }
   const clues = cluesOf(information);
   const average = (width * height) / clues.length;
   const difficulty = difficultyLevel(scoreBlocklog(information));
@@ -45,10 +59,10 @@ function puzzleOf (motif) {
     width,
     height,
     numColor: letters.length,
-    colors: [...letters.map(ch => motif.palette[ch]), BACKGROUND],
+    colors: [...letters.map(ch => motif.palette[ch]), motif.background || BACKGROUND],
     information,
     solution,
-    date: DATE
+    date: set.date
   };
   const problem = blocklog.checkData(data) || blocklog.checkSolvable(data);
   if (problem) throw new Error(`${motif.name}: ${JSON.stringify(problem)}`);
@@ -59,5 +73,5 @@ const out = motifs.map(puzzleOf);
 for (const { data, clues, ones, average } of out) {
   console.log(`${data.name.padEnd(20)} ${data.width}x${data.height}  ${clues} numbers (${ones} ones, ⌀ ${average.toFixed(1)} cells)  difficulty ${data.difficulty}`);
 }
-fs.writeFileSync(path.join(backend, 'seed/blocklogs.json'), JSON.stringify(out.map(p => p.data)) + '\n');
-console.log(`Wrote ${out.length} blocklogs to seed/blocklogs.json`);
+fs.writeFileSync(path.join(backend, set.out), JSON.stringify(out.map(p => p.data)) + '\n');
+console.log(`Wrote ${out.length} blocklogs to ${set.out}`);

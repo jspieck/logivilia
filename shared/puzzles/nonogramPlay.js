@@ -235,3 +235,44 @@ export function applyDrag (state, width, cells, { mode, value }) {
   });
   return next;
 }
+
+/**
+ * The few clues of a line worth showing next to its visible part, cells
+ * `from` to `to`: not crossed off, and able to lie there. Where a block can
+ * lie follows from the lengths alone (all blocks pushed to either end). If
+ * more than `max` qualify, the neighbours closest to the middle of the view.
+ * @param {import('../index').ClueBlock[]} clues
+ * @param {boolean[]} done  per clue: crossed off
+ * @param {number} length  cells in the line
+ * @returns {{ shown: number[], before: boolean, after: boolean }} indexes of
+ *   the clues, and whether open clues before / after them are left out
+ */
+export function relevantClues (clues, done, length, from, to, max = 3) {
+  const first = [];
+  let next = 0;
+  clues.forEach(([colour, size], i) => {
+    if (i > 0 && clues[i - 1][0] === colour) next += 1;
+    first.push(next);
+    next += size;
+  });
+  // Room to spare: how far every block can move from there.
+  const slack = Math.max(0, length - next);
+  const last = clues.map(([, size], i) => first[i] + size - 1 + slack);
+
+  const open = clues.map((_, i) => i).filter(i => !done[i]);
+  const here = open.filter(i => first[i] <= to && last[i] >= from);
+  const pool = here.length ? here : open;
+  let shown = pool.slice(0, max);
+  if (pool.length > max) {
+    const off = group => Math.abs(group.reduce((sum, i) => sum + (first[i] + last[i]) / 2, 0) / max - (from + to) / 2);
+    for (let k = 1; k + max <= pool.length; k++) {
+      const group = pool.slice(k, k + max);
+      if (off(group) < off(shown)) shown = group;
+    }
+  }
+  return {
+    shown,
+    before: open.some(i => i < shown[0]),
+    after: open.some(i => i > shown[shown.length - 1])
+  };
+}

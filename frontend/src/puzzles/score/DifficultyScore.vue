@@ -51,7 +51,8 @@ import { difficultyLevel, levelRange } from '@shared/puzzles/difficultyScore.js'
 const EXPLAIN = {
   nonogram: 'difficultyScore.explainNonogram',
   linelog: 'difficultyScore.explainLinelog',
-  blocklog: 'difficultyScore.explainBlocklog'
+  blocklog: 'difficultyScore.explainBlocklog',
+  nonogram3d: 'difficultyScore.explainNonogram3d'
 }
 
 const props = defineProps({

@@ -57,8 +57,8 @@ export const RULES = {
         en: 'Instead of right-clicking (on a Mac also Ctrl+click) you can pick the **white circle with the dot** in the toolbar; the left button then sets dots and the right one colour. In colour nonograms pick the colour in the toolbar or with keys **1–9** (0 or X: dot). Clicking a number on the edge picks its colour; right-clicking it crosses it off.'
       },
       {
-        de: 'Am Handy: tippen oder ziehen füllt, für Punkte wählst du in der Leiste unten den Punkt. Mit „Tippen wechselt“ geht jedes Tippen Farbe → Punkt → leer. Zwei Finger zoomen und verschieben; mit **Verschieben** geht das auch mit einem Finger.',
-        en: 'On a phone: tap or drag to fill; pick the dot in the bar at the bottom for dots. With “Tap cycles” each tap goes colour → dot → empty. Two fingers zoom and pan; with **Move** one finger is enough.'
+        de: 'Am Handy: tippen oder ziehen füllt, für Punkte wählst du in der Leiste unten den Punkt. Mit „Tippen wechselt“ geht jedes Tippen Farbe → Punkt → leer. Zwei Finger verschieben und zoomen; mit einem Finger geht es über den **Joystick** unten in der Leiste: halten und in eine Richtung schieben.',
+        en: 'On a phone: tap or drag to fill; pick the dot in the bar at the bottom for dots. With “Tap cycles” each tap goes colour → dot → empty. Two fingers move and zoom; with one finger, use the **joystick** in the bar at the bottom: hold it and push in a direction.'
       }
     ],
     helpers: [
@@ -186,6 +186,65 @@ export const RULES = {
     strategy: {
       de: 'Ein guter Anfang: Zahlen in Ecken und an Rändern haben wenig Platz. Und ein Kästchen, das nur eine einzige Zahl erreichen kann, gehört zu ihr.',
       en: 'A good start: numbers in corners and along edges have little room. And a cell that only one number can reach belongs to that number.'
+    }
+  },
+
+  nonogram3d: {
+    goal: {
+      de: 'In einem Block aus Würfeln steckt eine Figur. Trag ab, was nicht dazugehört – dann bekommt sie ihre Farben.',
+      en: 'A model hides in a block of cubes. Take away what does not belong – then it gets its colours.'
+    },
+    rules: [
+      {
+        de: 'Die **Zahl auf einer Würfelseite** gilt für die Reihe, die von dort gerade in den Block führt. Sie sagt, wie viele Würfel dieser Reihe **stehen bleiben**. Bei einer **0** verschwindet die ganze Reihe.',
+        en: 'The **number on a side of a cube** is for the line that leads straight into the block from there. It says how many cubes of that line **stay**. With a **0** the whole line goes.'
+      },
+      {
+        de: 'Eine Zahl **ohne Rahmen**: Die Würfel hängen alle zusammen. Mit **Kreis**: Sie stehen in genau zwei Gruppen, mit mindestens einer Lücke dazwischen. Mit **Quadrat**: in drei oder mehr Gruppen.',
+        en: '**No frame** around the number: the cubes are all connected. A **circle**: they stand in exactly two groups with at least one gap between. A **square**: in three or more groups.'
+      },
+      {
+        de: 'Reihen **ohne Zahl** verraten nichts – dort kann alles sein.',
+        en: 'Lines **without a number** tell you nothing – anything is possible there.'
+      },
+      {
+        de: 'Es gibt nur **eine Lösung**, und man findet sie ohne Raten.',
+        en: 'There is only **one solution**, and you can find it without guessing.'
+      }
+    ],
+    controls: [
+      {
+        de: '**Drehen:** neben dem Block ziehen, mit der rechten Maustaste ziehen oder die Pfeiltasten benutzen. Am Handy geht es auch mit dem Werkzeug „Drehen“; zwei Finger zoomen und verschieben.',
+        en: '**Turning:** drag beside the block, drag with the right mouse button, or use the arrow keys. On a phone the “Turn” tool works too; two fingers zoom and move.'
+      },
+      {
+        de: '**Entfernen** nimmt den angeklickten Würfel weg; ziehst du weiter, die ganze Strecke in einer Linie. Ein Klick auf eine 0 räumt die Reihe auf einmal ab.',
+        en: '**Remove** takes away the cube you click; keep dragging to clear a straight stretch. A click on a 0 clears its line at once.'
+      },
+      {
+        de: '**Markieren** (oder Rechtsklick) färbt Würfel gelb, die sicher zur Figur gehören. Sie lassen sich dann nicht aus Versehen entfernen. **Zurückholen** setzt an die angeklickte Seite wieder einen entfernten Würfel.',
+        en: '**Mark** (or right-click) turns cubes yellow that surely belong to the model. They can then not be removed by accident. **Put back** returns a removed cube to the side you click.'
+      },
+      {
+        de: '**Einblick** blendet ganze Schichten aus, damit du an Würfel und Zahlen im Inneren kommst.',
+        en: '**Look inside** hides whole layers, so you can reach cubes and numbers inside.'
+      }
+    ],
+    helpers: [
+      {
+        de: 'Eine Zahl wird **blass**, sobald ihre Reihe passt, und **rot**, wenn zu wenige Würfel übrig sind.',
+        en: 'A number **fades** once its line fits and turns **red** when too few cubes are left.'
+      },
+      {
+        de: '**Tipp** zeigt eine Reihe, aus deren Zahl etwas folgt, und umrandet die Würfel. **Prüfen** färbt Fehler rot; zu Unrecht entfernte Würfel erscheinen durchsichtig, ein Klick holt sie zurück.',
+        en: '**Hint** shows a line whose number settles something and outlines the cubes. **Check** turns mistakes red; cubes removed by mistake appear see-through, and a click puts them back.'
+      },
+      undo,
+      assisted
+    ],
+    strategy: {
+      de: 'Ein guter Anfang: erst alle Nullen abräumen, dann Reihen markieren, deren Zahl so groß ist wie die Reihe lang. Ist eine Zahl größer als die halbe Reihe und ohne Rahmen, bleibt die Mitte auf jeden Fall stehen.',
+      en: 'A good start: clear all zeros first, then mark lines whose number equals their length. If a number without a frame is more than half the line, the middle is sure to stay.'
     }
   },
 

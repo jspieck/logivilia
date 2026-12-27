@@ -152,11 +152,21 @@ const dirty = computed(() => FIELDS.some(f => form[f] !== stored.value[f]))
 const reset = () => Object.assign(form, fromUser(store.user))
 // Another section, another page or closing the tab: ask first.
 useUnsavedChanges(dirty, () => t('userArea.settings.profile.unsavedConfirm'))
-watch(() => store.user, reset)
+// The store's user is replaced at any time (App.vue refreshes it on start,
+// another tab changes it): fields the user has edited stay, the others follow.
+watch(() => store.user, (user, old) => {
+  if (user?.id !== old?.id) return reset()
+  const before = fromUser(old)
+  const now = fromUser(user)
+  for (const f of FIELDS) if (form[f] === before[f]) form[f] = now[f]
+})
 
 async function save () {
   const changes = Object.fromEntries(FIELDS.filter(f => form[f] !== stored.value[f]).map(f => [f, form[f]]))
-  await saveChanges(changes)
+  if (!await saveChanges(changes)) return
+  // Show what the server stored (it trims, for example), but keep what was
+  // typed while saving.
+  for (const f of Object.keys(changes)) if (form[f] === changes[f]) form[f] = stored.value[f]
 }
 </script>
 

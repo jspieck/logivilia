@@ -45,8 +45,8 @@
       {{ message?.text }}
     </p>
 
-    <div class="grid-area" v-on="pinch.handlers">
-      <svg ref="gridEl" class="main-grid linelog" :class="{ solved, panning }"
+    <div class="grid-area">
+      <svg ref="gridEl" class="main-grid linelog" :class="{ solved }"
            :width="width * cell + 2" :height="height * cell + 2"
            :style="{ cursor: gridCursor }" v-on="gridHandlers">
         <rect :width="width * cell" :height="height * cell" class="board-bg" :style="solved ? { fill: backgroundColour } : null" />
@@ -126,9 +126,9 @@
     </div>
 
     <p v-if="solved" class="solved-time">{{ t('nonogram.solvedIn', { time: formatTime(elapsed) }) }}</p>
-    <p v-else class="help">{{ t('linelog.help') }}<template v-if="hint"> · {{ t('linelog.helpHint') }}</template></p>
+    <p v-else class="help"><template v-if="touchScreen">{{ t('board.helpTouch') }} · </template>{{ t('linelog.help') }}<template v-if="hint"> · {{ t('linelog.helpHint') }}</template></p>
 
-    <BoardDock v-if="dockShown" v-model:panning="panning" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+    <BoardDock v-if="dockShown" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
                @undo="undo" @redo="redo" />
   </div>
 </template>
@@ -264,11 +264,10 @@ const connectedPairs = computed(() => paths.value.filter(isComplete).length)
 // ---------------------------------------------------------------------------
 
 const tutorial = useTutorial()
-// Touch screens: undo and "Verschieben" (one finger scrolls) float at the
+// Touch screens: undo and the handle to scroll float at the
 // bottom of the window. Not in lessons, where the step box sits there.
 const touchScreen = useTouchScreen()
 const dockShown = computed(() => touchScreen.value && !tutorial && !solved.value)
-const panning = ref(false)
 const onGrid = c => Array.isArray(c) && c[0] >= 0 && c[1] >= 0 && c[0] < width.value && c[1] < height.value
 const lessonMarks = computed(() => {
   const mark = tutorial?.highlight
@@ -659,7 +658,6 @@ const pointer = useGridPointer({
   width,
   height,
   enabled: () => !solved.value,
-  panning: () => panning.value,
   onStart: startDrag,
   onMove: moveDrag,
   onEnd: endDrag,
@@ -672,11 +670,12 @@ const pointer = useGridPointer({
 
 // Two fingers on the grid zoom and scroll it (phones, tablets).
 const gridEl = ref(null)
-const pinch = usePinchZoom({
+usePinchZoom({
   cellSize: cell,
   setCellSize: zoom.setCellSize,
   min: 14,
   max: 64,
+  root: () => root.value,
   grid: () => gridEl.value,
   onPinchStart: () => { pointer.cancel(); hover.value = null }
 })

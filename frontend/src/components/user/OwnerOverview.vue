@@ -302,6 +302,7 @@ function categoryName (puzzle) {
     return t(`userArea.stats.categories.logical-${d <= 2 ? 'easy' : d <= 4 ? 'medium' : 'hard'}`)
   }
   if (puzzle.type === 'blocklog') return t('userArea.stats.categories.blocklog')
+  if (puzzle.type === 'nonogram3d') return t('userArea.stats.categories.nonogram3d')
   return t('userArea.stats.categories.linelog')
 }
 

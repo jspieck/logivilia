@@ -31,13 +31,16 @@ export function applyUserSettings (user) {
 }
 
 /**
- * Saves `changes` for the logged-in user and updates the store.
+ * Saves `changes` for the logged-in user and updates the store: only the
+ * saved fields, because the answer holds the whole user and may be older than
+ * another save that finished meanwhile.
  * @param {ReturnType<typeof import('@/store/store').useMainStore>} store
  * @param {object} changes
  */
 export async function saveSettings (store, changes) {
   const { data } = await UserService.update(store.user.id, changes)
-  store.setUser({ ...store.user, ...data.user })
+  const saved = Object.fromEntries(Object.keys(changes).map(field => [field, data.user[field]]))
+  store.setUser({ ...store.user, ...saved })
   return data.user
 }
 

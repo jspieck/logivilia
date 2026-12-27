@@ -133,3 +133,22 @@ describe('drag', () => {
     assert.deepEqual(play.applyDrag([1, U], 2, [{ x: 0, y: 0 }], play.dragAction(1, 0)), [0, U]);
   });
 });
+
+test('relevantClues: open numbers that can lie in the visible part', () => {
+  const ones = n => Array.from({ length: n }, () => [1, 1]);
+  const none = n => Array(n).fill(false);
+  // Few numbers: all of them.
+  assert.deepEqual(play.relevantClues(ones(2), none(2), 10, 0, 9), { shown: [0, 1], before: false, after: false });
+  // A full line leaves no room: numbers lie exactly where they must.
+  assert.deepEqual(play.relevantClues(ones(5), none(5), 9, 0, 3), { shown: [0, 1], before: false, after: true });
+  assert.deepEqual(play.relevantClues(ones(5), none(5), 9, 6, 8), { shown: [3, 4], before: true, after: false });
+  // More than three fit: those around the middle of the view.
+  assert.deepEqual(play.relevantClues(ones(7), none(7), 13, 4, 8).shown, [2, 3, 4]);
+  assert.deepEqual(play.relevantClues(ones(7), none(7), 13, 0, 12), { shown: [2, 3, 4], before: true, after: true });
+  // Crossed-off numbers are left out; a finished line shows nothing.
+  assert.deepEqual(play.relevantClues(ones(4), [true, false, false, false], 9, 0, 8), { shown: [1, 2, 3], before: false, after: false });
+  assert.deepEqual(play.relevantClues(ones(2), [true, true], 9, 0, 8), { shown: [], before: false, after: false });
+  assert.deepEqual(play.relevantClues([], [], 9, 0, 8), { shown: [], before: false, after: false });
+  // Different colours need no gap: 2 + 2 fill four cells.
+  assert.deepEqual(play.relevantClues([[1, 2], [2, 2]], none(2), 4, 2, 3).shown, [1]);
+});

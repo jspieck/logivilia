@@ -195,7 +195,7 @@ test('linelog editor: generates numbers, spots an ambiguous path and fixes it', 
   await expect(status).toContainText('Eindeutig lösbar');
 });
 
-test('nonogram on a phone: a finger draws, "Verschieben" scrolls, colours float', async ({ browser }) => {
+test('nonogram on a phone: a finger draws, two fingers and the joystick scroll, numbers stay in view', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, locale: 'de-DE' });
   // The icons load from another server; arriving mid-swipe they would rewrap
   // the toolbar and move the grid.
@@ -231,9 +231,38 @@ test('nonogram on a phone: a finger draws, "Verschieben" scrolls, colours float'
   await expect(dock.getByRole('radio', { name: 'Farbe 1' })).toBeChecked();
   await expect(page.locator('.strike')).toHaveCount(0);
 
-  await dock.getByRole('button', { name: 'Verschieben' }).tap();
-  await swipe(await cellCenter(grid, 12, 12, 6, 5), await cellCenter(grid, 12, 12, 6, 1));
-  await expect.poll(scrollY).toBeGreaterThan(before);
+  // Two fingers move the page, also with one of them next to the grid.
+  const box = await grid.boundingBox();
+  const fingers = dy => [{ x: 200, y: box.y - 20 - dy, id: 1 }, { x: 200, y: box.y + 100 - dy, id: 2 }];
+  const two = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await two('touchStart', fingers(0).slice(0, 1));
+  await two('touchStart', fingers(0));
+  for (let dy = 10; dy <= 100; dy += 10) await two('touchMove', fingers(dy));
+  await two('touchEnd', []);
+  await expect.poll(scrollY).toBeGreaterThan(before + 80);
+
+  // The joystick: a small push scrolls until it is let go, down and up again.
+  const push = async (dy, ms) => {
+    const knob = await dock.locator('[data-pan]').boundingBox();
+    const at = { x: knob.x + knob.width / 2, y: knob.y + knob.height / 2 };
+    await two('touchStart', [at]);
+    await two('touchMove', [{ x: at.x, y: at.y + dy }]);
+    await page.waitForTimeout(ms);
+    await two('touchEnd', []);
+  };
+  const start = await scrollY();
+  await push(25, 500);
+  const down = await scrollY();
+  expect(down).toBeGreaterThan(start + 30);
+  await page.waitForTimeout(150);
+  expect(await scrollY()).toBe(down);
+  await push(-25, 500);
+  expect(await scrollY()).toBeLessThan(down - 30);
+
+  // Once the column numbers have scrolled away they are pinned to the top.
+  await expect(page.locator('.pinned-columns')).toHaveCount(0);
+  await grid.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top));
+  await expect(page.locator('.pinned-columns .clue')).toHaveCount(12);
   await expect(filled).toHaveCount(12);
   await context.close();
 });

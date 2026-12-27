@@ -19,7 +19,8 @@ before(async () => {
     nonogram: puzzles.getPlugin('nonogram'),
     linelog: puzzles.getPlugin('linelog'),
     logical: puzzles.getPlugin('logical'),
-    blocklog: puzzles.getPlugin('blocklog')
+    blocklog: puzzles.getPlugin('blocklog'),
+    nonogram3d: puzzles.getPlugin('nonogram3d')
   };
 });
 

@@ -148,7 +148,7 @@
               <span class="tier" :class="`tier-${scoreTier(props.row.score).index}`">{{ t(`overview.tiers.${scoreTier(props.row.score).key}`) }}</span>
             </span>
             <span v-if="showSize && props.row.width" class="meta-item" :title="t('overview.size')">
-              {{ props.row.width }}×{{ props.row.height }}
+              {{ sizeText(props.row) }}
               <span v-if="props.row.colors" class="swatches" aria-hidden="true">
                 <span v-for="(c, i) in props.row.colors" :key="i" class="swatch" :style="{ background: c }"></span>
               </span>
@@ -181,7 +181,7 @@
       <template v-if="showSize">
         <!-- One column for both sides (sorted by width); saves room for Wert and Ø Zeit. -->
         <o-table-column field="width" :label="t('overview.size')" v-slot="props" sortable :td-attrs="EXTRA">
-          <span class="size-cell">{{ props.row.width }}×{{ props.row.height }}</span>
+          <span class="size-cell">{{ sizeText(props.row) }}</span>
         </o-table-column>
         <o-table-column field="numColor" :label="t('overview.colors')" v-slot="props" sortable :td-attrs="EXTRA">
           <span class="color-count">
@@ -374,6 +374,9 @@ const props = defineProps({
 const hasMosaics = computed(() => props.type === 'nonogram' || props.type === 'linelog')
 // All but logicals have the open-ended difficulty score (shared/puzzles/difficultyScore.js).
 const hasScore = computed(() => SCORED_TYPES.includes(props.type))
+
+// 3D nonograms have a depth too.
+const sizeText = row => [row.width, row.height, row.depth].filter(Boolean).join('×')
 
 const { t, locale } = useI18n()
 const route = useRoute()

@@ -80,7 +80,7 @@ const { t } = useI18n()
 const dialog = ref(null)
 const titleId = `rules-title-${Math.random().toString(36).slice(2, 8)}`
 
-// Blocklogs have no learning path yet.
+// Blocklogs and 3D nonograms have no learning path yet.
 const hasTutorial = computed(() => TUTORIAL_TYPES.includes(props.type))
 const rules = computed(() => RULES[props.type])
 const typeStyle = computed(() => TYPE_COLORS[props.type]

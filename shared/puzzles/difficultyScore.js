@@ -1,4 +1,4 @@
-// Difficulty of all four puzzle types, from one thing only: the work it takes
+// Difficulty of all puzzle types, from one thing only: the work it takes
 // to solve them. Grid size, number of colours and path lengths are not
 // factors. A bigger or more colourful puzzle is only harder if it really
 // needs more steps, and then the steps already say so.
@@ -18,6 +18,8 @@
 //                             routes is one more thing to rule out)
 //                   blocklog  a number that lost places, gained cells or got
 //                             its block
+//                   nonogram3d  a line whose clue settled cubes (a quarter if
+//                             it is finished without thinking, like a 0)
 //                   logical   a clue, or the table itself, ruling something out
 //   contradictions  how often that got stuck, and something had to be assumed
 //                   and seen to fail
@@ -40,6 +42,8 @@
 import { solveNonogram } from './nonogramSolver.js';
 import { solveLinelog } from './linelogSolver.js';
 import { solveBlocklog } from './blocklogSolver.js';
+import { solveNonogram3d } from './nonogram3dSolver.js';
+import { cluesFor } from './nonogram3d.js';
 import { tilesOf, sliceGrid, swapBackground, backgroundsOf } from './tiles.js';
 import { lineClues, column, toNumberGrid } from './grid.js';
 
@@ -48,12 +52,12 @@ import { lineClues, column, toNumberGrid } from './grid.js';
 export const MAX_SCORE = 1e15;
 
 /** Types with a stored score, and a difficulty 1-5 that follows from it. */
-export const SCORED_TYPES = ['nonogram', 'linelog', 'blocklog'];
+export const SCORED_TYPES = ['nonogram', 'linelog', 'blocklog', 'nonogram3d'];
 
 // Using a clue or finding a route takes about twice as long as placing one
 // block. A nonogram step is one overlap move (nonogramSolver.js); 2 puts its
 // scores on the same ranges as the other types.
-const STEP = { nonogram: 2, linelog: 2, blocklog: 1, logical: 2 };
+const STEP = { nonogram: 2, linelog: 2, blocklog: 1, nonogram3d: 2, logical: 2 };
 const CONTRADICTION = 5;
 const SEARCH = 30;
 
@@ -97,6 +101,14 @@ export function linelogScore ({ routes = [], guesses = 0 }) {
  */
 export function blocklogScore ({ deductions, nodes = 0 }) {
   return scoreFrom('blocklog', { steps: deductions, search: nodes });
+}
+
+/**
+ * Score of a 3D nonogram from its solver result.
+ * @param {{ work: number, nodes?: number }} result
+ */
+export function nonogram3dScore ({ work, nodes = 0 }) {
+  return scoreFrom('nonogram3d', { steps: work, search: nodes });
 }
 
 /**
@@ -152,6 +164,10 @@ export function scoreBlocklog (information, { maxMillis = 3000 } = {}) {
  */
 export function puzzleScore (type, data, { maxMillis = 3000 } = {}) {
   if (!SCORED_TYPES.includes(type)) return null;
+  if (type === 'nonogram3d') {
+    const result = solveNonogram3d({ width: Number(data.width), height: Number(data.height), depth: Number(data.depth), clues: cluesFor(data) }, { maxMillis });
+    return result.status === 'unique' ? nonogram3dScore(result) : null;
+  }
   const solution = toNumberGrid(Array.isArray(data?.solution) ? data.solution : []);
   const height = Number(data?.height);
   const width = Number(data?.width);

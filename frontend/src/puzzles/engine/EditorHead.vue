@@ -2,7 +2,7 @@
   <header class="editor-head">
     <h1 class="page-title">{{ title }}</h1>
     <div class="head-actions">
-      <button type="button" class="button" @click="$emit('import')">
+      <button v-if="canImport" type="button" class="button" @click="$emit('import')">
         <ion-icon name="image-outline"></ion-icon><span>{{ $t('editor.importTitle') }}</span>
       </button>
       <button type="button" class="button" :disabled="!canTest" @click="$emit('test')">{{ $t('editor.test') }}</button>
@@ -30,6 +30,7 @@ import { useMainStore } from '@/store/store'
 defineProps({
   title: { type: String, required: true },
   editing: { type: Boolean, default: false },
+  canImport: { type: Boolean, default: true },
   canTest: { type: Boolean, default: true },
   canSave: { type: Boolean, default: false },
   saving: { type: Boolean, default: false },

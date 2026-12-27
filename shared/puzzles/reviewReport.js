@@ -18,7 +18,9 @@ import { solveNonogram } from './nonogramSolver.js';
 import { solveLinelog } from './linelogSolver.js';
 import { solveLogical } from './logicalSolver.js';
 import { solveBlocklog } from './blocklogSolver.js';
-import { nonogramScore, linelogScore, blocklogScore, logicalScore, puzzleScore, difficultyLevel } from './difficultyScore.js';
+import { solveNonogram3d } from './nonogram3dSolver.js';
+import { cluesFor } from './nonogram3d.js';
+import { nonogramScore, linelogScore, blocklogScore, nonogram3dScore, logicalScore, puzzleScore, difficultyLevel } from './difficultyScore.js';
 import { toNumberGrid } from './grid.js';
 import { translationFits } from './logicalTranslation.js';
 import { tilesOf } from './tiles.js';
@@ -75,6 +77,14 @@ export function solverReport (type, data) {
     if (r.status === 'too-complex') return done({ unique: null, status: r.status, difficulty: 5 });
     if (r.status !== 'unique') return done({ unique: false, status: r.status, difficulty: null });
     return done({ unique: true, status: 'unique', technique: r.logicalOnly ? 'logic' : 'search', difficulty: difficultyLevel(blocklogScore(r)) });
+  }
+
+  if (type === 'nonogram3d') {
+    const size = { width: Number(data.width), height: Number(data.height), depth: Number(data.depth) };
+    const r = solveNonogram3d({ ...size, clues: cluesFor(data) }, { maxMillis: REPORT_MILLIS });
+    if (r.status === 'too-complex') return done({ unique: null, status: r.status, difficulty: 5 });
+    if (r.status !== 'unique') return done({ unique: false, status: r.status, difficulty: null });
+    return done({ unique: true, status: 'unique', technique: r.logicalOnly ? 'logic' : 'search', difficulty: difficultyLevel(nonogram3dScore(r)) });
   }
 
   if (type === 'logical') {

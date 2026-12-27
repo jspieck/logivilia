@@ -83,6 +83,27 @@ a colour into single cells give a tile full of 1s. Generator:
 `mosaic-demos/linelog-scenes.mjs` draws them, `build-linelog.mjs` makes the
 paths, runs the server checks and writes `gallery-linelog.html`.
 
+### The blocklog drafts
+`backend/seed/blocklogDrafts.json` holds 20 blocklogs (16x24 to 30x22), added to
+existing databases by migration `20261227-01`, also pending AI drafts, tested in
+`backend/test/seedBlocklogDrafts.test.js`. `mosaic-demos/blocklog-scenes.mjs`
+draws them into `seed/blocklogDraftMotifs.json`;
+`node scripts/makeBlocklogs.mjs --drafts` (backend folder) makes the numbers.
+A second 20 (14x26 to 30x18) work the same way: `blocklogDrafts2.json`,
+`blocklog-scenes-2.mjs`, `--drafts2`, migration `20261227-02`, same test file.
+
+### The 3D nonograms
+Type `nonogram3d`: a box of cubes (2-10 a side) with a model inside. Rules,
+data shape and checks: `shared/puzzles/nonogram3d.js`; solver
+`nonogram3dSolver.js`; geometry `nonogram3dView.js`; board
+`frontend/src/puzzles/nonogram3d/` (2D canvas, no 3D library); editor
+`Nonogram3dEditor.vue` there, its logic (layers, choosing clues, fixes) in
+`shared/puzzles/nonogram3dEditor.js`. There is no print view (`printable: false`
+in `frontend/src/puzzles/index.js`). `node scripts/makeNonogram3d.mjs` (backend
+folder) draws the models in code and writes `backend/seed/nonogram3dDrafts.json`:
+12 pending AI drafts, added to existing databases by migration `20261227-03`,
+tested in `backend/test/nonogram3d.test.js`.
+
 To try mosaics in the browser without MySQL, build the frontend, then run
 `node e2e/server.js --with-seed`. It runs the real API on an in-memory database
 with the seed puzzles, including the mosaics (the last IDs, in the review

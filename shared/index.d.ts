@@ -28,7 +28,7 @@ export interface ApiError {
 // rowClues, ... }`. The stored solution never leaves the server.
 // ---------------------------------------------------------------------------
 
-export type PuzzleType = 'logical' | 'nonogram' | 'linelog' | 'blocklog';
+export type PuzzleType = 'logical' | 'nonogram' | 'linelog' | 'blocklog' | 'nonogram3d';
 
 /** 1 (easy) to 5 (very hard). Older data stores it as a string. */
 export type Difficulty = number | string;
@@ -151,6 +151,18 @@ export interface PuzzleData {
     information: number[][];
     solution: ColorGrid;
   };
+  nonogram3d: {
+    /** Cubes along x (left to right), y (top to bottom) and z (front to back), 2-10 each. */
+    width: number;
+    height: number;
+    depth: number;
+    numColor?: number | string;
+    colors: string[];
+    /** solution[z][y][x]: 0 = no cube, k = a cube in colour k. */
+    solution: ColorGrid[];
+    /** Which lines show their clue (1/0); missing = all. Shape: puzzles/nonogram3dSolver.js linesOf. */
+    shown?: { x: number[][]; y: number[][]; z: number[][] } | null;
+  };
   logical: {
     description: string;
     question: string;
@@ -195,6 +207,12 @@ export interface PublicPuzzleData {
     /** Colour of every numbered cell (stored encoding), 0 elsewhere. */
     informationColors: ColorGrid;
   };
+  nonogram3d: Omit<PuzzleData['nonogram3d'], 'solution' | 'shown'> & {
+    /** [cubes, groups (3 = three or more)] per line, null without a clue. */
+    clues: Record<'x' | 'y' | 'z', ([number, number] | null)[][]>;
+    /** A colour for every cube of the box, also those not in the model. */
+    paint: number[];
+  };
   logical: Omit<PuzzleData['logical'], 'solution' | 'rules'> & {
     /** The plain rules shown as relations under the clues (logical.js publicRelations). */
     relations?: LogicalRule[];
@@ -207,6 +225,8 @@ export interface PuzzleAnswer {
   nonogram: ColorGrid;
   linelog: ColorGrid;
   blocklog: ColorGrid;
+  /** One entry per cube, 1 = stays, 0 = removed. */
+  nonogram3d: number[];
   /** The filled table, same shape as the solution. */
   logical: string[][];
 }
@@ -222,6 +242,7 @@ export type PublicNonogram = PublicPuzzle<'nonogram'>;
 export type PublicLinelog = PublicPuzzle<'linelog'>;
 export type PublicLogical = PublicPuzzle<'logical'>;
 export type PublicBlocklog = PublicPuzzle<'blocklog'>;
+export type PublicNonogram3d = PublicPuzzle<'nonogram3d'>;
 
 /**
  * What `POST /puzzles` and `PUT /puzzles/:id` accept: the common columns

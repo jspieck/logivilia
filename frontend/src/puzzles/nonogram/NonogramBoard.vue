@@ -53,7 +53,11 @@
       {{ message?.text }}
     </p>
 
-    <div class="grid-area" v-on="pinch.handlers">
+    <div ref="areaEl" class="grid-area"><div class="grid-scroll">
+      <PinnedClues v-if="!solved" :row-clues="rowClues" :column-clues="columnClues" :cell="cell" :grid-top="top"
+                   :multi-colour="multiColour" :expanded="expanded" :grid="gridEl" :area="areaEl"
+                   :colour-of="colourOf" :text-colour-of="textColourOf" :is-done="isDone" :line-class="lineClass"
+                   @pick="pickClue" @cross="toggleCross" />
       <svg
         class="nonogram"
         :width="left + width * cell + 2"
@@ -99,7 +103,7 @@
 
         <!-- Main grid -->
         <svg ref="gridEl" :x="left" :y="top" :width="width * cell + 2" :height="height * cell + 2"
-             class="main-grid" :class="{ solved, panning }" v-on="gridHandlers">
+             class="main-grid" :class="{ solved }" v-on="gridHandlers">
           <rect :width="width * cell" :height="height * cell" class="board-bg" :style="boardFill ? { fill: boardFill } : null" />
 
           <!-- Hover cross -->
@@ -167,7 +171,7 @@
           </g>
         </svg>
       </svg>
-    </div>
+    </div></div>
 
     <p v-if="solved" class="solved-time">{{ t('nonogram.solvedIn', { time: formatTime(elapsed) }) }}</p>
     <p v-else class="help">
@@ -176,9 +180,9 @@
       {{ t('nonogram.helpHint') }}
     </p>
 
-    <BoardDock v-if="dockShown" v-model:panning="panning" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+    <BoardDock v-if="dockShown" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
                @undo="undo" @redo="redo">
-      <ColourPalette :model-value="selected" :palette="palette" large @update:model-value="pickColour" />
+      <ColourPalette :model-value="selected" :palette="palette" large @update:model-value="selected = $event" />
     </BoardDock>
   </div>
 </template>
@@ -214,6 +218,7 @@ import { useZoom } from '../engine/useZoom'
 import { usePinchZoom } from '../engine/usePinchZoom'
 import BoardDock from '../engine/BoardDock.vue'
 import ColourPalette from './ColourPalette.vue'
+import PinnedClues from './PinnedClues.vue'
 import { useTouchScreen, useStoredFlag } from '../engine/useTouch'
 import { readProgress, saveProgress, clearProgress, formatTime } from '../engine/progress'
 import { textColorFor, playBackground } from '../engine/colors'
@@ -230,11 +235,10 @@ const { t } = useI18n()
 
 const root = ref(null)
 // Touch screens: colours and undo float at the bottom of the window (not in
-// lessons, where the step box sits there). `panning`: one finger scrolls.
+// lessons, where the step box sits there).
 const touchScreen = useTouchScreen()
 const tutorial = useTutorial()
 const dockShown = computed(() => touchScreen.value && !tutorial && !solved.value)
-const panning = ref(false)
 const zoom = useZoom({ base: 25, min: 12, step: 3 })
 const cell = zoom.cellSize
 const history = useHistory()
@@ -274,12 +278,6 @@ const lastColour = ref(selected.value)
 // The drag preview's frame: dark on light boards, light on dark ones.
 const pendingStroke = computed(() => textColorFor(boardFill.value || '#ffffff', '#1f2937', '#f9fafb'))
 watch(selected, value => { if (value !== DOT) lastColour.value = value })
-
-// Picking a colour in the floating bar means: draw now.
-function pickColour (value) {
-  selected.value = value
-  panning.value = false
-}
 
 const state = ref([])
 // The grid a running drag would leave; only committed on release.
@@ -323,6 +321,7 @@ const clueClick = (axis, index, i, block) => {
   if (multiColour.value || selected.value === DOT) selected.value = block[0]
   else toggleCross(axis, index, i)
 }
+const pickClue = (axis, index, i) => clueClick(axis, index, i, (axis === 'row' ? rowClues : columnClues).value[index][i])
 const toggleCross = (axis, index, i) => {
   const next = new Set(crossed.value)
   const key = crossKey(axis, index, i)
@@ -607,7 +606,6 @@ const pointer = useGridPointer({
   width,
   height,
   enabled: () => !solved.value,
-  panning: () => panning.value,
   onStart (pos, event) {
     // A left click on a hinted cell sets the suggested value (and picks that
     // colour), and keeps the remaining hint cells visible.
@@ -660,11 +658,13 @@ const cycleValue = (current) => {
 }
 
 const gridEl = ref(null)
-const pinch = usePinchZoom({
+const areaEl = ref(null)
+usePinchZoom({
   cellSize: cell,
   setCellSize: zoom.setCellSize,
   min: 12,
   max: 64,
+  root: () => root.value,
   grid: () => gridEl.value,
   onPinchStart: () => { pointer.cancel(); hover.value = null }
 })
@@ -765,48 +765,23 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 @import '../engine/board.scss';
+@import './clue.scss';
+
+// As wide as the picture, so the pinned row clues stay at the edge all the way.
+.grid-scroll {
+  position: relative;
+  width: max-content;
+}
 
 .nonogram {
   display: block;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-.clue-bg {
-  fill: var(--clue-bg);
-
-  &.hovered { fill: var(--clue-hovered); }
-  &.complete { fill: var(--clue-complete); }
-  &.hinted { fill: var(--clue-hinted); }
-  &.error { fill: var(--clue-error); }
-  &.lesson { fill: var(--type-soft, #efeafc); }
-}
-
-.clue {
-  cursor: pointer;
-
-  text {
-    font-size: calc(var(--cell) * 0.56);
-    font-weight: 600;
-    fill: var(--clue-text);
-    text-anchor: middle;
-    dominant-baseline: middle;
-  }
-
-  &.done text { opacity: 0.35; }
-
-  &:hover rect, &:hover text { opacity: 0.8; }
-}
-
 .strike {
   stroke: var(--lv-muted, #6b7280);
   stroke-width: 1.5;
   pointer-events: none;
-}
-
-.clue-lines {
-  stroke: var(--clue-line);
-  stroke-width: 1;
-  fill: none;
 }
 
 .main-grid {
@@ -864,8 +839,4 @@ onBeforeUnmount(() => {
 // Not applied yet: the running drag would set (or clear) these cells.
 .pending { opacity: 0.4; }
 .pending-frame { fill: none; stroke-width: 1.5; stroke-dasharray: 3 2; pointer-events: none; }
-
-// Coloured clue blocks get a hairline so black ones show on the dark clues.
-[data-theme='dark'] .clue rect { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; }
-
 </style>

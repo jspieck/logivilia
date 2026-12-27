@@ -56,8 +56,8 @@
       {{ message?.text }}
     </p>
 
-    <div class="grid-area" v-on="pinch.handlers">
-      <svg ref="gridEl" class="main-grid blocklog" :class="{ solved, panning, 'show-open': showOpen, 'hide-lines': hideLines }"
+    <div class="grid-area">
+      <svg ref="gridEl" class="main-grid blocklog" :class="{ solved, 'show-open': showOpen, 'hide-lines': hideLines }"
            :width="width * cell + 2" :height="height * cell + 2"
            :style="{ cursor: gridCursor }" v-on="gridHandlers">
         <rect :width="width * cell" :height="height * cell" class="board-bg" :style="solved ? { fill: backgroundColour } : null" />
@@ -122,9 +122,9 @@
     </div>
 
     <p v-if="solved" class="solved-time">{{ t('nonogram.solvedIn', { time: formatTime(elapsed) }) }}</p>
-    <p v-else class="help">{{ t('blocklog.help') }}<template v-if="hint"> · {{ t('blocklog.helpHint') }}</template></p>
+    <p v-else class="help"><template v-if="touchScreen">{{ t('board.helpTouch') }} · </template>{{ t('blocklog.help') }}<template v-if="hint"> · {{ t('blocklog.helpHint') }}</template></p>
 
-    <BoardDock v-if="dockShown" v-model:panning="panning" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
+    <BoardDock v-if="dockShown" :can-undo="history.canUndo.value" :can-redo="history.canRedo.value"
                @undo="undo" @redo="redo">
       <button class="tool labelled" :class="{ active: showOpen }" :title="t('blocklog.showOpenTitle')"
               :aria-pressed="showOpen" @click="showOpen = !showOpen">
@@ -214,11 +214,9 @@ const hover = ref(null)
 const message = ref(null)
 // Großansicht: the board covers the whole window, sized to fit both ways.
 const expanded = ref(false)
-// Touch screens: tools float at the bottom of the window; `panning`: one
-// finger scrolls instead of drawing.
+// Touch screens: tools float at the bottom of the window.
 const touchScreen = useTouchScreen()
 const dockShown = computed(() => touchScreen.value && !solved.value)
-const panning = ref(false)
 // "Offene zeigen" marks what has no finished rectangle yet; "Bild ansehen"
 // hides lines and finished numbers. Both can be on while playing.
 const showOpen = ref(false)
@@ -616,7 +614,6 @@ const pointer = useGridPointer({
   width,
   height,
   enabled: () => !solved.value,
-  panning: () => panning.value,
   onStart: startDrag,
   onMove: moveDrag,
   onEnd: endDrag,
@@ -625,11 +622,12 @@ const pointer = useGridPointer({
 
 // Two fingers on the grid zoom and scroll it (phones, tablets).
 const gridEl = ref(null)
-const pinch = usePinchZoom({
+usePinchZoom({
   cellSize: cell,
   setCellSize: zoom.setCellSize,
   min: 14,
   max: 64,
+  root: () => root.value,
   grid: () => gridEl.value,
   onPinchStart: () => { pointer.cancel(); hover.value = null }
 })

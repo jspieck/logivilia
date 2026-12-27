@@ -157,7 +157,7 @@
         </div>
         <div class="bodyContainer">
           <router-view v-slot="{ Component }">
-            <keep-alive :include="['LinelogOverview', 'NonogramOverview', 'LogicalOverview', 'BlocklogOverview']">
+            <keep-alive :include="['LinelogOverview', 'NonogramOverview', 'LogicalOverview', 'BlocklogOverview', 'Nonogram3dOverview']">
               <component :is="Component" />
             </keep-alive>
           </router-view>
@@ -219,7 +219,8 @@ const dropdowns = [
   { key: 'nonogram', label: 'nav.nonogram', overview: '/nonogram-overview', create: '/nonogram-create' },
   { key: 'logical', label: 'nav.logical', overview: '/logical-overview', create: '/logical-create' },
   { key: 'linelog', label: 'nav.linelog', overview: '/linelog-overview', create: '/linelog-create' },
-  { key: 'blocklog', label: 'nav.blocklog', overview: '/blocklog-overview', create: '/blocklog-create' }
+  { key: 'blocklog', label: 'nav.blocklog', overview: '/blocklog-overview', create: '/blocklog-create' },
+  { key: 'nonogram3d', label: 'nav.nonogram3d', overview: '/nonogram3d-overview', create: '/nonogram3d-create' }
 ]
 
 // Pages behind "Mehr": the trigger is highlighted while one of them is open.
@@ -444,9 +445,9 @@ h2 {
 }
 
 // The navbar is a bit wider than the page: with every link (Admins also get
-// Freigabe) it needs about 1240px, more than the 1200px page.
+// Freigabe) it needs about 1390px, more than the 1200px page.
 .headerContainer {
-  max-width: calc(var(--page-width) + 80px);
+  max-width: calc(var(--page-width) + 200px);
 }
 
 .bodyContainer {
@@ -831,7 +832,7 @@ html {
 
 // Between the burger breakpoint and the full header width the desktop
 // navbar has to squeeze into less room.
-@media (min-width: 1024px) and (max-width: 1330px) {
+@media (min-width: 1024px) and (max-width: 1460px) {
   .navbar .navbar-item, .navbar .navbar-link {
     padding-left: 0.45rem;
     padding-right: 0.45rem;
@@ -860,18 +861,29 @@ html {
     padding-right: 0.15rem;
   }
 
-  @media (max-width: 1150px) {
+  @media (max-width: 1290px) {
     .user-profile-link p { display: none; }
 
     // The logo links to the start page as well.
     .navbar .home-link { display: none; }
 
     // Only the icon; the label stays for screen readers.
-    .navbar .logout-button { padding: 0 0.55rem; }
-    .navbar .logout-button .logout-icon { display: inline-block; }
+    .navbar .navbar-item.logout-button { padding: 0 0.55rem; }
+    .navbar .navbar-item.logout-button .logout-icon { display: inline-block; }
     .navbar .logout-button .logout-label {
       position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
     }
+  }
+}
+
+// The narrowest desktops: no arrows on the puzzle types, smaller text.
+@media (min-width: 1024px) and (max-width: 1160px) {
+  .navbar .navbar-item, .navbar .navbar-link { font-size: 0.92rem; }
+
+  .navbar .navbar-link:not(.is-arrowless) {
+    padding-right: 0.45rem;
+
+    &::after { display: none; }
   }
 }
 

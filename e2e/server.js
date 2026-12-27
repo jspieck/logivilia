@@ -75,6 +75,14 @@ async function fixtures () {
     for (const row of require('../backend/seed/linelogMosaics.json')) {
       await Puzzle.create({ ...toPuzzleRow('linelog', row, null), status: 'pending', aiGenerated: true, UserId: null });
     }
+    // The blocklog drafts, the same way.
+    for (const row of [...require('../backend/seed/blocklogDrafts.json'), ...require('../backend/seed/blocklogDrafts2.json')]) {
+      await Puzzle.create({ ...toPuzzleRow('blocklog', row, null), status: 'pending', aiGenerated: true, UserId: null });
+    }
+    // The 3D nonograms, the same way.
+    for (const row of require('../backend/seed/nonogram3dDrafts.json')) {
+      await Puzzle.create({ ...toPuzzleRow('nonogram3d', row, null), status: 'pending', aiGenerated: true, UserId: null });
+    }
     // The open-ended difficulty score, as the server sets it on save.
     await require('../backend/migrations/20261220-02-difficulty-score').backfillScores(Puzzle.sequelize.getQueryInterface());
   }

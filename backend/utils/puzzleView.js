@@ -127,6 +127,7 @@ function listPuzzle (puzzle, extra = {}) {
     score: row.score == null ? null : Number(row.score),
     width: row.width ?? null,
     height: row.height ?? null,
+    ...(row.type === 'nonogram3d' && row.data ? { depth: toCount(puzzleData(row).depth) } : {}),
     numColor: row.numColor ?? null,
     colors: listColors(row),
     date: row.date,

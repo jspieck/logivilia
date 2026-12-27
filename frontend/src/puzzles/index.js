@@ -33,6 +33,13 @@ const ui = {
     overviewPath: '/blocklog-overview',
     showHeader: true
   },
+  nonogram3d: {
+    board: () => import('./nonogram3d/Nonogram3dBoard.vue'),
+    overviewPath: '/nonogram3d-overview',
+    showHeader: true,
+    // A box to turn cannot be printed.
+    printable: false
+  },
   logical: {
     board: () => import('./logical/LogicalBoard.vue'),
     overviewPath: '/logical-overview',
@@ -73,6 +80,7 @@ export function getPuzzleType (type) {
 export const puzzlePath = (puzzle) => `/puzzle/${puzzle.id ?? puzzle}`
 
 // The editor of a type: new puzzle, an own puzzle (by ID) or a server draft.
+export const isPrintable = (type) => ui[type]?.printable !== false
 export const createPath = (type) => `/${type}-create`
 export const editPath = (puzzle) => `/${puzzle.type}-create/${puzzle.id}`
 export const draftPath = (draft) => ({ path: createPath(draft.type), query: { draft: String(draft.id) } })

@@ -54,6 +54,17 @@ const texts = {
           'Liegen alle Rechtecke richtig, ergeben ihre Farben ein Bild.'
         ]
       },
+      nonogram3d: {
+        plural: '3D-Nonogramme',
+        heading: '3D-Nonogramme online spielen',
+        title: '3D-Nonogramme online spielen – kostenlos | Logivilia',
+        description: '3D-Nonogramme kostenlos im Browser lösen: einen Block aus Würfeln drehen und nach Zahlen abtragen, bis eine Figur übrig bleibt. Ohne Anmeldung.',
+        rules: [
+          'Ein 3D-Nonogramm ist ein Block aus Würfeln, in dem eine Figur steckt. Die Zahl auf einer Würfelseite sagt, wie viele Würfel der Reihe, die von dort in den Block führt, stehen bleiben.',
+          'Eine Zahl ohne Rahmen heißt: Diese Würfel hängen alle zusammen. Mit Kreis stehen sie in genau zwei Gruppen, mit Quadrat in drei oder mehr.',
+          'Sind alle überflüssigen Würfel entfernt, bekommt die Figur ihre Farben.'
+        ]
+      },
       logical: {
         plural: 'Logikrätsel',
         heading: 'Logikrätsel online lösen',
@@ -145,6 +156,17 @@ const texts = {
           'A blocklog is a grid with numbers. The whole grid is split into rectangles; each rectangle holds exactly one number, which tells how many cells it has.',
           'Each rectangle takes the colour of its number. A 1 is already a finished rectangle of one cell.',
           'Once every rectangle is in place, their colours form a picture.'
+        ]
+      },
+      nonogram3d: {
+        plural: '3D nonograms',
+        heading: 'Play 3D nonograms online',
+        title: 'Play 3D nonograms online – free | Logivilia',
+        description: 'Solve 3D nonograms for free in your browser: turn a block of cubes and chip away by numbers until a model is left. No sign-up.',
+        rules: [
+          'A 3D nonogram is a block of cubes with a model inside. The number on the side of a cube tells how many cubes stay in the line that leads into the block from there.',
+          'A plain number means these cubes are all connected. With a circle they stand in exactly two groups, with a square in three or more.',
+          'Once every surplus cube is gone, the model takes its colours.'
         ]
       },
       logical: {

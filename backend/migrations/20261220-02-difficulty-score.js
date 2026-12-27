@@ -20,7 +20,7 @@ async function backfillScores (qi) {
   const q = name => qi.quoteIdentifier(name);
   const { puzzleScore, difficultyLevel } = await import('../../shared/puzzles/difficultyScore.js');
   const rows = await sequelize.query(
-    `SELECT ${q('id')}, ${q('type')}, ${q('status')}, ${q('data')} FROM ${q('Puzzles')} WHERE ${q('type')} IN ('nonogram', 'linelog', 'blocklog') AND ${q('score')} IS NULL`,
+    `SELECT ${q('id')}, ${q('type')}, ${q('status')}, ${q('data')} FROM ${q('Puzzles')} WHERE ${q('type')} IN ('nonogram', 'linelog', 'blocklog', 'nonogram3d') AND ${q('score')} IS NULL`,
     { type: sequelize.QueryTypes.SELECT }
   );
   for (const row of rows) {

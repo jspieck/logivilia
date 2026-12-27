@@ -49,7 +49,8 @@
 
   .grid-area {
     display: flex;
-    justify-content: center;
+    // safe: a board wider than the window can be scrolled to its left edge.
+    justify-content: safe center;
   }
 }
 
@@ -144,19 +145,14 @@
   color: var(--lv-success-text, #166534);
 }
 
-// Phones: one finger over the clues still scrolls the page, but the browser's
-// own pinch is off, so two fingers on the grid zoom the board instead
-// (usePinchZoom). The grid itself has touch-action: none.
+// Phones: one finger next to the grid still scrolls the page, but the browser's
+// own pinch is off, so two fingers anywhere on the board move and zoom it
+// instead (usePinchZoom). The grid itself has touch-action: none.
+.board,
 .grid-area {
   touch-action: pan-x pan-y;
 }
 
 .board.expanded {
   overscroll-behavior: contain;
-}
-
-// The bar on touch screens in "Verschieben" mode (BoardDock.vue): one finger
-// scrolls over the grid too.
-.main-grid.panning {
-  touch-action: pan-x pan-y;
 }

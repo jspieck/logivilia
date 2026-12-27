@@ -170,6 +170,22 @@ const routes = [
     component: () => import('@/puzzles/blocklog/BlocklogEditor.vue'),
   },
   {
+    path: '/nonogram3d-overview',
+    name: 'Nonogram3d Overview',
+    component: () => import('@/components/Nonogram3dOverview.vue'),
+  },
+  {
+    path: '/nonogram3d-create',
+    name: 'Nonogram3d Create',
+    component: () => import('@/puzzles/nonogram3d/Nonogram3dEditor.vue'),
+  },
+  {
+    // Edit one of your own 3D nonograms (or any, as Admin)
+    path: '/nonogram3d-create/:id',
+    name: 'Nonogram3d Edit',
+    component: () => import('@/puzzles/nonogram3d/Nonogram3dEditor.vue'),
+  },
+  {
     // Every puzzle type; the page picks the board from the puzzle's type.
     path: '/puzzle/:id',
     name: 'Puzzle',

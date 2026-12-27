@@ -107,6 +107,7 @@
     "logical": "Logikrätsel",
     "linelog": "Linelog",
     "blocklog": "Blocklog",
+    "nonogram3d": "3D-Nonogramm",
     "leaderboard": "Bestenliste",
     "solve": "Lösen",
     "create": "Erstellen",
@@ -139,6 +140,7 @@
     "nonogramTitle": "Nonogramm Auswahl",
     "linelogTitle": "Linelog Auswahl",
     "blocklogTitle": "Blocklog Auswahl",
+    "nonogram3dTitle": "3D-Nonogramm Auswahl",
     "logicalTitle": "Logikrätsel Auswahl",
     "search": "Nach Namen suchen …",
     "name": "Name",
@@ -264,6 +266,7 @@
     "nonogram": "Nonogramm",
     "linelog": "Linelog",
     "blocklog": "Blocklog",
+    "nonogram3d": "3D-Nonogramm",
     "logical": "Logikrätsel"
   },
   "puzzleRules": {
@@ -323,6 +326,7 @@
     "nonogramTagline": "Bilder aus Zahlen aufdecken",
     "linelogTagline": "Gleiche Zahlen verbinden",
     "blocklogTagline": "Rechtecke nach Zahlen",
+    "nonogram3dTagline": "Figuren aus Würfeln freilegen",
     "logicalTagline": "Hinweise kombinieren"
   },
   "common": {
@@ -508,8 +512,9 @@
   },
   "board": {
     "dock": "Werkzeuge",
-    "pan": "Verschieben",
-    "panTitle": "Ein Finger verschiebt die Seite, statt zu zeichnen"
+    "pan": "Scrollen",
+    "panTitle": "Halten und in eine Richtung schieben: Die Seite scrollt, bis du loslässt. Zwei Finger auf dem Rätsel gehen auch.",
+    "helpTouch": "Zwei Finger: verschieben und zoomen"
   },
   "blocklog": {
     "hintTitle": "Zeigt ein Rechteck der Lösung",
@@ -533,6 +538,52 @@
       "wrongArea": "{area} Felder, die Zahl sagt {n}",
       "wrongSolution": "Alle Rechtecke liegen, aber die Lösung stimmt nicht."
     }
+  },
+  "nonogram3d": {
+    "tools": "Werkzeuge",
+    "remove": "Entfernen",
+    "removeTitle": "Würfel entfernen",
+    "mark": "Markieren",
+    "markTitle": "Würfel markieren, die zur Figur gehören",
+    "restore": "Zurückholen",
+    "restoreTitle": "Einen entfernten Würfel an der angeklickten Seite wieder einsetzen",
+    "turn": "Drehen",
+    "turnTitle": "Block drehen",
+    "hintTitle": "Zeigt eine Reihe, aus deren Zahl etwas folgt",
+    "checkTitle": "Färbt falsch entfernte und falsch markierte Würfel rot",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "resetView": "Ansicht zurücksetzen",
+    "expand": "Großansicht",
+    "progress": "{done}/{total} Reihen",
+    "progressTitle": "Reihen, deren Zahl schon passt",
+    "slice": "Einblick",
+    "sliceTitle": "Schichten ausblenden",
+    "sliceNone": "alles sichtbar",
+    "sliceCount": "{n} Schicht ausgeblendet | {n} Schichten ausgeblendet",
+    "axis": {
+      "x": "Seite",
+      "y": "Oben",
+      "z": "Vorne"
+    },
+    "boxLabel": "Block aus {w} × {h} × {d} Würfeln. Pfeiltasten drehen ihn.",
+    "help": "Klick entfernt einen Würfel, Ziehen eine ganze Strecke · neben dem Block ziehen dreht ihn · Rechtsklick markiert · Kreis = zwei Gruppen, Quadrat = drei oder mehr",
+    "helpTouch": "Tippen entfernt einen Würfel, Ziehen eine ganze Strecke · neben dem Block ziehen dreht ihn · zwei Finger zoomen · Kreis = zwei Gruppen, Quadrat = drei oder mehr",
+    "guarded": "Markierte Würfel sind geschützt. Nimm erst die Markierung weg.",
+    "lineAxis": {
+      "x": "von links nach rechts",
+      "y": "von oben nach unten",
+      "z": "von vorne nach hinten"
+    },
+    "hintStay": "Die {n} in dieser Reihe ({axis}): Der umrandete Würfel bleibt stehen. | Die {n} in dieser Reihe ({axis}): Die {stay} umrandeten Würfel bleiben stehen.",
+    "hintGo": "Die {n} in dieser Reihe ({axis}): Der umrandete Würfel kann weg. | Die {n} in dieser Reihe ({axis}): Die {go} umrandeten Würfel können weg.",
+    "hintBoth": "Die {n} in dieser Reihe ({axis}) legt die umrandeten Würfel fest: bleiben {stay}, weg {go}.",
+    "hintCell": "Der umrandete Würfel gehört nicht zur Figur.",
+    "applyHint": "Übernehmen",
+    "hintUnavailable": "Für dieses Rätsel gibt es gerade keinen Tipp.",
+    "wrongCubes": "{n} Würfel ist falsch (rot). | {n} Würfel sind falsch (rot).",
+    "wrongSolution": "Alle Zahlen passen, aber die Lösung stimmt nicht.",
+    "solvedTurn": "Zieh an der Figur, um sie zu drehen."
   },
   "logical": {
     "hintTitle": "Zeigt den nächsten Schritt und aus welchem Hinweis er folgt",
@@ -658,8 +709,8 @@
     "allCorrect": "Bisher ist alles richtig.",
     "tapCycle": "Tippen wechselt",
     "tapCycleTitle": "Jedes Tippen wechselt die Zelle: Farbe → Punkt → leer",
-    "helpTouch": "Tippen oder ziehen: Zelle füllen · erneut tippen: zurücknehmen · Punkt wählen, um leere Zellen zu markieren · zwei Finger oder „Verschieben“: Seite bewegen",
-    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf Reihe oder Rechteck · zwei Finger oder „Verschieben“: Seite bewegen",
+    "helpTouch": "Tippen oder ziehen: Zelle füllen · erneut tippen: zurücknehmen · Punkt wählen, um leere Zellen zu markieren · zwei Finger: verschieben und zoomen",
+    "helpTouchCycle": "Jedes Tippen: Farbe → Punkt → leer · Ziehen überträgt die Markierung der ersten Zelle auf Reihe oder Rechteck · zwei Finger: verschieben und zoomen",
     "gridSize": "Größe des Gitters (Breite × Höhe)",
     "sizeValue": "{width} × {height}",
     "dot": "Punkt"
@@ -682,6 +733,7 @@
     "toRecord": "{percent} % des Allzeit-Rekords",
     "explainNonogram": "Ohne Obergrenze: Es zählt, wie man das Rätsel von Hand löst. Reihen, die sich ganz ausfüllen lassen, zählen wenig, Reihen mit vielen offenen Blöcken mehr. Am meisten zählen Widersprüche: am Rand wenig, mitten im Bild umso mehr, je länger die Kette ist. Bei Mosaiken zählt das schwerste Teil. Die Schwierigkeit 1–5 ergibt sich daraus.",
     "explainBlocklog": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Schritte es braucht, bis jeder Block feststeht. Größe und Farben zählen nicht extra. Die Schwierigkeit 1–5 ergibt sich daraus.",
+    "explainNonogram3d": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Reihen man auswerten muss, bis jeder Würfel feststeht. Reihen, die sich von selbst ergeben, zählen wenig. Größe und Farben zählen nicht extra. Die Schwierigkeit 1–5 ergibt sich daraus.",
     "explainLinelog": "Ohne Obergrenze: Es zählt nur der Lösungsweg – wie viele Pfade zu finden sind, wie viele Wege für jeden infrage kommen und wie oft man zwischen mehreren wählen muss. Größe und Farben zählen nicht extra, bei Mosaiken zählt das schwerste Teil. Die Schwierigkeit 1–5 ergibt sich daraus."
   },
   "editor": {
@@ -846,6 +898,82 @@
       "noNumbers": "Noch keine Zahlen. „Zahlen erzeugen“ macht welche.",
       "ready": "Eindeutig und ohne Raten lösbar."
     }
+  },
+  "nonogram3dEditor": {
+    "titleCreate": "3D-Nonogramm erstellen",
+    "titleEdit": "3D-Nonogramm bearbeiten",
+    "eraser": "Radierer (Rechtsklick, Taste 0)",
+    "move": {
+      "left": "Nach links schieben",
+      "right": "Nach rechts schieben",
+      "up": "Nach oben schieben",
+      "down": "Nach unten schieben",
+      "front": "Nach vorne schieben",
+      "back": "Nach hinten schieben"
+    },
+    "turn": "Eine Vierteldrehung",
+    "symmetric": "Symmetrisch",
+    "symmetricTitle": "Zeichnet links und rechts gleich",
+    "layerTitle": "Schicht zeichnen",
+    "viewFrom": "Blickrichtung",
+    "axis": {
+      "front": "Von vorne",
+      "side": "Von der Seite",
+      "top": "Von oben"
+    },
+    "axisHelp": {
+      "front": "Schicht 1 ist ganz vorne.",
+      "side": "Von rechts gesehen, vorne ist links. Schicht 1 ist ganz links.",
+      "top": "Vorne ist unten. Schicht 1 ist ganz oben."
+    },
+    "showBehind": {
+      "front": "Schicht dahinter blass zeigen",
+      "side": "Schicht dahinter blass zeigen",
+      "top": "Schicht darunter blass zeigen"
+    },
+    "copyBehind": {
+      "front": "Schicht dahinter hierher kopieren",
+      "side": "Schicht dahinter hierher kopieren",
+      "top": "Schicht darunter hierher kopieren"
+    },
+    "layerN": "Schicht {n} von {total}",
+    "previousLayer": "Vorige Schicht (Komma)",
+    "nextLayer": "Nächste Schicht (Punkt)",
+    "modelTitle": "Figur",
+    "modelTool": "Klick auf die Figur",
+    "modelTools": {
+      "add": "Anbauen",
+      "paint": "Färben",
+      "remove": "Entfernen"
+    },
+    "modelHelp": "Ziehen dreht die Figur, ein Klick bearbeitet sie. Violett umrandet: die Schicht, die du gerade zeichnest.",
+    "edge": "Weiter geht es hier nicht: Eine Figur ist höchstens {max} Würfel lang.",
+    "help": "Links zeichnest du Schicht für Schicht, rechts baust du direkt an der Figur. Rechtsklick entfernt. Tasten: P Stift, H Freihand, L Linie, F Füllen, I Pipette, 0–9 Farbe, Komma und Punkt wechseln die Schicht.",
+    "status": {
+      "empty": "Noch leer: Zeichne links die erste Schicht.",
+      "checking": "Wird geprüft …",
+      "ready": "Eindeutig und ohne Raten lösbar.",
+      "stuck": "Ohne Raten nicht lösbar: {n} Würfel bleibt offen (rot). | Ohne Raten nicht lösbar: {n} Würfel bleiben offen (rot)."
+    },
+    "fixAdd": "Würfel ergänzen: {x} von links, {y} von oben, {z} von vorne",
+    "fixRemove": "Würfel entfernen: {x} von links, {y} von oben, {z} von vorne",
+    "noFix": "Mit einem einzelnen Würfel geht es nicht. Ändere die Figur an den roten Stellen.",
+    "cluesTitle": "Zahlen",
+    "cluesText": "Die Zahlen entstehen von selbst und passen sich jeder Änderung an. Weniger Zahlen machen das Rätsel meist schwerer.",
+    "keep": "Weniger ↔ alle Zahlen",
+    "clueCount": "{clues} von {lines} Reihen haben eine Zahl.",
+    "reroll": "Neu würfeln",
+    "rerollTitle": "Andere Reihen bekommen eine Zahl",
+    "namePlaceholder": "z. B. Pinguin",
+    "size": {
+      "width": "Breite",
+      "height": "Höhe",
+      "depth": "Tiefe"
+    },
+    "trim": "Auf Figur zuschneiden",
+    "trimTitle": "Macht den Block so klein wie möglich",
+    "testText": "So sehen Spieler dein Rätsel. Nichts wird gespeichert.",
+    "needSolvable": "Veröffentlichen geht, sobald das Rätsel ohne Raten lösbar ist."
   },
   "studio": {
     "title": "Bild in Rätsel verwandeln",
@@ -1108,7 +1236,8 @@
       "nonogram": "Nonogramm",
       "logical": "Logikrätsel",
       "linelog": "Linelog",
-      "blocklog": "Blocklog"
+      "blocklog": "Blocklog",
+      "nonogram3d": "3D-Nonogramm"
     },
     "lockedHint": "Veröffentlicht – Änderungen nur noch über einen Admin."
   },
@@ -1510,7 +1639,8 @@
         "logical-medium": "Logikrätsel ★★★–★★★★",
         "logical-hard": "Logikrätsel ★★★★★",
         "linelog": "Linelog (alle Größen)",
-        "blocklog": "Blocklog (alle Größen)"
+        "blocklog": "Blocklog (alle Größen)",
+        "nonogram3d": "3D-Nonogramm (alle Größen)"
       },
       "ranks": {
         "title": "Bestenliste",
@@ -1945,7 +2075,8 @@
       "logical": "Logikrätsel",
       "nonogram": "Nonogramme",
       "linelog": "Linelogs",
-      "blocklog": "Blocklogs"
+      "blocklog": "Blocklogs",
+      "nonogram3d": "3D-Nonogramme"
     },
     "creator": {
       "subtitle": "Wie deine Rätsel ankommen und was du noch erledigen musst",

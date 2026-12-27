@@ -38,6 +38,10 @@ const nonograms = [...require('./nonograms.json'), ...motifPuzzles.nonogram];
 const linelogs = [...require('./linelogs.json'), ...motifPuzzles.linelog];
 // Blocklogs never had an old table: added directly (scripts/makeBlocklogs.mjs builds the file).
 const blocklogs = require('./blocklogs.json');
+// ... and the AI drafts, which wait in the review queue.
+const blocklogDrafts = [...require('./blocklogDrafts.json'), ...require('./blocklogDrafts2.json')];
+// The first 3D nonograms, also AI drafts (scripts/makeNonogram3d.mjs builds the file).
+const nonogram3dDrafts = require('./nonogram3dDrafts.json');
 // The first mosaic nonograms (100x100 in 20x20 tiles); added directly like the blocklogs.
 const mosaics = require('./mosaics.json');
 // ... and the first mosaic linelogs, also 100x100 in 20x20 tiles.
@@ -85,7 +89,22 @@ async function seed () {
     date: row.date,
     UserId: admin ? admin.id : null
   })), { individualHooks: true });
-  report.puzzles.blocklog = blocklogs.length;
+  await db.Puzzle.bulkCreate(blocklogDrafts.map(row => ({
+    ...toPuzzleRow('blocklog', row, null),
+    date: row.date,
+    status: 'pending',
+    aiGenerated: true,
+    UserId: admin ? admin.id : null
+  })), { individualHooks: true });
+  report.puzzles.blocklog = blocklogs.length + blocklogDrafts.length;
+  await db.Puzzle.bulkCreate(nonogram3dDrafts.map(row => ({
+    ...toPuzzleRow('nonogram3d', row, null),
+    date: row.date,
+    status: 'pending',
+    aiGenerated: true,
+    UserId: admin ? admin.id : null
+  })), { individualHooks: true });
+  report.puzzles.nonogram3d = nonogram3dDrafts.length;
   await db.Puzzle.bulkCreate(mosaics.map(row => ({
     ...toPuzzleRow('nonogram', row, null),
     date: row.date,

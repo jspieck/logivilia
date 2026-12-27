@@ -1,0 +1,35 @@
+// Clue numbers, used by NonogramBoard.vue and PinnedClues.vue.
+.clue-bg {
+  fill: var(--clue-bg);
+
+  &.hovered { fill: var(--clue-hovered); }
+  &.complete { fill: var(--clue-complete); }
+  &.hinted { fill: var(--clue-hinted); }
+  &.error { fill: var(--clue-error); }
+  &.lesson { fill: var(--type-soft, #efeafc); }
+}
+
+.clue {
+  cursor: pointer;
+
+  text {
+    font-size: calc(var(--cell) * 0.56);
+    font-weight: 600;
+    fill: var(--clue-text);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  &.done text { opacity: 0.35; }
+
+  &:hover rect, &:hover text { opacity: 0.8; }
+}
+
+.clue-lines {
+  stroke: var(--clue-line);
+  stroke-width: 1;
+  fill: none;
+}
+
+// Coloured clue blocks get a hairline so black ones show on the dark clues.
+[data-theme='dark'] .clue rect { stroke: rgba(255, 255, 255, 0.28); stroke-width: 1; }
