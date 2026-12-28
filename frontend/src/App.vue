@@ -70,6 +70,9 @@
                     <router-link class="navbar-item" :to="{ path: '/raetselhefte' }">
                       {{ t('nav.booklets') }}
                     </router-link>
+                    <router-link class="navbar-item" :to="{ path: '/spiele' }">
+                      {{ t('nav.games') }}
+                    </router-link>
                     <router-link class="navbar-item" :to="{ path: '/leaderboard' }">
                       {{ t('nav.leaderboard') }}
                     </router-link>
@@ -224,7 +227,7 @@ const dropdowns = [
 ]
 
 // Pages behind "Mehr": the trigger is highlighted while one of them is open.
-const MORE_PATHS = ['/lernen', '/raetselhefte', '/leaderboard', '/admin/review']
+const MORE_PATHS = ['/lernen', '/raetselhefte', '/spiele', '/leaderboard', '/admin/review']
 const moreActive = computed(() =>
   MORE_PATHS.some(p => route.path === p || route.path.startsWith(`${p}/`)) ||
   (route.name === 'UserPuzzles' && String(route.params.id) === String(mainStore.user?.id)))

@@ -208,6 +208,13 @@ const routes = [
     name: 'Booklet',
     component: () => import('@/print/BookletPage.vue')
   },
+  {
+    // Extra-Spiele: the card games and the football game, which are pages of
+    // their own (kartenspiele/, fussball/, minigolf/).
+    path: '/spiele',
+    name: 'Games',
+    component: () => import('@/components/ExtraGames.vue')
+  },
   legacyRedirect('nonogram', '/nonogram-overview'),
   legacyRedirect('linelog', '/linelog-overview'),
   legacyRedirect('logical', '/logical-overview'),

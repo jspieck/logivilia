@@ -104,6 +104,34 @@ module.exports = function createApp () {
   app.use('/api', (req, res, next) => rulesReady.then(() => next(), next));
   app.use('/api', require('./routes')());
 
+  // Private rooms of the card games (kartenspiele/, a project of its own).
+  // The site must run without it, so a failed import only turns rooms off.
+  const cardRooms = import('../kartenspiele/server/rooms.js')
+    .then(m => m.roomsHandler())
+    .catch(err => {
+      console.error('Card game rooms are not available:', err.message);
+      return (req, res, next) => next();
+    });
+  app.use('/kartenspiele', (req, res, next) => cardRooms.then(handle => handle(req, res, next)).catch(next));
+
+  // The same for the football game (fussball/).
+  const footballRooms = import('../fussball/server/rooms.js')
+    .then(m => m.roomsHandler())
+    .catch(err => {
+      console.error('Football rooms are not available:', err.message);
+      return (req, res, next) => next();
+    });
+  app.use('/fussball', (req, res, next) => footballRooms.then(handle => handle(req, res, next)).catch(next));
+
+  // The same for minigolf (minigolf/).
+  const minigolfRooms = import('../minigolf/server/rooms.js')
+    .then(m => m.roomsHandler())
+    .catch(err => {
+      console.error('Minigolf rooms are not available:', err.message);
+      return (req, res, next) => next();
+    });
+  app.use('/minigolf', (req, res, next) => minigolfRooms.then(handle => handle(req, res, next)).catch(next));
+
   if (env === 'production') {
     // Serve the built Vue app's files; every page is the app shell, with
     // real content for search engines on the public pages (backend/seo).
@@ -111,6 +139,10 @@ module.exports = function createApp () {
     app.use(require('./seo')());
   } else if (env !== 'test') {
     // Development: forward everything that is not /api to the Vite dev server.
+    // The extra games come from their last build (npm run build:cards, build:football, build:minigolf).
+    for (const game of ['kartenspiele', 'fussball', 'minigolf']) {
+      app.use(`/${game}`, express.static(path.join(FRONTEND_DIST, game)));
+    }
     const { createProxyMiddleware } = require('http-proxy-middleware');
     app.use('/', createProxyMiddleware({
       target: 'http://localhost:8081',

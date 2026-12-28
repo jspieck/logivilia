@@ -1,0 +1,39 @@
+:root {
+  --ink: #14201d;
+  --panel: #182723;
+  --line: #3d4f48;
+  --cream: #f3ead8;
+  --muted: #b3b9a9;
+  --brass: #d9ae62;
+  --red: #c8433b;
+  --lacquer: linear-gradient(#1f3a33, #132622);
+  --gold: linear-gradient(#ecca86, #c4934a);
+  --display: 'Marcellus', Georgia, serif;
+  --text: 'Jost', 'Century Gothic', 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--cream); }
+body { font-variant-numeric: lining-nums; font: 17px/1.45 var(--text); -webkit-text-size-adjust: 100%; }
+#app { min-height: 100%; }
+a { color: var(--brass); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+.lobby { max-width: 860px; margin: 0 auto; padding: clamp(40px, 12vh, 130px) 22px 40px; }
+.lobby h1 { font: 400 clamp(38px, 7vw, 64px)/1.05 var(--display); margin: 0 0 12px; }
+.lobby-lead { margin: 0 0 40px; font-size: 20px; color: var(--muted); }
+.lobby-games { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.lobby-game { display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; height: 100%; padding: 26px 24px 22px; background: var(--cream); color: #1d2433; text-decoration: none; border-radius: 10px; }
+.lobby-game svg { width: 54px; height: 54px; margin-bottom: 14px; }
+.suit-spades, .suit-clubs { fill: #1d2433; }
+.suit-hearts, .suit-diamonds { fill: #b8252d; }
+.lobby-name { font: 400 30px/1.1 var(--display); }
+.lobby-text { color: #4c5158; }
+.lobby-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-weight: 500; color: #7a2029; }
+.lobby-go a { display: grid; place-items: center; min-height: 46px; padding: 0 17px; color: #7a2029; text-decoration: none; border: 1.5px solid currentColor; border-radius: 7px; }
+.lobby-go a:first-child { color: #fff8ea; background: #7a2029; border-color: #7a2029; }
+.lobby-go a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.is-later { background: transparent; color: var(--cream); border: 1px solid var(--line); }
+.is-later svg { opacity: .65; fill: var(--red); }
+.is-later .lobby-text, .is-later .lobby-go { color: var(--muted); }
+
+.loading { min-height: 100dvh; display: grid; place-content: center; text-align: center; padding: 24px; font-size: 20px; color: var(--muted); }

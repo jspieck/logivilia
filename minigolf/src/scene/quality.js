@@ -1,0 +1,39 @@
+// Graphics levels. Every expensive effect is listed here, so a level that says
+// "false" or 0 really does not run it. pixelRatio caps the resolution,
+// supersample draws finer than the screen, backdrop caps the garden's picture.
+export const LEVELS = {
+  low: { pixelRatio: 1.25, lit: false, shadowMap: 0, shadowLights: 0, ao: false, textures: 1024, backdrop: 1400 },
+  medium: { pixelRatio: 1.5, lit: true, shadowMap: 1536, shadowLights: 1, ao: false, textures: 1536, backdrop: 2000 },
+  high: { pixelRatio: 2, supersample: 1.5, lit: true, shadowMap: 2048, shadowLights: 3, ao: true, textures: 2048, backdrop: 2800 }
+}
+export const ORDER = ['low', 'medium', 'high']
+export const NAMES = { auto: 'Automatisch', low: 'Niedrig', medium: 'Mittel', high: 'Hoch' }
+
+/** First guess from the hardware; watchFrames() corrects it if it was too high. */
+export function guessLevel (gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const gpu = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).toLowerCase()
+  if (/swiftshader|llvmpipe|basic render|software/.test(gpu)) return 'low'
+  if (matchMedia('(pointer: coarse)').matches) {
+    const strong = /apple/.test(gpu) || (navigator.deviceMemory || 0) >= 6
+    return strong ? 'medium' : 'low'
+  }
+  if (/nvidia|geforce|rtx|radeon rx|radeon pro|arc|apple m/.test(gpu)) return 'high'
+  return 'medium'
+}
+
+/** Watches frame times while something moves; calls onSlow after a slow stretch. */
+export function watchFrames (onSlow) {
+  let times = []
+  return {
+    frame (ms) {
+      if (ms > 250 || document.hidden) return // tab was hidden or a texture was built
+      times.push(ms)
+      if (times.length < 90) return
+      const median = times.sort((a, b) => a - b)[45]
+      times = []
+      if (median > 27) onSlow(median)
+    },
+    reset () { times = [] }
+  }
+}

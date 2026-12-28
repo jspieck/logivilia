@@ -1,0 +1,24 @@
+{
+  "name": "kartenspiele",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test",
+    "build:logivilia": "vite build --mode logivilia"
+  },
+  "dependencies": {
+    "@fontsource/jost": "^6.0.0",
+    "@fontsource/marcellus": "^6.0.0",
+    "@fontsource/zilla-slab": "^6.0.0",
+    "n8ao": "^2.1.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

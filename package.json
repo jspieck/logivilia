@@ -10,7 +10,10 @@
     "frontend"
   ],
   "scripts": {
-    "build": "npm run build -w frontend",
+    "build": "npm run build -w frontend && npm run build:cards && npm run build:football && npm run build:minigolf",
+    "build:cards": "npm install --prefix kartenspiele --include=dev --no-save --no-audit --no-fund && npm run build:logivilia --prefix kartenspiele",
+    "build:football": "npm install --prefix fussball --include=dev --no-save --no-audit --no-fund && npm run build:logivilia --prefix fussball",
+    "build:minigolf": "npm install --prefix minigolf --include=dev --no-save --no-audit --no-fund && npm run build:logivilia --prefix minigolf",
     "dev": "concurrently -n api,web -c blue,green \"nodemon app.js\" \"npm run dev -w frontend\"",
     "dev:api": "nodemon app.js",
     "dev:web": "npm run dev -w frontend",

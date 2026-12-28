@@ -76,7 +76,7 @@ onMounted(async () => {
 <style lang="scss" scoped>
 .booklets-page {
   width: 100%;
-  padding: 24px 0 40px;
+  padding: 24px 32px 40px;
 }
 
 .booklets-hero {
@@ -214,6 +214,10 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .booklets-page { padding: 20px 16px 32px; }
 }
 
 @media (max-width: 560px) {

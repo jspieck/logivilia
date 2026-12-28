@@ -20,7 +20,7 @@ Logivilia is a German-language puzzle site with three puzzle types, user account
 | After that deploy: check the weekly follow mail | The web process sends the digest from Monday 08:00 (Berlin) through an in-memory queue (~20 mails/min). Check `logs/app.log` on the first Monday. | Owner |
 | Check the Node.js version in Plesk | `vue-i18n` 11 (security update) declares Node ≥ 22 for the build; CI uses 22. If Plesk runs 20, switch it to 22 or newer. | Owner |
 
-**Hosting:** netcup webhosting with Plesk. Node.js app: Anwendungsstamm `/logivilia.de/httpdocs`, Startdatei `app.js`, Dokumentenstamm `/logivilia.de/httpdocs/frontend/dist`. Deploy: push → Plesk Git "Pull updates" → NPM install (if dependencies changed) → run script `build` (if `frontend/` changed) → App neu starten.
+**Hosting:** netcup webhosting with Plesk. Node.js app: Anwendungsstamm `/logivilia.de/httpdocs`, Startdatei `app.js`, Dokumentenstamm `/logivilia.de/httpdocs/frontend/dist`. Deploy: push → Plesk Git "Pull updates" → NPM install (if dependencies changed) → run script `build` (if `frontend/`, `kartenspiele/`, `fussball/` or `minigolf/` changed; it also installs and builds these games) → App neu starten.
 
 Generate a secret with:
 

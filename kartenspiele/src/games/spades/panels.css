@@ -1,0 +1,18 @@
+/* What only Spades has; the rest is in ../shared/panels.css. */
+.bids { display: grid; grid-template-columns: repeat(8, 46px); justify-content: center; gap: 6px; margin-bottom: 14px; }
+.bids button { min-height: 44px; padding: 0; font: 500 19px/1 var(--text); }
+.bids .bid-nil { grid-column: span 2; font: 400 19px/1 var(--display); }
+.bids button[aria-pressed=true] { color: #21170a; background: var(--gold); }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.settings .mode { height: 100%; padding: 13px 14px 14px; border: 1px solid rgba(217, 174, 98, .3); border-radius: 8px; }
+.settings .mode:has(:checked) { background: rgba(217, 174, 98, .13); border-color: #e2bb74; }
+.settings .mode b { font: 400 20px/1.2 var(--display); }
+.is-tall .bids { grid-template-columns: repeat(5, minmax(0, 58px)); }
+.is-tall .bids .bid-nil { grid-column: span 2; }
+@media (max-width: 480px) {
+  .settings .mode { gap: 9px; padding: 11px 10px; }
+}
+@media (max-height: 480px) {
+  .bids { grid-template-columns: repeat(8, 44px); gap: 5px; margin-bottom: 8px; }
+  .bids button { min-height: 36px; }
+}

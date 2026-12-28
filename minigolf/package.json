@@ -1,0 +1,26 @@
+{
+  "name": "minigolf",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test",
+    "solve": "node scripts/solve.js",
+    "balance": "node scripts/balance.js",
+    "build:logivilia": "vite build --mode logivilia"
+  },
+  "dependencies": {
+    "@fontsource/alfa-slab-one": "^5.0.0",
+    "@fontsource/cabin": "^5.0.0",
+    "@fontsource/oleo-script": "^5.0.0",
+    "n8ao": "^2.1.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

@@ -126,7 +126,19 @@
     "sessionEnded": "Du wurdest auf diesem Gerät abgemeldet.",
     "learn": "Lernen",
     "booklets": "Rätselhefte",
-    "more": "Mehr"
+    "more": "Mehr",
+    "games": "Extra-Spiele"
+  },
+  "games": {
+    "title": "Extra-Spiele",
+    "lead": "Zur Abwechslung mal keine Rätsel: Such dir ein Spiel aus und spiel allein gegen den Computer oder mit anderen in einem privaten Raum.",
+    "language": "",
+    "solo": "Gegen den Computer",
+    "together": "Mit anderen spielen",
+    "spades": { "name": "Spades", "text": "Kartenspiel für drei oder vier. Erst ansagen, dann genau so viele Stiche machen." },
+    "hearts": { "name": "Hearts", "text": "Kartenspiel für drei oder vier. Jedes Herz ist ein Punkt, die Pik-Dame 13, und Punkte will hier niemand." },
+    "fussball": { "name": "Aufgezogen!", "text": "Fußball mit Blechtieren, zwei gegen zwei. Alle planen gleichzeitig, dann laufen alle auf einmal los." },
+    "minigolf": { "name": "Eingelocht!", "text": "Minigolf auf dem Gartentisch für einen bis vier. Zehn Bahnen mit Mühle, Sprungfedern und Looping." }
   },
   "banner": {
     "verify": "Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link, den wir Ihnen geschickt haben. Erst dann können Sie kommentieren und Rätsel veröffentlichen.",
@@ -1257,6 +1269,7 @@
     "rejected": "„{name}“ wurde zurückgeschickt.",
     "adminOnly": "Diese Seite ist nur für Admins.",
     "toQueue": "Zur Freigabe",
+    "next": "Nächstes zur Freigabe",
     "edit": "Bearbeiten",
     "aiTag": "KI-Entwurf",
     "aiText": "Von der KI erstellt. Teste es, passe im Editor an, was dir nicht gefällt, und gib es dann frei.",

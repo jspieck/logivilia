@@ -13,8 +13,20 @@
           </span>
         </div>
         <div class="owner-actions">
-          <router-link v-if="status === 'pending' && store.user.role === 'Admin'" :to="`/admin/review#review-${puzzle.id}`"
-                       class="button is-small edit-link">
+          <template v-if="canReview">
+            <button type="button" class="button is-small is-success" :disabled="reviewBusy" @click="decide('approve')">
+              {{ t('review.approve') }}
+            </button>
+            <button type="button" class="button is-small is-danger is-outlined" :disabled="reviewBusy"
+                    :aria-expanded="String(rejectOpen)" aria-controls="reject-form" @click="rejectOpen = !rejectOpen">
+              {{ t('review.reject') }}
+            </button>
+          </template>
+          <router-link v-if="nextReviewId" :to="`/puzzle/${nextReviewId}`" class="button is-small is-primary edit-link">
+            <span>{{ t('review.next') }}</span>
+            <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+          </router-link>
+          <router-link v-if="canReview || nextReviewId !== undefined" to="/admin/review" class="button is-small edit-link">
             {{ t('review.toQueue') }}
           </router-link>
           <router-link :to="editPath(puzzle)" class="button is-small is-primary is-outlined edit-link">
@@ -22,6 +34,13 @@
             <span>{{ t('creator.edit') }}</span>
           </router-link>
         </div>
+        <form v-if="canReview && rejectOpen" id="reject-form" class="reject-form" @submit.prevent="decide('reject')">
+          <textarea v-model="reviewNote" class="textarea" rows="2" maxlength="2000"
+                    :aria-label="t('review.notePlaceholder')" :placeholder="t('review.notePlaceholder')"></textarea>
+          <button type="submit" class="button is-small is-danger" :disabled="reviewBusy || !reviewNote.trim()">
+            {{ t('review.reject') }}
+          </button>
+        </form>
       </div>
 
       <div v-if="puzzleType.showHeader" class="puzzle-header">
@@ -78,7 +97,19 @@
             <strong v-if="newBest" class="new-best">{{ t('puzzle.newBest') }}</strong>
           </div>
           <p v-if="solvedNow && helped" class="helped">{{ t('puzzle.solvedWithHelp') }}</p>
-          <div v-if="solvedNow || alreadySolved" class="next-puzzle">
+          <!-- An Admin who just tested a pending puzzle can approve it right here. -->
+          <div v-if="canReview" class="next-puzzle">
+            <button type="button" class="button is-success" :disabled="reviewBusy" @click="decide('approve')">
+              {{ t('review.approve') }}
+            </button>
+          </div>
+          <div v-else-if="nextReviewId" class="next-puzzle">
+            <router-link :to="`/puzzle/${nextReviewId}`" class="button is-primary">
+              {{ t('review.next') }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </router-link>
+          </div>
+          <div v-else-if="solvedNow || alreadySolved" class="next-puzzle">
             <router-link v-if="nextId" :to="{ path: `/puzzle/${nextId}`, query: listQuery }" class="button is-primary">
               {{ store.isUserLoggedIn ? t('puzzle.nextUnsolved') : t('puzzle.nextPuzzle') }}
               <ion-icon name="arrow-forward-outline"></ion-icon>
@@ -180,6 +211,46 @@ const canEditHere = computed(() => canSeeSource.value && (!isPublished.value || 
 const notify = (message, variant = 'success') =>
   oruga.notification.open({ message, duration: 3000, variant, position: 'top-right' })
 
+// Review by an Admin without going back to the queue (AdminReview.vue):
+// approve, or send back with a note, then on to the next waiting puzzle.
+const canReview = computed(() => status.value === 'pending' && store.user?.role === 'Admin')
+const reviewBusy = ref(false)
+const rejectOpen = ref(false)
+const reviewNote = ref('')
+// After a decision: the next puzzle in the queue, or null (none left).
+const nextReviewId = ref(undefined)
+
+// The puzzle after this one in the queue, else the first; read before the
+// decision, because this puzzle then leaves the queue.
+const findNextReview = async (id) => {
+  try {
+    const ids = (await PuzzleService.reviewQueue()).data.map(p => p.id)
+    return ids[ids.indexOf(id) + 1] ?? ids.find(other => other !== id) ?? null
+  } catch (error) {
+    console.error('Error loading the review queue:', error)
+    return null
+  }
+}
+
+const decide = async (decision) => {
+  const reviewed = puzzle.value
+  reviewBusy.value = true
+  try {
+    const next = await findNextReview(reviewed.id)
+    const note = decision === 'reject' ? reviewNote.value.trim() : ''
+    const { data } = await PuzzleService.review(reviewed.id, decision, note)
+    // Changed in place, so the board keeps its state.
+    reviewed.status = data.status
+    reviewed.reviewNote = data.reviewNote
+    if (puzzle.value === reviewed) nextReviewId.value = next
+    notify(t(decision === 'approve' ? 'review.approved' : 'review.rejected', { name: puzzleName(reviewed) }))
+  } catch (error) {
+    notify(apiErrorMessage(error), 'danger')
+  } finally {
+    reviewBusy.value = false
+  }
+}
+
 const loadUserState = async () => {
   if (!puzzle.value || !store.isUserLoggedIn || !store.user) {
     rating.value = null
@@ -219,6 +290,9 @@ const load = async (id) => {
   newBest.value = false
   offlineResult.value = null
   nextId.value = undefined
+  rejectOpen.value = false
+  reviewNote.value = ''
+  nextReviewId.value = undefined
   let loaded
   let progress
   try {
@@ -409,6 +483,19 @@ onUnmounted(() => flushAll())
     display: inline-flex;
     align-items: center;
     gap: 6px;
+  }
+
+  .reject-form {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+
+    .textarea {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
   }
 }
 

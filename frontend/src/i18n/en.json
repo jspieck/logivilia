@@ -126,7 +126,19 @@
     "sessionEnded": "You were signed out on this device.",
     "learn": "Learn",
     "booklets": "Booklets",
-    "more": "More"
+    "more": "More",
+    "games": "Extra games"
+  },
+  "games": {
+    "title": "Extra games",
+    "lead": "A break from puzzles: pick a game and play alone against the computer or with others in a private room.",
+    "language": "The games themselves are in German.",
+    "solo": "Against the computer",
+    "together": "Play with others",
+    "spades": { "name": "Spades", "text": "Card game for three or four. Bid first, then take exactly that many tricks." },
+    "hearts": { "name": "Hearts", "text": "Card game for three or four. Every heart is a point, the queen of spades is 13, and nobody wants points." },
+    "fussball": { "name": "Aufgezogen!", "text": "Football with wind-up tin animals, two against two. Everyone plans at the same time, then all run at once." },
+    "minigolf": { "name": "Eingelocht!", "text": "Minigolf on a garden table for one to four. Ten courses with a windmill, springs and a loop." }
   },
   "banner": {
     "verify": "Please confirm your e-mail address using the link we sent you. Until then you cannot comment or publish puzzles.",
@@ -1257,6 +1269,7 @@
     "rejected": "“{name}” was sent back.",
     "adminOnly": "This page is for admins only.",
     "toQueue": "To the review queue",
+    "next": "Next to review",
     "edit": "Edit",
     "aiTag": "AI draft",
     "aiText": "Made by the AI. Try it, adjust anything you don't like in the editor, then approve it.",
