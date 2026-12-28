@@ -74,7 +74,7 @@ Other root scripts: `npm run build` (frontend production build), `npm start` (se
 - `npm test`: backend unit and API tests on an in-memory SQLite database (no MySQL needed).
 - `npm run test:e2e`: Playwright smoke tests in Chromium (one per puzzle type, plus the account pages), against the built frontend and an in-memory API. Run `npm run build` first, and once `npx playwright install chromium`.
 
-GitHub Actions runs lint, typecheck, the backend tests on SQLite and on MySQL 8.4, the build plus browser tests, and `npm audit` for production dependencies. Dependabot opens weekly update PRs.
+GitHub Actions runs lint, typecheck, the backend tests on SQLite and on MySQL 8.4, the build plus browser tests, and `npm audit` for production dependencies. Dependency updates are done by hand, not by a bot.
 
 ### API errors and translations
 

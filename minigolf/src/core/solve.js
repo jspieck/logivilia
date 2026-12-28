@@ -21,7 +21,7 @@ export function explore (C, { x, y, keys }, { angles, clock }) {
 }
 
 /** expand(list of places) -> Promise of their tables; scripts/solve.js spreads them over several workers. */
-export async function solve (course, { angles = 60, times = null, most = 500, expand = null } = {}) {
+export async function solve (course, { angles = 60, times = null, most = 1000, expand = null } = {}) {
   const C = compile(course), clock = times || (C.moving ? 2 : 1)
   expand ||= async list => list.map(s => explore(C, s, { angles, clock }))
   const states = [], known = new Map()

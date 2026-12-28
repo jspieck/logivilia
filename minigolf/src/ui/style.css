@@ -164,3 +164,8 @@ select { width: 100%; min-height: 46px; padding: 0 12px; font: 600 16px Cabin, s
 @media (prefers-reduced-motion: reduce) { *, .title { transition: none !important; animation: none !important; } }
 
 #view canvas:focus, #view canvas:focus-visible { outline: none; } /* the arrow on the course shows where the keys go */
+
+/* A single course has no length to choose. */
+form:has(select[name=tour] optgroup option:checked) fieldset:has([name=length]) { display: none; }
+/* The setup is longer than a phone: its button stays in sight. */
+@media (max-width: 700px) { dialog form > .ends { position: sticky; bottom: -12px; z-index: 1; margin-bottom: -12px; padding: 10px 0 12px; background: var(--paper); } dialog form > .ends > button { flex: 1 1 auto; } }

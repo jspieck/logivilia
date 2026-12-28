@@ -5,7 +5,7 @@
 // and seat + 2); with three, everyone plays alone. The number of players is
 // the length of the bids. A "side" is a team or a single player.
 // A bid is { tricks, nil: boolean, blind: boolean } or null.
-import { handSize } from '../shared/tricks.js'
+import { handSize, pointTarget } from '../shared/tricks.js'
 export { handSize, isRenege, reneged } from '../shared/tricks.js'
 
 export const MODES = {
@@ -29,7 +29,7 @@ export const DEFAULTS = {
 }
 export const PLAYER_CHOICES = [4, 3]
 export const PASS_CHOICES = [0, 1, 2, 3]
-export const POINT_CHOICES = [200, 300, 500]
+export const POINT_CHOICES = [200, 300, 500] // suggestions, any other number works too
 export const ROUND_CHOICES = [4, 8, 12]
 
 export const SCORE = { trick: 10, bag: 1, nil: 100, blindNil: 200, bagLimit: 10, bagPenalty: 100, doubleFrom: 10 }
@@ -48,10 +48,11 @@ export function normalize (options) {
   if (o.players === 3) o.mode = 'acehigh' // suicide needs a partner
   if (o.mode === 'suicide') { o.nil = true; o.blindNil = false }
   if (!o.nil) o.blindNil = false
-  for (const [key, list] of [['pass', PASS_CHOICES], ['points', POINT_CHOICES], ['rounds', ROUND_CHOICES]]) {
+  for (const [key, list] of [['pass', PASS_CHOICES], ['rounds', ROUND_CHOICES]]) {
     if (!list.includes(o[key])) o[key] = DEFAULTS[key]
   }
   for (const key of ['nil', 'blindNil', 'diamondsFirst', 'reneging', 'double', 'leadSpades']) o[key] = Boolean(o[key])
+  o.points = pointTarget(o.points, DEFAULTS.points)
   if (o.end !== 'rounds') o.end = 'points'
   return o
 }

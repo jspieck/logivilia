@@ -54,7 +54,7 @@ function home () {
   root.innerHTML = `
     <main class="start">
       <h1 class="sr">Eingelocht!</h1>
-      <p>Zehn Bahnen aus Holz und Filz, mit Mühle, Sprungfedern und Looping. Allein oder zu viert.</p>
+      <p>Fünfzig Bahnen aus Holz und Filz, mit Mühle, Sprungfedern und Looping. Allein oder zu viert.</p>
       <div><button class="main" id="solo">Allein spielen</button><button id="multi">Mit anderen spielen</button><button class="link" id="help">So geht’s</button></div>
     </main>`
   document.getElementById('solo').onclick = () => sheets.openSetup({ options: normalize({ ...store.get('solo')?.options, time: 0 }), seat: store.get('solo')?.seat ?? 0, onStart: solo })

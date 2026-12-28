@@ -3,7 +3,7 @@
 //
 // Seats run clockwise from 0, everyone plays alone. Points are bad: the
 // lowest total wins.
-import { oneOf } from '../shared/tricks.js'
+import { oneOf, pointTarget } from '../shared/tricks.js'
 
 export const DEFAULTS = {
   players: 4,
@@ -21,7 +21,7 @@ export const DEFAULTS = {
 export const PLAYER_CHOICES = [4, 3]
 export const PASS_CHOICES = [0, 1, 2, 3, 4]
 export const MOON_CHOICES = ['others', 'self', 'choose']
-export const POINT_CHOICES = [50, 75, 100]
+export const POINT_CHOICES = [50, 75, 100] // suggestions, any other number works too
 export const ROUND_CHOICES = [4, 8, 12]
 
 export const SCORE = { heart: 1, queen: 13, moon: 26, jack: -10 }
@@ -39,9 +39,10 @@ export const inPlay = (card, players) => players === 4 || !is('diamonds', 2)(car
 /** Fills gaps and drops values that do not exist. */
 export function normalize (options) {
   const o = Object.fromEntries(Object.entries(DEFAULTS).map(([key, value]) => [key, options?.[key] ?? value]))
-  for (const [key, choices] of Object.entries({ players: PLAYER_CHOICES, pass: PASS_CHOICES, moon: MOON_CHOICES, points: POINT_CHOICES, rounds: ROUND_CHOICES })) {
+  for (const [key, choices] of Object.entries({ players: PLAYER_CHOICES, pass: PASS_CHOICES, moon: MOON_CHOICES, rounds: ROUND_CHOICES })) {
     o[key] = oneOf(o[key], choices, DEFAULTS[key])
   }
+  o.points = pointTarget(o.points, DEFAULTS.points)
   for (const key of ['hold', 'firstPoints', 'queenBreaks', 'jack', 'reneging']) o[key] = Boolean(o[key])
   if (o.end !== 'rounds') o.end = 'points'
   return o

@@ -60,7 +60,14 @@
 .plate.is-away { opacity: .62; }
 .plate.is-away .plate-name::after { content: ' (weg)'; font-size: 15px; }
 .hud-notice { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); margin: 0; padding: 7px 16px; white-space: nowrap; font-size: 16px; color: #21170a; background: var(--gold); border-radius: 7px; }
-.plate-du { left: max(16px, env(safe-area-inset-left)); bottom: 18px; transform: none; }
+/* Your own: one line, since it lies between your cards and the trick. */
+.plate-du, .is-tall .plate-du { display: flex; align-items: center; gap: 12px; padding: 7px 18px; white-space: nowrap; }
+.plate-du .plate-name { font-size: 20px; }
+.plate-du .plate-count { font-size: 19px; line-height: 1.15; color: #f0d59c; }
+.plate-du.is-active .plate-count { color: #21170a; }
+.plate-du .plate-pips:not(:empty) { margin: 0; }
+.plate-du .plate-pips i { width: 9px; height: 9px; }
+.plate-du .plate-count:empty { display: none; }
 
 .hud-say { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: 18px; margin: 0; max-width: 210px; text-align: right; font: 400 19px/1.25 var(--display); text-shadow: 0 1px 4px #000; }
 .settings-close { min-height: 52px; padding: 0 30px; font-size: 20px; white-space: nowrap; color: #21170a; background: var(--gold); border: 1px solid #6d4c1c; border-radius: 9px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 5px 16px rgba(0, 0, 0, .5); }
@@ -132,9 +139,8 @@
 .is-tall .hud-fps { top: 152px; left: 8px; }
 .is-tall .plate { min-width: 92px; padding: 5px 10px 6px; }
 .is-tall .plate-name { font-size: 17px; }
-.is-tall .plate-du { left: 8px; bottom: 26%; }
 .is-tall .hud-notice { top: 34%; }
-.is-tall .hud-say { right: 12px; bottom: 26%; max-width: 46vw; font-size: 18px; }
+.is-tall .hud-say { right: 12px; bottom: calc(var(--own-plate) + 44px); max-width: 46vw; font-size: 18px; }
 .is-tall .history { left: 8px; right: 8px; width: auto; top: 74px; max-height: 56%; }
 
 /* Phones held sideways */
@@ -150,7 +156,9 @@
   .plate-name { font-size: 16px; }
   .plate-count { font-size: 14px; }
   .plate-pips { display: none; }
-  .plate-du, .hud-say { bottom: 10px; }
+  .plate-du { padding: 3px 12px; }
+  .plate-du .plate-name, .plate-du .plate-count { font-size: 16px; }
+  .hud-say { bottom: 10px; }
   .hud-say { max-width: 120px; font-size: 16px; }
   .history { top: 62px; max-height: calc(100% - 72px); }
 }

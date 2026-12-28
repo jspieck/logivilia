@@ -141,6 +141,12 @@ export class Layout {
     return { p, q, s, b: 0.1 }
   }
 
+  /** Just above the middle of a full hand, with room for a card that is lifted. */
+  aboveHand () {
+    const { p, q, s } = this.hand(this.tall ? 3 : 6, 13)
+    return V(0, (CARD_H / 2 + 1.3) * s, 0).applyQuaternion(q).add(p)
+  }
+
   /** The cards of a trick, in the order they were played, each resting on the ones before. */
   trickCards (seats, seed) {
     const { center, scale, dx, dz } = this.trick
@@ -185,7 +191,7 @@ export class Layout {
   /** Your cards while they are being dealt, face down in front of you. */
   dealt (i) {
     const r = random(i + 40)
-    const p = V((r() - 0.5) * 1.2, 0.04 + i * CARD_T * 1.1, (this.tall ? 11 : 15) + (r() - 0.5) * 1.2)
+    const p = V((r() - 0.5) * 1.2, 0.04 + i * CARD_T * 1.1, (this.tall ? 11 : 20.5) + (r() - 0.5) * 1.2)
     return { p, q: lying((r() - 0.5) * 0.3, false), s: 1, b: 0 }
   }
 }

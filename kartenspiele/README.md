@@ -105,7 +105,7 @@ Assumed from common Spades rules, to be confirmed (values in `SCORE`, `rules.js`
 - Tricks of a failed nil count for the partner's bid.
 - For doubling, the bids of both partners are added up.
 - Both partners pass the same number of cards, at the same time, unseen.
-- The game ends at 200, 300 or 500 points, or after 4, 8 or 12 rounds; ties are played on.
+- The game ends at any number of points from 1 to 9999 (default 500; 200, 300 and 500 as shortcuts), or after 4, 8 or 12 rounds; ties are played on.
 
 - The player to the dealer's left leads (pagat.com); the first dealer is random.
 - Three players: the 2 of clubs stays out.
@@ -130,7 +130,7 @@ are the common ones, not yet confirmed by the owner.
 - Hearts 1 point each, queen of spades 13. Option: jack of diamonds minus 10 (off).
 - All 26 points ("Durchmarsch"): the others get 26 (default), or the own total
   goes down by 26, or the player chooses. The jack counts separately.
-- Ends at 50, 75 or 100 points (default 100), or after 4, 8 or 12 rounds. The
+- Ends at any number of points from 1 to 9999 (default 100), or after 4, 8 or 12 rounds. The
   lowest total wins; a tie for first place is played on.
 - Reneging can be switched on, as in Spades. Whoever is caught gets all 26 points
   of the round, the others none. The first-trick rule and the rules for leading

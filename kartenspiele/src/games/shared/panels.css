@@ -19,7 +19,12 @@
 .settings fieldset { position: relative; }
 .settings .chip input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
 .chip span { display: grid; place-items: center; min-width: 48px; min-height: 40px; padding: 0 14px; border: 1px solid rgba(217, 174, 98, .4); border-radius: 7px; }
-.chip :checked + span { color: #21170a; background: var(--gold); border-color: #6d4c1c; }
+.chip-button { min-width: 48px; min-height: 40px; padding: 0 14px; font: inherit; color: inherit; background: none; border: 1px solid rgba(217, 174, 98, .4); border-radius: 7px; cursor: pointer; }
+.settings .points { align-items: center; gap: 9px; padding: 0; margin-right: 6px; }
+.settings .points input { appearance: textfield; display: block; width: 92px; height: 40px; margin: 0; padding: 0 12px; font: 500 19px/1 var(--text); color: var(--cream); background: #0f1f1a; border: 1px solid rgba(217, 174, 98, .5); border-radius: 7px; cursor: text; }
+.points input::-webkit-inner-spin-button { display: none; }
+.settings .points input:invalid { border-color: #ffb9a8; }
+.chip-button[aria-pressed=true], .chip :checked + span { color: #21170a; background: var(--gold); border-color: #6d4c1c; }
 .chip :focus-visible + span { outline: 2px solid var(--brass); outline-offset: 3px; }
 .settings :disabled, .settings label:has(:disabled) { opacity: .5; cursor: default; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; }
@@ -55,6 +60,9 @@
   .setup { padding-bottom: 0; }
   .setup-buttons { margin: 0 -16px; padding: 12px 16px 16px; }
   .pair .chip span { font-size: 15px; }
+  .settings .points { margin-right: 0; }
+  .settings .points input { width: 74px; }
+  .chip-button { padding: 0 9px; }
   .result table:has(th:nth-child(5)) thead th { font-size: 13.5px; }
   .result table:has(th:nth-child(5)) .total :is(th, td) { font-size: 20px; }
   .setup .plain, .setup-buttons .settings-close { padding: 0 14px; }

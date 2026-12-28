@@ -1,5 +1,6 @@
 // The computer players alone on every course: strokes on average, worst case.
-//   npm run balance -- 60 normal     rounds, level (leicht, normal, stark)
+//   npm run balance -- 60 normal        rounds, level (leicht, normal, stark)
+//   npm run balance -- 60 - muehle moor  only these courses, all levels
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { availableParallelism } from 'node:os'
 import { COURSES } from '../src/courses/courses.js'
@@ -9,9 +10,11 @@ import { makeBall, play } from '../src/core/sim.js'
 import { decide } from '../src/core/bots.js'
 import { random } from '../src/core/random.js'
 
-const rounds = Number(process.argv[2]) || 60, levels = process.argv[3] ? [process.argv[3]] : ['leicht', 'normal', 'stark']
+const rounds = Number(process.argv[2]) || 60, levels = process.argv[3] && process.argv[3] !== '-' ? [process.argv[3]] : ['leicht', 'normal', 'stark']
 if (isMainThread) {
-  const n = Math.max(1, Math.floor(availableParallelism() * 0.75)), jobs = COURSES.flatMap((c, i) => levels.map(level => ({ i, level }))), out = {}
+  const n = Math.max(1, Math.floor(availableParallelism() * 0.75)), only = process.argv.slice(4), chosen = COURSES.map((c, i) => i).filter(i => !only.length || only.includes(COURSES[i].id))
+  const jobs = chosen.flatMap(i => levels.map(level => ({ i, level })))
+  const out = {}
   await Promise.all(Array.from({ length: n }, () => new Promise(resolve => {
     const w = new Worker(new URL(import.meta.url), { workerData: { rounds } })
     const next = () => { const j = jobs.shift(); if (j) w.postMessage(j); else w.terminate().then(resolve) }
@@ -19,8 +22,8 @@ if (isMainThread) {
     next()
   })))
   console.log(`${rounds} rounds each: strokes on average (holes in one %, over the limit %, penalties per round)`)
-  COURSES.forEach((c, i) => console.log(c.id.padEnd(18), `par ${c.par} `, levels.map(l => { const r = out[`${i}${l}`]; return `${l} ${r.mean.toFixed(2)} (${r.ace}, ${r.over}, ${r.pen})` }).join('   ')))
-  for (const l of levels) console.log(l, 'total', COURSES.reduce((s, _, i) => s + out[`${i}${l}`].mean, 0).toFixed(1), 'par', COURSES.reduce((s, c) => s + c.par, 0))
+  chosen.forEach(i => { const c = COURSES[i]; console.log(c.id.padEnd(18), `par ${c.par} `, levels.map(l => { const r = out[`${i}${l}`]; return `${l} ${r.mean.toFixed(2)} (${r.ace}, ${r.over}, ${r.pen})` }).join('   ')) })
+  for (const l of levels) console.log(l, 'total', chosen.reduce((s, i) => s + out[`${i}${l}`].mean, 0).toFixed(1), 'par', chosen.reduce((s, i) => s + COURSES[i].par, 0))
 } else {
   parentPort.on('message', ({ i, level }) => {
     const c = COURSES[i], C = compile(c), rnd = random(i * 77 + level.length), all = []

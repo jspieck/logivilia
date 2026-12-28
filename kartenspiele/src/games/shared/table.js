@@ -777,9 +777,10 @@ export class CardTable {
 
   placeHud () {
     const { layout } = this.stage
-    this.hud.place(layout.seats.slice(1).map((at, i) => {
+    this.hud.place(layout.seats.map((at, seat) => {
+      if (!seat) return this.stage.project(layout.aboveHand())
       const v = at.clone()
-      v.y = (this.players === 4 && i === 1 ? 10.5 : layout.tall ? 21 : 13.5) * layout.rackScale
+      v.y = (this.players === 4 && seat === 2 ? 10.5 : layout.tall ? 21 : 13.5) * layout.rackScale
       return this.stage.project(v)
     }), layout.tall)
   }

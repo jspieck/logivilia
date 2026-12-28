@@ -138,7 +138,7 @@
     "spades": { "name": "Spades", "text": "Card game for three or four. Bid first, then take exactly that many tricks." },
     "hearts": { "name": "Hearts", "text": "Card game for three or four. Every heart is a point, the queen of spades is 13, and nobody wants points." },
     "fussball": { "name": "Aufgezogen!", "text": "Football with wind-up tin animals, two against two. Everyone plans at the same time, then all run at once." },
-    "minigolf": { "name": "Eingelocht!", "text": "Minigolf on a garden table for one to four. Ten courses with a windmill, springs and a loop." }
+    "minigolf": { "name": "Eingelocht!", "text": "Minigolf on a garden table for one to four. Fifty courses with windmills, springs and loops." }
   },
   "banner": {
     "verify": "Please confirm your e-mail address using the link we sent you. Until then you cannot comment or publish puzzles.",

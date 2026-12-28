@@ -1,7 +1,7 @@
-// The ten courses, the checker and what the solver has found out.
+// The courses, the checker and what the solver has found out.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { COURSES } from '../src/courses/courses.js'
+import { COURSES, SETS } from '../src/courses/courses.js'
 import { GUIDES } from '../src/courses/guides.js'
 import { checkCourse } from '../src/core/check.js'
 import { fingerprint } from '../src/core/fingerprint.js'
@@ -15,9 +15,10 @@ import { FIELDS, fieldsOf } from '../src/ui/words.js'
 const copy = c => structuredClone(c)
 const good = () => copy(COURSES[0])
 
-test('there are ten different courses, and all pass the checker', () => {
-  assert.equal(COURSES.length, 10)
-  assert.equal(new Set(COURSES.map(c => c.id)).size, 10)
+test('there are five sets of ten different courses, and all pass the checker', () => {
+  assert.deepEqual(SETS.map(s => s.courses.length), [10, 10, 10, 10, 10])
+  assert.equal(new Set([...COURSES, ...SETS].map(c => c.id)).size, 55)
+  assert.equal(new Set(COURSES.map(c => c.name)).size, 50)
   for (const c of COURSES) assert.deepEqual(checkCourse(c), [], c.id)
 })
 

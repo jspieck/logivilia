@@ -5,6 +5,10 @@ export const handSize = players => Math.floor(52 / players)
 /** The option if it is one of the choices, otherwise the default. */
 export const oneOf = (value, choices, fallback) => (choices.includes(value) ? value : fallback)
 
+/** A game can end at any whole number of points up to this. */
+export const MAX_POINTS = 9999
+export const pointTarget = (value, fallback) => (Number.isInteger(value) && value >= 1 && value <= MAX_POINTS ? value : fallback)
+
 /** Playing another suit although one could follow. */
 export const isRenege = (hand, trick, card) =>
   Boolean(trick.length) && card.suit !== trick[0].suit && hand.some(c => c.suit === trick[0].suit)

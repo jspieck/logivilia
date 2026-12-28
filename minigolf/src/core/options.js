@@ -1,7 +1,10 @@
 // The rules people can choose. normalize() accepts anything from outside.
-import { COURSES } from '../courses/courses.js'
+import { COURSES, SETS } from '../courses/courses.js'
 
-export const TOURS = { alle: 'Alle zehn', vorn: 'Bahn 1 bis 5', hinten: 'Bahn 6 bis 10' }
+const MIX = 'bunt'
+/** Rounds of up to ten courses; besides these, tour may be the id of a single course. */
+export const TOURS = { ...Object.fromEntries(SETS.map((t, i) => [t.id, `${t.name}, Bahn ${i * 10 + 1} bis ${i * 10 + 10}`])), [MIX]: 'Bunt gemischt aus allen' }
+export const LENGTHS = { ganz: 'Zehn', vorn: 'Erste fünf', hinten: 'Letzte fünf' }
 export const TURNS = { reihum: 'Reihum', nacheinander: 'Nacheinander' }
 export const TIMES = [0, 30, 60, 90]
 export const LEVEL_NAMES = { leicht: 'Leicht', normal: 'Mittel', stark: 'Stark' }
@@ -10,7 +13,8 @@ export const LEVEL_NAMES = { leicht: 'Leicht', normal: 'Mittel', stark: 'Stark' 
 export function normalize (o, { room = false } = {}) {
   const pick = (v, list, usual) => (list.includes(v) ? v : usual)
   return {
-    tour: pick(o?.tour, [...Object.keys(TOURS), ...COURSES.map(c => c.id)], 'alle'),
+    tour: pick(o?.tour, [...Object.keys(TOURS), ...COURSES.map(c => c.id)], SETS[0].id),
+    length: pick(o?.length, Object.keys(LENGTHS), 'ganz'),
     turns: pick(o?.turns, Object.keys(TURNS), 'reihum'),
     bump: o?.bump !== false,
     time: pick(o?.time, room ? TIMES.slice(1) : TIMES, room ? 60 : 0),
@@ -19,14 +23,29 @@ export function normalize (o, { room = false } = {}) {
   }
 }
 
-/** Numbers of the courses that are played, in order. */
-export function tourOf ({ tour }) {
-  const all = COURSES.map((_, i) => i)
-  return tour === 'alle' ? all : tour === 'vorn' ? all.slice(0, 5) : tour === 'hinten' ? all.slice(5) : [Math.max(0, COURSES.findIndex(c => c.id === tour))]
+/** Numbers of the courses that are played, in order. The mix goes from easy to hard, too. */
+export function tourOf ({ tour, length }, random = Math.random) {
+  const single = COURSES.findIndex(c => c.id === tour)
+  if (single >= 0) return [single]
+  let list = COURSES.map((_, i) => i)
+  if (tour === MIX) {
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]] }
+    return list.slice(0, length === 'ganz' ? 10 : 5).sort((a, b) => a - b)
+  }
+  const from = Math.max(0, SETS.findIndex(t => t.id === tour)) * 10
+  list = list.slice(from, from + 10)
+  return length === 'vorn' ? list.slice(0, 5) : length === 'hinten' ? list.slice(5) : list
 }
 
+const nameOf = ({ tour, length }) => {
+  const single = COURSES.findIndex(c => c.id === tour), set = SETS.find(t => t.id === tour)
+  if (single >= 0) return `Nur Bahn ${single + 1}, ${COURSES[single].name}`
+  if (!set) return `${length === 'ganz' ? 'Zehn' : 'Fünf'} Bahnen, bunt gemischt`
+  const list = tourOf({ tour, length })
+  return `${set.name}, Bahn ${list[0] + 1} bis ${list.at(-1) + 1}`
+}
 export const describe = o => [
-  TOURS[o.tour] ? TOURS[o.tour] + (o.tour === 'alle' ? ' Bahnen' : '') : `Nur Bahn ${tourOf(o)[0] + 1}, ${COURSES[tourOf(o)[0]].name}`,
+  nameOf(o),
   o.turns === 'reihum' ? 'jeder schlägt reihum einmal' : 'einer locht ein, dann kommt der nächste',
   o.bump ? 'Kugeln stoßen sich an' : 'Kugeln stören sich nicht',
   o.time ? `${o.time} Sekunden pro Schlag` : 'ohne Zeitlimit',

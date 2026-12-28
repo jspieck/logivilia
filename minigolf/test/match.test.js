@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Match, ActionError } from '../src/core/match.js'
 import { COURSES } from '../src/courses/courses.js'
-import { normalize, TOURS } from '../src/core/options.js'
+import { normalize, tourOf, describe, TOURS, LENGTHS } from '../src/core/options.js'
 import { random } from '../src/core/random.js'
 
 /** A clock that only runs when somebody turns it. */
@@ -40,7 +40,7 @@ function setup (options, seats, seed = 1, room = false) {
 const push = (m, seat, power = 0.03, angle = 0) => m.act(seat, { type: 'stroke', no: m.no, angle, power, at: m.time() })
 
 test('a whole game over ten courses: strokes add up, the fewest win', () => {
-  const { m, clock, of, last } = setup({ tour: 'alle', level: 'normal' }, [bot(), bot(), bot(), bot()], 7)
+  const { m, clock, of, last } = setup({ tour: 'garten', level: 'normal' }, [bot(), bot(), bot(), bot()], 7)
   clock.run(60000)
   assert.equal(m.phase, 'over')
   const e = last('over')
@@ -99,7 +99,7 @@ test('after the last allowed stroke one more is written down', () => {
 })
 
 test('only the one whose turn it is may strike, once, with sensible numbers', () => {
-  const { m } = setup({ tour: 'vorn' }, [person('A'), person('B'), null, null])
+  const { m } = setup({ tour: 'garten', length: 'vorn' }, [person('A'), person('B'), null, null])
   const no = m.no
   assert.throws(() => push(m, 1), ActionError)
   assert.throws(() => push(m, -1), ActionError)
@@ -130,7 +130,7 @@ test('who is too slow: the computer strikes instead', () => {
 })
 
 test('who is gone is played by the computer until they are back', () => {
-  const { m, clock, of } = setup({ tour: 'vorn', time: 60 }, [person('A'), person('B'), null, null], 1, true)
+  const { m, clock, of } = setup({ tour: 'garten', length: 'vorn', time: 60 }, [person('A'), person('B'), null, null], 1, true)
   m.setSeat(0, { away: true })
   clock.run(100)
   assert.equal(of('stroke').length, 1)
@@ -143,7 +143,7 @@ test('who is gone is played by the computer until they are back', () => {
 })
 
 test('the scorecard waits for everybody, and with a time limit not for ever', () => {
-  const { m, clock } = setup({ tour: 'vorn', time: 30 }, [person('A'), person('B'), null, null], 1, true)
+  const { m, clock } = setup({ tour: 'garten', length: 'vorn', time: 30 }, [person('A'), person('B'), null, null], 1, true)
   const toCard = () => { while (m.phase !== 'card') { for (const b of m.balls) if (b) b.strokes = 99; push(m, m.turn); clock.run(100) } }
   toCard()
   m.act(0, { type: 'next' })
@@ -196,7 +196,7 @@ test('without knocking the others stay where they are', () => {
 })
 
 test('a snapshot has everything for joining in, at any moment', () => {
-  const { m, clock } = setup({ tour: 'vorn', time: 60 }, [person('A'), bot(), null, null], 1, true)
+  const { m, clock } = setup({ tour: 'garten', length: 'vorn', time: 60 }, [person('A'), bot(), null, null], 1, true)
   let s = m.snapshot(0)
   assert.ok(s.phase === 'aim' && s.stroke === null && s.balls.length === 4 && s.left === 60000)
   push(m, 0, 0.5)
@@ -213,3 +213,35 @@ test('options from outside are cleaned', () => {
   assert.equal(normalize({ tour: 'muehle' }).tour, 'muehle')
   assert.ok(Object.keys(TOURS).every(t => normalize({ tour: t }).tour === t))
 })
+
+test('a round is a set of ten, half of one, a mix or a single course', () => {
+  const nums = (from, n) => Array.from({ length: n }, (_, i) => from + i)
+  const of = (tour, length) => tourOf(normalize({ tour, length }), random(4))
+  assert.deepEqual(of('garten', 'ganz'), nums(0, 10))
+  assert.deepEqual(of('jahrmarkt', 'vorn'), nums(20, 5))
+  assert.deepEqual(of('meister', 'hinten'), nums(45, 5))
+  assert.deepEqual(of('muehle', 'ganz'), [3])
+  assert.deepEqual(of('finale', 'vorn'), [49])
+  for (const [length, n] of [['ganz', 10], ['vorn', 5], ['hinten', 5]]) {
+    const mix = of('bunt', length)
+    assert.equal(new Set(mix).size, n)
+    assert.deepEqual(mix, [...mix].sort((a, b) => a - b))
+    assert.ok(mix.every(i => COURSES[i]))
+  }
+  assert.notDeepEqual(tourOf(normalize({ tour: 'bunt' }), random(1)), tourOf(normalize({ tour: 'bunt' }), random(2)))
+  for (const tour of [...Object.keys(TOURS), 'finale']) for (const length of Object.keys(LENGTHS)) assert.doesNotMatch(String(describe(normalize({ tour, length }))), /undefined|NaN/)
+})
+
+for (const tour of ['picknick', 'jahrmarkt', 'zauberwald', 'meister']) {
+  test(`the set ${tour} can be played to the end, everybody on every course`, () => {
+    const { m, clock, last } = setup({ tour, level: 'normal' }, [bot(), bot(), null, null], 5)
+    clock.run(60000)
+    assert.equal(m.phase, 'over')
+    const { scores } = last('over')
+    for (const i of [0, 1]) {
+      assert.equal(scores[i].length, 10)
+      scores[i].forEach((n, k) => assert.ok(n >= 1 && n <= COURSES[m.tour[k]].limit + 1))
+    }
+    assert.ok(scores.flat().filter(Boolean).reduce((a, b) => a + b, 0) / 2 < 45, 'far from the limits')
+  })
+}

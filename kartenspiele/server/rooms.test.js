@@ -154,7 +154,7 @@ test('a room keeps its game, and only knows games that exist', () => withServer(
   const spades = await new Client(base, await post(base, { name: 'A' })).open()
   assert.equal(spades.room.game, 'spades', 'as before, if none is named')
   const hearts = await new Client(base, await post(base, { name: 'A', game: 'hearts', options: { mode: 'suicide', points: 500 } })).open()
-  assert.deepEqual([hearts.room.options.mode, hearts.room.options.points], [undefined, 100])
+  assert.deepEqual([hearts.room.options.mode, hearts.room.options.points], [undefined, 500])
   await hearts.act({ type: 'options', game: 'spades', options: { moon: 'self', mode: 'suicide' } })
   await until(() => hearts.room.options.moon === 'self', 'new options')
   assert.deepEqual([hearts.room.game, hearts.room.options.mode], ['hearts', undefined])

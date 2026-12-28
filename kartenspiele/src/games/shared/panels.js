@@ -1,6 +1,7 @@
 // The flat panels all games have: setup, passing, accusing, results. A game
 // extends Panels with its own questions.
 import './panels.css'
+import { MAX_POINTS } from './tricks.js'
 
 export const cardCount = n => (n === 1 ? '1 Karte' : `${n} Karten`)
 export const minus = n => String(n).replace('-', '−')
@@ -16,7 +17,11 @@ export const endFields = (options, points, rounds) => `
     ${choice('end', 'points', 'bis zu einer Punktzahl', options.end === 'points')}
     ${choice('end', 'rounds', 'feste Rundenzahl', options.end === 'rounds')}
   </fieldset>
-  <fieldset class="chips" data-end="points"><legend class="sr-only">Punkte</legend>${points.map(n => choice('points', n, n, n === options.points)).join('')}</fieldset>
+  <fieldset class="chips" data-end="points">
+    <legend class="sr-only">Punkte</legend>
+    <label class="points"><input type="number" name="points" min="1" max="${MAX_POINTS}" step="1" inputmode="numeric" required value="${options.points}"><span>Punkte</span></label>
+    ${points.map(n => `<button type="button" class="chip-button" data-points="${n}">${n}</button>`).join('')}
+  </fieldset>
   <fieldset class="chips" data-end="rounds"><legend class="sr-only">Runden</legend>${rounds.map(n => choice('rounds', n, n, n === options.rounds)).join('')}</fieldset>`
 
 export class Panels {
@@ -51,10 +56,12 @@ export class Panels {
         </div>
       </form>`
     const form = el.querySelector('form')
+    const { points } = form.elements
     const read = () => {
       const values = {}
       for (const { type, name, value, checked } of form.elements) {
         if (type === 'checkbox') values[name] = checked
+        else if (type === 'number') values[name] = Number(value)
         else if (type === 'radio' && checked) values[name] = typeof options[name] === 'number' ? Number(value) : value
       }
       return this.normalize(values)
@@ -63,8 +70,21 @@ export class Panels {
       const o = read()
       this.setupChanged(form, o)
       for (const f of form.querySelectorAll('[data-end]')) f.hidden = f.dataset.end !== o.end
+      // Out of sight, a wrong number must not keep the form from being sent.
+      points.disabled = o.end !== 'points'
+      for (const b of form.querySelectorAll('[data-points]')) b.setAttribute('aria-pressed', b.dataset.points === points.value)
     }
-    form.onchange = update
+    form.onchange = form.oninput = update
+    form.onclick = e => {
+      const b = e.target.closest('[data-points]')
+      if (b) { points.value = b.dataset.points; update() }
+    }
+    // The first button of the form is the one that leaves.
+    form.onkeydown = e => {
+      if (e.key !== 'Enter' || e.target !== points) return
+      e.preventDefault()
+      form.querySelector('.settings-close').click()
+    }
     update()
     el.returnValue = ''
     el.showModal()

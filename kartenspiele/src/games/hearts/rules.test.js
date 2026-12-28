@@ -15,8 +15,13 @@ const legal = (hand, trick, options = {}, before = '') =>
 
 test('defaults are the standard game, and nonsense falls back to them', () => {
   assert.deepEqual(std, DEFAULTS)
-  assert.deepEqual(normalize({ players: 9, pass: 7, moon: 'constructor', points: 1, rounds: '4', end: 'x', hack: 1 }), DEFAULTS)
+  assert.deepEqual(normalize({ players: 9, pass: 7, moon: 'constructor', points: 0, rounds: '4', end: 'x', hack: 1 }), DEFAULTS)
   assert.deepEqual(normalize(null), DEFAULTS)
+})
+
+test('any whole number of points can be the target', () => {
+  for (const points of [1, 60, 9999]) assert.equal(normalize({ points }).points, points)
+  for (const points of [-5, 7.5, 10000, '75']) assert.equal(normalize({ points }).points, DEFAULTS.points)
 })
 
 test('passing: left, right, across, none; three players without across', () => {

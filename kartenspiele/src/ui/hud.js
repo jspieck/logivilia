@@ -130,10 +130,13 @@ export class Hud {
     })
   }
 
+  /** points: the lower edge of each plate, for every seat. */
   place (points, tall) {
     this.root.classList.toggle('is-tall', tall)
+    // On tall screens the messages stand above your own plate.
+    this.root.style.setProperty('--own-plate', `${this.root.clientHeight - points[0].y}px`)
     points.forEach(({ x, y }, i) => {
-      const el = this.plates[i + 1]
+      const el = this.plates[i]
       const w = this.root.clientWidth, half = 58
       el.style.left = `${Math.min(w - half - 6, Math.max(half + 6, x))}px`
       el.style.top = `${y}px`

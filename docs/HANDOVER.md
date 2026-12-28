@@ -137,7 +137,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: lint, typecheck, the backend tests on SQLite and again on a MySQL 8.4 service, the build plus the browser tests, and `npm audit --omit=dev --audit-level=high`. Dependabot (`.github/dependabot.yml`) opens weekly update PRs, minor and patch updates grouped.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests: lint, typecheck, the backend tests on SQLite and again on a MySQL 8.4 service, the build plus the browser tests, and `npm audit --omit=dev --audit-level=high`. There is no update bot: dependency updates are done by hand with Claude Code (`npm outdated`, `npm audit`, `npm update`, then the checks above).
 
 Start the backend (port 3000), which proxies everything outside `/api` to the Vite dev server on port 8081:
 

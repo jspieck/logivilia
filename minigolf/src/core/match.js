@@ -25,7 +25,7 @@ export class Match {
   /** seats: four of null or { name, bot, away }; pace 0: no pauses (tests). */
   constructor ({ options, seats, emit, random = Math.random, clock = realClock, pace = 1, room = false }) {
     Object.assign(this, { options: normalize(options, { room }), seats: seats.map(s => (s ? { away: false, ...s } : null)), emit, random, clock, pace })
-    this.tour = tourOf(this.options)
+    this.tour = tourOf(this.options, random)
     this.scores = this.seats.map(s => (s ? [] : null))
     this.index = -1
     this.no = 0

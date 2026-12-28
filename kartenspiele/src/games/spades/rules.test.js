@@ -115,6 +115,13 @@ test('scoring', () => {
   assert.deepEqual([e.points, e.bags], [52 - 100, 1])
 })
 
+test('any whole number of points can be the target', () => {
+  for (const points of [1, 137, 500, 9999]) assert.equal(normalize({ points }).points, points)
+  for (const points of [0, -50, 12.5, 10000, '300', NaN, null, Infinity]) assert.equal(normalize({ points }).points, 500)
+  assert.equal(winner(normalize({ points: 137 }), [136, 20], 2), null)
+  assert.equal(winner(normalize({ points: 137 }), [137, 20], 2), 0)
+})
+
 test('end of the game', () => {
   const points = normalize({ points: 500 }), rounds = normalize({ end: 'rounds', rounds: 4 })
   assert.equal(winner(points, [499, 120], 9), null)

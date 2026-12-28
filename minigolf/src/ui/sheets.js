@@ -1,7 +1,7 @@
 // The paper sheets over the scene: setup, room, help, menu, scorecard, result.
 import { FIGURES, FIELDS, esc, plural } from './words.js'
-import { TOURS, TURNS, TIMES, LEVEL_NAMES, describe, normalize } from '../core/options.js'
-import { COURSES } from '../courses/courses.js'
+import { TOURS, LENGTHS, TURNS, TIMES, LEVEL_NAMES, describe, normalize } from '../core/options.js'
+import { COURSES, SETS } from '../courses/courses.js'
 import { NAMES } from '../scene/quality.js'
 import { cleanCode, cleanName, CODE_LENGTH } from '../net/names.js'
 import { errorText } from '../net/room.js'
@@ -19,8 +19,9 @@ const choice = (name, legend, list, now) => `
 const rules = (o, solo) => `
   <label class="field">Runde<select name="tour">
     ${Object.entries(TOURS).map(([v, t]) => `<option value="${v}" ${v === o.tour ? 'selected' : ''}>${t}</option>`).join('')}
-    <optgroup label="Nur eine Bahn">${COURSES.map((c, i) => `<option value="${c.id}" ${c.id === o.tour ? 'selected' : ''}>${i + 1}. ${esc(c.name)}</option>`).join('')}</optgroup>
+    ${SETS.map((t, k) => `<optgroup label="Nur eine Bahn: ${esc(t.name)}">${t.courses.map((c, i) => `<option value="${c.id}" ${c.id === o.tour ? 'selected' : ''}>${k * 10 + i + 1}. ${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}
   </select></label>
+  ${choice('length', 'Länge', Object.entries(LENGTHS), o.length)}
   ${choice('bots', solo ? 'Gegner' : 'Computer auf freien Plätzen', [[0, 'Keine'], [1, '1'], [2, '2'], [3, '3']], o.bots)}
   ${choice('level', 'Computer', Object.entries(LEVEL_NAMES), o.level)}
   ${choice('turns', 'Reihenfolge', Object.entries(TURNS), o.turns)}
@@ -29,7 +30,7 @@ const rules = (o, solo) => `
 
 const read = (form, room) => {
   const f = new FormData(form)
-  return normalize({ tour: f.get('tour'), turns: f.get('turns'), bump: f.get('bump') === 'true', time: Number(f.get('time') || 0), bots: Number(f.get('bots')), level: f.get('level') }, { room })
+  return normalize({ tour: f.get('tour'), length: f.get('length'), turns: f.get('turns'), bump: f.get('bump') === 'true', time: Number(f.get('time') || 0), bots: Number(f.get('bots')), level: f.get('level') }, { room })
 }
 
 function sheet (cls = '') {
