@@ -4,20 +4,21 @@
 export const FIELD = { w: 56, h: 31, goal: 11.5, depth: 5, corner: 6 }
 export const DT = 1 / 120
 export const LONGEST = 7 // seconds a move can take at most
-export const DELAY = 1 // a late start
+export const LATEST = 2 // seconds a start can be put off
 export const R = 2.5
 export const BALL_R = 1.35
 const HOP_H = 7.5 // height of the frog's hop
 const HOP_OVER = 2.4 // it clears whoever is below from this height on
 const TOP_SPEED = 100
+const GUIDE = 0.5 // how much a kicked ball follows the run (0: only where it was touched counts)
 const SPLIT = 0.8 // most that overlapping bodies are moved apart in one step
 
 // speed: how far it runs; m: weight; kick: extra speed for the ball
 export const KINDS = [
-  { key: 'fuchs', name: 'Fuchs', team: 0, speed: 62, m: 4.8, kick: 0.95 },
-  { key: 'hase', name: 'Hase', team: 0, speed: 53, m: 4.8, kick: 1.28 },
-  { key: 'dachs', name: 'Dachs', team: 1, speed: 56, m: 9, kick: 0.98 },
-  { key: 'frosch', name: 'Frosch', team: 1, speed: 58, m: 4, kick: 1.1, hops: true }
+  { key: 'fuchs', name: 'Fuchs', team: 0, speed: 62, m: 4.8, kick: 1.03 },
+  { key: 'hase', name: 'Hase', team: 0, speed: 53, m: 4.8, kick: 1.34 },
+  { key: 'dachs', name: 'Dachs', team: 1, speed: 56, m: 9, kick: 0.94 },
+  { key: 'frosch', name: 'Frosch', team: 1, speed: 58, m: 4, kick: 1.07, hops: true }
 ]
 export const teamOf = i => (i < 2 ? 0 : 1)
 export const mate = i => i ^ 1
@@ -34,7 +35,7 @@ export function kickoff () {
 }
 export const copy = s => ({ ...s, ball: { ...s.ball }, men: s.men.map(m => ({ ...m })) })
 
-/** A plan from outside: { dx, dy, power 0..1, late }, or null to stand still. */
+/** A plan from outside: { dx, dy, power 0..1, wait: seconds until the start }, or null to stand still. */
 export function cleanPlan (p) {
   if (!p || typeof p !== 'object') return null
   const { dx, dy, power } = p
@@ -42,7 +43,7 @@ export function cleanPlan (p) {
   const d = Math.hypot(dx, dy)
   if (!(d > 1e-6) || !Number.isFinite(d) || power < 0.05) return null
   const round = v => Math.round(v * 1e4) / 1e4
-  return { dx: round(dx / d), dy: round(dy / d), power: round(Math.min(1, power)), late: p.late === true }
+  return { dx: round(dx / d), dy: round(dy / d), power: round(Math.min(1, power)), wait: Number.isFinite(p.wait) ? Math.round(Math.min(LATEST, Math.max(0, p.wait)) * 10) / 10 : 0 }
 }
 
 /** Winds everyone up. plans[i] is a clean plan or null. */
@@ -100,7 +101,7 @@ function walls (b, isBall) {
     if (ax > w / 2 + depth - b.r) { b.x = side * (w / 2 + depth - b.r); b.vx *= -0.15; b.vy *= 0.4 }
     return 0
   }
-  const X = w / 2 - b.r, Y = h / 2 - b.r, e = isBall ? 0.78 : 0.45
+  const X = w / 2 - b.r, Y = h / 2 - b.r, e = isBall ? 0.66 : 0.35
   let hard = 0
   // Rounded corners, so nothing can get stuck in them
   const cx = ax - (w / 2 - corner), cy = ay - (h / 2 - corner)
@@ -140,6 +141,16 @@ function hops (s, i) {
   return false
 }
 
+/** Turns a kicked ball towards the run, so that it goes where the arrow points and a hair's breadth matters less. */
+function guide (ball, vx, vy) {
+  const v = Math.sqrt(vx * vx + vy * vy), b = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy)
+  if (v < 6 || !b || ball.vx * vx + ball.vy * vy <= 0) return // hardly running, or the ball came back past it
+  const x = ball.vx / b * (1 - GUIDE) + vx / v * GUIDE, y = ball.vy / b * (1 - GUIDE) + vy / v * GUIDE
+  const d = Math.sqrt(x * x + y * y)
+  ball.vx = x / d * b
+  ball.vy = y / d * b
+}
+
 /** One step. onHit(kind, i, strength) hears about kicks, bumps and the edge. */
 export function step (s, onHit) {
   s.t += DT
@@ -148,7 +159,7 @@ export function step (s, onHit) {
     const m = men[i], k = KINDS[i], p = m.plan
     m.z = 0
     if (p) {
-      const since = s.t - (p.late ? DELAY : 0)
+      const since = s.t - p.wait
       if (since >= 0 && !p.gone) {
         p.gone = true
         m.vx = p.dx * p.power * k.speed
@@ -162,7 +173,7 @@ export function step (s, onHit) {
     m.x += m.vx * DT; m.y += m.vy * DT
     walls(m, false)
   }
-  slow(ball, 7, 0.55)
+  slow(ball, 9, 0.7)
   ball.x += ball.vx * DT; ball.y += ball.vy * DT
   const edge = walls(ball, true)
   if (edge > 6) onHit?.('edge', -1, edge)
@@ -174,8 +185,9 @@ export function step (s, onHit) {
       if (v > 4) onHit?.('bump', i, v)
     }
     if (Math.abs(ball.x) <= FIELD.w / 2) {
-      const v = hit(men[i], ball, 0.75)
+      const { vx, vy } = men[i], v = hit(men[i], ball, 0.75)
       if (v) {
+        guide(ball, vx, vy)
         ball.vx *= KINDS[i].kick; ball.vy *= KINDS[i].kick
         const speed = Math.sqrt(ball.vx * ball.vx + ball.vy * ball.vy)
         if (speed > TOP_SPEED) { ball.vx *= TOP_SPEED / speed; ball.vy *= TOP_SPEED / speed }

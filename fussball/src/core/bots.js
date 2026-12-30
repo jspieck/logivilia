@@ -1,7 +1,7 @@
 // Computer players. They try out plans in their head and keep the best one.
 // They know no more than a person in their seat: where everyone stands and
 // what their own partner plans, never what the other team plans.
-import { FIELD, KINDS, R, BALL_R, run, teamOf, cleanPlan } from './sim.js'
+import { FIELD, LATEST, KINDS, R, BALL_R, run, teamOf, cleanPlan } from './sim.js'
 
 // tries: plans looked at; miss: how far off the chosen direction can be (rad);
 // wary: how many things it imagines the others doing; polish: tries spent on
@@ -22,23 +22,23 @@ function powerFor (kind, distance) {
   return Math.max(0.12, hi)
 }
 
-const toward = (m, x, y, power, late = false) => cleanPlan({ dx: x - m.x, dy: y - m.y, power, late })
+const toward = (m, x, y, power, wait = 0) => cleanPlan({ dx: x - m.x, dy: y - m.y, power, wait })
 
 function idea (s, i, rnd) {
   const m = s.men[i], { ball } = s, dir = teamOf(i) ? -1 : 1
   const goalX = dir * FIELD.w / 2, kind = rnd()
-  const late = rnd() < 0.25
+  const wait = rnd() < 0.3 ? rnd() * LATEST : 0
   const strong = 0.45 + rnd() * 0.55
   if (kind < 0.5) { // hit the ball so that it flies to a place in the goal, straight or off the edge
     const aim = rnd()
     let ty = (rnd() - 0.5) * (FIELD.goal - 2 * BALL_R)
     if (aim < 0.3) ty = (aim < 0.15 ? 1 : -1) * (FIELD.h - 2 * BALL_R) - ty
     const dx = goalX - ball.x, dy = ty - ball.y, d = Math.hypot(dx, dy) || 1
-    return toward(m, ball.x - dx / d * (R + BALL_R), ball.y - dy / d * (R + BALL_R), strong, late)
+    return toward(m, ball.x - dx / d * (R + BALL_R), ball.y - dy / d * (R + BALL_R), strong, wait)
   }
   if (kind < 0.72) { // somewhere at the ball
     const a = rnd() * 6.283, r = rnd() * (R + BALL_R) * 0.9
-    return toward(m, ball.x + Math.cos(a) * r, ball.y + Math.sin(a) * r, strong, late)
+    return toward(m, ball.x + Math.cos(a) * r, ball.y + Math.sin(a) * r, strong, wait)
   }
   if (kind < 0.9) { // between the ball and the own goal
     const k = 0.25 + rnd() * 0.6, x = ball.x + (-goalX - ball.x) * k, y = ball.y * (1 - k) + (rnd() - 0.5) * 5
@@ -122,7 +122,7 @@ export function choose (s, mine, { level = 'normal', partner = null, keep = null
       const p = plans[i]
       if (!p) continue
       const a = Math.atan2(p.dy, p.dx) + (rnd() - 0.5) * 0.3
-      plans[i] = cleanPlan({ dx: Math.cos(a), dy: Math.sin(a), power: Math.min(1, Math.max(0.1, p.power + (rnd() - 0.5) * 0.3)), late: rnd() < 0.15 ? !p.late : p.late })
+      plans[i] = cleanPlan({ dx: Math.cos(a), dy: Math.sin(a), power: Math.min(1, Math.max(0.1, p.power + (rnd() - 0.5) * 0.3)), wait: rnd() < 0.2 ? Math.max(0, p.wait + (rnd() - 0.5) * 0.8) : p.wait })
     }
     const v = value(plans)
     if (v > best.value) best = { plans, value: v }

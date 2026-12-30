@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { ARROW, aimAt, forecast, powerOf, reach, strengthOf, tip } from './aim.js'
-import { FIELD, KINDS, cleanPlan, kickoff } from './sim.js'
+import { FIELD, KINDS, cleanPlan, kickoff, run } from './sim.js'
 
 const lonely = i => { const s = kickoff(); s.men.forEach((m, j) => { m.x = j === i ? -24 : 26; m.y = j === i ? 0 : -12 + j * 6 }); s.ball.x = 10; s.ball.y = 13; return s }
 const only = (i, p) => [0, 1, 2, 3].map(j => (j === i ? cleanPlan(p) : null))
@@ -46,4 +46,16 @@ test('the ring stops at the first thing it touches: ball, edge or animal', () =>
   Object.assign(t.men[1], { x: -14, y: 0 })
   const c = forecast(t, only(0, { dx: 1, dy: 0, power: 1 }))
   assert.ok(c.stops[0].touched && Math.abs(c.stops[0].x + 19) < 1)
+})
+
+test('the ball is shown where it really ends up, and where it is at a later start', () => {
+  const s = lonely(0)
+  Object.assign(s.ball, { x: -12, y: 0 })
+  Object.assign(s.men[1], { x: -20, y: 10 })
+  const plans = [cleanPlan({ dx: 1, dy: 0.1, power: 0.7 }), cleanPlan({ dx: 1, dy: 0, power: 0.4, wait: 0.8 }), null, null]
+  const { path, meets } = forecast(s, plans), end = run(s, plans).ball, then = run(s, plans, 0.8).ball
+  assert.ok(Math.hypot(path.at(-1).x - end.x, path.at(-1).y - end.y) < 1e-9)
+  assert.ok(Math.hypot(meets[1].x - then.x, meets[1].y - then.y) < 0.6)
+  assert.equal(meets[0], null)
+  assert.deepEqual(forecast(lonely(0), only(0, { dx: 1, dy: 0, power: 0.1 })).path, [])
 })

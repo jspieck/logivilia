@@ -19,7 +19,7 @@ const until = async (check, what) => {
   for (let i = 0; i < 2500; i++) { if (check()) return; await new Promise(resolve => setTimeout(resolve, 4)) }
   assert.fail(`timed out: ${what}`)
 }
-const PLAN = { dx: 1, dy: 0, power: 0.5, late: false }
+const PLAN = { dx: 1, dy: 0, power: 0.5, wait: 0 }
 
 /** A person's browser without a screen. */
 class Client {
@@ -92,7 +92,7 @@ test('seats, options and the host', () => withServer({}, async base => {
 test('opponents never get a plan before the run, partners do', () => withServer({}, async base => {
   const people = await table(base, ['Ana', 'Ben', 'Cem', 'Dora'])
   await start(people)
-  const secret = { dx: 0.6, dy: 0.8, power: 0.7317, late: true }
+  const secret = { dx: 0.6, dy: 0.8, power: 0.7317, wait: 1.3 }
   assert.equal((await people[0].act({ type: 'draft', no: 1, figure: 0, plan: secret })).status, 200)
   await until(() => people[1].last('draft'), 'the partner sees it')
   assert.deepEqual(people[1].last('draft').plan, secret)

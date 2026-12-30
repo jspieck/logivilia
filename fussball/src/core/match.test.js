@@ -31,7 +31,7 @@ function setup (people, options = {}, seed = 1) {
   const last = type => events.findLast(e => e.type === type)
   return { match, clock, events, last, draft: (seat, plan, figure = seat) => match.act(seat, { type: 'draft', no: match.no, figure, plan }), ready: (seat, extra) => match.act(seat, { type: 'ready', no: match.no, ...extra }) }
 }
-const RIGHT = { dx: 1, dy: 0, power: 0.5, late: false }
+const RIGHT = { dx: 1, dy: 0, power: 0.5, wait: 0 }
 
 test('runs once everyone is ready, not before', () => {
   const { match, draft, ready, last } = setup([0, 1, 2, 3])
@@ -134,7 +134,7 @@ test('ten moves without a goal lead to a new kick-off', () => {
   for (let i = 0; i < 10; i++) {
     const { x, y } = match.state.ball // nudge the ball up and down
     Object.assign(match.state.men[0], { x, y: y > 0 ? y + 4.5 : y - 4.5 })
-    draft(0, { dx: 0, dy: y > 0 ? -1 : 1, power: 0.4 })
+    draft(0, { dx: 0, dy: y > 0 ? -1 : 1, power: 0.5 })
     for (const s of [0, 1, 2, 3]) ready(s)
     clock.run(9000)
   }

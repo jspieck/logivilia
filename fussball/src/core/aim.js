@@ -1,7 +1,7 @@
 // What a plan looks like while planning: how long the arrow is, and how far the
 // figure gets. The arrow is always straight and its length means one thing, the
 // strength (0..1). Strength counts in distance: half the arrow, half the way.
-import { KINDS, copy, release, resting, step } from './sim.js'
+import { KINDS, LONGEST, copy, release, resting, step } from './sim.js'
 
 export const ARROW = { from: 3.7, full: 14 } // where it starts, and its length at full strength
 
@@ -33,18 +33,24 @@ export function aimAt (i, m, x, y) {
 }
 
 /**
- * How far the planned figures get before they first touch something (or stop),
- * and which way the ball is sent. plans: null for whoever is not known.
+ * What happens if only these plans run (null for whoever is not known):
+ * stops: how far each figure gets before it first touches something or stops;
+ * ball: which way the ball is sent, null if nobody hits it;
+ * path: places of the ball from then on, the last one is where it ends up;
+ * meets: where the ball is when a figure with a put-off start sets off.
  */
 export function forecast (state, plans) {
-  const s = copy(state), stops = [null, null, null, null], before = [0, 0, 0, 0]
-  let ball = null
+  const s = copy(state), stops = [null, null, null, null], meets = [null, null, null, null], before = [0, 0, 0, 0], path = []
+  let ball = null, last = state.ball
   release(s, plans)
-  while (s.t < 3 && !resting(s) && s.goal === null) {
+  while (s.t < LONGEST && !resting(s) && s.goal === null) {
     step(s)
-    if (!ball && Math.hypot(s.ball.vx, s.ball.vy) > 1) { const v = Math.hypot(s.ball.vx, s.ball.vy); ball = { dx: s.ball.vx / v, dy: s.ball.vy / v } }
+    const v = Math.hypot(s.ball.vx, s.ball.vy)
+    if (!ball && v > 1) ball = { dx: s.ball.vx / v, dy: s.ball.vy / v }
+    if (Math.hypot(s.ball.x - last.x, s.ball.y - last.y) > 1.6) path.push(last = { x: s.ball.x, y: s.ball.y })
     s.men.forEach((m, i) => {
       if (!plans[i] || stops[i] || !m.plan.gone) return
+      if (plans[i].wait && !meets[i]) meets[i] = { x: s.ball.x, y: s.ball.y }
       const v = Math.hypot(m.vx, m.vy), was = before[i]
       const aside = Math.abs(m.vx * plans[i].dy - m.vy * plans[i].dx)
       const touched = was && (aside > 0.5 || was - v > (26 + 0.5 * was) / 120 + 0.4)
@@ -52,6 +58,7 @@ export function forecast (state, plans) {
       before[i] = v
     })
   }
+  if (path.length) path.push({ x: s.ball.x, y: s.ball.y })
   s.men.forEach((m, i) => { if (plans[i] && !stops[i]) stops[i] = { x: m.x, y: m.y, touched: false } })
-  return { stops, ball }
+  return { stops, ball, path, meets }
 }

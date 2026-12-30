@@ -9,6 +9,8 @@ import { Stage } from '../../table3d/stage.js'
 import { placesFor } from '../../table3d/layout.js'
 import { Packet } from '../../table3d/animator.js'
 import { Hud } from '../../ui/hud.js'
+import { Chat } from '../../ui/chat.js'
+import { LastTrick } from '../../ui/lastTrick.js'
 import { RoomDialog } from '../../ui/room.js'
 import { RoomConnection, createRoom, joinRoom, savedName, saveName, savedToken, saveToken, errorText } from '../../net/room.js'
 import { cleanName } from '../../net/names.js'
@@ -86,6 +88,8 @@ export class CardTable {
       onExit: this.leave,
       onHistory: () => this.history.toggle(),
       onCall: () => this.accuse(),
+      onReport: seat => this.report(seat),
+      onChat: () => this.chat.toggle(),
       onNewGame: () => (online ? this.showRoom() : this.setup()),
       onAuto: on => this.setAuto(on),
       onQuality: q => { store.set('grafik', q); stage.setQuality(q); this.hud.setLevel(stage.quality, stage.level) },
@@ -95,10 +99,18 @@ export class CardTable {
       names: this.names,
       label: rank => INDEX_STYLES[stage.indexStyle][rank] || rank,
       empty: this.rules.emptyHistory,
-      onToggle: on => this.hud.setPressed('history', on)
+      onToggle: on => { this.hud.setPressed('history', on); if (on) this.chat?.toggle(false) }
     })
+    this.lastView = new LastTrick(root)
+    this.hud.show('chat', false)
     this.panels = new this.rules.Panels(root, this.names)
     if (online) {
+      this.chat = new Chat(root, {
+        errorText,
+        onSend: text => this.source.send({ type: 'chat', text }),
+        onToggle: on => { this.hud.setPressed('chat', on); if (on) this.history.toggle(false) },
+        onUnread: n => this.hud.setCount('chat', n)
+      })
       this.hud.setLabel('new', 'Raum')
       this.roomDialog = new RoomDialog(root, {
         onAct: action => this.act(action),
@@ -117,9 +129,18 @@ export class CardTable {
     this.settle()
 
     const c = stage.canvas
-    c.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') this.hover(this.pick(e)) })
+    c.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return
+      const card = this.pick(e)
+      this.hover(card)
+      if (!card && this.pickTable(e)) c.style.cursor = 'pointer'
+    })
     c.addEventListener('pointerleave', () => this.hover(null))
-    c.addEventListener('click', e => this.choose(this.pick(e)))
+    c.addEventListener('click', e => {
+      const card = this.pick(e)
+      if (card) this.choose(card)
+      else if (this.pickTable(e)) this.showLast()
+    })
     this.onKey = e => this.key(e)
     addEventListener('keydown', this.onKey)
     // Nothing moves in a hidden tab. Back again, the table does not replay
@@ -174,6 +195,8 @@ export class CardTable {
     if (this.options.reneging) this.history.toggle(false)
     this.hud.show('history', !this.options.reneging)
     this.hud.show('call', this.options.reneging)
+    this.hud.setRules(this.round || this.playing ? this.rules.describe(this.options) : '')
+    this.updateCallable()
     this.placeHud()
     this.updatePlates([])
     this.updateScore()
@@ -195,6 +218,7 @@ export class CardTable {
     this.called = false // one accusation per round
     this.calling = null
     this.trick = []
+    this.last = null // the trick taken last: { cards: [{ seat, suit, rank }], winner }
     this.trickSeed = 0
     this.selected = new Set()
     this.pickedUp = false
@@ -216,9 +240,8 @@ export class CardTable {
     const onEvent = event => { if (this.source === source || !this.source) this.receive(event) }
     let source = null
     this.source = null
-    source = new LocalGame({ ...this.rules, options, names: NAMES[options.players], onEvent })
+    source = new LocalGame({ ...this.rules, options, names: NAMES[options.players], auto, onEvent })
     this.source = source
-    if (auto) source.send({ type: 'auto', on: true })
     source.start()
   }
 
@@ -248,7 +271,14 @@ export class CardTable {
     this.source = new RoomConnection({
       code,
       token,
-      onEvent: event => (event.type === 'room' ? this.showRoomState(event) : this.receive(event)),
+      onEvent: event => {
+        if (event.type === 'room') this.showRoomState(event)
+        else if (event.type === 'chat') this.hear(event.message)
+        else if (event.type === 'chats') {
+          this.chat.clear()
+          event.messages.forEach(m => this.hear(m, false))
+        } else this.receive(event)
+      },
       onState: state => {
         this.hud.setNotice(state === 'lost' ? 'Verbindung unterbrochen, neuer Versuch …' : '')
         if (state !== 'gone') return
@@ -279,6 +309,8 @@ export class CardTable {
     const before = this.room
     this.room = room
     this.roomDialog.update(room)
+    this.hud.show('chat', room.playing)
+    if (!room.playing) { this.chat.toggle(false); this.chat.clear(); this.hud.clearBubbles() }
     if (room.playing) {
       if (!before?.playing) this.roomDialog.hide()
       return
@@ -286,6 +318,15 @@ export class CardTable {
     // After the last round the result is read first; stopping a game ends it at once.
     if (before?.playing && !this.over && !this.queue.some(e => e.type === 'score' && e.won !== null)) { this.stop(); this.playing = false }
     if (!this.playing) this.showRoom()
+  }
+
+  /** Someone in the room wrote something. */
+  hear ({ from, name, text }, isNew = true) {
+    const mine = from === this.room.you
+    this.chat.add({ name: cleanName(name), text, mine }, isNew)
+    if (!isNew || mine || this.chat.open) return
+    const place = id => this.room.members.find(m => m.id === id)?.place
+    this.hud.bubble((place(from) - place(this.room.you) + this.players) % this.players, text)
   }
 
   showRoom () { if (this.room) this.roomDialog.show(this.room) }
@@ -361,6 +402,7 @@ export class CardTable {
     this.totals = e.totals
     this.seatPlayers()
     this.restore(e)
+    this.updateScore()
     this.auto = e.auto
     this.hud.setPressed('auto', e.auto)
     if (!e.round) return // everything else comes with the events
@@ -381,10 +423,12 @@ export class CardTable {
       : Array.from({ length: count }, () => card(null, seat)))
     this.sortHand()
     this.trickSeed = this.tricksDone + this.round * 17
+    this.last = e.last && { winner: e.last.winner, cards: e.last.cards.map(c => ({ seat: c.seat, suit: this.byKey.get(c.card).suit, rank: this.byKey.get(c.card).rank })) }
     this.history.restore(e.rounds.map(r => Object.assign(
       r.tricks.map(t => ({ winner: t.winner, cards: t.cards.map(c => ({ seat: c.seat, suit: this.byKey.get(c.card).suit, rank: this.byKey.get(c.card).rank })) })),
       { heads: this.roundHeads(r) })))
     this.settle()
+    this.updateCallable()
     this.stage.setDimmed([])
     this.updateScore()
     if (e.result) this.queue.unshift({ type: 'score', ...e.result }, e.wait)
@@ -407,6 +451,8 @@ export class CardTable {
     this.round = e.round
     this.dealer = e.dealer
     this.clearTable()
+    this.lastView.hide()
+    this.updateCallable()
     this.updateScore()
     this.history.newRound()
     this.updatePlates([])
@@ -490,21 +536,23 @@ export class CardTable {
   async on_trick ({ winner }, step) { await this.collect(winner, step) }
 
   async on_accused ({ seat, by }, step) {
-    if (by === 0) this.called = true
-    this.hud.say(by ? `${this.names[by]} meldet ${seat ? this.names[seat] : 'dich'}, aber es war richtig bedient` : `${this.names[seat]} hat richtig bedient`)
+    if (by === 0) { this.called = true; this.updateCallable() }
+    this.hud.say(by ? `${this.names[by]} meldet ${seat ? this.names[seat] : 'dich'}, aber es war alles richtig` : `${this.names[seat]} hat richtig gespielt`)
     await step(this.anim.wait(1.6))
   }
 
   async on_caught ({ seat, by }, step) {
     this.closePrompt()
     this.endCall?.()
-    this.hud.say(!seat ? `${this.names[by]}: Du hast falsch bedient!` : by ? `${this.names[by]} erwischt ${this.names[seat]}!` : `Erwischt, ${this.names[seat]}!`)
+    this.hud.say(!seat ? `${this.names[by]}: Du hast falsch gespielt!` : by ? `${this.names[by]} erwischt ${this.names[seat]}!` : `Erwischt, ${this.names[seat]}!`)
     await step(this.anim.wait(1.9))
   }
 
   async on_score (e, step) {
     this.closePrompt()
     this.over = e.won !== null
+    this.lastView.hide()
+    this.hud.setCallable([])
     this.totals = e.totals
     this.scored(e)
     this.updatePlates([])
@@ -608,6 +656,19 @@ export class CardTable {
   /** Hook: who can be accused. */
   get opponents () { return this.names.map((_, seat) => seat).filter(seat => seat !== 0) }
 
+  /** Names can be clicked as long as someone can be reported. */
+  updateCallable () {
+    this.hud.setCallable(this.options.reneging && this.playing && this.tricksDone && !this.called ? this.opponents : [])
+  }
+
+  /** The player reports someone by name. */
+  report (seat) {
+    if (this.called || this.calling || !this.tricksDone || !this.playing) return
+    this.called = true
+    this.updateCallable()
+    this.act({ type: 'accuse', seat })
+  }
+
   /** "Melden": the player accuses someone. */
   async accuse () {
     if (this.called || this.calling || !this.panels.ask.hidden || !this.tricksDone || !this.playing) {
@@ -623,6 +684,7 @@ export class CardTable {
     this.calling = this.endCall = null
     if (typeof seat === 'number') {
       this.called = true
+      this.updateCallable()
       this.act({ type: 'accuse', seat })
     }
     done()
@@ -677,6 +739,7 @@ export class CardTable {
   async collect (seat, step) {
     const { anim, stage } = this
     const { layout } = stage
+    this.lastView.hide()
     const best = this.trick.find(c => c.seat === seat)
     this.updatePlates([seat])
     this.hud.say(this.trickText(seat, this.trick))
@@ -693,7 +756,9 @@ export class CardTable {
     const k = this.piles[seat].length
     this.piles[seat].push(cards)
     this.tookTrick(seat, cards)
-    this.history.add(cards.map(({ seat, suit, rank }) => ({ seat, suit, rank })), seat)
+    this.last = { winner: seat, cards: cards.map(({ seat, suit, rank }) => ({ seat, suit, rank })) }
+    this.history.add(this.last.cards, seat)
+    if (this.tricksDone === 1) this.updateCallable()
     this.trick = []
     this.trickSeed++
     await step(anim.move(new Packet(cards, middle, (pose, i) => layout.inPacket(pose, i)), layout.pilePacket(seat, k), { duration: 0.6, arc: 7, flex: 0.25 }))
@@ -728,6 +793,19 @@ export class CardTable {
   }
 
   pick (e) { return this.pickedUp && this.hands[0].length ? this.stage.pick(e.clientX, e.clientY, this.hands[0]) : null }
+
+  /** Cards that lie on the table can be clicked to see the last trick again. */
+  pickTable (e) {
+    if (!this.last || !this.showsLast) return null
+    return this.stage.pick(e.clientX, e.clientY, [...this.piles.flat(2), ...this.trick])
+  }
+
+  /** Hook: may one look at the last trick? With reneging, looking things up would spoil it. */
+  get showsLast () { return !this.options.reneging }
+
+  showLast () {
+    this.lastView.show(this.last, { names: this.names, places: placesFor(this.players), style: this.stage.indexStyle, describe: cardName })
+  }
 
   hover (card) {
     if (card && !this.answer?.legal.includes(card)) card = null
@@ -770,9 +848,12 @@ export class CardTable {
   /** Hook: whose totals are shown. */
   scoreNames () { return this.names }
 
+  /** Hook: a small text for each total. */
+  scoreExtras () { return [] }
+
   updateScore () {
     const { end, points, rounds } = this.options
-    this.hud.setScore(this.scoreNames(), this.totals, !this.round ? '' : end === 'rounds' ? `Runde ${this.round} von ${rounds}` : `Runde ${this.round}, bis ${points}`)
+    this.hud.setScore(this.scoreNames(), this.totals, !this.round ? '' : end === 'rounds' ? `Runde ${this.round} von ${rounds}` : `Runde ${this.round}, bis ${points}`, this.scoreExtras())
   }
 
   placeHud () {

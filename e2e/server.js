@@ -83,6 +83,10 @@ async function fixtures () {
     for (const row of require('../backend/seed/nonogram3dDrafts.json')) {
       await Puzzle.create({ ...toPuzzleRow('nonogram3d', row, null), status: 'pending', aiGenerated: true, UserId: null });
     }
+    // The mosaics put together from old numbered nonograms, also in the queue.
+    for (const row of require('../backend/seed/joinedMosaics.json')) {
+      await Puzzle.create({ ...toPuzzleRow('nonogram', row, null), status: 'pending', UserId: null });
+    }
     // The open-ended difficulty score, as the server sets it on save.
     await require('../backend/migrations/20261220-02-difficulty-score').backfillScores(Puzzle.sequelize.getQueryInterface());
   }

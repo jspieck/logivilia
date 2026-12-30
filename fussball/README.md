@@ -21,12 +21,15 @@ out as it is. It grew out of the sketch in `F:\Logivilia\fussball-skizze`.
 
 ## Rules
 
-- Each figure gets a direction and a power, and may start one second later.
+- Each figure gets a direction and a power, and may start up to two seconds later.
   Without a plan it stands still.
 - The arrow is always straight and its length is the strength (`src/core/aim.js`):
   half the arrow, half the distance. A ring shows where the figure stops or first
-  touches something, a white arrow where the ball goes. The tip can be dragged
-  again; a slider changes the strength alone.
+  touches something, white dots the way of the ball if the others do nothing.
+  A filled circle marks where the ball is when a figure with a later start sets
+  off. The tip can be dragged again; sliders change the strength and the start.
+- A kicked ball leaves halfway between where it was touched and the direction of
+  the run (`GUIDE` in `sim.js`), so tiny differences matter less.
 - Partners see each other's plans while planning, the other team only at the run.
 - The ball bounces off the edge. A goal counts once half the ball is over the
   line, so it never rests where nobody can reach it. Corners are rounded for the
@@ -48,19 +51,19 @@ Balance, computer against itself, first to three goals (margin: 95 %):
 
 | Computer | Games | Fuchs & Hase : Dachs & Frosch | Moves per game | Longest | Over 40 moves |
 | --- | --- | --- | --- | --- | --- |
-| leicht | 2400 | 49.3 : 50.7 % (±2.0) | 22.3 | 80 | 6.5 % |
-| mittel (`normal`) | 2400 | 50.6 : 49.4 % (±2.0) | 19.4 | 72 | 2.3 % |
-| stark | 800 | 56.0 : 44.0 % (±3.4) | 15.7 | 54 | 0.4 % |
+| leicht | 2400 | 49.2 : 50.8 % (±2.0) | 27.2 | 87 | 15.0 % |
+| mittel (`normal`) | 2400 | 49.4 : 50.6 % (±2.0) | 24.3 | 96 | 9.9 % |
+| stark | 600 | 54.3 : 45.7 % (±4.0) | 21.1 | 59 | 4.8 % |
 
-Between two strong computers Fuchs & Hase have an edge. A move runs for 2.2 s
+Between two strong computers Fuchs & Hase have an edge. A move runs for 2.0 s
 on average. These games have no move limit of 40, the real game does. Fewer than
 about 1000 games are too noisy to tune with.
 
-Strength of the levels: mittel beats leicht in 77 % of 100 games, stark beats
-mittel in 68 % of 100. A beginner who only ever runs straight at the ball with full
-power (with a computer partner, 200 games each) wins 51 % against leicht, 30 %
-against mittel and 31 % against stark (`scripts/beginner.js`, `scripts/levels.js`).
-How people fare has not been measured.
+Strength of the levels: mittel beats leicht in 81 % of 100 games, stark beats
+mittel in 78 % of 60. A beginner who only ever runs straight at the ball with full
+power (with a computer partner) wins 65 % against leicht, 34 % against mittel
+and 24 % against stark (400 games each) (`scripts/beginner.js`,
+`scripts/levels.js`). How people fare has not been measured.
 
 ## Structure
 

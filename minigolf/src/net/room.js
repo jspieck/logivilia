@@ -32,7 +32,8 @@ async function post (url, body, token) {
     response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000)
     })
     data = await response.json()
   } catch { throw new Error('offline') } // also when the site has no room server
@@ -43,15 +44,33 @@ async function post (url, body, token) {
 export const createRoom = (name, options) => post(API, { name, options })
 export const joinRoom = (code, name) => post(`${API}/${code}/join`, { name })
 
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms))
+/** What may be over in a moment: the network is gone, or the server is just restarting. */
+const PASSING = ['offline', 'server', 'no-room', 'not-a-member']
+const TRIES = [400, 800, 1500, 2500, 4000, 6000]
+
 /** Holds the connection to a room and opens it again whenever it breaks. */
 export class RoomConnection {
   /** onEvent(event); onState('open' | 'lost' | 'gone') */
   constructor ({ code, token, onEvent, onState }) {
-    Object.assign(this, { url: `${API}/${code}`, token, onEvent, onState, closed: false })
+    Object.assign(this, { url: `${API}/${code}`, token, onEvent, onState, closed: false, server: null, missing: 0 })
     this.listen()
   }
 
-  send (action) { return post(`${this.url}/act`, action, this.token) }
+  /** Tries again for a while. The server counts a stroke only once, however often it comes. */
+  async send (action) {
+    for (let i = 0; ; i++) {
+      try {
+        const { at } = await post(`${this.url}/act`, action, this.token)
+        // After a restart the old process may still hold this browser's stream.
+        if (at && this.server && at !== this.server) this.refresh()
+        return
+      } catch (error) {
+        if (this.closed || action.type === 'leave' || i === TRIES.length || !PASSING.includes(error.message)) throw error
+        await pause(TRIES[i])
+      }
+    }
+  }
 
   /** Connects anew at once, which brings the current state of the game. */
   refresh () {
@@ -72,7 +91,11 @@ export class RoomConnection {
       try {
         this.abort = new AbortController()
         const response = await fetch(`${this.url}/events`, { headers: { Authorization: `Bearer ${this.token}` }, signal: this.abort.signal, cache: 'no-store' })
-        if ([401, 404].includes(response.status)) { this.closed = true; return this.onState('gone') }
+        if ([401, 404].includes(response.status)) {
+          // Not at once the end: a server that is just starting may not know the room yet.
+          if (++this.missing > (this.server ? 6 : 1)) { this.closed = true; return this.onState('gone') }
+          wait = Math.min(wait, 3000)
+        } else this.missing = 0
         if (!response.ok) throw new Error('refused')
         wait = 800
         this.refreshing = false
@@ -102,7 +125,11 @@ export class RoomConnection {
         text += decoder.decode(value, { stream: true })
         const parts = text.split('\n\n')
         text = parts.pop()
-        for (const part of parts) if (part.startsWith('data: ') && !this.closed) this.onEvent(JSON.parse(part.slice(6)))
+        for (const part of parts) if (part.startsWith('data: ') && !this.closed) {
+          const event = JSON.parse(part.slice(6))
+          if (event.type === 'hello') this.server = event.at
+          else this.onEvent(event)
+        }
       }
     } finally { clearTimeout(alarm) }
   }

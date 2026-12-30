@@ -9,6 +9,7 @@
 .ask .gold:hover:enabled { background: var(--gold); filter: brightness(1.07); }
 .ask .gold:disabled { color: var(--muted); background: none; border-color: rgba(217, 174, 98, .25); cursor: default; }
 .ask-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.ask.is-wide { top: 48%; }
 .ask.is-wide > .gold { min-width: 190px; }
 
 /* Setup */
@@ -35,6 +36,8 @@
 .setup-buttons { position: sticky; bottom: 0; z-index: 1; display: flex; gap: 10px; margin: 0 -24px; padding: 14px 24px 20px; background: #14261f; border-top: 1px solid rgba(217, 174, 98, .25); }
 .setup-buttons .settings-close { flex: 1; width: auto; margin: 0; }
 .setup .plain { min-height: 52px; font-size: 18px; }
+
+.setup h3 { margin: 24px 0 10px; padding-top: 16px; font: 400 23px/1.2 var(--display); color: #f0d59c; border-top: 1px solid rgba(217, 174, 98, .25); }
 
 /* Result */
 .result td small { display: block; font-size: 13px; line-height: 1.1; color: var(--muted); }

@@ -1,8 +1,8 @@
 // A recorded stroke. Whoever runs the game (the server, or the page when you
 // play alone) calculates it once; every screen only plays the recording. So
 // all browsers show the same, whatever machine they run on.
-import { DT, play, makeBall } from './sim.js'
-import { height } from './course.js'
+import { DT, MAX_TIME, play, pass, giveUp, strike, makeBall } from './sim.js'
+import { height, R } from './course.js'
 
 const EVERY = 4 // steps per recorded picture
 export const RATE = Math.round(1 / DT / EVERY) // recorded pictures per second
@@ -48,6 +48,53 @@ export function record (C, balls, who, stroke, { bump }) {
     ends: list.map((b, i) => ({ seat: b.seat, state: sim[i].state, x: r(sim[i].x), y: r(sim[i].y), keys: [...sim[i].keys] }))
   }
 }
+
+// ---- Everyone at once (race.js): balls that are already rolling go on ----------------------
+
+const copy = sims => { // apart points at another ball of the same list
+  const out = sims.map(b => ({ ...b, keys: [...b.keys] }))
+  out.forEach((b, i) => { b.apart = sims[i].apart ? out[sims.indexOf(sims[i].apart)] || null : null })
+  return out
+}
+
+/**
+ * list: [{ seat, b }] balls of the physics, at rest or rolling; stroke: { angle, power } for the ball `who`.
+ * Calculates on until all lie still. turns: [seconds, seat, state, x, y, keys] whenever
+ * a ball starts to roll or comes to an end.
+ */
+export function recordOn (C, list, who, stroke, at, bump) {
+  const seats = list.map(o => o.seat), sim = list.map(o => o.b), me = sim[seats.indexOf(who)]
+  strike(C, me, stroke.angle, stroke.power)
+  if (bump) for (const b of sim) if (b !== me && Math.hypot(b.x - me.x, b.y - me.y) < 2.05 * R) me.apart = b
+  const start = copy(sim), lines = sim.map(() => [[], [], []]), cuts = sim.map(() => []), hits = [], turns = []
+  let n = 0
+  const heard = seats.map(seat => (kind, strength, x, y) => { if (hits.length < 200) hits.push([n, kind, seat, r(strength), r(x), r(y)]) })
+  const shoot = () => { sim.forEach((b, i) => { [b.x, b.y, b.z].forEach((v, k) => lines[i][k].push(q(v))); if (b.cut) { cuts[i].push(n); b.cut = false } }); n++ }
+  shoot()
+  const was = sim.map(b => b.state)
+  const look = t => sim.forEach((b, i) => { if (b.state !== was[i]) { was[i] = b.state; turns.push([t, seats[i], b.state, r(b.x), r(b.y), [...b.keys]]) } })
+  for (let k = 0; k < MAX_TIME / DT; k++) {
+    pass(C, sim, at + k * DT, bump, heard)
+    if (k % EVERY === EVERY - 1) shoot()
+    look((k + 1) * DT)
+    if (!sim.some(b => b.state === 'move')) break
+  }
+  giveUp(C, sim)
+  look(MAX_TIME)
+  shoot()
+  const moved = seats.filter((seat, i) => seat === who || lines[i].some(l => l.some(v => v !== l[0])))
+  return { start, seats, turns, hits, track: { n, balls: seats.flatMap((seat, i) => (moved.includes(seat) ? [{ seat, cuts: cuts[i], lines: lines[i].map(pack) }] : [])) } }
+}
+
+/** The balls of such a run after k steps: [{ seat, b }]. */
+export function rollOn (C, { start, seats, at, bump }, k) {
+  const sim = copy(start)
+  for (let i = 0; i < k; i++) pass(C, sim, at + i * DT, bump)
+  return seats.map((seat, i) => ({ seat, b: sim[i] }))
+}
+
+/** Rounded like this, a stroke gives the same result in the browser and on the server. */
+export const tidy = ({ angle, power, at }) => ({ angle: Math.round(angle * 1e5) / 1e5, power: Math.round(power * 1e4) / 1e4, at: Math.round(at * 1000) / 1000 })
 
 /** Recording -> function(seconds) that returns a list of { seat, x, y, z } for that moment. */
 export function player ({ n, balls }) {

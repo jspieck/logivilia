@@ -378,21 +378,31 @@ export function play (C, balls, who, { angle, power, at = 0 }, { bump = false, h
   const most = Math.round(MAX_TIME / DT)
   let n = 0
   for (; n < most; n++) {
-    let busy = false
-    for (let i = 0; i < balls.length; i++) if (balls[i].state === 'move') { step(C, balls[i], at + n * DT, heard[i]); busy ||= balls[i].state === 'move' }
-    if (bump) {
-      const own = balls[who]
-      if (own.apart && len(own.apart.x - own.x, own.apart.y - own.y) > 2.05 * R) own.apart = null
-      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
-        const a = balls[i], b = balls[j]
-        if ((a.state === 'move' || b.state === 'move') && ['move', 'rest'].includes(a.state) && ['move', 'rest'].includes(b.state)) knock(C, a, b, heard[i])
-      }
-    }
+    const busy = pass(C, balls, at + n * DT, bump, heard)
     each?.(n)
     if (!busy) break
   }
-  for (const b of balls) if (b.state === 'move') { b.state = b.air || swept(C, b) || b.cup || !still(C, b) ? 'lost' : 'rest'; b.vx = b.vy = b.vz = 0 }
+  giveUp(C, balls)
   return n * DT
+}
+
+/** One step of all balls, with knocking if wanted. True while one of them moved in its own right. */
+export function pass (C, balls, t, bump, heard = []) {
+  let busy = false
+  for (let i = 0; i < balls.length; i++) if (balls[i].state === 'move') { step(C, balls[i], t, heard[i]); busy ||= balls[i].state === 'move' }
+  if (bump) {
+    for (const b of balls) if (b.apart && len(b.apart.x - b.x, b.apart.y - b.y) > 2.05 * R) b.apart = null
+    for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+      const a = balls[i], b = balls[j]
+      if ((a.state === 'move' || b.state === 'move') && ['move', 'rest'].includes(a.state) && ['move', 'rest'].includes(b.state)) knock(C, a, b, heard[i])
+    }
+  }
+  return busy
+}
+
+/** After too long a ride: balls that still move have to lie down or count as lost. */
+export function giveUp (C, balls) {
+  for (const b of balls) if (b.state === 'move') { b.state = b.air || swept(C, b) || b.cup || !still(C, b) ? 'lost' : 'rest'; b.vx = b.vy = b.vz = 0 }
 }
 const still = (C, b) => !C.belts.some(p => on(p, b)) && !C.discs.some(p => within(p, b, p.r)) && !C.boosts.some(p => on(p, b)) && cellAt(C, b.x, b.y) >= 0
 export { CELL }

@@ -5,7 +5,10 @@ const MIX = 'bunt'
 /** Rounds of up to ten courses; besides these, tour may be the id of a single course. */
 export const TOURS = { ...Object.fromEntries(SETS.map((t, i) => [t.id, `${t.name}, Bahn ${i * 10 + 1} bis ${i * 10 + 10}`])), [MIX]: 'Bunt gemischt aus allen' }
 export const LENGTHS = { ganz: 'Zehn', vorn: 'Erste fünf', hinten: 'Letzte fünf' }
-export const TURNS = { reihum: 'Reihum', nacheinander: 'Nacheinander' }
+export const TURNS = { reihum: 'Reihum', nacheinander: 'Nacheinander', zugleich: 'Alle zugleich' }
+/** Everyone at once: seconds left after the first is done, and what the late ones get on top of the worst who made it. */
+export const FINISHES = [15, 25, 40, 60]
+export const LATE = [1, 2, 3, 5]
 export const TIMES = [0, 30, 60, 90]
 export const LEVEL_NAMES = { leicht: 'Leicht', normal: 'Mittel', stark: 'Stark' }
 
@@ -17,6 +20,8 @@ export function normalize (o, { room = false } = {}) {
     length: pick(o?.length, Object.keys(LENGTHS), 'ganz'),
     turns: pick(o?.turns, Object.keys(TURNS), 'reihum'),
     bump: o?.bump !== false,
+    finish: pick(o?.finish, FINISHES, 25),
+    late: pick(o?.late, LATE, 2),
     time: pick(o?.time, room ? TIMES.slice(1) : TIMES, room ? 60 : 0),
     bots: pick(o?.bots, [0, 1, 2, 3], room ? 0 : 1),
     level: pick(o?.level, Object.keys(LEVEL_NAMES), 'normal')
@@ -46,8 +51,8 @@ const nameOf = ({ tour, length }) => {
 }
 export const describe = o => [
   nameOf(o),
-  o.turns === 'reihum' ? 'jeder schlägt reihum einmal' : 'einer locht ein, dann kommt der nächste',
+  { reihum: 'jeder schlägt reihum einmal', nacheinander: 'einer locht ein, dann kommt der nächste', zugleich: 'alle spielen zugleich' }[o.turns],
   o.bump ? 'Kugeln stoßen sich an' : 'Kugeln stören sich nicht',
-  o.time ? `${o.time} Sekunden pro Schlag` : 'ohne Zeitlimit',
+  o.turns === 'zugleich' ? `nach dem Ersten bleiben ${o.finish} Sekunden` : o.time ? `${o.time} Sekunden pro Schlag` : 'ohne Zeitlimit',
   o.bots ? `${o.bots === 1 ? 'ein Computer spielt' : `${o.bots} Computer spielen`} mit (${LEVEL_NAMES[o.level].toLowerCase()})` : 'kein Computer'
 ].join(', ') + '.'

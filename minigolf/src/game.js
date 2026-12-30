@@ -12,6 +12,8 @@ const OWN = '#fff0b8', INK = '#1f2733'
 const WEAK = [255, 236, 170], STRONG = [226, 62, 38]
 const PREVIEW = 17 // so far (in units) the dots go beyond the arrow
 const LEAST = 0.04 // weaker is no stroke, the drag is taken back
+const TURN = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 13a7.5 6 0 1 0 3-5.6"/><path d="M8.6 3 7.2 7.6l4.7 1"/></svg>'
+const CATCH_UP = 0.5 // seconds in which a ball makes up for the way of its stroke to the server
 const mix = k => `rgb(${WEAK.map((v, i) => Math.round(v + (STRONG[i] - v) * k)).join()})`
 
 export class Game {
@@ -39,13 +41,14 @@ export class Game {
         <aside class="news" hidden></aside>
         <span class="strong" hidden></span>
         <div class="bottom"><p class="says" role="status"></p></div>
-        <button class="near" aria-pressed="false">Näher</button>
+        <div class="views"><button class="spin" data-way="1" aria-label="Bahn nach links drehen" title="Bahn drehen (Q)">${TURN}</button><button class="spin flip" data-way="-1" aria-label="Bahn nach rechts drehen" title="Bahn drehen (E)">${TURN}</button><button class="near" aria-pressed="false">Näher</button></div>
         <div class="clock" aria-hidden="true" hidden></div>
         <p class="sr" aria-live="polite"></p>
       </div>`
     const $ = q => this.root.querySelector(q)
     this.el = { players: $('.players'), where: $('.where'), says: $('.says'), lost: $('.lost'), title: $('.title'), news: $('.news'), strong: $('.strong'), near: $('.near'), clock: $('.clock'), live: $('.sr') }
     $('.menu').onclick = () => this.onMenu()
+    this.root.querySelector('.views').addEventListener('click', e => { const b = e.target.closest('.spin'); if (b) this.stage.turnStep(Number(b.dataset.way)) })
     this.el.near.onclick = () => this.setNear(this.stage.zoom.want < 1.2 ? 2 : 1)
     this.el.news.onclick = e => { if (e.target.closest('button')) this.el.news.hidden = true }
   }
@@ -73,6 +76,7 @@ export class Game {
   }
 
   hint () {
+    if (this.phase === 'race') return this.raceHint()
     if (this.phase !== 'aim') return
     if (this.seat < 0) return this.say('Du schaust zu. In der nächsten Runde bist du dabei.')
     if (!this.mine) {
@@ -107,13 +111,148 @@ export class Game {
 
   take (event) {
     event.got = performance.now()
-    if (event.type === 'snapshot') { this.queue = []; this.show = null; this.changing = false }
+    if (event.type === 'snapshot') { this.queue = []; this.runs = []; this.done = []; this.show = null; this.changing = false }
     // Behind by a whole stroke (the tab slept): skip what is over.
     if (event.type === 'stroke' && this.queue.filter(e => e.type === 'stroke').length) this.queue = this.queue.filter(e => ['seats', 'course', 'card', 'begin'].includes(e.type))
     this.queue.push(event)
     // A hidden tab gets no pictures drawn. It must not fall behind: the ball is where it ended.
     if (this.show && performance.now() - this.last > 2000) this.endShow()
     this.work()
+  }
+
+  // ---- Everyone at once ----------------------------------------------------------
+  // Here 'turn' is always the own seat, and several recordings may run side by side.
+
+  beginRace (e) {
+    this.phase = 'race'
+    this.turn = this.seat
+    this.runs = []
+    this.done = [] // what came to an end but has not been shown yet
+    this.sent = false
+    this.frozen = null
+    this.setBalls(e.balls)
+    for (const run of e.race?.runs || []) this.addRun(run, false)
+    this.left = e.left
+    this.stopped = false
+    this.endsAt = e.got + e.left
+    this.setTime(e.time + (performance.now() - e.got) / 1000)
+    this.stage.setTurn(this.seat)
+    this.stage.keys = this.balls[this.seat]?.keys || []
+    this.afterRace()
+    if (this.mine) { this.el.live.textContent = 'Los geht’s, alle spielen zugleich.'; this.stage.canvas.focus({ preventScroll: true }) }
+  }
+
+  afterRace () {
+    const was = this.mine
+    this.setMine()
+    if (was && !this.mine) this.drag = this.aim = null
+    this.drawPlayers()
+    this.drawBalls(this.live)
+    this.drawAim()
+    this.raceHint()
+  }
+
+  raceHint () {
+    if (this.seat < 0) return this.say('Du schaust zu. In der nächsten Runde bist du dabei.')
+    const b = this.balls[this.seat]
+    if (performance.now() < (this.sayUntil || 0)) return
+    if (b.done) return this.say(this.order.some(i => !this.balls[i].done) ? 'Du bist fertig. Die anderen spielen noch.' : '')
+    if (!this.mine || this.aim) return this.say('')
+    this.say(this.seen('aim') ? '' : this.settings().push ? 'Zieh irgendwo in Schussrichtung und lass los. Alle spielen zugleich.' : 'Zieh irgendwo nach hinten, wie bei einer Schleuder, und lass los. Alle spielen zugleich.')
+  }
+  /** Stays for a moment, whatever the others do. */
+  tell (text, cls = '', seconds = 2.6) {
+    this.say(text, cls)
+    this.sayUntil = performance.now() + seconds * 1000
+    this.el.live.textContent = text
+  }
+
+  addRun (e, fresh = true) {
+    if (this.options.bump) this.runs = [] // has the other rolling balls in it
+    const late = this.time() - e.at
+    this.runs.push({ e, path: playback(e.track), hit: 0, late: fresh && late > 0.02 && late < 3 ? late : 0, since: performance.now(), seats: new Set(e.track.balls.map(b => b.seat)) })
+    const run = this.runs.at(-1)
+    if (!fresh) while (run.hit < e.hits.length && e.hits[run.hit][0] / RATE < late) run.hit++
+  }
+
+  /** Where the rolling balls are: the struck one starts at its place and catches up. */
+  racePositions () {
+    const now = this.time(), out = []
+    for (const r of this.runs) {
+      const t = now - r.e.at, k = Math.max(0, 1 - (performance.now() - r.since) / 1000 / CATCH_UP)
+      r.shown = t - r.late * k
+      if (r.shown > r.path.seconds + 0.5) { r.over = true; continue }
+      for (const b of r.path(t)) if (b.seat !== r.e.seat) out.push({ ...b })
+      const own = r.path(r.shown).find(b => b.seat === r.e.seat)
+      if (own) out.push({ ...own })
+      while (r.hit < r.e.hits.length && r.e.hits[r.hit][0] / RATE <= r.shown) {
+        const [, kind, seat, , x, y] = r.e.hits[r.hit++]
+        this.stage.hit(kind, x, y)
+        if (kind === 'switch' && seat === this.seat) this.stage.keys = [...new Set([...this.stage.keys, ...this.C.switches.filter(p => Math.hypot(p.x - x, p.y - y) < 0.1).map(p => p.id)])]
+      }
+    }
+    this.runs = this.runs.filter(r => !r.over)
+    return out.filter(b => this.balls[b.seat]?.moving)
+  }
+
+  raceFrame () {
+    const { stage } = this
+    stage.time = this.time()
+    this.live = this.racePositions()
+    // An end is told when it can be seen
+    while (this.done.length) {
+      const { e, got } = this.done[0], run = this.runs.find(r => r.e.seat === e.seat)
+      if (performance.now() - got < 1500 && (run ? run.e.at + run.shown < e.time - 0.01 : this.time() < e.time - 0.01)) break
+      this.done.shift()
+      this.ballEnds(e)
+    }
+    stage.busy = Boolean(this.drag || this.live.length)
+    for (const b of this.live) this.openFlaps(b)
+    if (this.live.length || this.rolled) this.drawBalls(this.live)
+    this.rolled = this.live.length
+    const own = this.live.find(b => b.seat === this.seat)
+    if (own) stage.follow(own.x, own.y, own.z)
+    if (this.sayUntil && performance.now() > this.sayUntil) { this.sayUntil = 0; this.raceHint() }
+    this.tickClock()
+  }
+
+  ballEnds ({ seat, state, limit, own, ball }) {
+    this.setBalls(this.balls.map((_, i) => (i === seat ? ball : null)))
+    const b = this.balls[seat], me = seat === this.seat, name = this.nameOf(seat)
+    if (me) this.stage.keys = b.keys
+    if (state === 'in') {
+      if (me) this.tell(own ? verdict(b.strokes, this.course.par) : 'Du bist durch einen Stoß drin!', 'big')
+      else if (!this.aim && (this.left === null || this.left === undefined)) this.tell(`${name} ist drin.`, '', 1.6)
+      if (me) this.stage.party(seat)
+      this.stage.cheer(seat)
+    } else if (me && limit) this.tell(`${this.course.limit} Schläge sind genug. Dir wird ein Schlag mehr angeschrieben.`)
+    else if (me && !own && ['water', 'out', 'lost'].includes(state)) this.tell('Weggestoßen! Du darfst zurück, ohne Strafe.')
+    else if (me && state === 'water') this.tell('Platsch! Du bekommst einen Strafschlag, die Kugel kommt zurück.')
+    else if (me && state === 'out') this.tell('Über den Rand! Du bekommst einen Strafschlag, die Kugel kommt zurück.')
+    else if (me && state === 'lost') this.tell('Die Kugel hat sich festgefahren und kommt zurück.')
+    if (me) this.sent = false
+    this.afterRace()
+    if (me && this.mine) this.stage.follow(b.x, b.y, 0)
+  }
+
+  takeRace (e) {
+    if (e.type === 'go') {
+      this.setBalls(e.balls)
+      this.addRun(e)
+      if (e.seat === this.seat) this.sent = false
+      this.live = this.racePositions()
+      this.afterRace()
+    }
+    if (e.type === 'ball') {
+      if (e.state === 'move') { this.balls[e.seat].moving = true; this.balls[e.seat].on = true; return this.afterRace() }
+      this.done.push({ e, got: e.got })
+    }
+    if (e.type === 'late') {
+      this.left = e.left
+      this.endsAt = e.got + e.left
+      const s = Math.round(e.left / 1000)
+      if (e.seat !== this.seat && !this.balls[this.seat]?.done) this.tell(`${this.nameOf(e.seat)} ist fertig. Noch ${s} Sekunden!`, 'big')
+    }
   }
 
   work () { while (this.queue.length && !this.show && !this.changing) this.handle(this.queue.shift()) }
@@ -137,16 +276,20 @@ export class Game {
         this.turn = e.turn
         if (e.stroke) {
           this.play(e.stroke, Math.min(e.stroke.since + (performance.now() - e.got) / 1000, 60))
-        } else if (e.phase === 'aim') this.beginTurn({ ...e, seat: e.turn })
+        } else if (e.phase === 'race') this.beginRace(e)
+        else if (e.phase === 'aim') this.beginTurn({ ...e, seat: e.turn })
         else if (e.phase === 'card') { this.phase = 'card'; this.drawPlayers(); this.onCard({ ...e, seats: this.seats, tour: this.tour, me: this.seat }) }
       })
     }
     if (e.type === 'course') { this.scores = e.scores; this.toCourse(e.index, e.number, () => {}, true) }
     if (e.type === 'seats') { this.seats = e.seats; if (this.course) { this.drawPlayers(); this.setMine(); this.hint() } }
     if (e.type === 'turn') this.beginTurn(e)
-    if (e.type === 'clock' && this.phase === 'aim') { this.setTime(e.time + (performance.now() - e.got) / 1000); this.stopped = e.paused; this.left = e.left; this.endsAt = e.got + e.left }
+    if (e.type === 'race') this.beginRace(e)
+    if (this.phase === 'race') this.takeRace(e)
+    if (e.type === 'clock' && ['aim', 'race'].includes(this.phase)) { this.setTime(e.time + (performance.now() - e.got) / 1000); this.stopped = e.paused; this.left = e.left; this.endsAt = e.got + e.left }
     if (e.type === 'aim' && this.phase === 'aim' && !this.mine && e.no === this.no) { this.aim = e.power >= LEAST ? { angle: e.angle, power: e.power } : null; this.drawAim() }
     if (e.type === 'stroke') this.play(e, 0)
+    if (['card', 'over'].includes(e.type) && this.phase === 'race') { for (const { e: d } of this.done.splice(0)) this.ballEnds(d); this.runs = []; this.live = null; this.sayUntil = 0; this.phase = 'wait'; this.mine = false; this.setAim(null) }
     if (e.type === 'card') { this.phase = 'card'; this.scores = e.scores; this.drawPlayers(); this.say(''); this.onCard({ ...e, seats: this.seats, tour: this.tour, me: this.seat }) }
     if (e.type === 'ready' && this.phase === 'card') this.onReady(e.ready)
     if (e.type === 'over') { this.phase = 'over'; this.scores = e.scores; this.drawPlayers(); this.say(''); this.onOver({ ...e, seats: this.seats, tour: this.tour, me: this.seat }) }
@@ -209,8 +352,11 @@ export class Game {
     this.newFields = null
   }
 
-  setBalls (list) { list.forEach((b, i) => { if (b) this.balls[i] = { x: b[0], y: b[1], keys: b[2], strokes: b[3], done: b[4], on: b[5] } }) }
-  setMine () { this.mine = this.phase === 'aim' && this.turn === this.seat }
+  setBalls (list) { list.forEach((b, i) => { if (b) this.balls[i] = { x: b[0], y: b[1], keys: b[2], strokes: b[3], done: b[4], on: b[5], n: b[6], moving: b[7] } }) }
+  setMine () {
+    const b = this.balls[this.seat]
+    this.mine = this.phase === 'race' ? Boolean(b && !b.done && !b.moving) : this.phase === 'aim' && this.turn === this.seat
+  }
 
   beginTurn (e) {
     if (this.no !== e.no || this.turn !== e.seat) { this.aim = null; this.drag = null }
@@ -278,6 +424,7 @@ export class Game {
   // ---- Balls and aiming ------------------------------------------------------------
 
   shownBall () {
+    if (this.phase === 'race') { const own = this.live?.find(b => b.seat === this.seat); if (own) return own }
     if (this.show) return this.live?.find(b => b.seat === this.show.e.seat)
     const b = this.balls?.[this.turn]
     return b && { x: b.x, y: b.y, z: height(this.C, b.x, b.y) }
@@ -285,10 +432,10 @@ export class Game {
 
   /** Balls at rest; whoever is on the tee lies there, too. */
   drawBalls (moving = null) {
-    const list = this.balls.map((b, i) => (b && !b.done && (b.on || (i === this.turn && this.phase === 'aim')) ? { x: b.x, y: b.y, z: height(this.C, b.x, b.y) } : null))
+    const list = this.balls.map((b, i) => (b && !b.done && (b.on || (i === this.turn && ['aim', 'race'].includes(this.phase))) ? { x: b.x, y: b.y, z: height(this.C, b.x, b.y) } : null))
     for (const m of moving || []) list[m.seat] = { x: m.x, y: m.y, z: m.z }
     this.stage.showBalls(list)
-    this.stage.mark(this.phase === 'aim' ? list[this.turn] : null, this.mine ? OWN : '#ffffff')
+    this.stage.mark(this.phase === 'aim' || (this.phase === 'race' && this.mine) ? list[this.turn] : null, this.mine ? OWN : '#ffffff')
   }
 
   drawAim () {
@@ -297,7 +444,7 @@ export class Game {
     strong.hidden = !a
     this.el.news.classList.toggle('aside', Boolean(a)) // they would lie over the hole
     if (a) this.el.title.hidden = true
-    if (a && this.phase === 'aim') {
+    if (a && ['aim', 'race'].includes(this.phase)) {
       const b = this.balls[this.turn], z = height(this.C, b.x, b.y), dx = Math.cos(a.angle), dy = Math.sin(a.angle), len = 3 + a.power * 13
       const at = (d, side) => [b.x + dx * d - dy * side, b.y + dy * d + dx * side]
       const bar = (from, to, w, color, alpha) => signs.push({ z, color, alpha, points: [at(from, -w), at(to, -w), at(to, w), at(from, w)] })
@@ -344,7 +491,7 @@ export class Game {
 
   /** Sends where one aims, a few times a second and always the latest. */
   async tellAim () {
-    if (this.telling || this.options.time === 0) return // alone nobody has to know
+    if (this.telling || this.options.time === 0 || this.phase === 'race') return // alone nobody has to know
     this.telling = true
     try {
       for (let last = null; this.mine && this.aim !== last;) {
@@ -362,11 +509,15 @@ export class Game {
     this.seen('aim', true)
     this.closeNews()
     this.el.title.hidden = true
-    this.frozen = this.time() // the windmill waits for the answer of the server
-    const { no } = this
-    this.send({ type: 'stroke', no, angle: a.angle, power: a.power, at: this.frozen }).catch(() => {
-      if (this.no !== no || this.phase !== 'aim') return
+    const race = this.phase === 'race', no = race ? this.balls[this.seat].n : this.no, at = this.time(), { course } = this
+    if (!race) this.frozen = at // the windmill waits for the answer of the server
+    const open = () => this.course === course && this.sent && (race ? this.phase === 'race' && this.balls[this.seat].n === no : this.phase === 'aim' && this.no === no)
+    // The connection tries for a while on its own (net/room.js)
+    const slow = setTimeout(() => { if (open()) this.say('Dein Schlag ist unterwegs, die Verbindung hakt gerade …') }, 1500)
+    this.send({ type: 'stroke', no, angle: a.angle, power: a.power, at }).finally(() => clearTimeout(slow)).catch(error => {
+      if (!open()) return
       this.sent = false
+      if (race) { this.setAim(null); if (error.message !== 'not-now') this.tell('Der Schlag kam nicht an. Versuch es noch einmal.'); return }
       this.setTime(this.frozen)
       this.frozen = null
       this.setAim(null)
@@ -386,20 +537,25 @@ export class Game {
     const free = () => this.mine && !this.sent
     const fingers = this.fingers = new Map()
     on(canvas, 'pointerdown', e => {
+      if (e.button === 2 || e.button === 1) { this.spin = { id: e.pointerId, x: e.clientX }; canvas.setPointerCapture(e.pointerId); e.preventDefault(); return }
       if (e.button > 0) return
       fingers.set(e.pointerId, [e.clientX, e.clientY])
       canvas.setPointerCapture(e.pointerId)
       if (fingers.size === 2) { // two fingers move the camera instead
         if (this.drag) { this.drag = null; this.setAim(null) }
         const [a, b] = [...fingers.values()], z = this.stage.zoom
-        this.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: z.want, x: z.wantX, y: z.wantY, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
+        this.pinch = { turn: Math.atan2(b[1] - a[1], b[0] - a[0]), d: Math.hypot(a[0] - b[0], a[1] - b[1]), k: z.want, x: z.wantX, y: z.wantY, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
       } else if (fingers.size === 1 && free()) this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
     })
     on(canvas, 'pointermove', e => {
+      if (this.spin?.id === e.pointerId) { this.stage.turnBy((e.clientX - this.spin.x) * 0.0075, true); this.spin.x = e.clientX; return }
       if (!fingers.has(e.pointerId)) return
       fingers.set(e.pointerId, [e.clientX, e.clientY])
       if (this.pinch && fingers.size === 2) {
         const [a, b] = [...fingers.values()], p = this.pinch, [w, h] = this.stage.size(), k = p.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(20, p.d)
+        // Twisting turns the course, but only when it is meant
+        const turned = Math.atan2(b[1] - a[1], b[0] - a[0]), way = Math.atan2(Math.sin(turned - p.turn), Math.cos(turned - p.turn))
+        if (p.twist || Math.abs(way) > 0.2) { if (p.twist) this.stage.turnBy(-way, true); p.twist = true; p.turn = turned }
         const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], now = Math.min(3, Math.max(1, k))
         this.stage.setZoom(k, p.x - (m[0] - p.m[0]) / w / now, p.y - (m[1] - p.m[1]) / h / now)
         return this.drawNear()
@@ -408,6 +564,8 @@ export class Game {
       this.pull(e.clientX, e.clientY)
     })
     const up = (e, shoot) => {
+      if (this.spin?.id === e.pointerId) { this.spin = null; return this.stage.letGo() }
+      if (this.pinch?.twist) this.stage.letGo()
       fingers.delete(e.pointerId)
       if (fingers.size < 2) this.pinch = null
       if (this.drag?.id !== e.pointerId) return
@@ -416,6 +574,7 @@ export class Game {
       if (shoot && this.aim) this.shoot()
       else this.setAim(null)
     }
+    on(canvas, 'contextmenu', e => e.preventDefault())
     on(canvas, 'pointerup', e => up(e, true))
     on(canvas, 'pointercancel', e => up(e, false))
     on(canvas, 'wheel', e => {
@@ -427,6 +586,8 @@ export class Game {
       this.drawNear()
     }, { passive: false })
     on(window, 'keydown', e => {
+      const spin = { q: 1, e: -1 }[e.key.toLowerCase()]
+      if (spin && this.C && !document.querySelector('dialog[open]') && !e.ctrlKey && !e.metaKey && !e.altKey) return this.stage.turnStep(spin)
       if (!free() || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || this.drag) return
       if (e.target.closest?.('button') && !e.key.startsWith('Arrow')) return
       const turn = { ArrowLeft: -1, ArrowRight: 1 }[e.key], push = { ArrowUp: 1, ArrowDown: -1 }[e.key]
@@ -463,6 +624,7 @@ export class Game {
     const { stage, show } = this, now = performance.now(), dt = Math.min(1, (now - this.last) / 1000)
     this.last = now // real time, so that a slow computer drops pictures and not speed
     if (!this.C || this.changing) return
+    if (this.phase === 'race') return this.raceFrame()
     if (!show) {
       stage.time = this.time()
       stage.busy = Boolean(this.drag)
@@ -509,7 +671,7 @@ export class Game {
   }
 
   tickClock () {
-    const { clock } = this.el, on = this.phase === 'aim' && this.left !== null && this.left !== undefined
+    const { clock } = this.el, on = ['aim', 'race'].includes(this.phase) && this.left !== null && this.left !== undefined
     clock.hidden = !on
     if (!on) return
     const s = Math.max(0, Math.ceil((this.stopped ? this.left : this.endsAt - performance.now()) / 1000))
@@ -519,7 +681,7 @@ export class Game {
     clock.classList.toggle('hurry', s <= 8)
   }
 
-  redraw () { if (this.C) { this.drawBalls(); this.drawAim() } }
+  redraw () { if (this.C) { this.drawBalls(this.live); this.drawAim() } }
 
   close () {
     this.closed = true

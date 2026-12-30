@@ -71,6 +71,15 @@ every tile unique with the project's solver and writes `gallery.html` plus one
 JSON per puzzle. Copy the results into `seed/mosaics.json` by hand. For
 images, use `backend/scripts/imageToPuzzle.mjs` instead.
 
+### The joined mosaics
+`backend/seed/joinedMosaics.json` holds four old nonograms that were published in
+numbered parts (Mag Karotten, Frosch, Känguru der Eiche, Flamingo), put back
+together with one part per tile; added by migration `20261230-01`, pending but not
+`aiGenerated` (the pictures are the site's own). The single parts stay online.
+Approving any mosaic marks it as solved for users who solved all its tiles as
+single nonograms (`backend/utils/mosaicSolves.js`, matched by picture, no best
+time). Tested in `backend/test/joinedMosaics.test.js`.
+
 ### The linelog mosaics
 `backend/seed/linelogMosaics.json` holds five 100×100 linelog mosaics with 20×20
 tiles (Spaziergang im All, Grosser Preis, Altstadt bei Nacht, Disconacht, Am

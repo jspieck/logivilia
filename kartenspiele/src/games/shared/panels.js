@@ -134,7 +134,7 @@ export class Panels {
   /** Someone may have reneged. Resolves with a seat, or null. */
   async accuse (seats, last) {
     const v = await this.question(`
-      <h2>Wer hat falsch bedient?</h2>
+      <h2>Wer hat falsch gespielt?</h2>
       <p>${last ? 'Letzte Gelegenheit in dieser Runde.' : 'Du kannst nur einmal pro Runde melden.'}</p>
       <div class="ask-row">
         ${seats.map(s => `<button type="button" data-v="${s}">${this.names[s]}</button>`).join('')}
@@ -151,7 +151,7 @@ export class Panels {
    */
   showResult ({ title, news = [], columns, rows, note = '', won, caught, online }) {
     const el = this.resultEl
-    if (caught) news = [...news, `${this.names[caught.seat]} ${caught.seat ? 'hat' : 'hast'} falsch bedient, ${caught.by ? this.names[caught.by] : 'du'} ${caught.by ? 'hat' : 'hast'} es gemerkt.`]
+    if (caught) news = [...news, `${this.names[caught.seat]} ${caught.seat ? 'hat' : 'hast'} falsch gespielt, ${caught.by ? this.names[caught.by] : 'du'} ${caught.by ? 'hat' : 'hast'} es gemerkt.`]
     el.setAttribute('aria-label', title)
     el.innerHTML = `
       <form method="dialog">

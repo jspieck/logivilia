@@ -2,8 +2,8 @@
 // The general course of a round is in ../shared/engine.js.
 import { TrickGame, createView, refuse, CHEAT } from '../shared/engine.js'
 import {
-  normalize, handSize, inPlay, partner, sides, sideOf, allowedBids, passingTeams, legalCards,
-  isRenege, winningCard, scoreRound, scoreCaught, winner
+  normalize, handSize, inPlay, partner, sides, sideOf, allowedBids, blindSeats, passingTeams, legalCards,
+  isLowClub, isRenege, offended, winningCard, scoreRound, scoreCaught, winner
 } from './rules.js'
 import { chooseBid, choosePass, chooseCard, temptation } from './bots.js'
 
@@ -30,13 +30,19 @@ export class Game extends TrickGame {
 
   inPlay (card) { return inPlay(card, this.n) }
   winningCard (trick) { return winningCard(trick) }
-  firstLeader () { return (this.dealer + 1) % this.n }
+  firstLeader () {
+    return this.options.lowClub ? this.hands.findIndex(hand => hand.some(c => isLowClub(c, this.n))) : (this.dealer + 1) % this.n
+  }
+
+  /** In Suicide the last trick can always be looked at. */
+  get showsLast () { return super.showsLast || this.options.mode === 'suicide' }
+  offended (tricks, seat, hand) { return offended(this.options, tricks, seat, hand) }
   opponents (seat) { return this.each(s => s).filter(s => sideOf(s, this.n) !== sideOf(seat, this.n)) }
 
   legalCards (seat) {
     const hand = this.hands[seat]
-    // With reneging, following suit is up to the player; only the lead is checked.
-    return this.options.reneging && this.trick.length ? hand : legalCards(hand, this.trick, this.options, this.played)
+    // With reneging, sticking to the rules is up to the player.
+    return this.options.reneging ? hand : legalCards(hand, this.trick, this.options, this.played)
   }
 
   // ---- The course of a round -----------------------------------------------
@@ -44,8 +50,11 @@ export class Game extends TrickGame {
   afterDeal () {
     this.rounds.at(-1).bids = null
     // Nobody is sent their cards before the question about blind nil is answered.
-    if (this.options.blindNil) this.wait('blind', this.each(seat => seat))
-    else { this.pickUp(this.each(seat => seat)); this.nextBid() }
+    const asked = blindSeats(this.options, this.totals)
+    const others = this.each(seat => seat).filter(seat => !asked.includes(seat))
+    if (others.length) this.pickUp(others)
+    if (asked.length) this.wait('blind', asked)
+    else this.nextBid()
   }
 
   nextBid () {
@@ -81,7 +90,7 @@ export class Game extends TrickGame {
   answer_bid (seat, action) {
     const may = allowedBids(this.options, this.bids, seat)
     const nil = action.nil === true
-    if (nil ? !may.nil : !(may.numbers && Number.isInteger(action.tricks) && action.tricks > 0 && action.tricks <= handSize(this.n))) refuse('invalid')
+    if (nil ? !may.nil : !(may.numbers && Number.isInteger(action.tricks) && action.tricks >= may.min && action.tricks <= handSize(this.n))) refuse('invalid')
     this.bids[seat] = { tricks: nil ? 0 : action.tricks, nil, blind: false }
     this.emit({ type: 'bid', seat, bid: this.bids[seat] })
     this.nextBid()

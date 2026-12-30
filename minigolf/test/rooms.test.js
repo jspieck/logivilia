@@ -2,6 +2,9 @@
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { Rooms, roomsHandler } from '../server/rooms.js'
 
 const open = []
@@ -187,4 +190,58 @@ test('seats, options, names and nonsense', async () => {
   assert.equal((await A.act({ type: 'stroke' })).status, 409)
   assert.equal((await fetch(`${base}/${a.code}/act`, { method: 'POST', body: '{', headers: { Authorization: `Bearer ${a.token}` } })).status, 400)
   assert.equal((await fetch(`${base}/${a.code}/act`, { method: 'POST', body: 'x'.repeat(9000), headers: { Authorization: `Bearer ${a.token}` } })).status, 413)
+})
+
+// ---- Restarts --------------------------------------------------------------------------
+
+const folder = () => { const f = mkdtempSync(join(tmpdir(), 'minigolf-')); open.push(() => rmSync(f, { recursive: true, force: true })); return f }
+
+test('a restart of the server: same room, same tokens, same score', async () => {
+  for (const turns of ['reihum', 'zugleich']) {
+    const at = folder(), one = await pair({ folder: at }, { turns })
+    await one.A.act({ type: 'start' })
+    const { no } = turns === 'reihum' ? await one.A.wait(e => e.type === 'turn') : { no: 0 }
+    await one.A.act({ type: 'stroke', no, angle: 0, power: 0.4, at: 0 })
+    await one.A.wait(e => (turns === 'reihum' ? e.type === 'turn' && e.seat === 1 : e.type === 'ball'), 'stroke counted')
+    one.rooms.close()
+    assert.equal(readdirSync(at).length, 1)
+    const two = await server({ folder: at })
+    const B = await two.browser({ code: one.a.code, token: one.b.token }), s = await B.wait(e => e.type === 'snapshot', 'snapshot')
+    assert.equal(s.seat, 1)
+    assert.equal(s.balls[0][3], 1)
+    assert.equal((await two.post(`/${one.a.code}/act`, { type: 'stroke', no: turns === 'reihum' ? s.no : 0, angle: 0, power: 0.4, at: 0 }, one.b.token)).status, 200)
+    assert.equal((await two.post(`/${one.a.code}/act`, { type: 'leave' }, 'wrong')).status, 401)
+    await two.post(`/${one.a.code}/act`, { type: 'leave' }, one.a.token)
+    await two.post(`/${one.a.code}/act`, { type: 'leave' }, one.b.token)
+    assert.equal(readdirSync(at).length, 0, 'the last one closes the room for good')
+  }
+})
+
+test('old and new process side by side: the old one lets go of the room', async () => {
+  const at = folder(), one = await pair({ folder: at })
+  await one.A.act({ type: 'start' })
+  const { no } = await one.A.wait(e => e.type === 'turn')
+  await new Promise(resolve => setTimeout(resolve, 250)) // written down
+  const two = await server({ folder: at })
+  const r = await two.post(`/${one.a.code}/act`, { type: 'stroke', no, angle: 0, power: 0.4, at: 0 }, one.a.token)
+  assert.equal(r.status, 200)
+  assert.notEqual(r.at, one.A.events[0].at, 'the browser sees that it has to connect anew')
+  await new Promise(resolve => setTimeout(resolve, 250))
+  await one.A.act({ type: 'aim', no, angle: 1, power: 0.4 })
+  await one.B.act({ type: 'leave' })
+  await new Promise(resolve => setTimeout(resolve, 250))
+  assert.equal(one.rooms.rooms.size, 0)
+  assert.equal(two.rooms.rooms.size, 1)
+  assert.equal(readdirSync(at).length, 1)
+})
+
+test('a broken round ends, its room and the server do not', async () => {
+  const { A, room } = await pair()
+  const { error } = console
+  console.error = () => {}
+  await A.act({ type: 'start' })
+  room.game.after('x', 1, () => { throw new Error('broken') })
+  await A.wait(r => r.type === 'room' && !r.playing && A.events.indexOf(r) > A.events.indexOf(A.last('begin')), 'back in the room')
+  console.error = error
+  assert.equal((await A.act({ type: 'start' })).status, 200)
 })

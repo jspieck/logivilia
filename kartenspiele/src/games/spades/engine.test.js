@@ -14,7 +14,7 @@ test('computer games run to the end in every variant', () => {
     const players = g % 3 ? 4 : 3
     const events = []
     const game = new Game({
-      options: { players, mode: g % 2 ? 'suicide' : 'acehigh', reneging: g % 4 < 2, pass: g % 4, end: 'rounds', rounds: 4 },
+      options: { players, mode: g % 2 ? 'suicide' : 'acehigh', reneging: g % 4 < 2, pass: g % 5, lowClub: g % 5 < 3, blindBehind: g % 7 < 3, end: 'rounds', rounds: 4 },
       seats: people(players).map((s, i) => ({ ...s, bot: i > 0, auto: i === 0 })),
       random: rnd(g + 1),
       emit: e => events.push(e)
@@ -88,8 +88,9 @@ test('what is not allowed is refused and changes nothing', () => {
   assert.equal(game.phase, 'play')
   const lead = turn()
   no(lead, { type: 'play', card: game.hands[(lead + 1) % 4][0].key })
-  const wrong = game.hands[lead].find(c => c.suit !== 'diamonds')
-  if (game.hands[lead].some(c => c.suit === 'diamonds')) no(lead, { type: 'play', card: wrong.key })
+  assert.ok(game.hands[lead].some(c => c.key === 'clubs-2'))
+  no(lead, { type: 'play', card: game.hands[lead].find(c => c.key !== 'clubs-2').key })
+  assert.equal(game.snapshot(0).last, null)
   no(0, { type: 'accuse', seat: 1 })
   assert.equal(game.played.length, 0)
 })
@@ -130,4 +131,28 @@ test('reneging: a person is caught by a computer, or accused by a person', () =>
     }
     assert.equal(tried, 1)
   }
+})
+
+test('with reneging any card can be led, and a wrong opening is caught', () => {
+  const events = []
+  const game = new Game({ options: { reneging: true, nil: false }, seats: people(4), random: rnd(5), emit: e => events.push(e) })
+  game.start()
+  while (game.phase === 'bid') game.act(game.waiting[0], { type: 'bid', tricks: 3 })
+  const seat = game.waiting[0]
+  const wrong = game.hands[seat].find(c => c.key !== 'clubs-2')
+  game.act(seat, { type: 'play', card: wrong.key })
+  for (let i = 0; i < 3; i++) game.act(game.waiting[0], game.botAction(game.waiting[0]))
+  assert.equal(game.snapshot(0).last, null, 'nothing to look up')
+  game.act((seat + 1) % 4, { type: 'accuse', seat })
+  assert.deepEqual(events.find(e => e.type === 'caught'), { type: 'caught', seat, by: (seat + 1) % 4 })
+})
+
+test('in Suicide everyone can look at the last trick, even with reneging', () => {
+  const game = new Game({ options: { mode: 'suicide', reneging: true }, seats: people(4).map(s => ({ ...s, auto: true })), random: rnd(5), emit () {} })
+  game.start()
+  while (game.tricks.length < 2) game.botStep()
+  const { last, rounds } = game.snapshot(1)
+  assert.deepEqual(rounds, [])
+  assert.deepEqual(last.cards.map(c => c.card), game.tricks[1].cards.map(c => c.key))
+  assert.equal((last.winner + 1) % 4, game.tricks[1].winner)
 })

@@ -87,30 +87,39 @@ Decided by the owner:
 - Modes, chosen before the game: **Ace High** (normal) and **Suicide** (exactly
   one partner of each team bids nil; no blind nil).
 - Nil and blind nil can be switched off in Ace High; both are on by default.
-- After a nil, partners exchange cards. The number is an option: 1 by default, 0 is possible.
-- Boston (every trick of a round) is not a bid; it wins the game at once.
-- The first trick is led with a diamond (option, on by default); without one,
-  another suit is led.
-- Reneging can be switched on: wrong cards are possible and there is no history.
+  Nil is worth 100 (default) or 50, a blind nil twice as much.
+- After a nil, partners exchange 0 to 4 cards (default 1).
+- Tricks of a failed nil: help the partner's bid or not, become bags or not (four choices).
+- Boston (every trick of a round) is not a bid; it wins the game at once (option, on by default).
+- Whoever holds the lowest club leads it to the first trick (option, on by default).
+  No spades on the first trick (option, on by default).
+- Reneging can be switched on: any card can be played, also when leading and on
+  the first trick, and there is no history. Reported by "Melden" or by the name.
   Whoever is caught loses the round to the other side: minus the points bid,
   and minus 100 for a nil (200 for a blind one).
 - Bids of 10 or more count double, plus and minus (option, on by default).
-- Spades must be broken (one played on another suit) before they can be led; an
-  option allows leading them at once. Holding only spades, you may always lead them.
+- Spades can be led once broken (default), from the second trick on, or anytime. Holding only spades, you may always lead them.
+- Bags: 10 cost 100 (default), 7 cost 70, 5 cost 50, 3 cost 30.
+- A missed bid costs 10 per trick bid (default) or per trick missing.
+- Mercy rule: none (default), a lead of 550, or one side at -200 or -500 ends the game.
+- The last trick can be looked at by clicking the cards on the table: in Suicide
+  always, otherwise unless reneging is on.
+- Rooms have a chat while a game runs. It is emptied when the game ends.
+
+Extra options, added as suggestions (all off by default): bags without a penalty,
+blind nil only when 100 points behind, a team bid of at least 4 or 5 (Ace High),
+20 points for taking exactly what was bid.
 
 Assumed from common Spades rules, to be confirmed (values in `SCORE`, `rules.js`):
 
-- 10 points per trick bid, minus 10 each if missed; 1 point per overtrick (bag);
-  10 bags cost 100. Nil 100, blind nil 200, minus the same if it fails.
-- Tricks of a failed nil count for the partner's bid.
+- 10 points per trick bid, 1 point per overtrick (bag).
 - For doubling, the bids of both partners are added up.
 - Both partners pass the same number of cards, at the same time, unseen.
 - The game ends at any number of points from 1 to 9999 (default 500; 200, 300 and 500 as shortcuts), or after 4, 8 or 12 rounds; ties are played on.
 
-- The player to the dealer's left leads (pagat.com); the first dealer is random.
+- Without the lowest-club rule the player to the dealer's left leads; the first dealer is random.
 - Three players: the 2 of clubs stays out.
-- Reneging means not following suit although you could; the rules for leading
-  are always enforced. Caught: that side loses all it bid, the others get all
+- Reneging means breaking any rule about which card may be played. Caught: that side loses all it bid, the others get all
   they bid, no bags. One accusation per round, a wrong one costs nothing else.
   Computer opponents renege now and then, your partner never does. They notice
   yours only from the cards on the table.

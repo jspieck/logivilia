@@ -44,6 +44,8 @@ const blocklogDrafts = [...require('./blocklogDrafts.json'), ...require('./block
 const nonogram3dDrafts = require('./nonogram3dDrafts.json');
 // The first mosaic nonograms (100x100 in 20x20 tiles); added directly like the blocklogs.
 const mosaics = require('./mosaics.json');
+// ... and old nonograms published in numbered parts, put back together (migration 20261230-01).
+const joinedMosaics = require('./joinedMosaics.json');
 // ... and the first mosaic linelogs, also 100x100 in 20x20 tiles.
 const linelogMosaics = require('./linelogMosaics.json');
 const { toPuzzleRow } = require('../utils/legacyPuzzles');
@@ -113,6 +115,12 @@ async function seed () {
     aiGenerated: true,
     UserId: admin ? admin.id : null
   })), { individualHooks: true });
+  await db.Puzzle.bulkCreate(joinedMosaics.map(row => ({
+    ...toPuzzleRow('nonogram', row, null),
+    date: row.date,
+    status: 'pending',
+    UserId: admin ? admin.id : null
+  })), { individualHooks: true });
   await db.Puzzle.bulkCreate(linelogMosaics.map(row => ({
     ...toPuzzleRow('linelog', row, null),
     date: row.date,
@@ -120,7 +128,7 @@ async function seed () {
     aiGenerated: true,
     UserId: admin ? admin.id : null
   })), { individualHooks: true });
-  report.puzzles.mosaic = mosaics.length + linelogMosaics.length;
+  report.puzzles.mosaic = mosaics.length + joinedMosaics.length + linelogMosaics.length;
 
   // bulkCreate skips the model hook that fills `names`.
   await backfillNames(sequelize.getQueryInterface());

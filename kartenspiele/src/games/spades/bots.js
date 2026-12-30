@@ -37,7 +37,7 @@ export function nilRisk (hand) {
 
 export function chooseBid (hand, options, bids, seat) {
   const may = allowedBids(options, bids, seat)
-  const tricks = Math.min(hand.length, Math.max(1, Math.floor(estimate(hand) * (bids.length === 4 ? 1.2 : THREE.factor) + (bids.length === 4 ? 0.9 : THREE.add))))
+  const tricks = Math.min(hand.length, Math.max(may.min, Math.floor(estimate(hand) * (bids.length === 4 ? 1.2 : THREE.factor) + (bids.length === 4 ? 0.9 : THREE.add))))
   const suicide = options.mode === 'suicide'
   const nil = may.nil && (!may.numbers || nilRisk(hand) < (suicide ? 1.5 : bids.length === 4 ? 0.8 : THREE.nil))
   return nil ? { tricks: 0, nil: true, blind: false } : { tricks, nil: false, blind: false }

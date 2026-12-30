@@ -18,7 +18,7 @@ import * as spades from '../src/games/spades/engine.js'
 import * as hearts from '../src/games/hearts/engine.js'
 import { normalize as spadesOptions } from '../src/games/spades/rules.js'
 import { normalize as heartsOptions } from '../src/games/hearts/rules.js'
-import { cleanName, CODE_LETTERS, CODE_LENGTH } from '../src/net/names.js'
+import { cleanName, cleanChat, CODE_LETTERS, CODE_LENGTH } from '../src/net/names.js'
 
 /** The rules a room can be played by. */
 const GAMES = new Map([
@@ -27,6 +27,7 @@ const GAMES = new Map([
 ])
 const COMPUTERS = ['Emil', 'Nora', 'Ida', 'Oskar', 'Frieda']
 const MINUTE = 60_000
+const CHAT = { keep: 100, burst: 6, per: 10_000 } // messages per game; how many one person may send in how many ms
 // About how long the table takes to show something (ms), so that computer
 // players do not run ahead of what people see.
 const PACE = { deal: 3900, pickup: 900, bid: 1100, passed: 3300, play: 850, trick: 2100, caught: 1500, accused: 1500, score: 1200 }
@@ -57,7 +58,7 @@ export class Rooms {
     let code
     do code = Array.from({ length: CODE_LENGTH }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join('')
     while (this.rooms.has(code))
-    const room = { code, gameId: game, rules, options: rules.normalize(options), members: [], host: null, game: null, playing: false, timer: null, nextAt: 0, usedAt: this.now() }
+    const room = { code, gameId: game, rules, options: rules.normalize(options), members: [], chat: [], host: null, game: null, playing: false, timer: null, nextAt: 0, usedAt: this.now() }
     const member = this.addMember(room, name)
     room.host = member.id
     this.rooms.set(code, room)
@@ -79,7 +80,7 @@ export class Rooms {
     if (room.members.some(m => m.name.toLowerCase() === name.toLowerCase())) fail(409, 'name-taken')
     const seat = Array.from({ length: room.options.players }, (_, s) => s).find(s => !room.members.some(m => m.seat === s))
     if (seat === undefined) fail(409, 'room-full')
-    const member = { id: randomBytes(6).toString('hex'), token: randomBytes(24).toString('base64url'), name, seat, streams: new Set(), awayTimer: null, leftAt: this.now() }
+    const member = { id: randomBytes(6).toString('hex'), token: randomBytes(24).toString('base64url'), name, seat, streams: new Set(), said: [], awayTimer: null, leftAt: this.now() }
     room.members.push(member)
     return member
   }
@@ -95,6 +96,7 @@ export class Rooms {
     room.usedAt = this.now()
     this.tellRoom(room)
     if (room.playing) {
+      send({ type: 'chats', messages: room.chat })
       send(room.game.snapshot(member.seat))
       this.setAway(room, member, false)
     }
@@ -179,9 +181,22 @@ export class Rooms {
     }
     if (!room.playing) fail(409, 'not-now')
     const { game } = room
+    if (action.type === 'chat') return this.say(room, member, action.text)
     if (action.type === 'auto') game.setSeat(member.seat, { auto: action.on === true })
     else game.act(member.seat, fromView(action, member.seat, game.n))
     this.drive(room)
+  }
+
+  /** A message to everyone in the room. It lives as long as the running game. */
+  say (room, member, given) {
+    const text = cleanChat(given) || fail(400, 'invalid')
+    const now = this.now()
+    member.said = member.said.filter(t => now - t < CHAT.per)
+    if (member.said.length >= CHAT.burst) fail(429, 'chat-fast')
+    member.said.push(now)
+    const message = { from: member.id, name: member.name, text }
+    room.chat = [...room.chat, message].slice(-CHAT.keep)
+    for (const m of room.members) for (const send of m.streams) send({ type: 'chat', message })
   }
 
   start (room) {
@@ -209,6 +224,7 @@ export class Rooms {
     clearTimeout(room.timer)
     room.playing = false
     room.game = null
+    room.chat = []
     this.tellRoom(room)
   }
 

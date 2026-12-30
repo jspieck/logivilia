@@ -2,10 +2,10 @@
 // The computer plays whenever the table has shown everything so far.
 export class LocalGame {
   /** Game and view: the engine of the game that is played. */
-  constructor ({ Game, view, options, names, onEvent }) {
+  constructor ({ Game, view, options, names, auto = false, onEvent }) {
     this.game = new Game({
       options,
-      seats: names.map((name, seat) => ({ name, bot: seat > 0 })),
+      seats: names.map((name, seat) => ({ name, bot: seat > 0, auto: seat === 0 && auto })),
       emit: event => onEvent(view(event, 0, names.length))
     })
     onEvent(this.game.snapshot(0))

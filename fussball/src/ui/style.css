@@ -57,18 +57,21 @@ button:disabled { opacity: .55; cursor: default; }
 .says.big.blue { color: var(--blue); }
 .bar { display: flex; gap: 10px; align-items: stretch; justify-content: center; }
 .bar[hidden] + * { margin-top: 0; }
-.when { display: flex; align-items: center; background: var(--paper); border: 2px solid var(--line); border-radius: 4px; overflow: hidden; }
-.when b { padding: 0 4px 0 12px; font-weight: 600; font-size: 15px; }
-.when button { min-height: 48px; padding: 0 12px; border: 0; border-radius: 0; background: none; font-size: 16px; }
-.when button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .go { min-height: 52px; min-width: 168px; font-size: 20px; }
 .clock { display: grid; place-items: center; min-width: 58px; background: var(--paper); border: 2px solid var(--line); border-radius: 4px; font: 400 24px/1 'Alfa Slab One', Georgia, serif; }
 .clock.hurry { color: #fff; background: var(--red); border-color: var(--red-deep); }
 .late { position: absolute; left: 0; top: 0; padding: 1px 7px; font-weight: 600; font-size: 14px; background: var(--paper); border: 1.5px solid var(--line); pointer-events: none; white-space: nowrap; }
 .strong { font: 400 15px/1.35 'Alfa Slab One', Georgia, serif; background: #ffd95e; }
-.power { display: flex; align-items: center; gap: 12px; padding: 0 14px; background: var(--paper); border: 2px solid var(--line); border-radius: 4px; }
-.power b { font-weight: 600; font-size: 15px; white-space: nowrap; }
-.power input { width: 230px; height: 42px; margin: 0; accent-color: var(--red); cursor: pointer; }
+.deck { display: flex; gap: 10px; align-items: stretch; justify-content: center; }
+.tune { display: grid; grid-template-columns: auto auto; column-gap: 14px; padding: 3px 14px; background: var(--paper); border: 2px solid var(--line); border-radius: 4px; }
+.whom { grid-row: 1 / 3; display: grid; margin: -3px 0 -3px -14px; border-right: 2px solid var(--line); }
+.whom button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 0; background: none; font-size: 16px; }
+.whom button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.tune label { grid-column: 2; display: grid; grid-template-columns: 66px minmax(0, 220px) 88px; align-items: center; column-gap: 10px; font-size: 15px; }
+.tune b { font-weight: 600; }
+.tune output { white-space: nowrap; }
+.tune input { width: 100%; height: 40px; margin: 0; accent-color: var(--red); cursor: pointer; }
+.tune input:disabled { cursor: default; }
 .lost { position: absolute; top: 74px; left: 50%; translate: -50% 0; padding: 7px 16px; color: #fff; background: var(--ink); }
 
 /* ---- Sheets ---- */
@@ -137,17 +140,14 @@ legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
   .menu { padding: 0 10px; }
   .bottom { inset: auto 8px 10px; }
   .bar { width: 100%; flex-wrap: wrap; gap: 8px; }
-  .power { width: 100%; } .power input { flex: 1; min-width: 0; }
-  /* One button per animal: pressed means later */
-  .when b, .when [data-late="0"] { display: none; }
-  .two .when { flex: 1 1 40%; } .two .when b { display: block; }
-  .two .when button { flex: 1; }
-  .two .clock { order: 1; } .two .go { order: 2; }
+  .deck { width: 100%; flex-direction: column; gap: 8px; }
+  .tune { grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; padding-inline: 10px; }
+  .whom { margin-left: -10px; } .whom button { padding: 0 10px; }
+  .tune label { grid-template-columns: 60px minmax(0, 1fr) 82px; column-gap: 8px; }
   .choice span { padding: 0 11px; min-width: 46px; }
   .says { padding: 5px 12px; font-size: 15.5px; line-height: 1.3; }
-  .when button { min-height: 46px; padding: 0 12px; }
   .go { flex: 1; min-width: 140px; }
   .ends > button { flex: 1 1 100%; }
 }
-@media (max-height: 520px) and (min-width: 701px) { .start { bottom: 10px; padding-block: 10px; } .bottom { inset-block-end: 6px; gap: 5px; } .go, .when button { min-height: 44px; } }
+@media (max-height: 520px) and (min-width: 701px) { .start { bottom: 10px; padding-block: 10px; } .bottom { inset-block-end: 6px; gap: 5px; } .go { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

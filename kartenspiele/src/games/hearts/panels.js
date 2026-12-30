@@ -11,7 +11,7 @@ export const describe = o => [
   o.jack && `Karo-Bube −${-SCORE.jack}`,
   o.firstPoints && 'Punkte im ersten Stich',
   o.queenBreaks && 'Pik-Dame öffnet Herz',
-  o.reneging && 'falsch bedienen möglich',
+  o.reneging && 'Falschspielen möglich',
   o.end === 'rounds' ? `${o.rounds} Runden` : `bis ${o.points} Punkte`
 ].filter(Boolean).join(', ')
 
@@ -39,7 +39,7 @@ export class HeartsPanels extends Panels {
           ${check('jack', options.jack, 'Karo-Bube zählt', `Wer ihn bekommt, zieht ${-SCORE.jack} Punkte ab`)}
           ${check('firstPoints', options.firstPoints, 'Punkte im ersten Stich', 'Sonst sind Herz und Pik-Dame dort tabu, solange man etwas anderes hat')}
           ${check('queenBreaks', options.queenBreaks, 'Pik-Dame öffnet Herz', 'Sonst darf Herz erst ausgespielt werden, wenn eins abgeworfen wurde')}
-          ${check('reneging', options.reneging, 'Falsch bedienen möglich', `Wer erwischt wird, bekommt alle ${SCORE.moon} Punkte. Ohne Verlauf`)}
+          ${check('reneging', options.reneging, 'Falschspielen möglich', `Man muss nicht mehr bedienen. Wer erwischt wird, bekommt alle ${SCORE.moon} Punkte. Ohne Verlauf`)}
         </fieldset>
         ${endFields(options, POINT_CHOICES, ROUND_CHOICES)}`
   }

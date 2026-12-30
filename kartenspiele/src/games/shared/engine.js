@@ -47,6 +47,10 @@ export class TrickGame {
   each (make) { return Array.from({ length: this.n }, (_, seat) => make(seat)) }
   isComputer (seat) { const s = this.seats[seat]; return Boolean(s.bot || s.auto || s.away) }
   isBot (seat) { return Boolean(this.seats[seat].bot) }
+  /** With reneging there is no history: looking things up would spoil it. */
+  get showsLast () { return !this.options.reneging }
+  /** Did this seat break the rules in these tricks? Without the hand: as far as the table can tell. */
+  offended (tricks, seat, hand) { return reneged(tricks, seat, hand) }
   opponents (seat) { return this.each(s => s).filter(s => s !== seat) }
   get names () { return this.seats.map(s => s.name) }
   get standIns () { return this.seats.map(s => Boolean(!s.bot && s.away)) }
@@ -125,7 +129,7 @@ export class TrickGame {
     hands[seat].splice(hands[seat].indexOf(card), 1)
     trick.push(card)
     this.emit({ type: 'play', seat, card: card.key })
-    if (this.options.reneging && !this.isBot(seat) && !reneged(before, seat) && reneged([...before, trick], seat)) {
+    if (this.options.reneging && !this.isBot(seat) && !this.offended(before, seat) && this.offended([...before, trick], seat)) {
       // Computer players see what everyone at the table can see: a suit that shows up after all.
       const by = this.opponents(seat).find(s => this.isBot(s) && this.random() < NOTICE)
       if (by !== undefined) return this.catchSeat(seat, by)
@@ -149,7 +153,7 @@ export class TrickGame {
     if (this.called[by]) refuse('already-called')
     if (!this.opponents(by).includes(seat)) refuse('invalid')
     this.called[by] = true
-    if (reneged([...this.tricks.map(t => t.cards), ...(this.trick.length ? [this.trick] : [])], seat, this.hands[seat])) return this.catchSeat(seat, by)
+    if (this.offended([...this.tricks.map(t => t.cards), ...(this.trick.length ? [this.trick] : [])], seat, this.hands[seat])) return this.catchSeat(seat, by)
     this.emit({ type: 'accused', seat, by })
     if (this.phase === 'review' && this.waiting.includes(by)) this.answered(by, () => this.finish())
   }
@@ -248,8 +252,8 @@ export class TrickGame {
       trick: this.trick.map(card),
       called: this.called[seat],
       auto: Boolean(this.seats[seat].auto),
-      // With reneging there is no history: looking things up would spoil it.
       rounds: options.reneging ? [] : this.rounds.map(r => ({ ...r, tricks: r.tricks.map(t => ({ winner: t.winner, cards: t.cards.map(card) })) })),
+      last: this.showsLast && this.tricks.length ? { winner: this.tricks.at(-1).winner, cards: this.tricks.at(-1).cards.map(card) } : null,
       result: ['result', 'over'].includes(phase) ? this.score : null,
       wait: this.view(this.waitEvent(), seat, this.n, false)
     }, seat, this.n)

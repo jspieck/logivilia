@@ -46,15 +46,15 @@ export function openHelp () {
     <h2>So geht’s</h2>
     <p class="lead">Zwei gegen zwei. Alle vier planen gleichzeitig, dann laufen alle auf einmal los.</p>
     <ol class="steps">
-      <li><b>Aufziehen:</b> Zieh von deinem Tier aus in die Richtung, in die es laufen soll. Je länger der Pfeil, desto mehr Schwung. Der Kreis zeigt, wie weit das Tier kommt oder wo es zuerst anstößt, der weiße Pfeil, wohin der Ball fliegt.</li>
-      <li><b>Nachbessern:</b> Fass den Pfeil an der Spitze und zieh ihn, wohin du willst. Nur den Schwung änderst du mit dem Regler unten.</li>
+      <li><b>Aufziehen:</b> Zieh von deinem Tier aus in die Richtung, in die es laufen soll. Je länger der Pfeil, desto mehr Schwung. Der Kreis zeigt, wie weit das Tier kommt oder wo es zuerst anstößt, die weißen Punkte, wohin der Ball rollt, wenn ihm niemand in die Quere kommt.</li>
+      <li><b>Nachbessern:</b> Fass den Pfeil an der Spitze und zieh ihn, wohin du willst. Schwung und Start änderst du mit den Reglern unten.</li>
       <li><b>Absprechen:</b> Den Weg deines Partners siehst du beim Planen. Was die Gegner vorhaben, erfährst du erst beim Loslaufen, und sie von euch auch.</li>
-      <li><b>Passen:</b> Ein Tier kann eine Sekunde später starten. So läuft es in den Pass des anderen hinein.</li>
+      <li><b>Passen:</b> Ein Tier kann bis zu zwei Sekunden später starten. So läuft es in den Pass des anderen hinein. Ein gefüllter Kreis in seiner Farbe zeigt, wo der Ball bei seinem Start gerade ist.</li>
       <li><b>Über Bande:</b> Der Ball bleibt immer im Spiel und prallt vom Holzrand ab.</li>
     </ol>
     <div class="animals gap">${ANIMALS.map((a, i) => `<button type="button" disabled class="${a.team ? 'blue' : ''}">${picture(i)}<b>${a.name}</b><small>${a.trait}</small></button>`).join('')}</div>
     <p class="gap">Fallen zehn Züge lang keine Tore oder klemmt der Ball, gibt es neuen Anstoß. Dauert ein Spiel sehr lange, gewinnt, wer vorne liegt. Bei Gleichstand entscheidet das nächste Tor.</p>
-    <p class="gap">Mit der Tastatur: Pfeiltasten links und rechts drehen, hoch und runter geben Schwung. V verschiebt den Start, W wechselt das Tier, Enter lässt los.</p>
+    <p class="gap">Mit der Tastatur: Pfeiltasten links und rechts drehen, hoch und runter geben Schwung. V verschiebt den Start nach hinten, C wieder nach vorn, W wechselt das Tier, Enter lässt los.</p>
     <div class="ends"><button class="main" data-do="ok">Verstanden</button></div>`
   once(help, { ok: () => help.close() })
   show(help)

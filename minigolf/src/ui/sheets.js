@@ -1,6 +1,6 @@
 // The paper sheets over the scene: setup, room, help, menu, scorecard, result.
 import { FIGURES, FIELDS, esc, plural } from './words.js'
-import { TOURS, LENGTHS, TURNS, TIMES, LEVEL_NAMES, describe, normalize } from '../core/options.js'
+import { TOURS, LENGTHS, TURNS, TIMES, FINISHES, LATE, LEVEL_NAMES, describe, normalize } from '../core/options.js'
 import { COURSES, SETS } from '../courses/courses.js'
 import { NAMES } from '../scene/quality.js'
 import { cleanCode, cleanName, CODE_LENGTH } from '../net/names.js'
@@ -24,13 +24,15 @@ const rules = (o, solo) => `
   ${choice('length', 'Länge', Object.entries(LENGTHS), o.length)}
   ${choice('bots', solo ? 'Gegner' : 'Computer auf freien Plätzen', [[0, 'Keine'], [1, '1'], [2, '2'], [3, '3']], o.bots)}
   ${choice('level', 'Computer', Object.entries(LEVEL_NAMES), o.level)}
-  ${choice('turns', 'Reihenfolge', Object.entries(TURNS), o.turns)}
+  ${choice('turns', 'Wer schlägt wann?', Object.entries(TURNS), o.turns)}
   ${choice('bump', 'Kugeln der anderen', [[true, 'Stoßen an'], [false, 'Stören nicht']], o.bump)}
+  ${choice('finish', 'Sobald jemand fertig ist, bleiben', FINISHES.map(t => [t, `${t} s`]), o.finish)}
+  ${choice('late', 'Wer nicht fertig wird, bekommt das schlechteste Ergebnis', LATE.map(n => [n, `+ ${n}`]), o.late)}
   ${solo ? '' : choice('time', 'Zeit pro Schlag', TIMES.slice(1).map(t => [t, `${t} s`]), o.time)}`
 
 const read = (form, room) => {
   const f = new FormData(form)
-  return normalize({ tour: f.get('tour'), length: f.get('length'), turns: f.get('turns'), bump: f.get('bump') === 'true', time: Number(f.get('time') || 0), bots: Number(f.get('bots')), level: f.get('level') }, { room })
+  return normalize({ tour: f.get('tour'), length: f.get('length'), turns: f.get('turns'), bump: f.get('bump') === 'true', time: Number(f.get('time') || 0), finish: Number(f.get('finish')), late: Number(f.get('late')), bots: Number(f.get('bots')), level: f.get('level') }, { room })
 }
 
 function sheet (cls = '') {
@@ -59,10 +61,12 @@ export function openHelp () {
       <li><b>Zählen:</b> Par ist die Zahl der Schläge, mit der man gut dabei ist. Nach der Höchstzahl geht es weiter, und ein Schlag mehr wird angeschrieben.</li>
       <li><b>Strafschlag:</b> Landet die Kugel im Wasser oder fliegt sie über den Rand, zählt das einen Schlag extra, und sie kommt an ihren alten Platz zurück.</li>
       <li><b>Anstoßen:</b> Stoßen Kugeln sich an, darfst du andere wegschieben, sogar ins Loch.</li>
+      <li><b>Alle zugleich:</b> Auf Wunsch wartet niemand, jeder spielt seine Kugel. Ist der Erste fertig, läuft für die anderen die Zeit. Wer es nicht schafft, bekommt das schlechteste Ergebnis der Bahn und dazu ein paar Schläge.</li>
+      <li><b>Umsehen:</b> Dreh die Bahn mit den runden Pfeilen unten rechts, mit gedrückter rechter Maustaste oder mit zwei Fingern.</li>
     </ol>
     <h3 class="gap">Die Felder</h3>
     <ul class="fields">${Object.entries(FIELDS).map(([k, [name, text]]) => `<li>${fieldPicture(k)}<p><b>${name}</b><br>${text}</p></li>`).join('')}</ul>
-    <p class="gap">Näher heran kommst du mit dem Knopf unten rechts, dem Mausrad oder zwei Fingern. Mit der Tastatur: Pfeiltasten links und rechts drehen, hoch und runter geben Kraft, mit der Umschalttaste geht es feiner, Enter schlägt.</p>
+    <p class="gap">Näher heran kommst du mit dem Knopf unten rechts, dem Mausrad oder zwei Fingern. Mit der Tastatur: Pfeiltasten links und rechts drehen, hoch und runter geben Kraft, mit der Umschalttaste geht es feiner, Enter schlägt, Q und E drehen die Bahn.</p>
     <div class="ends"><button class="main" data-do="ok">Verstanden</button></div>`
   once(help, { ok: () => help.close() })
   show(help)
@@ -220,12 +224,19 @@ function scoreTable ({ scores, seats, tour, me }) {
   </table>`
 }
 
+/** Everyone at once: who did not make it in time, and what that costs. */
+function lateNote ({ late, seats, me, scores, extra }) {
+  if (!late?.length) return ''
+  const names = late.map(i => (i === me ? 'du' : seats[i].computer ? FIGURES[i].name : seats[i].name)), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} und ${names.at(-1)}` : names[0]
+  return `<p class="lead">Nicht rechtzeitig fertig: ${esc(list)}. Dafür gibt es das schlechteste Ergebnis plus ${extra}.</p>`
+}
+
 const card = sheet('card')
 card.dataset.stay = '1'
 export const closeCard = () => { if (card.open) card.close() }
 export function openCard (e, onNext) {
   card.setAttribute('aria-label', 'Zwischenstand')
-  card.innerHTML = `<h2>Zwischenstand</h2><div class="gap">${scoreTable(e)}</div><div class="ends">${e.me >= 0 ? '<button class="main" data-do="next">Nächste Bahn</button>' : ''}<p role="status"></p></div>`
+  card.innerHTML = `<h2>Zwischenstand</h2>${lateNote(e)}<div class="gap">${scoreTable(e)}</div><div class="ends">${e.me >= 0 ? '<button class="main" data-do="next">Nächste Bahn</button>' : ''}<p role="status"></p></div>`
   once(card, { next: b => { b.disabled = true; card.querySelector('[role=status]').textContent = 'Warten auf die anderen …'; onNext() } })
   show(card)
   cardReady(e.ready)
@@ -252,6 +263,7 @@ export function openResult ({ winners, total, seats, me, again, leave, ...e }) {
     <h2>${title}</h2>
     <div class="final">${winners.map(picture).join('')}</div>
     <p>${esc(text)}</p>
+    ${lateNote({ ...e, seats, me })}
     <div class="gap">${scoreTable({ ...e, seats, me })}</div>
     <div class="ends">${again ? `<button class="main" data-do="again">${again.text}</button>` : ''}<button class="link" data-do="leave">${leave.text}</button></div>`
   once(result, { again: () => { result.close(); again.run() }, leave: () => { result.close(); leave.run() } })

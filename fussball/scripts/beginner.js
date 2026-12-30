@@ -12,7 +12,7 @@ for (const level of levels) {
     const me = g % 4, team = teamOf(me), score = [0, 0]
     let s = kickoff(), since = 0
     for (let n = 0; n < 100 && Math.max(...score) < 3; n++) {
-      const m = s.men[me], plan = cleanPlan({ dx: s.ball.x - m.x, dy: s.ball.y - m.y, power: 1, late: false })
+      const m = s.men[me], plan = cleanPlan({ dx: s.ball.x - m.x, dy: s.ball.y - m.y, power: 1, wait: 0 })
       const own = choose(s, [mate(me)], { level, partner: plan, rnd })
       const theirs = choose(s, team ? [0, 1] : [2, 3], { level, rnd })
       s = run(s, [0, 1, 2, 3].map(i => (i === me ? plan : own[i] || theirs[i])))

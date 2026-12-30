@@ -6,7 +6,7 @@ import { choose } from './bots.js'
 import { random } from './random.js'
 
 const NONE = [null, null, null, null]
-const plan = (dx, dy, power = 1, late = false) => cleanPlan({ dx, dy, power, late })
+const plan = (dx, dy, power = 1, wait = 0) => cleanPlan({ dx, dy, power, wait })
 /** Only one figure near the ball, the others out of the way. */
 function scene (i, man, ball) {
   const s = kickoff()
@@ -18,7 +18,7 @@ function scene (i, man, ball) {
 const alone = (i, p) => NONE.map((_, k) => (k === i ? p : null))
 
 test('same start and plans, same result', () => {
-  const s = kickoff(), plans = [plan(1, -0.4), plan(1, 0.3, 0.8, true), plan(-1, -0.4), plan(-1, 0.4)]
+  const s = kickoff(), plans = [plan(1, -0.4), plan(1, 0.3, 0.8, 1.4), plan(-1, -0.4), plan(-1, 0.4)]
   assert.deepEqual(run(s, plans), run(s, plans))
   assert.deepEqual(record(s, plans), record(s, plans))
 })
@@ -113,19 +113,22 @@ test('the frog hops over whoever stands in its way, the others do not', () => {
   assert.ok(through(0).pushed > 1)
 })
 
-test('a late start comes one second later', () => {
+test('a start can be put off by up to two seconds', () => {
   const s = scene(0, { x: -20, y: 6 }, { x: 0, y: -8 })
-  assert.equal(run(s, alone(0, plan(1, 0, 1, true)), 0.95).men[0].x, -20)
-  assert.ok(run(s, alone(0, plan(1, 0, 1, true)), 1.3).men[0].x > -10)
+  for (const wait of [0.3, 1, 2]) {
+    assert.equal(run(s, alone(0, plan(1, 0, 1, wait)), wait - 0.05).men[0].x, -20)
+    assert.ok(run(s, alone(0, plan(1, 0, 1, wait)), wait + 0.3).men[0].x > -10)
+  }
 })
 
 test('plans from outside are checked', () => {
   for (const bad of [null, 5, 'x', {}, { dx: 0, dy: 0, power: 1 }, { dx: NaN, dy: 1, power: 1 }, { dx: 1, dy: 1, power: '1' }, { dx: Infinity, dy: 1, power: 1 }, { dx: 1, dy: 0, power: 0.01 }]) assert.equal(cleanPlan(bad), null)
-  assert.deepEqual(cleanPlan({ dx: 30, dy: 0, power: 99, late: 'yes', extra: 1 }), { dx: 1, dy: 0, power: 1, late: false })
+  assert.deepEqual(cleanPlan({ dx: 30, dy: 0, power: 99, wait: 'yes', extra: 1 }), { dx: 1, dy: 0, power: 1, wait: 0 })
+  for (const [wait, clean] of [[-1, 0], [9, 2], [1.234, 1.2], [NaN, 0], [Infinity, 0]]) assert.equal(cleanPlan({ dx: 1, dy: 0, power: 1, wait }).wait, clean)
 })
 
 test('the recording shows what was calculated', () => {
-  const s = kickoff(), plans = [plan(1, -0.55), plan(1, 0.3, 0.8, true), plan(-1, -0.4), plan(-1, 0.4)]
+  const s = kickoff(), plans = [plan(1, -0.55), plan(1, 0.3, 0.8, 1.4), plan(-1, -0.4), plan(-1, 0.4)]
   const rec = record(s, plans), show = player(JSON.parse(JSON.stringify(rec.track)))
   const seen = [], n = rec.track.n
   let k = 0

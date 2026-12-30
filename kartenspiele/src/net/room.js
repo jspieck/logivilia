@@ -23,6 +23,7 @@ const ERRORS = {
   'too-many-people': 'Für drei Plätze sind zu viele Leute im Raum.',
   'already-called': 'Du hast in dieser Runde schon gemeldet.',
   'too-early': 'Melden geht erst nach dem ersten Stich.',
+  'chat-fast': 'Das ging etwas schnell. Warte kurz.',
   offline: 'Der Server ist nicht erreichbar.'
 }
 export const errorText = code => ERRORS[code] || 'Das hat nicht geklappt.'

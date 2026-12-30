@@ -1,6 +1,6 @@
 // Shows a match and takes the player's plans. It gets the same events from a
 // room on the server as from a game in the page (net/room.js, net/local.js).
-import { BALL_R, R, kickoff, cleanPlan, mate, teamOf } from './core/sim.js'
+import { BALL_R, R, kickoff, cleanPlan, mate, teamOf, LATEST } from './core/sim.js'
 import { ARROW, aimAt, forecast, powerOf, strengthOf, tip } from './core/aim.js'
 import { player, unfold } from './core/track.js'
 import { WIND } from './core/match.js'
@@ -9,6 +9,7 @@ import { picture } from './ui/sheets.js'
 import { calm } from './scene/stage.js'
 
 const OWN = '#ffd95e', PARTNER = ['#ffc0a6', '#a8d4ff'], INK = '#1f2733'
+const later = s => `${String(s).replace('.', ',')} s später`
 const NOTES = {
   kickoff: 'Anstoß.', stuck: 'Der Ball hat geklemmt, darum neuer Anstoß.', dry: 'Zehn Züge ohne Tor, darum neuer Anstoß.',
   golden: 'Gleichstand! Das nächste Tor gewinnt.'
@@ -21,7 +22,7 @@ export class Game {
     this.queue = []
     this.state = kickoff()
     this.plans = [null, null, null, null]
-    this.late = [false, false, false, false] // chosen before there was an arrow
+    this.wait = [0, 0, 0, 0] // seconds until the start; can be chosen before there was an arrow
     this.mine = []
     this.phase = 'wait'
     this.build()
@@ -36,23 +37,32 @@ export class Game {
       <div class="hud">
         <div class="top"><div class="team" data-t="0"></div><button class="menu">Menü</button><div class="team blue" data-t="1"></div></div>
         <p class="lost" role="status" hidden>Verbindung unterbrochen, wird wieder aufgebaut …</p>
-        <span class="late" hidden></span><span class="late" hidden></span>
+        ${'<span class="late" hidden></span>'.repeat(4)}
         <span class="late strong" hidden></span>
-        <div class="bottom"><p class="says" role="status"></p><label class="power" hidden><b></b><input type="range" min="5" max="100"></label><div class="bar" hidden></div></div>
+        <div class="bottom"><p class="says" role="status"></p>
+          <div class="deck">
+            <div class="tune" hidden>
+              <div class="whom" role="group" aria-label="Tier"></div>
+              <label><b>Schwung</b><input class="power" type="range" min="5" max="100"><output></output></label>
+              <label><b>Start</b><input class="wait" type="range" min="0" max="${LATEST}" step="0.1"><output></output></label>
+            </div>
+            <div class="bar" hidden></div>
+          </div>
+        </div>
         <p class="sr" aria-live="polite"></p>
       </div>`
     const $ = q => this.root.querySelector(q)
-    this.el = { top: $('.top'), says: $('.says'), bar: $('.bar'), lost: $('.lost'), live: $('.sr'), bottom: $('.bottom'), late: [...this.root.querySelectorAll('.late:not(.strong)')], strong: $('.strong'), power: $('.power'), teams: [...this.root.querySelectorAll('.team')] }
+    this.el = { top: $('.top'), says: $('.says'), bar: $('.bar'), lost: $('.lost'), live: $('.sr'), bottom: $('.bottom'), late: [...this.root.querySelectorAll('.late:not(.strong)')], strong: $('.strong'), tune: $('.tune'), whom: $('.whom'), power: $('.power'), wait: $('.wait'), teams: [...this.root.querySelectorAll('.team')] }
     $('.menu').onclick = () => this.onMenu()
-    this.el.power.querySelector('input').oninput = e => {
+    this.el.power.oninput = e => {
       const i = this.current, p = this.plans[i]
       if (p) this.setPlan(i, cleanPlan({ ...p, power: powerOf(i, e.target.value / 100) }))
     }
+    this.el.wait.oninput = e => this.setWait(this.current, Number(e.target.value))
+    this.el.whom.onclick = e => { const b = e.target.closest('button'); if (b) this.pick(Number(b.dataset.i)) }
     this.el.bar.onclick = e => {
       const b = e.target.closest('button')
       if (!b) return
-      // On narrow screens there is only the button for "later", which toggles.
-      if (b.dataset.late) this.setLate(Number(b.dataset.i), b.dataset.late === '1' && !(innerWidth <= 700 && b.getAttribute('aria-pressed') === 'true'))
       if (b.classList.contains('go')) this.pressGo()
     }
   }
@@ -71,29 +81,37 @@ export class Game {
   drawBar () {
     const { bar } = this.el, plan = this.phase === 'plan' && this.mine.length > 0
     bar.hidden = !plan
-    this.root.firstElementChild.classList.toggle('two', this.mine.length > 1)
     if (!plan) return
     const done = this.ready[this.mine[0]]
     const alone = this.seats.every(s => s.leader < 0 || s.leader === this.seat)
     const focus = bar.contains(document.activeElement) ? [...bar.querySelectorAll('button')].indexOf(document.activeElement) : -1
     bar.innerHTML = `
       ${this.left !== null ? '<div class="clock" aria-hidden="true"></div>' : ''}
-      ${done ? '' : this.mine.map(i => `<div class="when" role="group" aria-label="Start ${ANIMALS[i].from}"><b>${this.mine.length > 1 ? ANIMALS[i].name : 'Start'}</b><button data-i="${i}" data-late="0" aria-pressed="${!this.late[i]}">sofort</button><button data-i="${i}" data-late="1" aria-pressed="${this.late[i]}">1 s später</button></div>`).join('')}
       <button class="go ${done ? '' : 'main'}">${done ? 'Doch noch ändern' : alone ? 'Loslassen' : 'Fertig'}</button>`
     this.el.clock = bar.querySelector('.clock')
     this.shownSeconds = null
     if (focus >= 0) (bar.querySelectorAll('button')[focus] || bar.querySelector('.go')).focus()
   }
 
-  /** The slider below the pitch: strength without changing the direction. */
-  drawPower () {
-    const { power } = this.el, i = this.current, p = this.plans[i]
-    power.hidden = !(this.phase === 'plan' && this.mine.includes(i) && p && !this.ready[i])
-    if (power.hidden) return
-    power.querySelector('b').textContent = this.mine.length > 1 ? `Schwung ${ANIMALS[i].name}` : 'Schwung'
-    const input = power.querySelector('input'), value = String(Math.round(strengthOf(i, p.power) * 100))
-    if (input.value !== value) input.value = value
-    input.setAttribute('aria-valuetext', `${value} Prozent`)
+  /** The sliders below the pitch: strength without changing the direction, and when to start. */
+  drawTune () {
+    const { tune, whom, power, wait } = this.el, i = this.current, p = this.plans[i]
+    tune.hidden = !(this.phase === 'plan' && this.mine.includes(i) && !this.ready[i])
+    if (tune.hidden) return
+    whom.hidden = this.mine.length < 2
+    if (!whom.hidden) {
+      if (whom.children.length !== this.mine.length) whom.innerHTML = this.mine.map(i => `<button data-i="${i}">${ANIMALS[i].name}</button>`).join('')
+      this.mine.forEach((n, k) => { whom.children[k].dataset.i = n; whom.children[k].textContent = ANIMALS[n].name; whom.children[k].setAttribute('aria-pressed', n === i) })
+    }
+    const set = (input, value, text, spoken) => {
+      if (input.value !== String(value)) input.value = value
+      input.setAttribute('aria-valuetext', spoken)
+      input.nextElementSibling.textContent = text
+    }
+    const strong = p ? Math.round(strengthOf(i, p.power) * 100) : 5
+    power.disabled = !p
+    set(power, strong, p ? `${strong} %` : '–', p ? `${strong} Prozent` : 'noch kein Pfeil')
+    set(wait, this.wait[i], this.wait[i] ? later(this.wait[i]) : 'sofort', this.wait[i] ? `${String(this.wait[i]).replace('.', ',')} Sekunden später` : 'sofort')
   }
 
   say (text, cls = '') {
@@ -112,7 +130,7 @@ export class Game {
     }
     const missing = this.mine.filter(i => !this.plans[i])
     if (missing.length) return this.say(`${note}Zieh ${missing.map(i => ANIMALS[i].from).join(' und ')} aus in Laufrichtung.`)
-    this.say(this.firstTime ? 'Je länger der Pfeil, desto mehr Schwung. Der Kreis zeigt, wie weit dein Tier kommt.' : this.note === 'golden' ? NOTES.golden : '')
+    this.say(this.firstTime ? 'Je länger der Pfeil, desto mehr Schwung. Die Kreise zeigen, wie weit dein Tier und der Ball kommen.' : this.note === 'golden' ? NOTES.golden : '')
   }
 
   setLost (on) { this.el.lost.hidden = !on }
@@ -120,7 +138,7 @@ export class Game {
   /** Tells the stage how much room the controls take. */
   measure () {
     const h = this.root.clientHeight || innerHeight, small = innerWidth <= 700
-    this.stage.setMargins({ top: small ? 78 : 66, bottom: Math.min(h * 0.3, small ? (this.mine.length > 1 ? 166 : 112) : 122), side: small ? 4 : 14 })
+    this.stage.setMargins({ top: small ? 78 : 66, bottom: Math.min(h * 0.3, small ? 194 : 124), side: small ? 4 : 14 })
   }
 
   // ---- Events -------------------------------------------------------------------
@@ -181,7 +199,7 @@ export class Game {
     this.note = e.note
     this.ready = e.ready
     this.plans = plans
-    this.late = plans.map(p => Boolean(p?.late))
+    this.wait = plans.map(p => p?.wait || 0)
     this.left = e.left
     this.stopped = false
     this.endsAt = e.got + e.left
@@ -230,10 +248,16 @@ export class Game {
     this.hand(i)
   }
 
-  setLate (i, on) {
-    this.late[i] = on
-    if (this.plans[i]) this.setPlan(i, { ...this.plans[i], late: on })
-    this.drawBar()
+  setWait (i, seconds) {
+    this.wait[i] = Math.round(Math.min(LATEST, Math.max(0, seconds)) * 10) / 10
+    if (this.plans[i]) this.setPlan(i, cleanPlan({ ...this.plans[i], wait: this.wait[i] }))
+    else this.drawTune()
+  }
+
+  /** Whose arrow the sliders change. */
+  pick (i) {
+    this.current = i
+    this.drawPlans()
   }
 
   /** Sends drafts one after another, always the latest, so nothing overtakes. */
@@ -291,14 +315,27 @@ export class Game {
       const pair = [0, 1, 2, 3].filter(i => teamOf(i) === teamOf(this.seat) && this.plans[i])
         .sort((a, b) => this.mine.includes(a) - this.mine.includes(b)) // one's own on top
       if (pair.length) {
-        const { stops, ball } = forecast(state, this.plans.map((p, i) => (pair.includes(i) ? p : null)))
+        const { stops, ball, path, meets } = forecast(state, this.plans.map((p, i) => (pair.includes(i) ? p : null)))
+        // The whole way of the ball, if the others do nothing about it
+        // First an arrow, as far as it goes straight on (it may bounce at once), then dots
+        const end = path.at(-1), off = b => [(b.x - state.ball.x) * ball.dx + (b.y - state.ball.y) * ball.dy, Math.abs((b.x - state.ball.x) * ball.dy - (b.y - state.ball.y) * ball.dx)]
+        const turn = ball ? path.findIndex((b, k) => off(b)[1] > 0.4 || off(b)[0] < (k ? off(path[k - 1])[0] : 0)) : -1
+        const straight = ball && path.length ? Math.min(BALL_R + 6, off(path.at(turn < 0 ? -1 : Math.max(0, turn - 1)))[0]) : 0
+        const pointed = straight > BALL_R + 2.4
+        path.forEach((b, k) => {
+          if (pointed && (turn < 0 || k < turn) && off(b)[0] < straight + 1) return
+          if (Math.hypot(b.x - end.x, b.y - end.y) > BALL_R + 0.5) dot(b.x, b.y, 0.38 - 0.2 * k / path.length, '#ffffff') // smaller the later
+        })
+        if (end) signs.push({ ring: [end.x, end.y, BALL_R - 0.5, BALL_R + 0.15], color: INK }, { ring: [end.x, end.y, BALL_R - 0.35, BALL_R], color: '#ffffff' })
         for (const i of pair) {
-          const m = state.men[i], p = this.plans[i], c = colour(i), end = stops[i], far = Math.hypot(end.x - m.x, end.y - m.y)
+          const b = meets[i]
+          if (b && Math.hypot(b.x - state.ball.x, b.y - state.ball.y) > 1) signs.push({ ring: [b.x, b.y, 0, BALL_R + 0.15], color: INK }, { ring: [b.x, b.y, 0, BALL_R - 0.05], color: colour(i) })
+          const m = state.men[i], p = this.plans[i], c = colour(i), stop = stops[i], far = Math.hypot(stop.x - m.x, stop.y - m.y)
           const length = strength(i) * ARROW.full
           for (let d = ARROW.from + length + 1.3; d < far - R - 0.4; d += 1.9) dot(m.x + p.dx * d, m.y + p.dy * d, 0.26, c)
-          signs.push({ ring: [end.x, end.y, R - 0.45, R + 0.2], color: INK }, { ring: [end.x, end.y, R - 0.27, R + 0.02], color: c })
+          signs.push({ ring: [stop.x, stop.y, R - 0.45, R + 0.2], color: INK }, { ring: [stop.x, stop.y, R - 0.27, R + 0.02], color: c })
         }
-        if (ball) arrow(state.ball, ball, BALL_R + 0.5, 5.5, '#ffffff')
+        if (pointed) arrow(state.ball, ball, BALL_R + 0.5, straight - BALL_R - 0.5, '#ffffff')
         for (const i of pair) arrow(state.men[i], this.plans[i], ARROW.from, strength(i) * ARROW.full, colour(i), free && this.mine.includes(i) ? ARROW.full : 0)
       }
     } else if (this.show && this.show.t < 0) {
@@ -317,17 +354,17 @@ export class Game {
       el.textContent = `${Math.round(strength(i) * 100)} %`
       el.style.transform = `translate(${Math.round(Math.min(w - 30, Math.max(30, at.x)))}px, ${Math.round(Math.min(h - 20, Math.max(20, at.y - (finger ? 58 : 0))))}px) translate(-50%, -50%)`
     }
-    this.drawPower()
+    this.drawTune()
     const planning = this.phase === 'plan'
-    stage.mark(planning ? this.mine.map(i => ({ ...state.men[i], color: OWN })) : [])
+    stage.mark(planning ? this.mine.map(i => ({ ...state.men[i], color: i === this.current ? OWN : '#fff6d8' })) : [])
     this.stage.toys.forEach((t, i) => { t.wind = (planning || this.show) && this.plans[i] ? this.plans[i].power : 0 })
     const shown = this.phase === 'plan' || this.show?.t < 0
-    const late = shown ? [0, 1, 2, 3].filter(i => this.plans[i]?.late).slice(0, 2) : []
+    const late = shown ? [0, 1, 2, 3].filter(i => this.plans[i]?.wait) : []
     this.el.late.forEach((el, k) => {
       el.hidden = late[k] === undefined
       if (el.hidden) return
       const m = state.men[late[k]], p = stage.toScreen(m.x, m.y, 9.5)
-      el.textContent = '1 s später'
+      el.textContent = later(this.plans[late[k]].wait)
       el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`
     })
   }
@@ -353,8 +390,7 @@ export class Game {
       const held = tips[0] && tips[0].d < (touch ? 4.5 : 2.6) && tips[0].d < far(near) ? tips[0] : null
       if (!held && far(near) > (touch ? 6 : 4.2)) return
       this.drag = { i: held ? held.i : near, id: e.pointerId, touch, x: held?.x || 0, y: held?.y || 0, from: [e.clientX, e.clientY] }
-      this.current = this.drag.i
-      this.drawPower()
+      this.pick(this.drag.i)
       canvas.setPointerCapture(e.pointerId)
     })
     on(canvas, 'pointermove', e => {
@@ -363,21 +399,22 @@ export class Game {
       if (!p || (from && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 5)) return
       this.drag.from = null // a mere tap changes nothing
       const aim = aimAt(i, this.state.men[i], p.x + this.drag.x, p.y + this.drag.y)
-      this.setPlan(i, aim && cleanPlan({ ...aim, late: this.late[i] }))
+      this.setPlan(i, aim && cleanPlan({ ...aim, wait: this.wait[i] }))
     })
     const drop = e => { if (this.drag?.id === e.pointerId) { this.drag = null; this.drawPlans() } }
     on(canvas, 'pointerup', drop)
     on(canvas, 'pointercancel', drop)
     on(window, 'keydown', e => {
       if (!free() || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return
-      if (e.target.closest?.('input') || (e.target.closest?.('button') && !e.key.startsWith('Arrow'))) return
+      const arrow = e.key.startsWith('Arrow')
+      if (e.target.closest?.(arrow ? 'input' : 'button')) return // these keys belong to the control
       const i = this.current ?? this.mine[0], p = this.plans[i]
       const flip = teamOf(this.seat) ? -1 : 1
-      const now = p || { dx: flip, dy: 0, power: powerOf(i, 0.5), late: this.late[i] }
+      const now = p || { dx: flip, dy: 0, power: powerOf(i, 0.5), wait: this.wait[i] }
       const turn = { ArrowLeft: -1, ArrowRight: 1 }[e.key], push = { ArrowUp: 1, ArrowDown: -1 }[e.key]
       if (turn && p) { const a = Math.atan2(p.dy, p.dx) + turn * (e.shiftKey ? 0.015 : 0.06); this.setPlan(i, cleanPlan({ ...p, dx: Math.cos(a), dy: Math.sin(a) })) } else if (turn || push) this.setPlan(i, cleanPlan({ ...now, power: powerOf(i, Math.min(1, Math.max(0.05, strengthOf(i, now.power) + (p ? (push || 0) * 0.05 : 0)))) }))
-      else if (e.key === 'v' || e.key === 'V') this.setLate(i, !this.late[i])
-      else if ((e.key === 'w' || e.key === 'W') && this.mine.length > 1) { this.current = mate(i); this.drawPower() }
+      else if (/^[cv]$/i.test(e.key)) this.setWait(i, this.wait[i] + (/v/i.test(e.key) ? 0.1 : -0.1))
+      else if ((e.key === 'w' || e.key === 'W') && this.mine.length > 1) this.pick(mate(i))
       else if (e.key === 'Enter') this.pressGo()
       else return
       e.preventDefault()

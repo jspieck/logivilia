@@ -24,6 +24,7 @@ export function checkCourse (c) {
   if (typeof c.id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(c.id)) say('Die Kennung fehlt oder enthält unerlaubte Zeichen.')
   if (typeof c.name !== 'string' || !c.name.trim() || c.name.length > 40) say('Der Name fehlt oder ist zu lang.')
   if (typeof c.idea !== 'string' || c.idea.length > 120) say('Die Beschreibung fehlt oder ist zu lang.')
+  if (c.view !== undefined && !(num(c.view) && Math.abs(c.view) <= 180)) say('Der Blickwinkel stimmt nicht.')
   if (!FELTS.includes(c.felt)) say('Diese Filzfarbe gibt es nicht.')
   if (!Array.isArray(c.map) || !c.map.every(l => typeof l === 'string')) return [...bad, 'Der Plan fehlt.']
   const rows = c.map.length, cols = c.map[0]?.length || 0

@@ -7,11 +7,12 @@ const config = require('../config/config');
 const { sendError } = require('../utils/apiError');
 const { mailLocale, mailText } = require('../utils/mails');
 
-const { Puzzle, User, UserReport } = require('../models');
+const { Puzzle, User, UserReport, sequelize } = require('../models');
 const { listPuzzle } = require('../utils/puzzleView');
 const { STATUS, ADMIN_ROLE } = require('../utils/puzzleStatus');
 const { notifyAuthorOfReview } = require('../utils/reviewMails');
 const { awardSafely } = require('../utils/achievements');
+const { carryOverPartSolves } = require('../utils/mosaicSolves');
 const logger = require('../utils/logger');
 const { logAdminAction } = require('../utils/auditLog');
 
@@ -82,9 +83,14 @@ module.exports = {
       if (puzzle.status !== STATUS.PENDING) {
         return sendError(res, 409, 'REVIEW_NOT_PENDING');
       }
-      await puzzle.update(decision === 'approve'
-        ? { status: STATUS.PUBLISHED, reviewNote: null }
-        : { status: STATUS.REJECTED, reviewNote: note });
+      // Together, so a failed carry-over leaves the puzzle pending to try again.
+      const carriedOver = await sequelize.transaction(async transaction => {
+        await puzzle.update(decision === 'approve'
+          ? { status: STATUS.PUBLISHED, reviewNote: null }
+          : { status: STATUS.REJECTED, reviewNote: note }, { transaction });
+        // A mosaic made of older single nonograms: their solvers have solved it.
+        return decision === 'approve' ? carryOverPartSolves(puzzle, { transaction }) : [];
+      });
       await logAdminAction(req.user, decision === 'approve' ? 'puzzle.approve' : 'puzzle.reject',
         { type: 'puzzle', id: puzzle.id },
         { name: puzzle.name, puzzleType: puzzle.type, authorId: puzzle.UserId, ...(note ? { note } : {}) });
@@ -95,6 +101,7 @@ module.exports = {
       if (puzzle.status === STATUS.PUBLISHED && !puzzle.aiGenerated) {
         await awardSafely([[puzzle.UserId, ['creator']]]);
       }
+      await awardSafely(carriedOver.map(userId => [userId, ['play']]));
       res.send({ id: puzzle.id, status: puzzle.status, reviewNote: puzzle.reviewNote });
     } catch (err) {
       console.error(err);

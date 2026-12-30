@@ -1,43 +1,11 @@
 // Turns, strokes, penalties, scorecards and whole games, without pauses.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Match, ActionError } from '../src/core/match.js'
+import { ActionError } from '../src/core/match.js'
 import { COURSES } from '../src/courses/courses.js'
+import { bot, person, push, setup } from './hand.js'
 import { normalize, tourOf, describe, TOURS, LENGTHS } from '../src/core/options.js'
 import { random } from '../src/core/random.js'
-
-/** A clock that only runs when somebody turns it. */
-function handClock () {
-  let t = 1000, id = 0
-  const list = new Map()
-  return {
-    now: () => t,
-    set: (fn, ms) => { list.set(++id, { fn, at: t + ms }); return id },
-    clear: i => list.delete(i),
-    run (ms) {
-      const end = t + ms
-      for (let n = 0; ; n++) {
-        const next = [...list].filter(([, e]) => e.at <= end).sort((a, b) => a[1].at - b[1].at)[0]
-        if (!next) break
-        if (n > 20000) throw new Error('runs for ever')
-        list.delete(next[0])
-        t = Math.max(t, next[1].at)
-        next[1].fn()
-      }
-      t = end
-    },
-    get size () { return list.size }
-  }
-}
-const person = name => ({ name, bot: false }), bot = () => ({ name: null, bot: true })
-function setup (options, seats, seed = 1, room = false) {
-  const clock = handClock(), events = []
-  const m = new Match({ options, seats, emit: e => events.push(JSON.parse(JSON.stringify(e))), random: random(seed), clock, pace: 0, room })
-  m.start()
-  const of = type => events.filter(e => e.type === type)
-  return { m, clock, events, of, last: type => of(type).at(-1) }
-}
-const push = (m, seat, power = 0.03, angle = 0) => m.act(seat, { type: 'stroke', no: m.no, angle, power, at: m.time() })
 
 test('a whole game over ten courses: strokes add up, the fewest win', () => {
   const { m, clock, of, last } = setup({ tour: 'garten', level: 'normal' }, [bot(), bot(), bot(), bot()], 7)
@@ -106,7 +74,10 @@ test('only the one whose turn it is may strike, once, with sensible numbers', ()
   assert.throws(() => m.act(0, { type: 'next' }), ActionError)
   for (const wrong of [{ angle: NaN }, { angle: '0' }, { power: 2 }, { power: 0 }, { power: undefined }]) assert.throws(() => m.act(0, { type: 'stroke', no, angle: 0, power: 0.5, at: 0, ...wrong }), ActionError)
   push(m, 0)
-  assert.throws(() => m.act(0, { type: 'stroke', no, angle: 0, power: 0.5, at: 0 }), ActionError, 'still rolling')
+  const { no: played, scores } = m
+  m.act(0, { type: 'stroke', no, angle: 0, power: 0.5, at: 0 }) // the same once more, because the answer got lost: no harm
+  assert.deepEqual([m.no, m.scores, m.balls[0].strokes], [played, scores, 1])
+  assert.throws(() => m.act(0, { type: 'stroke', no: no + 1, angle: 0, power: 0.5, at: 0 }), ActionError, 'still rolling')
 })
 
 test('the time of the moving parts comes with the stroke, but only if it is honest', () => {

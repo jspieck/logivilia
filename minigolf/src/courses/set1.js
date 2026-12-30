@@ -103,6 +103,7 @@ export default [
     format: 1,
     id: 'muehle',
     name: 'Alte Mühle',
+    view: 40,
     idea: 'Zwischen den Flügeln durch, oder über den Berg.',
     felt: 'moos',
     map: [
@@ -224,38 +225,36 @@ export default [
     format: 1,
     id: 'froschsprung',
     name: 'Froschsprung',
-    idea: 'Mit zwei Sprüngen über den Teich, oder zu Fuß am Rand entlang.',
+    idea: 'Mit zwei Hüpfern über den Teich, oder zu Fuß außen herum.',
     felt: 'tanne',
     map: [
-      '..........#####wwww#####',
-      '..........#####wwww#####',
-      '######wwww#####wwww#####',
-      '######wwww#####wwww#####',
-      '######wwww#####wwww#####',
-      '######wwww#####wwww#####',
-      '######wwww.....wwww#####',
-      '########################',
-      '########################'
+      '#####ww#s#####wwss######',
+      '#####ww#s#####wwss######',
+      '#####ww#s#####wwss######',
+      '#####ww#s#####wwss######',
+      '###..................###',
+      '###..................###',
+      '##########sss###########',
+      '##########sss###########'
     ],
-    tee: [1.8, 4.2],
-    hole: [21.5, 1.8],
-    land: [
-      { type: 'level', area: [10, 0, 5, 6], z: 0.5 },
-      { type: 'ramp', area: [15, 7, 4, 2], angle: 0, z: 0, to: 0.5 },
-      { type: 'level', area: [19, 0, 5, 9], z: 0.5 }
-    ],
+    tee: [1.2, 2],
+    hole: [21.8, 1.2],
+    land: [],
     parts: [
-      { type: 'jump', at: [4.8, 4.2], h: 1.6 },
-      { type: 'jump', at: [13.7, 3], h: 1.4 },
-      { type: 'corner', at: [0, 9], corner: 'sw', size: 2 },
-      { type: 'bank', at: [24, 9], corner: 'se', size: 2.5 },
-      { type: 'corner', at: [24, 0], corner: 'ne', size: 1.5 },
-      { type: 'wall', from: [20.4, 3.4], to: [22.4, 3.4] }
+      { type: 'jump', at: [4.1, 0.75], r: 0.72, h: 1.1 },
+      { type: 'jump', at: [4.1, 2], r: 0.72, h: 1.1 },
+      { type: 'jump', at: [4.1, 3.25], r: 0.72, h: 1.1 },
+      { type: 'jump', at: [13.1, 0.75], r: 0.72, h: 1.6 },
+      { type: 'jump', at: [13.1, 2], r: 0.72, h: 1.6 },
+      { type: 'jump', at: [13.1, 3.25], r: 0.72, h: 1.6 },
+      { type: 'corner', at: [0, 8], corner: 'sw', size: 2 },
+      { type: 'corner', at: [24, 8], corner: 'se', size: 2 },
+      { type: 'corner', at: [24, 0], corner: 'ne', size: 1.5 }
     ],
     decor: [
-      { kind: 'pilz', at: [2, 0.8], scale: 1.2 }, { kind: 'busch', at: [5, 0.9] }, { kind: 'blume', at: [8, 0.7] }
+      { kind: 'pilz', at: [4.4, 5], scale: 1.1 }, { kind: 'busch', at: [7.2, 5.1], scale: 0.9 }, { kind: 'blume', at: [10, 4.9], scale: 0.8 }, { kind: 'pilz', at: [12.6, 5.1], scale: 0.8 }, { kind: 'busch', at: [15.8, 4.9], scale: 0.9 }, { kind: 'blume', at: [18.6, 5.1], scale: 0.9 }
     ],
-    par: 4,
+    par: 3,
     limit: 9
   },
   {
@@ -313,9 +312,9 @@ export default [
       '########################',
       '########################',
       '########################',
-      '##...............#######',
-      '##...............#######',
-      '##...............#######',
+      '.................#######',
+      '.................#######',
+      '.................#######',
       '########################',
       '########################',
       '########################',
@@ -323,7 +322,7 @@ export default [
     ],
     tee: [5, 10],
     hole: [5.2, 1.6],
-    land: [{ type: 'ramp', area: [0, 5, 2, 3], angle: 270, z: 0, to: 1.2 }],
+    land: [],
     parts: [
       { type: 'belt', at: [11.5, 10.65], size: [4, 2.7], angle: 180, speed: 3 },
       { type: 'switch', id: 'tor', at: [19.2, 9.6] },
@@ -337,7 +336,7 @@ export default [
       { type: 'belt', at: [12.5, 1], size: [4, 2], angle: 180, speed: 6 }
     ],
     decor: [
-      { kind: 'fass', at: [4.6, 6.4], scale: 0.9 }, { kind: 'fass', at: [6, 6.7], scale: 0.7 }, { kind: 'kreisel', at: [8.6, 6.5], scale: 0.8 }, { kind: 'kegel', at: [11, 6.5] }, { kind: 'knopf', at: [13.2, 6.6], scale: 0.9 }, { kind: 'haus', at: [15.4, 6.4], scale: 0.8 }
+      { kind: 'baum', at: [1.6, 6.5], scale: 0.8 }, { kind: 'fass', at: [4.6, 6.4], scale: 0.9 }, { kind: 'fass', at: [6, 6.7], scale: 0.7 }, { kind: 'kreisel', at: [8.6, 6.5], scale: 0.8 }, { kind: 'kegel', at: [11, 6.5] }, { kind: 'knopf', at: [13.2, 6.6], scale: 0.9 }, { kind: 'haus', at: [15.4, 6.4], scale: 0.8 }
     ],
     par: 3,
     limit: 10

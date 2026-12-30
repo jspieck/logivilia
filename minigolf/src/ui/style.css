@@ -50,7 +50,8 @@ button:disabled { opacity: .55; cursor: default; }
 .says { max-width: min(640px, calc(100vw - 290px)); padding: 8px 16px; text-align: center; text-wrap: balance; background: var(--paper); pointer-events: none; }
 .says:empty { display: none; }
 .says.big { font: 700 30px/1.15 'Oleo Script', Georgia, serif; padding: 8px 26px 10px; color: var(--green); }
-.near { position: absolute; right: 14px; bottom: 14px; }
+.views { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+.spin { display: grid; place-items: center; width: 48px; padding: 0; } .spin.flip svg { transform: scaleX(-1); }
 .near[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .clock { position: absolute; left: 14px; bottom: 14px; display: grid; place-items: center; min-width: 58px; height: 46px; background: var(--paper); border: 2px solid var(--line); border-radius: 4px; font: 400 22px/1 'Alfa Slab One', Georgia, serif; }
 .clock.hurry { color: #fff; background: var(--red); border-color: var(--red-deep); }
@@ -151,7 +152,7 @@ select { width: 100%; min-height: 46px; padding: 0 12px; font: 600 16px Cabin, s
   .bottom { inset: auto 8px 66px; }
   .says { max-width: 100%; padding: 6px 12px; font-size: 15.5px; line-height: 1.3; }
   .says.big { font-size: 25px; }
-  .near { right: 8px; bottom: 10px; } .clock { left: 8px; bottom: 10px; }
+  .views { right: 8px; bottom: 10px; } .clock { left: 8px; bottom: 10px; }
   .title { top: 122px; padding: 10px 20px 12px; } .title b { font-size: 30px; }
   .news { inset: auto 8px 64px; width: auto; }
   .news li { margin-top: 6px; grid-template-columns: 52px 1fr; }
@@ -169,3 +170,6 @@ select { width: 100%; min-height: 46px; padding: 0 12px; font: 600 16px Cabin, s
 form:has(select[name=tour] optgroup option:checked) fieldset:has([name=length]) { display: none; }
 /* The setup is longer than a phone: its button stays in sight. */
 @media (max-width: 700px) { dialog form > .ends { position: sticky; bottom: -12px; z-index: 1; margin-bottom: -12px; padding: 10px 0 12px; background: var(--paper); } dialog form > .ends > button { flex: 1 1 auto; } }
+
+/* Each way of taking turns has its own times. */
+form:has([name=turns][value=zugleich]:checked) fieldset:has([name=time]), form:not(:has([name=turns][value=zugleich]:checked)) fieldset:is(:has([name=finish]), :has([name=late])) { display: none; }

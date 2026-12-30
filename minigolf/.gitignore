@@ -1,2 +1,5 @@
 node_modules
 dist
+
+# Rooms that survive a restart (server/store.js)
+.rooms/

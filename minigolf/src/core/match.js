@@ -7,7 +7,8 @@ import { COURSES } from '../courses/courses.js'
 import { GUIDES } from '../courses/guides.js'
 import { compile } from './course.js'
 import { think, roughGuide } from './bots.js'
-import { record, RATE } from './track.js'
+import { record, tidy, RATE } from './track.js'
+import { Race } from './race.js'
 import { normalize, tourOf } from './options.js'
 
 export class ActionError extends Error {}
@@ -23,7 +24,8 @@ const courseOf = i => { if (!compiled.has(i)) compiled.set(i, compile(COURSES[i]
 
 export class Match {
   /** seats: four of null or { name, bot, away }; pace 0: no pauses (tests). */
-  constructor ({ options, seats, emit, random = Math.random, clock = realClock, pace = 1, room = false }) {
+  constructor ({ options, seats, emit, random = Math.random, clock = realClock, pace = 1, room = false, onError = null }) {
+    this.onError = onError
     Object.assign(this, { options: normalize(options, { room }), seats: seats.map(s => (s ? { away: false, ...s } : null)), emit, random, clock, pace })
     this.tour = tourOf(this.options, random)
     this.scores = this.seats.map(s => (s ? [] : null))
@@ -45,6 +47,7 @@ export class Match {
     Object.assign(this.seats[i], change)
     this.emit({ type: 'seats', seats: this.seatList() })
     if (this.phase === 'aim' && this.turn === i && this.human(i) !== before) this.beginTurn(this.note, true)
+    if (this.phase === 'race' && this.human(i) !== before) this.race.callBot(i)
     if (this.phase === 'card') { this.emit({ type: 'ready', ready: this.shownReady() }); this.nextIfReady() }
   }
 
@@ -57,7 +60,11 @@ export class Match {
     if (!this.paused) this.arm(name, t)
   }
   arm (name, t) {
-    t.id = this.clock.set(() => { this.timers.delete(name); t.fn() }, t.left)
+    t.id = this.clock.set(() => {
+      this.timers.delete(name)
+      if (!this.onError) return t.fn()
+      try { t.fn() } catch (error) { this.onError(error) } // one broken round must not take the server along
+    }, t.left)
     t.id?.unref?.()
   }
   stopTimer (name) {
@@ -75,11 +82,11 @@ export class Match {
     for (const [name, t] of this.timers) {
       if (on) { this.clock.clear(t.id); t.left = Math.max(0, t.at - this.clock.now()) } else { t.at = this.clock.now() + t.left; this.arm(name, t) }
     }
-    if (this.phase === 'aim') this.emit({ type: 'clock', left: this.timeLeft(), time: this.time(), paused: on })
+    if (['aim', 'race'].includes(this.phase)) this.emit({ type: 'clock', left: this.timeLeft(), time: this.time(), paused: on })
   }
 
   timeLeft () {
-    const t = this.timers.get('deadline')
+    const t = this.timers.get(this.phase === 'race' ? 'late' : 'deadline')
     return t ? Math.max(0, this.paused ? t.left : t.at - this.clock.now()) : null
   }
 
@@ -104,11 +111,12 @@ export class Match {
     this.lead = order[this.index % order.length] // somebody else begins every time
     this.turn = this.lead
     this.emit({ type: 'course', index: this.index, number: this.number, scores: this.scores })
+    if (this.options.turns === 'zugleich') { this.phase = 'race'; this.stopTimer('deadline'); this.race = new Race(this); this.balls = this.race.balls; return this.race.start() }
     this.beginTurn('course')
   }
 
   /** Balls as the screens need them: null, or [x, y, keys, strokes, done, on the course]. */
-  shownBalls () { return this.balls.map(b => b && [b.x, b.y, b.keys, b.strokes, b.done, b.on]) }
+  shownBalls () { return this.phase === 'race' ? this.race.shown() : this.balls.map(b => b && [b.x, b.y, b.keys, b.strokes, b.done, b.on]) }
 
   beginTurn (note = null, again = false) {
     this.phase = 'aim'
@@ -155,6 +163,13 @@ export class Match {
       this.emit({ type: 'ready', ready: this.shownReady() })
       return this.nextIfReady()
     }
+    if (this.phase === 'race') {
+      const { angle, power } = action
+      if (action.type !== 'stroke' || !Number.isFinite(angle) || !Number.isFinite(power) || power < 0.02 || power > 1) throw new ActionError('invalid')
+      if (!this.race.act(seat, action)) throw new ActionError('not-now')
+      return
+    }
+    if (action.type === 'stroke' && this.last?.no === action.no && this.last.seat === seat) return // sent twice, because the answer got lost
     if (this.phase !== 'aim' || this.turn !== seat || action.no !== this.no) throw new ActionError('not-now')
     const { angle, power, at } = action
     if (action.type === 'aim') { // the others see where someone is aiming
@@ -167,7 +182,7 @@ export class Match {
   }
 
   strike ({ angle, power, at }, note = null) {
-    const stroke = { angle: Math.round(angle * 1e5) / 1e5, power: Math.round(power * 1e4) / 1e4, at: Math.round(at * 1000) / 1000 }
+    const stroke = tidy({ angle, power, at })
     this.stopTimer('deadline')
     this.stopTimer('bot')
     this.phase = 'run'
@@ -208,11 +223,12 @@ export class Match {
 
   finishCourse () {
     for (const i of this.order) this.scores[i].push(this.balls[i].strokes)
-    if (this.index === this.tour.length - 1) return this.finish()
+    const late = this.options.turns === 'zugleich' ? { late: this.race.out, extra: this.options.late } : {}
+    if (this.index === this.tour.length - 1) return this.finish(late)
     this.phase = 'card'
     this.ready = [false, false, false, false]
     if (this.options.time) this.after('deadline', CARD * 1000, () => this.nextCourse())
-    this.emit({ type: 'card', index: this.index, scores: this.scores, ready: this.shownReady(), left: this.timeLeft() })
+    this.emit({ type: 'card', index: this.index, scores: this.scores, ready: this.shownReady(), left: this.timeLeft(), ...late })
     this.nextIfReady()
   }
   shownReady () { return this.seats.map((s, i) => Boolean(s) && (!this.human(i) || this.ready[i])) }
@@ -222,10 +238,10 @@ export class Match {
     if (people.every(i => this.ready[i])) { this.stopTimer('deadline'); this.after('card', people.length ? 0 : 1500 * this.pace, () => this.nextCourse()) } else this.stopTimer('card')
   }
 
-  finish () {
+  finish (more = {}) {
     this.phase = 'over'
     this.close()
-    this.emit({ type: 'over', index: this.index, ...this.result() })
+    this.emit({ type: 'over', index: this.index, ...this.result(), ...more })
   }
   /** Fewest strokes win; equal ones share the place. */
   result () {
@@ -239,7 +255,37 @@ export class Match {
       type: 'snapshot', seat, options: this.options, tour: this.tour, seats: this.seatList(), phase: this.phase,
       index: this.index, number: this.number, no: this.no, turn: this.turn, balls: this.balls ? this.shownBalls() : null, scores: this.scores,
       left: this.timeLeft(), time: this.index >= 0 ? this.time() : 0, note: this.note, ready: this.phase === 'card' ? this.shownReady() : null,
+      race: this.phase === 'race' ? this.race.snapshot() : null,
       stroke: this.phase === 'run' ? { ...this.last, since: (this.clock.now() - this.ranAt) / 1000 } : null
     }
+  }
+
+  // ---- Over a restart of the server ----------------------------------------------------------
+
+  save () {
+    const { options, seats, tour, scores, index, no, phase, turn, lead, note, ready } = this
+    return { options, seats, tour, scores, index, no, phase, turn, lead, note, ready, last: this.last && { no: this.last.no, seat: this.last.seat }, balls: phase === 'race' ? this.race.save() : this.balls, time: this.time(), left: this.timeLeft() }
+  }
+
+  /** Goes on with what save() gave. A stroke that was under way has already been counted. */
+  static restore (data, how) {
+    const m = new Match({ ...how, options: data.options, seats: data.seats, room: true })
+    const { tour, scores, index, no, turn, lead, note, ready, balls, last } = data
+    Object.assign(m, { tour, scores, index, no, turn, lead, note, ready, balls, last, number: tour[index] })
+    m.course = COURSES[m.number]
+    m.C = courseOf(m.number)
+    m.setTime(data.time)
+    m.phase = data.phase
+    if (data.phase === 'aim') m.beginTurn(note, true)
+    else if (data.phase === 'run') m.settle()
+    else if (data.phase === 'card') {
+      if (m.options.time) m.after('deadline', data.left ?? CARD * 1000, () => m.nextCourse())
+      m.nextIfReady()
+    } else if (data.phase === 'race') {
+      m.race = new Race(m, balls)
+      if (data.left !== null) m.after('late', data.left, () => { m.race.up = true; m.race.check() })
+      m.race.start()
+    }
+    return m
   }
 }

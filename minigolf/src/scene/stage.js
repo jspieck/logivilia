@@ -31,6 +31,8 @@ export class Stage {
     this.view = 'start'
     this.margins = { top: 60, bottom: 90, side: 14 }
     this.zoom = { k: 1, want: 1, x: 0.5, y: 0.5, wantX: 0.5, wantY: 0.5 }
+    // Turning: the course turns on the table like a tray, the garden stays. angle 0 is the usual view.
+    this.spin = { now: 0, want: 0, held: false, stale: false }
     this.players = [0, 1, 2, 3] // which animals stand there
     this.bits = []
     this.listeners = []
@@ -69,6 +71,7 @@ export class Stage {
     this.number = number
     this.view = view
     this.resetZoom()
+    Object.assign(this.spin, { now: 0, want: 0, held: false, stale: false })
     this.build()
   }
 
@@ -144,8 +147,8 @@ export class Stage {
 
   /** The animals watch from behind the course. */
   placeFigures () {
-    const list = this.players, back = -(this.tall ? this.C.w : this.C.h) / 2 - ROW
-    const wide = (this.tall ? this.C.h : this.C.w) / 2, step = Math.min(13, wide * 2 / Math.max(1, list.length))
+    const list = this.players, back = -this.depth - ROW
+    const wide = this.breadth, step = Math.min(13, wide * 2 / Math.max(1, list.length))
     this.figures.forEach((f, i) => {
       const k = list.indexOf(i)
       f.root.visible = k >= 0
@@ -155,8 +158,6 @@ export class Stage {
       f.root.scale.setScalar(0.95)
       f.root.rotation.y = 0
     })
-    this.turn.rotation.y = 0
-    this.game.parent.rotation.y = 0
   }
 
   // ---- Camera ------------------------------------------------------------------
@@ -168,41 +169,86 @@ export class Stage {
   }
 
   frameCamera () {
-    const [w, h] = this.size(), a = w / h, { C } = this
-    if (this.tall !== a < 0.95) return this.build()
-    const cam = this.camera, tall = this.tall
-    cam.aspect = a
-    cam.clearViewOffset()
-    // Upright, the course runs from the bottom to the top.
-    this.game.rotation.y = tall ? Math.PI / 2 : 0
-    this.game.position.set(tall ? -C.h / 2 : -C.w / 2, TOP, tall ? C.w / 2 : -C.h / 2)
-    this.placeFigures()
-    this.depth = (tall ? C.w : C.h) / 2
-    this.fit(w, h)
-    cam.updateMatrixWorld()
-    this.world.updateMatrixWorld(true)
+    const [w, h] = this.size()
+    if (this.tall !== w / h < 0.95) return this.build()
+    this.pose(w, h)
     this.renderer.setSize(w, h)
     this.canvas.style.width = this.canvas.style.height = '100%'
-    // For its shadow the course itself stands in the garden while that is drawn.
-    const parent = this.turn.parent
-    this.model.tick(this.time, 0, 0, this.keys)
-    const hidden = [...this.balls, ...this.blobs, this.dots, this.ring, ...this.figures.map(f => f.root)].map(o => [o, o.visible])
-    if (this.view === 'play') for (const [o] of hidden) o.visible = false
-    this.backdrop.bake(this.renderer, cam, w, h, { most: this.config.backdrop, tall, focus: this.focus, course: this.turn, showSign: this.view === 'start', halfDepth: this.depth, halfWidth: (tall ? C.h : C.w) / 2 })
-    for (const [o, v] of hidden) o.visible = v
-    parent.add(this.turn)
+    this.paintGarden(w, h)
     this.applyZoom()
     this.effects(w, h)
     this.framed?.()
   }
 
+  /** Course, animals and camera for the present angle. */
+  pose (w, h) {
+    const { C, tall } = this, cam = this.camera
+    // Upright, the course runs from the bottom to the top. Some courses are best seen from an angle.
+    const a = this.spin.now + (tall ? Math.PI / 2 : this.view === 'play' ? (C.course.view || 0) * Math.PI / 180 : 0)
+    const c = Math.cos(a), s = Math.sin(a), x = C.w / 2, z = C.h / 2
+    this.game.rotation.y = a
+    this.game.position.set(-(x * c + z * s), TOP, x * s - z * c)
+    this.corners = [[-x, -z], [x, -z], [x, z], [-x, z]].map(([p, q]) => [p * c + q * s, q * c - p * s])
+    this.breadth = Math.max(...this.corners.map(p => p[0]))
+    this.depth = Math.max(...this.corners.map(p => p[1]))
+    this.placeFigures()
+    cam.aspect = w / h
+    cam.clearViewOffset()
+    this.fit(w, h)
+    cam.updateMatrixWorld()
+    this.world.updateMatrixWorld(true)
+  }
+
+  /** The garden from where the camera is now. soft: comes in gently over the old picture. */
+  paintGarden (w, h, soft = false) {
+    const { camera: cam, tall } = this
+    this.spin.stale = false
+    // For its shadow the course itself stands in the garden while that is drawn.
+    const parent = this.turn.parent
+    this.model.tick(this.time, 0, 0, this.keys)
+    const hidden = [...this.balls, ...this.blobs, this.dots, this.ring, ...this.figures.map(f => f.root)].map(o => [o, o.visible])
+    if (this.view === 'play') for (const [o] of hidden) o.visible = false
+    this.backdrop.bake(this.renderer, cam, w, h, { most: this.config.backdrop, tall, focus: this.focus, course: this.turn, soft, turns: this.view === 'play', showSign: this.view === 'start', halfDepth: this.depth, halfWidth: this.breadth })
+    for (const [o, v] of hidden) o.visible = v
+    parent.add(this.turn)
+  }
+
+  /** Turns on by an angle. held: a hand is still turning, so the garden waits. */
+  turnBy (angle, held = false) {
+    if (!this.spin.stale) this.backdrop.lift()
+    this.spin.want += angle
+    this.spin.held = held
+    this.spin.movedAt = performance.now()
+    if (held) this.spin.now = this.spin.want
+    this.spin.stale = true
+    if (calm) this.spin.now = this.spin.want
+  }
+  /** On to the next of eight directions. */
+  turnStep (way) {
+    const q = Math.PI / 4, now = this.spin.want / q
+    this.turnBy((way > 0 ? Math.floor(now + 1.01) : Math.ceil(now - 1.01)) * q - this.spin.want)
+  }
+  letGo () { this.spin.held = false }
+
+  moveSpin (dt) {
+    const s = this.spin
+    if (!s.stale) return
+    const [w, h] = this.size(), far = s.want - s.now
+    s.now = Math.abs(far) < 0.004 ? s.want : near(s.now, s.want, Math.min(1, dt * 9))
+    this.pose(w, h)
+    if (s.now === s.want && (!s.held || performance.now() - s.movedAt > 400)) this.paintGarden(w, h, !calm)
+    this.applyZoom()
+    this.framed?.()
+  }
+
   /** Puts the course (and the animals behind it) as large as possible between the controls. */
   fit (w, h) {
-    const cam = this.camera, { C, tall } = this, start = this.view === 'start'
+    const cam = this.camera, { tall } = this, start = this.view === 'start'
     cam.fov = start ? (tall ? 40 : 34) : 32
     const tilt = (start ? (tall ? 30 : 25) : tall ? 64 : 54) * Math.PI / 180, side = start ? (tall ? 0.1 : 0.16) : tall ? 0 : 0.17
-    const gx = (tall ? C.h : C.w) / 2 + 1.8, gz = this.depth + 1.8, pts = []
-    for (const s of [-1, 1]) pts.push([s * gx, TOP, gz], [s * gx, TOP + 2, -gz], [s * Math.min(gx, 20), 9, -gz - ROW])
+    const gz = this.depth + 1.8, pts = []
+    for (const [x, z] of this.corners) pts.push([x + Math.sign(x) * 1.8, z > 0 ? TOP : TOP + 2, z + Math.sign(z) * 1.8])
+    for (const s of [-1, 1]) pts.push([s * Math.min(this.breadth + 1.8, 20), 9, -gz - ROW])
     if (start) for (const s of [-1, 1]) pts.push([s * (tall ? 24 : 34), 36, -gz - 12])
     const m = this.margins
     const lo = -1 + 2 * (start ? w <= 700 ? 310 : 150 : m.bottom) / h, hi = 1 - 2 * (start ? 10 : m.top) / h, wide = 1 - 2 * (start ? 6 : m.side) / w
@@ -463,7 +509,9 @@ export class Stage {
     })
     this.fly(this.bits, this.confetti, dt, true)
     this.fly(this.spray, this.drops, dt, false)
+    this.moveSpin(dt)
     this.moveZoom(dt)
+    this.backdrop.fade(dt)
     if (this.composer) this.composer.render()
     else this.renderer.render(this.scene, this.camera)
   }

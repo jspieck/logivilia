@@ -28,8 +28,11 @@ seat per room).
 - Pull anywhere on the picture, like a slingshot (or in the direction of the
   stroke: menu), and let go. The dots show only the first bit of the way and stop
   at the first wall. Keyboard: arrow keys, Shift for fine steps, Enter.
-- Order: in turn (one stroke each) or one after the other (each holes out first).
+- Order: in turn (one stroke each), one after the other (each holes out first), or
+  everyone at once (see below).
   A different player begins on every course.
+- The course can be turned: round arrows, Q and E, right mouse button, or twisting two
+  fingers. Every course starts in its usual view (`view` in its data).
 - Water or over the edge: one penalty stroke, and back to where the ball lay.
 - Every course has a stroke limit; whoever reaches it gets one stroke more written down.
 - Knocking other balls is an option (on by default). A ball may be knocked into
@@ -38,6 +41,15 @@ seat per room).
 - Lowest total wins; equal totals share the win.
 - Rooms always have a time limit per stroke (30, 60 or 90 seconds). When it is up,
   the computer strikes. The scorecard goes on by itself after 25 seconds.
+
+### Everyone at once ("Alle zugleich")
+
+- Each plays their own ball whenever it lies still. All go on to the next course together.
+- When the first person is done, the others have 25 seconds (15, 25, 40 or 60).
+  Computer players do not start this clock. A ball still rolling at the end may go in.
+- Who does not make it gets the worst score of those who did, plus 2 (1, 2, 3 or 5),
+  but never less than the strokes already used.
+- Balls may knock each other or not, also while both are rolling.
 
 ## The courses
 
@@ -57,9 +69,9 @@ rounds of the computer. Par is the rounded middle between leicht and mittel.
 | 4 | Alte Mühle | between the sails, or over the hill | 3 | 1 | 1.52 | 3.38 | 2.08 | 1.57 |
 | 5 | Flipperkasten | boost, round the top, through the mushrooms | 3 | 1 | 1.53 | 3.30 | 2.65 | 2.10 |
 | 6 | Eisdiele | ice, and a flap that only opens inwards | 2 | 1 | 1.43 | 2.63 | 2.02 | 1.35 |
-| 7 | Froschsprung | two jumps over the pond, or on foot along the edge | 4 | 1 | 1.61 | 4.47 | 3.17 | 1.27 |
+| 7 | Froschsprung | two hops over the pond, or on foot around it | 3 | 1 | 1.71 | 3.38 | 2.08 | 1.33 |
 | 8 | Hexenkreisel | two teleporters lead across, a turntable interferes | 3 | 2 | 2.10 | 3.38 | 2.23 | 2.00 |
-| 9 | Spielzeugfabrik | first the button, then the gate, mind the engine | 3 | 1 | 1.54 | 3.92 | 2.45 | 1.98 |
+| 9 | Spielzeugfabrik | first the button, then the gate, mind the engine | 3 | 2 | 2.56 | 4.25 | 2.58 | 2.13 |
 | 10 | Der große Looping | through the ring at speed, or quietly through the mill | 4 | 2 | 2.50 | 4.45 | 3.08 | 2.48 |
 
 **Picknick**
@@ -122,8 +134,8 @@ rounds of the computer. Par is the rounded middle between leicht and mittel.
 | 49 | Dominobahn | Schub, Sprung, Kurve, Klappe, und am Ende noch zwei Pilze. | 5 | 2 | 2.33 | 5.92 | 3.54 | 2.71 |
 | 50 | Das große Finale | Ring oder Mühle, dann Knopf, Scheibe, Sprung und Tor. | 5 | 2 | 3.30 | 6.08 | 3.88 | 3.04 |
 
-Par and computer averages (leicht/mittel/stark) per set: Gartentisch 29 (33.9/23.4/16.6), Picknick 29 (34.4/22.0/17.1), Jahrmarkt 31 (36.5/23.7/19.2), Zauberwald 34 (38.3/24.7/18.6), Meisterrunde 37 (47.0/27.9/22.0).
-Courses 11 to 50 were measured with 24 rounds each. Within these sets the order is from easy to hard.
+Par and computer averages (leicht/mittel/stark) per set: Gartentisch 28 (33.1/22.4/16.8), Picknick 29 (34.4/22.0/17.1), Jahrmarkt 31 (36.5/23.7/19.2), Zauberwald 34 (38.3/24.7/18.6), Meisterrunde 37 (47.0/27.9/22.0).
+Courses 7, 9 and 11 to 50 were measured with 24 rounds each. Within these sets the order is from easy to hard.
 
 The solver found no resting place without a way to the hole and no stroke that
 never ends. It tries 60 angles, several powers and several moments from every
@@ -145,6 +157,7 @@ Lengths are in squares, x to the right, y down, angles in degrees (0 right, 90 d
 | `parts` | see below |
 | `decor` | `{kind, at, angle?, scale?}` beside the course, only for show |
 | `par`, `limit` | strokes |
+| `view` | optional: degrees by which the course is turned at the start on wide screens |
 
 | Part | Data (defaults in `USUAL`, `src/core/course.js`) | On screen |
 |---|---|---|
@@ -181,17 +194,25 @@ course do not match. After changing the physics, solve all courses.
 
 - `src/core/`: without screen or network. `course.js` (data to geometry), `sim.js`
   (ball), `track.js` (recording of a stroke), `match.js` (turns, scores),
+  `race.js` (everyone at once),
   `bots.js`, `solve.js`, `check.js`, `options.js`.
 - `src/scene/`: `garden.js` (drawn once, shown by `backdrop.js`), `course3d.js`,
   `parts3d.js`, `figures.js`, `stage.js` (camera, lights, movement), `quality.js`.
 - `src/game.js`: shows a round and takes the strokes; `src/ui/`: sheets, words, styles;
   `src/net/`: `room.js` (connection), `local.js` (round in the page).
-- `server/`: `rooms.js` (fits Node, Vite and Express), `index.js` (small server of its own).
+- `server/`: `store.js` (rooms on disk), `rooms.js` (fits Node, Vite and Express), `index.js` (small server of its own).
 
 ## Rooms
 
 - Adapted from `../fussball/server/rooms.js`: server-sent events and small POSTs,
-  no WebSockets, codes of six characters, everything in memory in one process.
+  no WebSockets, codes of six characters, one process.
+- A room survives a restart of the server. It is also written to `minigolf/.rooms/`
+  (or the folder in `MINIGOLF_ROOMS`), one small file per room, removed with the room.
+  The files hold the room's tokens; they are not in git and not reachable from the web.
+  The next process picks a room up as soon as somebody asks for it. If the folder
+  cannot be written, the game works, but rooms end with a restart (one line in the log).
+- Browsers repeat a stroke that did not get through for about 15 seconds; the server
+  counts it once. An error in a round ends that round, not the server process.
 - The server calculates each stroke once and sends the recording. Mill and engine
   are part of that: the browser sends the moment of the stroke, the server accepts
   it if it is at most 1.5 seconds off its own clock.
