@@ -64,6 +64,10 @@ export const puzzleTypes = Object.fromEntries(
 const MosaicBoard = defineAsyncComponent(() => import('./mosaic/MosaicBoard.vue'))
 export const isMosaic = (puzzle) => Boolean(puzzle && puzzle.tiles && (puzzle.type === 'nonogram' || puzzle.type === 'linelog'))
 
+// Types whose finished picture an Admin can look at while reviewing
+// (components/admin/SolutionPicture.vue).
+export const hasSolutionPicture = (puzzle) => puzzle.type === 'linelog' || puzzle.type === 'blocklog'
+
 /** The board component that plays `puzzle`. */
 export function boardFor (puzzle) {
   return isMosaic(puzzle) ? MosaicBoard : getPuzzleType(puzzle.type).component

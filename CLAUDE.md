@@ -92,6 +92,10 @@ a colour into single cells give a tile full of 1s. Generator:
 `mosaic-demos/linelog-scenes.mjs` draws them, `build-linelog.mjs` makes the
 paths, runs the server checks and writes `gallery-linelog.html`.
 
+Ten more in `backend/seed/linelogMosaics2.json` have 25x25 tiles (migration
+`20261230-04`, test `seedLinelogMosaics2.test.js`). `mosaic-demos/linelog-scenes-2.mjs`
+draws them, `build-linelog-2.mjs` makes the paths in worker threads and writes the seed file.
+
 ### The blocklog drafts
 `backend/seed/blocklogDrafts.json` holds 20 blocklogs (16x24 to 30x22), added to
 existing databases by migration `20261227-01`, also pending AI drafts, tested in
@@ -100,6 +104,22 @@ draws them into `seed/blocklogDraftMotifs.json`;
 `node scripts/makeBlocklogs.mjs --drafts` (backend folder) makes the numbers.
 A second 20 (14x26 to 30x18) work the same way: `blocklogDrafts2.json`,
 `blocklog-scenes-2.mjs`, `--drafts2`, migration `20261227-02`, same test file.
+
+### Picture style
+Approved drafts mostly show one big, clear subject in flat colours with a few
+shades. Rejected drafts had black stick-figure silhouettes, scattered
+dots (stars, sparkles), dithering and coarse blocks. Four drafts were redrawn for this
+(Ritt in den Sonnenuntergang, Altstadt bei Nacht, Disconacht, Erste Reihe);
+migration `20261230-03` replaces unpublished old versions, tested in
+`backend/test/reworkedPictures.test.js`.
+
+### The linelog drafts
+`backend/seed/linelogDrafts.json` holds 40 linelogs (10x10 to 40x40), added to
+existing databases by migration `20261230-02`, also pending AI drafts, tested in
+`backend/test/seedLinelogDrafts.test.js`. `mosaic-demos/linelog-draft-scenes.mjs`
+draws them into `seed/linelogDraftMotifs.json`; `node scripts/makeLinelogs.mjs`
+(backend folder) makes the numbers. If it prints TIME RAN OUT, raise
+`--seconds` (many short paths and 1s are left); names after the options redo only those.
 
 ### The 3D nonograms
 Type `nonogram3d`: a box of cubes (2-10 a side) with a model inside. Rules,

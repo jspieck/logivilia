@@ -14,6 +14,11 @@
         </div>
         <div class="owner-actions">
           <template v-if="canReview">
+            <button v-if="hasSolutionPicture(puzzle)" type="button" class="button is-small edit-link"
+                    :aria-expanded="String(pictureOpen)" @click="pictureOpen = !pictureOpen">
+              <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
+              <span>{{ t(pictureOpen ? 'review.picture.hide' : 'review.picture.show') }}</span>
+            </button>
             <button type="button" class="button is-small is-success" :disabled="reviewBusy" @click="decide('approve')">
               {{ t('review.approve') }}
             </button>
@@ -41,6 +46,7 @@
             {{ t('review.reject') }}
           </button>
         </form>
+        <SolutionPicture v-if="canReview && pictureOpen" class="review-picture" :puzzle-id="puzzle.id" />
       </div>
 
       <div v-if="puzzleType.showHeader" class="puzzle-header">
@@ -144,9 +150,10 @@ import UserService from '@/services/UserService'
 import CommentSystem from '@/components/CommentSystem.vue'
 import DifficultyIndicator from '@/components/DifficultyIndicator.vue'
 import StarRating from '@/components/StarRating.vue'
+import SolutionPicture from '@/components/admin/SolutionPicture.vue'
 import PuzzleTimes from './PuzzleTimes.vue'
 import PuzzleRules from './PuzzleRules.vue'
-import { getPuzzleType, editPath, boardFor, isMosaic, isPrintable } from './index'
+import { getPuzzleType, editPath, boardFor, isMosaic, isPrintable, hasSolutionPicture } from './index'
 import { readListQuery, listContext, toApiParams } from './listQuery'
 import { settingsOf } from '@/settings/account'
 import { rememberPuzzle, forgetPuzzle } from './recentPuzzle'
@@ -217,6 +224,8 @@ const canReview = computed(() => status.value === 'pending' && store.user?.role 
 const reviewBusy = ref(false)
 const rejectOpen = ref(false)
 const reviewNote = ref('')
+// The finished picture without numbers (linelog, blocklog), closed at first.
+const pictureOpen = ref(false)
 // After a decision: the next puzzle in the queue, or null (none left).
 const nextReviewId = ref(undefined)
 
@@ -291,6 +300,7 @@ const load = async (id) => {
   offlineResult.value = null
   nextId.value = undefined
   rejectOpen.value = false
+  pictureOpen.value = false
   reviewNote.value = ''
   nextReviewId.value = undefined
   let loaded
@@ -484,6 +494,8 @@ onUnmounted(() => flushAll())
     align-items: center;
     gap: 6px;
   }
+
+  .review-picture { flex: 1 1 100%; margin: 0; }
 
   .reject-form {
     display: flex;

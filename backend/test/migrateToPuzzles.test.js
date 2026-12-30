@@ -115,7 +115,9 @@ test('--apply copies puzzles, ratings, solves and comment links', async () => {
     ...require('../migrations/20261227-01-blocklog-drafts').NAMES,
     ...require('../migrations/20261227-02-more-blocklog-drafts').NAMES,
     ...require('../migrations/20261227-03-nonogram3d-drafts').NAMES,
-    ...require('../migrations/20261230-01-joined-mosaics').NAMES
+    ...require('../migrations/20261230-01-joined-mosaics').NAMES,
+    ...require('../migrations/20261230-02-linelog-drafts').NAMES,
+    ...require('../migrations/20261230-04-more-linelog-mosaics').NAMES
   ];
   assert.equal(await Puzzle.count({ where: { legacyId: null } }), added.length);
   const idOf = (type, legacyId) => puzzles.find(p => p.type === type && p.legacyId === legacyId).id;

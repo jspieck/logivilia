@@ -72,7 +72,11 @@ async function fixtures () {
       await Puzzle.create({ ...toPuzzleRow('nonogram', row, null), status: 'pending', aiGenerated: true, UserId: null });
     }
     // The linelog mosaics, the same way.
-    for (const row of require('../backend/seed/linelogMosaics.json')) {
+    for (const row of [...require('../backend/seed/linelogMosaics.json'), ...require('../backend/seed/linelogMosaics2.json')]) {
+      await Puzzle.create({ ...toPuzzleRow('linelog', row, null), status: 'pending', aiGenerated: true, UserId: null });
+    }
+    // The linelog drafts, the same way.
+    for (const row of require('../backend/seed/linelogDrafts.json')) {
       await Puzzle.create({ ...toPuzzleRow('linelog', row, null), status: 'pending', aiGenerated: true, UserId: null });
     }
     // The blocklog drafts, the same way.

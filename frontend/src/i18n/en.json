@@ -1271,6 +1271,11 @@
     "toQueue": "To the review queue",
     "next": "Next to review",
     "edit": "Edit",
+    "picture": {
+      "show": "Show solved picture",
+      "hide": "Hide solved picture",
+      "label": "Finished picture without numbers"
+    },
     "aiTag": "AI draft",
     "aiText": "Made by the AI. Try it, adjust anything you don't like in the editor, then approve it.",
     "reports": {

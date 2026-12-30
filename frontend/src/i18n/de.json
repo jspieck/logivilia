@@ -1271,6 +1271,11 @@
     "toQueue": "Zur Freigabe",
     "next": "Nächstes zur Freigabe",
     "edit": "Bearbeiten",
+    "picture": {
+      "show": "Lösungsbild zeigen",
+      "hide": "Lösungsbild ausblenden",
+      "label": "Fertiges Bild ohne Zahlen"
+    },
     "aiTag": "KI-Entwurf",
     "aiText": "Von der KI erstellt. Teste es, passe im Editor an, was dir nicht gefällt, und gib es dann frei.",
     "reports": {

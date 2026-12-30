@@ -49,6 +49,13 @@
                     <ion-icon name="analytics-outline" aria-hidden="true"></ion-icon>
                     <span>{{ t(assistantOpen[item.id] ? 'review.assistant.hide' : 'review.assistant.show') }}</span>
                   </button>
+                  <button
+                    v-if="hasSolutionPicture(item)" type="button" class="button is-small"
+                    :aria-expanded="String(!!pictureOpen[item.id])" @click="pictureOpen[item.id] = !pictureOpen[item.id]"
+                  >
+                    <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
+                    <span>{{ t(pictureOpen[item.id] ? 'review.picture.hide' : 'review.picture.show') }}</span>
+                  </button>
                   <router-link :to="`/puzzle/${item.id}`" class="button is-small">
                     <ion-icon name="eye-outline" aria-hidden="true"></ion-icon>
                     <span>{{ t('review.open') }}</span>
@@ -60,6 +67,7 @@
                 </div>
               </div>
 
+              <SolutionPicture v-if="pictureOpen[item.id]" :puzzle-id="item.id" />
               <ReviewAssistant v-if="assistantOpen[item.id]" :puzzle-id="item.id" />
 
               <div class="review-actions">
@@ -104,6 +112,7 @@
 // - Rätsel: puzzles submitted by creators (status 'pending') wait here until
 //   an Admin publishes them or sends them back with a note; the review
 //   assistant shows the solver report, similar puzzles and text checks.
+//   Linelogs and blocklogs can also show their finished picture.
 //   Puzzles made by an AI (aiGenerated, added by migrations) wait here too,
 //   marked, with a link into the editor to adjust them before approving.
 // - Meldungen: comments held by the word filter, reported comments and
@@ -121,8 +130,9 @@ import { useMainStore } from '@/store/store'
 import { apiErrorMessage } from '@/i18n'
 import PuzzleService from '@/services/PuzzleService'
 import { usePuzzleName } from '@/puzzles/puzzleName'
-import { editPath } from '@/puzzles/index'
+import { editPath, hasSolutionPicture } from '@/puzzles/index'
 import ReviewAssistant from '@/components/admin/ReviewAssistant.vue'
+import SolutionPicture from '@/components/admin/SolutionPicture.vue'
 import AdminReports from '@/components/admin/AdminReports.vue'
 import AdminUsers from '@/components/admin/AdminUsers.vue'
 import AdminFilterWords from '@/components/admin/AdminFilterWords.vue'
@@ -144,6 +154,7 @@ const focusUserId = ref(null)
 const queue = ref([])
 const notes = reactive({})
 const assistantOpen = reactive({})
+const pictureOpen = reactive({})
 const loading = ref(false)
 const error = ref('')
 const busy = ref(null)
