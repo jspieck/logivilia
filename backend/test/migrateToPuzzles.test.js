@@ -117,7 +117,8 @@ test('--apply copies puzzles, ratings, solves and comment links', async () => {
     ...require('../migrations/20261227-03-nonogram3d-drafts').NAMES,
     ...require('../migrations/20261230-01-joined-mosaics').NAMES,
     ...require('../migrations/20261230-02-linelog-drafts').NAMES,
-    ...require('../migrations/20261230-04-more-linelog-mosaics').NAMES
+    ...require('../migrations/20261230-04-more-linelog-mosaics').NAMES,
+    ...require('../migrations/20270101-01-more-linelog-drafts').NAMES
   ];
   assert.equal(await Puzzle.count({ where: { legacyId: null } }), added.length);
   const idOf = (type, legacyId) => puzzles.find(p => p.type === type && p.legacyId === legacyId).id;

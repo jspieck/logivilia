@@ -49,7 +49,7 @@ const joinedMosaics = require('./joinedMosaics.json');
 // ... and the mosaic linelogs, also 100x100, in 20x20 and 25x25 tiles.
 const linelogMosaics = [...require('./linelogMosaics.json'), ...require('./linelogMosaics2.json')];
 // ... and 40 linelog drafts (scripts/makeLinelogs.mjs builds the file, migration 20261230-02).
-const linelogDrafts = require('./linelogDrafts.json');
+const linelogDrafts = [...require('./linelogDrafts.json'), ...require('./linelogDrafts2.json')];
 const { toPuzzleRow } = require('../utils/legacyPuzzles');
 const users = require('./users.json');
 const logicalRatings = require('./logicalRatings.json');

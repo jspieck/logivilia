@@ -76,7 +76,7 @@ async function fixtures () {
       await Puzzle.create({ ...toPuzzleRow('linelog', row, null), status: 'pending', aiGenerated: true, UserId: null });
     }
     // The linelog drafts, the same way.
-    for (const row of require('../backend/seed/linelogDrafts.json')) {
+    for (const row of [...require('../backend/seed/linelogDrafts.json'), ...require('../backend/seed/linelogDrafts2.json')]) {
       await Puzzle.create({ ...toPuzzleRow('linelog', row, null), status: 'pending', aiGenerated: true, UserId: null });
     }
     // The blocklog drafts, the same way.

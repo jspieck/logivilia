@@ -47,6 +47,7 @@ function loadPuzzles (extraFiles) {
   add('blocklog', readJson(path.join(backend, 'seed/blocklogDrafts.json')), 'blocklogDrafts.json');
   add('blocklog', readJson(path.join(backend, 'seed/blocklogDrafts2.json')), 'blocklogDrafts2.json');
   add('linelog', readJson(path.join(backend, 'seed/linelogDrafts.json')), 'linelogDrafts.json');
+  add('linelog', readJson(path.join(backend, 'seed/linelogDrafts2.json')), 'linelogDrafts2.json');
   const motif = readJson(path.join(backend, 'seed/motifPuzzles.json'));
   add('nonogram', motif.nonogram || [], 'motifPuzzles.json');
   add('linelog', motif.linelog || [], 'motifPuzzles.json');

@@ -4,8 +4,9 @@
 // paths as long as the puzzle stays unique, then the server's checks run.
 //
 // Usage (from the backend folder):
-//   node scripts/makeLinelogs.mjs [--seconds 90] [--threads 8] [name ...]
+//   node scripts/makeLinelogs.mjs [--drafts2] [--seconds 90] [--threads 8] [name ...]
 // With names, only those are made again; the others keep their numbers.
+// --drafts2: linelog-draft-scenes-2.mjs, linelogDraftMotifs2.json -> linelogDrafts2.json.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,10 +19,8 @@ import { linelogScore, difficultyLevel } from '../../shared/puzzles/difficultySc
 
 const self = fileURLToPath(import.meta.url);
 const seedDir = path.join(path.dirname(self), '..', 'seed');
-const outFile = path.join(seedDir, 'linelogDrafts.json');
-const DATE = '2026-12-30';
 
-function make ({ motif, index, seconds }) {
+function make ({ motif, index, seconds, date }) {
   const keys = Object.keys(motif.palette);
   const solution = motif.rows.map(row => [...row].map(c => keys.indexOf(c) + 1));
   const height = solution.length;
@@ -41,7 +40,7 @@ function make ({ motif, index, seconds }) {
   return {
     problem,
     complete,
-    row: { name: motif.name, difficulty, date: DATE, ...data },
+    row: { name: motif.name, difficulty, date, ...data },
     note: `${width}x${height} ★${difficulty} ${cells} cells, ${paths.length} paths, ${ones} ones, check ${checkMillis} ms, ${Math.round((Date.now() - started) / 1000)} s`
   };
 }
@@ -50,17 +49,21 @@ if (!isMainThread) {
   parentPort.postMessage(make(workerData));
 } else {
   const args = process.argv.slice(2);
+  const second = args.includes('--drafts2');
+  if (second) args.splice(args.indexOf('--drafts2'), 1);
+  const outFile = path.join(seedDir, second ? 'linelogDrafts2.json' : 'linelogDrafts.json');
+  const date = second ? '2027-01-01' : '2026-12-30';
   const option = (name, fallback) => {
     const i = args.indexOf(name);
     return i < 0 ? fallback : Number(args.splice(i, 2)[1]);
   };
   const seconds = option('--seconds', 90);
   const threads = option('--threads', 8);
-  const motifs = JSON.parse(fs.readFileSync(path.join(seedDir, 'linelogDraftMotifs.json'), 'utf8'));
+  const motifs = JSON.parse(fs.readFileSync(path.join(seedDir, second ? 'linelogDraftMotifs2.json' : 'linelogDraftMotifs.json'), 'utf8'));
   const old = args.length && fs.existsSync(outFile) ? JSON.parse(fs.readFileSync(outFile, 'utf8')) : [];
   const rows = new Map(old.map(row => [row.name, row]));
   // Biggest first, so the long ones do not start last.
-  const queue = motifs.map((motif, index) => ({ motif, index, seconds }))
+  const queue = motifs.map((motif, index) => ({ motif, index, seconds, date }))
     .filter(job => !args.length || args.includes(job.motif.name))
     .sort((a, b) => b.motif.rows.join('').length - a.motif.rows.join('').length);
   let failed = 0;

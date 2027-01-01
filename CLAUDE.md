@@ -120,6 +120,9 @@ existing databases by migration `20261230-02`, also pending AI drafts, tested in
 draws them into `seed/linelogDraftMotifs.json`; `node scripts/makeLinelogs.mjs`
 (backend folder) makes the numbers. If it prints TIME RAN OUT, raise
 `--seconds` (many short paths and 1s are left); names after the options redo only those.
+Another 100 (12 to 45 cells a side) work the same way: `linelogDrafts2.json`,
+`linelog-draft-scenes-2.mjs` (pictures in `-2a` to `-2d`), `--drafts2`, migration
+`20270101-01`, tested in `backend/test/seedLinelogDrafts2.test.js`.
 
 ### The 3D nonograms
 Type `nonogram3d`: a box of cubes (2-10 a side) with a model inside. Rules,
