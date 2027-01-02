@@ -728,6 +728,7 @@
     "dot": "Punkt"
   },
   "difficultyScore": {
+    "stale": "Noch nicht berechnet.",
     "level": "Schwierigkeit {n} von 5",
     "range": "{from} bis {to}",
     "rangeOpen": "ab {from}",
@@ -1066,6 +1067,12 @@
     }
   },
   "linelogEditor": {
+    "pictureOnly": "Nur Bild",
+    "pictureOnlyTitle": "Zahlen und Pfade ausblenden, nur das Bild zeigen",
+    "autoCheck": "Automatisch prüfen",
+    "checkNow": "Jetzt prüfen",
+    "needCheck": "Vor dem Veröffentlichen muss das Rätsel geprüft werden („Jetzt prüfen“).",
+    "dissolveNone": "Mehrdeutige Pfade auflösen",
     "titleCreate": "Linelog erstellen",
     "titleEdit": "Linelog bearbeiten",
     "helpPaint": "Male das Bild: Linksklick mit der gewählten Farbe, Rechtsklick radiert. Danach erzeugt „Zahlen erzeugen“ die Pfade. Tasten: W Pfad, P Stift, H Freihand, L Linie, F Füllen, 0–9 Farbe, A Auswahl, Z Zauberstab, I Pipette.",
@@ -1089,6 +1096,7 @@
     "dissolve": "Den mehrdeutigen Pfad in Einsen auflösen | Die {n} mehrdeutigen Pfade in Einsen auflösen",
     "needPaths": "Zeichne Pfade oder lass die Zahlen erzeugen.",
     "status": {
+      "stale": "Geändert, noch nicht geprüft.",
       "empty": "Noch leer: male ein Bild oder importiere eines.",
       "unique": "Eindeutig lösbar.",
       "ambiguous": "Nicht eindeutig: {n} Felder können auch anders gefärbt werden (rot markiert). Die beteiligten Pfade sind gestrichelt.",

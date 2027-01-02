@@ -71,5 +71,8 @@ const isAdmin = computed(() => store.user?.role === 'Admin')
   display: flex;
   flex-wrap: wrap;
   gap: 2px 18px;
+  // Room for the line even without one: notes come and go while drawing, and
+  // the grid below must not move.
+  min-height: 20px;
 }
 </style>

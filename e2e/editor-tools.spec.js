@@ -300,3 +300,73 @@ test('studio: colour styles, the brush, and a picture only to trace', async ({ p
   await page.reload();
   await expect(page.locator('image.photo')).toHaveCount(1);
 });
+
+/** Records where the grid, the cards and their buttons sit, on every frame. */
+const watchLayout = page => page.evaluate(() => {
+  const seen = new Set();
+  window.layoutSeen = seen;
+  const look = () => {
+    const parts = [...document.querySelectorAll('.main-grid, .side > .card, .side .button')];
+    seen.add(JSON.stringify([...parts.map(el => Math.round(el.getBoundingClientRect().top + scrollY)), document.documentElement.scrollHeight]));
+    requestAnimationFrame(look);
+  };
+  look();
+});
+/** Draws an L of three cells with one path; its ends also fit the other corner. */
+async function ambiguousL (page) {
+  const [a, b, c] = [await cellAt(page, 5, 5), await cellAt(page, 6, 5), await cellAt(page, 6, 6)];
+  const drag = async (...points) => {
+    await page.mouse.move(...points[0]);
+    await page.mouse.down();
+    for (const p of points.slice(1)) await page.mouse.move(...p, { steps: 4 });
+    await page.mouse.up();
+  };
+  await drag(a, b);
+  await drag(c, c);
+  await page.keyboard.press('w');
+  await drag(a, b, c);
+}
+
+test('linelog: nothing moves while drawing and checking', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/linelog-create');
+  const status = page.locator('.status-line');
+  await expect(status).toContainText('Noch leer');
+  await watchLayout(page);
+  await ambiguousL(page);
+  await expect(status).toContainText('Nicht eindeutig');
+  await page.getByRole('button', { name: 'mehrdeutigen Pfad' }).click();
+  await expect(status).toContainText('Eindeutig lösbar');
+  await page.keyboard.press('Control+z');
+  await expect(status).toContainText('Nicht eindeutig');
+  expect(await page.evaluate(() => [...window.layoutSeen])).toHaveLength(1);
+});
+
+test('linelog: checks on the button only, and the picture shows without numbers', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/linelog-create');
+  const status = page.locator('.status-line');
+  await expect(status).toContainText('Noch leer');
+  const check = page.getByRole('button', { name: 'Jetzt prüfen' });
+  await expect(check).toBeDisabled();
+  await page.getByLabel('Automatisch prüfen').uncheck();
+  await ambiguousL(page);
+  await expect(status).toContainText('noch nicht geprüft');
+  await page.waitForTimeout(600); // longer than the automatic check waits
+  await expect(status).toContainText('noch nicht geprüft');
+  await check.click();
+  await expect(status).toContainText('Nicht eindeutig');
+  await expect(check).toBeDisabled();
+
+  const picture = page.getByRole('button', { name: 'Nur Bild' });
+  await expect(page.locator('.main-grid .number')).toHaveCount(2);
+  await picture.click();
+  await expect(page.locator('.main-grid .number, .main-grid .path')).toHaveCount(0);
+  await expect(page.locator('.main-grid .picture')).toHaveCSS('opacity', '1');
+  await picture.click();
+  await expect(page.locator('.main-grid .number')).toHaveCount(2);
+
+  // The choice is remembered.
+  await page.reload();
+  await expect(page.getByLabel('Automatisch prüfen')).not.toBeChecked();
+});

@@ -68,7 +68,8 @@ input[type='range'] { width: 100%; accent-color: #7957d5; }
 
 .note { font-size: 14px; }
 
-.note:not(:empty) { margin-top: 8px; }
+// Keeps its line while empty, so the cards below stay where they are.
+.note { margin-top: 8px; min-height: 1.5em; }
 
 .compare {
   display: inline-flex;

@@ -17,7 +17,15 @@
             </button>
           </div>
 
-          <div v-if="tool !== 'path'" class="tool-group palette" role="radiogroup" :aria-label="$t('nonogram.colour')">
+          <div class="tool-group">
+            <button class="tool" :class="{ active: pictureOnly }" :aria-pressed="pictureOnly" :title="$t('linelogEditor.pictureOnlyTitle')"
+                    @click="pictureOnly = !pictureOnly">
+              <ion-icon name="eye-outline"></ion-icon><span>{{ $t('linelogEditor.pictureOnly') }}</span>
+            </button>
+          </div>
+
+          <!-- Also there with the path tool, or the grid would move when the tool changes -->
+          <div class="tool-group palette" role="radiogroup" :aria-label="$t('nonogram.colour')">
             <button v-for="(colour, i) in fills" :key="i" class="swatch" :style="{ backgroundColor: colour }"
                     :class="{ active: selected === i + 1 }" :title="$t('nonogram.colourN', { n: i + 1 })"
                     role="radio" :aria-checked="selected === i + 1" @click="pickColour(i + 1)"></button>
@@ -45,9 +53,9 @@
             <button class="tool" :title="$t('editor.clear')" @click="clearAll"><ion-icon name="trash-outline"></ion-icon></button>
           </div>
 
-          <label v-if="tool !== 'path'" class="tool-group mirror" :title="$t('editor.mirror.title')">
+          <label class="tool-group mirror" :class="{ old: tool === 'path' }" :title="$t('editor.mirror.title')">
             <ion-icon name="git-compare-outline"></ion-icon>
-            <select v-model="mirror" :aria-label="$t('editor.mirror.title')">
+            <select v-model="mirror" :disabled="tool === 'path'" :aria-label="$t('editor.mirror.title')">
               <option v-for="mode in ['', 'v', 'h', 'vh']" :key="mode" :value="mode">{{ $t(`editor.mirror.${mode || 'off'}`) }}</option>
             </select>
           </label>
@@ -64,10 +72,10 @@
 
         <div ref="gridArea" class="grid-area">
           <svg class="editor-svg main-grid" :width="width * cell + 2" :height="height * cell + 2" v-on="gridHandlers">
-            <rect :width="width * cell" :height="height * cell" fill="#ffffff" />
+            <rect :width="width * cell" :height="height * cell" :fill="pictureOnly ? background : '#ffffff'" />
 
             <!-- The picture, pale, so paths and numbers stand out -->
-            <g class="picture">
+            <g class="picture" :class="{ pale: !pictureOnly }">
               <template v-for="(row, y) in shownPicture" :key="`r${y}`">
                 <template v-for="(value, x) in row" :key="`c${x}`">
                   <rect v-if="value > 0" :x="x * cell" :y="y * cell" :width="cell" :height="cell" :fill="fills[value - 1]" />
@@ -89,13 +97,13 @@
             </g>
 
             <!-- Paths -->
-            <g v-for="(path, k) in displayPaths" :key="`p${k}`" class="path" :class="{ conflict: showAmbiguous && conflictSet.has(k) }">
+            <g v-for="(path, k) in pictureOnly ? [] : displayPaths" :key="`p${k}`" class="path" :class="{ conflict: showAmbiguous && conflictSet.has(k) }">
               <path :d="pathD(path)" class="path-outline" :stroke-width="strokeWidth + 2" />
               <path :d="pathD(path)" :stroke="fills[colourAt(path[0]) - 1]" :stroke-width="strokeWidth" />
             </g>
 
             <!-- Numbers -->
-            <template v-for="(row, y) in shownNumbers" :key="`nr${y}`">
+            <template v-for="(row, y) in pictureOnly ? [] : shownNumbers" :key="`nr${y}`">
               <template v-for="(n, x) in row" :key="`nc${x}`">
                 <g v-if="n > 0" class="number" :transform="`translate(${x * cell}, ${y * cell})`">
                   <circle :cx="cell / 2" :cy="cell / 2" :r="cell * 0.4" :fill="fills[shownPicture[y][x] - 1]" />
@@ -126,27 +134,29 @@
       <aside class="side">
         <section class="card status-card" :class="statusClass">
           <h2>{{ $t('editor.check') }}</h2>
+          <!-- Always the same height: what does not apply right now is greyed out, not gone. -->
           <p class="status-line">
             <ion-icon :name="statusIcon"></ion-icon>
             <span>{{ statusText }}</span>
           </p>
-          <p v-if="mosaic.size.value && analysis.tiles" class="muted">
-            {{ $t('mosaic.editor.tileStatus', mosaic.tileCounts(analysis)) }}
-            <template v-if="mosaic.failedList(analysis)">{{ $t('mosaic.editor.problemTiles', { list: mosaic.failedList(analysis) }) }}</template>
+          <p v-if="mosaic.size.value" class="muted tile-status" :class="{ old: !analysis.tiles }">
+            <template v-if="lastResult.tiles">
+              {{ $t('mosaic.editor.tileStatus', mosaic.tileCounts(lastResult)) }}
+              <template v-if="mosaic.failedList(lastResult)">{{ $t('mosaic.editor.problemTiles', { list: mosaic.failedList(lastResult) }) }}</template>
+            </template>
           </p>
-          <template v-if="analysis.status === 'ambiguous'">
-            <label class="checkbox-line">
-              <input v-model="showOther" type="checkbox"> {{ $t('editor.showOther') }}
-            </label>
-            <button v-if="analysis.conflicts.length" class="button is-small" @click="dissolveConflicts">
-              {{ $t('linelogEditor.dissolve', { n: analysis.conflicts.length }, analysis.conflicts.length) }}
-            </button>
-          </template>
+          <label class="checkbox-line" :class="{ old: analysis.status !== 'ambiguous' }">
+            <input v-model="showOther" type="checkbox" :disabled="analysis.status !== 'ambiguous'"> {{ $t('editor.showOther') }}
+          </label>
+          <button class="button is-small" :disabled="!conflictSet.size" @click="dissolveConflicts">
+            {{ conflictSet.size ? $t('linelogEditor.dissolve', { n: conflictSet.size }, conflictSet.size) : $t('linelogEditor.dissolveNone') }}
+          </button>
+          <div class="check-row">
+            <label class="checkbox-line"><input v-model="autoCheck" type="checkbox"> {{ $t('linelogEditor.autoCheck') }}</label>
+            <button class="button is-small" :disabled="analysis.status !== 'stale'" @click="checkNow()">{{ $t('linelogEditor.checkNow') }}</button>
+          </div>
           <p class="muted stats">{{ $t('linelogEditor.stats', { paths: paths.length, ones: onesCount, max: maxNumber }) }}</p>
         </section>
-
-        <DifficultyScore type="linelog" :score="analysis.status === 'unique' && Number.isFinite(analysis.score) ? analysis.score : null"
-                         :checking="analysis.status === 'checking'" :edit-id="editId" />
 
         <section class="card">
           <h2>{{ $t('linelogEditor.generateTitle') }}</h2>
@@ -166,6 +176,9 @@
           </div>
           <p v-if="generateNote" class="muted">{{ generateNote }}</p>
         </section>
+
+        <DifficultyScore type="linelog" :score="analysis.status === 'unique' && Number.isFinite(analysis.score) ? analysis.score : null"
+                         :checking="analysis.status === 'checking'" :stale="analysis.status === 'stale'" :edit-id="editId" />
 
         <HardenCard type="linelog" :harden="harden" :ready="analysis.status === 'unique'" @run="runHarden" />
 
@@ -303,6 +316,8 @@ const selected = ref(1)
 // Drawing also paints the mirror image: '', 'v' (left and right), 'h' (top and bottom) or 'vh'.
 const mirror = ref('')
 const loadError = ref('')
+// Hides paths and numbers, so the picture shows in its real colours.
+const pictureOnly = ref(false)
 
 const width = computed(() => picture.value[0]?.length || 0)
 const height = computed(() => picture.value.length)
@@ -331,7 +346,18 @@ function onMosaicChange () {
 // Analysis and generator in a Web Worker
 // ---------------------------------------------------------------------------
 
+// 'stale': changed since the last check, which waits for the button.
 const analysis = ref({ status: 'checking' })
+const lastResult = ref({}) // of the last finished check, shown until the next one
+watch(analysis, (a) => { if (a.status !== 'checking' && a.status !== 'stale') lastResult.value = a })
+// Check after every change, or only on "Jetzt prüfen"; remembered in this browser.
+const AUTO_CHECK_KEY = 'logivilia:linelog-auto-check'
+const storedAutoCheck = () => { try { return localStorage.getItem(AUTO_CHECK_KEY) !== 'off' } catch { return true } }
+const autoCheck = ref(storedAutoCheck())
+watch(autoCheck, (on) => {
+  try { localStorage.setItem(AUTO_CHECK_KEY, on ? 'on' : 'off') } catch { /* ignore */ }
+  if (on && analysis.value.status === 'stale') checkNow()
+})
 const showOther = ref(false)
 const generating = ref(false)
 const generateNote = ref('')
@@ -356,6 +382,12 @@ function ask (message) {
 const snapshot = () => JSON.stringify({ picture: picture.value, paths: paths.value, tiles: mosaic.size.value })
 
 function scheduleAnalysis () {
+  clearTimeout(analyzeTimer)
+  if (autoCheck.value) checkNow(350)
+  else analysis.value = { status: 'stale' }
+}
+
+function checkNow (delay = 0) {
   analysis.value = { status: 'checking' }
   clearTimeout(analyzeTimer)
   analyzeTimer = setTimeout(async () => {
@@ -367,9 +399,9 @@ function scheduleAnalysis () {
         analysis.value = result
       }
     } catch {
-      analysis.value = { status: 'too-complex' }
+      if (snapshot() === before) analysis.value = { status: 'too-complex' }
     }
-  }, 350)
+  }, delay)
 }
 
 async function runGenerate (fresh) {
@@ -404,6 +436,7 @@ const statusText = computed(() => {
   const a = analysis.value
   switch (a.status) {
     case 'checking': return t('editor.status.checking')
+    case 'stale': return t('linelogEditor.status.stale')
     case 'empty': return t('linelogEditor.status.empty')
     case 'unique': return t('linelogEditor.status.unique')
     case 'ambiguous': return t('linelogEditor.status.ambiguous', { n: a.cells.length })
@@ -415,7 +448,7 @@ const statusClass = computed(() => ({
   bad: analysis.value.status === 'ambiguous' || analysis.value.status === 'too-complex'
 }))
 const statusIcon = computed(() => ({
-  checking: 'hourglass-outline', empty: 'brush-outline', unique: 'checkmark-circle', ambiguous: 'alert-circle'
+  checking: 'hourglass-outline', stale: 'help-circle-outline', empty: 'brush-outline', unique: 'checkmark-circle', ambiguous: 'alert-circle'
 }[analysis.value.status] || 'alert-circle'))
 
 function dissolveConflicts () {
@@ -511,6 +544,7 @@ function cutOut (k, cellXY) {
 function startPath (pos, event) {
   const here = [pos.x, pos.y]
   if (!colourAt(here)) return
+  pictureOnly.value = false // the path has to be visible
   const k = pathIndexAt(here)
   if (event.button === 2) {
     if (k !== -1) paths.value = paths.value.filter((_, i) => i !== k)
@@ -571,6 +605,7 @@ const selection = useSelection({
 
 // A colour for drawing; selected cells take it at once.
 function pickColour (value) {
+  if (tool.value === 'path') tool.value = 'pen'
   selected.value = value
   selection.recolour(value)
 }
@@ -779,6 +814,7 @@ const saveBlocker = computed(() => {
   if (!name.value) return t('editor.needName')
   if (!paths.value.length) return t('linelogEditor.needPaths')
   if (mosaic.problem.value) return mosaic.problem.value === 'tooMany' ? t('mosaic.editor.tooMany', { max: mosaic.MAX_TILES }) : t('mosaic.editor.tooFew')
+  if (analysis.value.status === 'stale') return t('linelogEditor.needCheck')
   if (analysis.value.status !== 'unique') return t('editor.needUnique')
   return ''
 })
@@ -831,7 +867,7 @@ function pickTool (id) {
 }
 
 function onKey (event) {
-  if (event.target.closest?.('input:not([type="range"]), textarea, select, [contenteditable]')) return
+  if (event.target.closest?.('input:not([type="range"], [type="checkbox"]), textarea, select, [contenteditable]')) return
   // A slider only needs its arrow keys.
   if (event.target.type === 'range' && event.key.startsWith('Arrow')) return
   if (playing.value || importing.value || selection.onKey(event)) return
@@ -845,7 +881,6 @@ function onKey (event) {
     redo()
   } else if (!ctrl && /^[0-9]$/.test(key) && Number(key) <= fills.value.length) {
     pickColour(Number(key))
-    if (tool.value === 'path') tool.value = 'pen'
   } else if (!ctrl && TOOL_KEYS[key]) {
     pickTool(TOOL_KEYS[key])
   } else if (!ctrl && key === 'v') {
@@ -891,7 +926,7 @@ async function load () {
   photo.restore()
   syncSizeInput()
   history.reset(snapshot())
-  scheduleAnalysis()
+  checkNow()
   await nextTick()
   fitToScreen()
 }
@@ -917,7 +952,28 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 @import '../engine/editor.scss';
 
-.picture { opacity: 0.4; pointer-events: none; }
+.picture { pointer-events: none; }
+
+.picture.pale { opacity: 0.4; }
+
+// Room for the longest message, so nothing below moves when it changes.
+.status-line { min-height: 96px; }
+
+.tile-status { min-height: 40px; margin-bottom: 8px; }
+
+.old { opacity: 0.5; }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--lv-border, #e3e6ea);
+
+  .checkbox-line { margin: 0; }
+}
 
 .path {
   pointer-events: none;

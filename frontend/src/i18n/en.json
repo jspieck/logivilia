@@ -728,6 +728,7 @@
     "dot": "Dot"
   },
   "difficultyScore": {
+    "stale": "Not calculated yet.",
     "level": "Difficulty {n} of 5",
     "range": "{from} to {to}",
     "rangeOpen": "from {from}",
@@ -1066,6 +1067,12 @@
     }
   },
   "linelogEditor": {
+    "pictureOnly": "Picture only",
+    "pictureOnlyTitle": "Hide numbers and paths, show only the picture",
+    "autoCheck": "Check automatically",
+    "checkNow": "Check now",
+    "needCheck": "The puzzle has to be checked before publishing (“Check now”).",
+    "dissolveNone": "Dissolve ambiguous paths",
     "titleCreate": "Create a linelog",
     "titleEdit": "Edit linelog",
     "helpPaint": "Paint the picture: left-click with the selected colour, right-click erases. Then \"Generate numbers\" creates the paths. Keys: W path, P pen, H freehand, L line, F fill, 0–9 colour, A select, Z magic wand, I colour picker.",
@@ -1089,6 +1096,7 @@
     "dissolve": "Split the ambiguous path into 1s | Split the {n} ambiguous paths into 1s",
     "needPaths": "Draw paths or let the numbers be generated.",
     "status": {
+      "stale": "Changed, not checked yet.",
       "empty": "Still empty: paint a picture or import one.",
       "unique": "Uniquely solvable.",
       "ambiguous": "Not unique: {n} cells can also be coloured differently (marked red). The paths involved are dashed.",

@@ -1,20 +1,24 @@
 <template>
   <section class="card score-card" :class="{ record: flag === 'allTime', personal: flag === 'mine' }">
     <h2>{{ $t('difficultyScore.title') }}</h2>
-    <p v-if="score !== null" class="score-value">{{ format(score) }}</p>
-    <p v-if="score !== null" class="score-level">
-      <strong>{{ $t('difficultyScore.level', { n: level }) }}</strong>
-      <span class="muted">{{ rangeText }}</span>
-    </p>
-    <p v-else class="muted">{{ checking ? $t('difficultyScore.checking') : $t('difficultyScore.waiting') }}</p>
-    <p v-if="flag" class="score-flag">
-      <ion-icon name="trophy"></ion-icon>
-      {{ flag === 'allTime' ? $t('difficultyScore.newAllTime') : $t('difficultyScore.newMine') }}
-    </p>
-
-    <!-- How far to the all-time record, on a log scale (scores span millions) -->
-    <div v-if="score !== null && best && !flag" class="score-bar" :title="$t('difficultyScore.toRecord', { percent: percentOfRecord })">
-      <span :style="{ width: `${barWidth}%` }"></span>
+    <!-- Always the same height, with or without a score: the cards below must not move. -->
+    <div class="score-now" :class="{ old: shown !== null && score === null }">
+      <p class="score-value">{{ shown !== null ? format(shown) : '–' }}</p>
+      <p v-if="shown !== null" class="score-level">
+        <strong>{{ $t('difficultyScore.level', { n: level }) }}</strong>
+        <span class="muted">{{ rangeText }}</span>
+      </p>
+      <p v-else class="score-level muted">{{ $t(`difficultyScore.${checking ? 'checking' : stale ? 'stale' : 'waiting'}`) }}</p>
+      <div class="score-rank">
+        <p v-if="flag" class="score-flag">
+          <ion-icon name="trophy"></ion-icon>
+          {{ flag === 'allTime' ? $t('difficultyScore.newAllTime') : $t('difficultyScore.newMine') }}
+        </p>
+        <!-- How far to the all-time record, on a log scale (scores span millions) -->
+        <div v-else-if="shown !== null && best" class="score-bar" :title="$t('difficultyScore.toRecord', { percent: percentOfRecord })">
+          <span :style="{ width: `${barWidth}%` }"></span>
+        </div>
+      </div>
     </div>
 
     <dl v-if="loaded" class="score-board">
@@ -42,7 +46,7 @@
 // The open-ended difficulty score of the puzzle being drawn
 // (shared/puzzles/difficultyScore.js, computed by the editor's worker) next
 // to the all-time record and the creator's own best (GET /puzzles/records).
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PuzzleService from '@/services/PuzzleService'
 import { usePuzzleName } from '../puzzleName'
@@ -60,6 +64,8 @@ const props = defineProps({
   // The current drawing's score, or null while it is not unique.
   score: { type: Number, default: null },
   checking: { type: Boolean, default: false },
+  // The drawing has changed since the last check and no check is running.
+  stale: { type: Boolean, default: false },
   // The puzzle being edited, so it does not compete with its own saved score.
   editId: { type: Number, default: null }
 })
@@ -72,8 +78,14 @@ const loaded = ref(false)
 
 const format = n => Number(n).toLocaleString(locale.value)
 
+// Until a changed drawing is checked, its last score stays (pale).
+const shown = ref(props.score)
+watch(() => [props.score, props.checking, props.stale], ([score, checking, stale]) => {
+  if (score !== null || !(checking || stale)) shown.value = score
+})
+
 // The difficulty 1-5 this score gives, and where its range starts and ends.
-const level = computed(() => difficultyLevel(props.score))
+const level = computed(() => difficultyLevel(shown.value))
 const rangeText = computed(() => {
   const [from, to] = levelRange(level.value)
   return to === null
@@ -86,20 +98,20 @@ const best = computed(() => top.value.find(entry => entry.id !== props.editId) |
 const myBest = computed(() => (mine.value && mine.value.id !== props.editId ? mine.value : null))
 
 const flag = computed(() => {
-  if (props.score === null || !loaded.value || props.score <= 0) return null
-  if (!best.value || props.score > best.value.score) return best.value ? 'allTime' : null
-  if (myBest.value && props.score > myBest.value.score) return 'mine'
+  if (shown.value === null || !loaded.value || shown.value <= 0) return null
+  if (!best.value || shown.value > best.value.score) return best.value ? 'allTime' : null
+  if (myBest.value && shown.value > myBest.value.score) return 'mine'
   return null
 })
 
 const percentOfRecord = computed(() => {
-  if (!best.value || props.score === null) return 0
-  const share = (props.score / best.value.score) * 100
+  if (!best.value || shown.value === null) return 0
+  const share = (shown.value / best.value.score) * 100
   return share < 1 ? share.toLocaleString(locale.value, { maximumSignificantDigits: 2 }) : Math.floor(share)
 })
 const barWidth = computed(() => {
-  if (!best.value || props.score === null) return 0
-  return Math.min(100, (Math.log10(props.score + 1) / Math.log10(best.value.score + 1)) * 100)
+  if (!best.value || shown.value === null) return 0
+  return Math.min(100, (Math.log10(shown.value + 1) / Math.log10(best.value.score + 1)) * 100)
 })
 
 onMounted(async () => {
@@ -116,6 +128,13 @@ onMounted(async () => {
 
 <style lang="scss" scoped>
 @import '../engine/editor.scss';
+
+.score-now.old { opacity: 0.45; }
+
+// The range can take a second line.
+.score-level { min-height: 44px; align-content: flex-start; }
+
+.score-rank { min-height: 32px; }
 
 .score-value {
   font-size: 28px;
